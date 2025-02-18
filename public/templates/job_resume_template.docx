@@ -1,0 +1,34 @@
+{
+  "name": "{{name}}",
+  "title": "{{title}}",
+  "contact": {
+    "email": "{{email}}",
+    "phone": "{{phone}}",
+    "location": "{{location}}"
+  },
+  "summary": "{{summary}}",
+  "experience": [
+    {{#experience}}
+    {
+      "company": "{{company}}",
+      "position": "{{position}}",
+      "duration": "{{duration}}",
+      "description": "{{description}}"
+    }
+    {{/experience}}
+  ],
+  "education": [
+    {{#education}}
+    {
+      "school": "{{school}}",
+      "degree": "{{degree}}",
+      "year": "{{year}}"
+    }
+    {{/education}}
+  ],
+  "skills": [
+    {{#skills}}
+    "{{.}}"
+    {{/skills}}
+  ]
+}

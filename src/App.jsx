@@ -1,0 +1,85 @@
+import { useState } from 'react';
+import { Routes, Route } from 'react-router-dom';
+import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
+import Resume from './pages/Resume';
+import Jobs from './pages/Jobs';
+import Applications from './pages/Applications';
+import Settings from './pages/Settings';
+import AddCV from './pages/AddCV';
+import PrivateRoute from './components/PrivateRoute';
+import Navbar from './components/Navbar';
+import Sidebar from './components/Sidebar';
+
+function App() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const Layout = ({ children }) => (
+    <div className="min-h-screen flex">
+      {/* Sidebar for desktop */}
+      <div className="hidden md:block">
+        <Sidebar open={true} setOpen={setSidebarOpen} />
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col h-screen overflow-y-auto">
+        <Navbar setOpen={setSidebarOpen} />
+        <main className="flex-1 bg-gray-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            {children}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/" element={
+        <PrivateRoute>
+          <Layout>
+            <Dashboard />
+          </Layout>
+        </PrivateRoute>
+      } />
+      <Route path="/resume" element={
+        <PrivateRoute>
+          <Layout>
+            <Resume />
+          </Layout>
+        </PrivateRoute>
+      } />
+      <Route path="/resume/add" element={
+        <PrivateRoute>
+          <Layout>
+            <AddCV />
+          </Layout>
+        </PrivateRoute>
+      } />
+      <Route path="/applications" element={
+        <PrivateRoute>
+          <Layout>
+            <Applications />
+          </Layout>
+        </PrivateRoute>
+      } />
+      <Route path="/jobs" element={
+        <PrivateRoute>
+          <Layout>
+            <Jobs />
+          </Layout>
+        </PrivateRoute>
+      } />
+      <Route path="/settings" element={
+        <PrivateRoute>
+          <Layout>
+            <Settings />
+          </Layout>
+        </PrivateRoute>
+      } />
+    </Routes>
+  );
+}
+
+export default App;
