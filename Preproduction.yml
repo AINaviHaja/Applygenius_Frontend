@@ -6,8 +6,8 @@ trigger:
     exclude:
       - '*'
 variables:
-  Devozy_DUMMY_VARIABLE: ID_emrRLHqN
-  IMAGE_NAME: pln6000692_docker_preproduction
+  Devozy_DUMMY_VARIABLE: ID_CR2NIiGD
+  IMAGE_NAME: pln6000693_docker_preproduction
 pool:
   vmImage: ubuntu-latest
 steps:
