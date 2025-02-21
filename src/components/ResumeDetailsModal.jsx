@@ -111,11 +111,11 @@ function ResumeDetailsModal({ onClose }) {
   useEffect(() => {
     const data = {
       ...extractedDetails,
-      customSections: [],
-      skills: extractedDetails?.skills?.map((skill) => ({
-        name: skill,
-        proficiency: 1,
-      })),
+      customSections: extractedDetails?.customSections ?? [],
+      // skills: extractedDetails?.skills?.map((skill) => ({
+      //   name: skill,
+      //   proficiency: 1,
+      // })),
     };
     setResumeData(data);
     // setResumeData(data)
@@ -128,7 +128,7 @@ function ResumeDetailsModal({ onClose }) {
     }));
   };
 
-  console.log(extractedDetails, "extracted Details");
+  console.log(extractedDetails, resumeData, "extracted Details");
 
   // Handle changes for arrays (employment history, skills)
   const handleArrayChange = (section, index, key, value) => {
@@ -318,7 +318,7 @@ function ResumeDetailsModal({ onClose }) {
 
   const handleSave = () => {
     console.log(resumeData, "resume data");
-    getAxios("patchcv", "post", resumeData, false)
+    getAxios("patchcv", "patch", resumeData, false)
       .then((res) => {
         console.log(res.data);
         dispatch(setShowFullScreenModal(false));

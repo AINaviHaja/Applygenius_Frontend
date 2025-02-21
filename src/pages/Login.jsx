@@ -1,12 +1,13 @@
-import { useState } from 'react';
-import { useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
-import { setUser } from '../store/slices/authSlice';
-import { setShowModal } from '../store/slices/applicationKitSlice';
+import { useState } from "react";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { setUser } from "../store/slices/authSlice";
+import { setShowModal } from "../store/slices/applicationKitSlice";
+import { Target } from "lucide-react";
 
 function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -14,13 +15,13 @@ function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
-    
+
     // Simulate loading for better UX
-    await new Promise(resolve => setTimeout(resolve, 800));
-    
+    await new Promise((resolve) => setTimeout(resolve, 800));
+
     dispatch(setUser({ email }));
     dispatch(setShowModal(true)); // Set modal to show
-    navigate('/applications');
+    navigate("/applications");
     setIsLoading(false);
   };
 
@@ -28,16 +29,25 @@ function Login() {
     <div className="h-screen flex items-center justify-center bg-gradient-to-br from-indigo-100 to-white py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full">
         <div className="text-center">
-          <h1 className="text-4xl font-extrabold text-indigo-600 mb-2">CV Pro</h1>
+          <h1 className="text-4xl font-extrabold mb-2">
+            <div className="flex items-center justify-center">
+              <Target className="h-8 w-8 text-blue-600 ml-2" /> ApplyGenius
+              <span className="text-blue-600">.ai</span>
+            </div>
+          </h1>
+
           <h2 className="text-2xl font-bold text-gray-900 mb-8">
             Sign in to your account
           </h2>
         </div>
-        
+
         <div className="bg-white p-8 rounded-xl shadow-lg">
           <form className="space-y-6" onSubmit={handleSubmit}>
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+              <label
+                htmlFor="email"
+                className="block text-sm font-medium text-gray-700"
+              >
                 Email address
               </label>
               <input
@@ -52,7 +62,10 @@ function Login() {
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700">
+              <label
+                htmlFor="password"
+                className="block text-sm font-medium text-gray-700"
+              >
                 Password
               </label>
               <input
@@ -71,10 +84,10 @@ function Login() {
                 type="submit"
                 disabled={isLoading}
                 className={`w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200 ${
-                  isLoading ? 'opacity-75 cursor-not-allowed' : ''
+                  isLoading ? "opacity-75 cursor-not-allowed" : ""
                 }`}
               >
-                {isLoading ? 'Signing in...' : 'Sign in'}
+                {isLoading ? "Signing in..." : "Sign in"}
               </button>
             </div>
 
@@ -83,7 +96,9 @@ function Login() {
                 <div className="w-full border-t border-gray-300"></div>
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-500">Or continue with</span>
+                <span className="px-2 bg-white text-gray-500">
+                  Or continue with
+                </span>
               </div>
             </div>
 
@@ -104,7 +119,10 @@ function Login() {
           </form>
 
           <div className="mt-6 text-center">
-            <a href="#" className="text-sm font-medium text-indigo-600 hover:text-indigo-500 transition-colors duration-200">
+            <a
+              href="#"
+              className="text-sm font-medium text-indigo-600 hover:text-indigo-500 transition-colors duration-200"
+            >
               Create New Account
             </a>
           </div>

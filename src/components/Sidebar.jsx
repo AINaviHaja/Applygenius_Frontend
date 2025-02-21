@@ -9,6 +9,7 @@ import {
   ArrowLeftOnRectangleIcon,
   DocumentDuplicateIcon,
 } from "@heroicons/react/24/outline";
+import { Target } from "lucide-react";
 
 function Sidebar({ open, setOpen }) {
   const navigate = useNavigate();
@@ -32,8 +33,14 @@ function Sidebar({ open, setOpen }) {
       <div className="h-full w-52 bg-gray-50 border-r border-gray-200 overflow-hidden">
         <div className="flex flex-col h-full">
           {/* Logo */}
+          {/* <div className="flex items-center h-16  px-6 bg-white shadow-sm">
+            <span className="text-2xl font-bold text-indigo-600">
+              ApplyGenius.ai
+            </span>
+          </div> */}
           <div className="flex items-center h-16  px-6 bg-white shadow-sm">
-            <span className="text-2xl font-bold text-indigo-600">CV Pro</span>
+            <Target className="h-8 w-8 text-blue-600 ml-2" /> ApplyGenius
+            <span className="text-blue-600">.ai</span>
           </div>
 
           {/* Navigation */}

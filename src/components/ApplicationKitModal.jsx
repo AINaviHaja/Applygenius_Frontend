@@ -102,7 +102,7 @@ function ApplicationKitModal({ isOpen, onClose }) {
         typeof data.templates == "string"
           ? JSON.parse(data.templates)
           : data.templates;
-
+      console.log(parsedData?.skills, "parsed skills data ");
       // Clone parsedData before modifying
       let modifiedData = {
         ...parsedData,
