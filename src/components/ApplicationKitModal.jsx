@@ -1,12 +1,13 @@
 import { Fragment, useState, useEffect, useRef } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Dialog, Transition } from "@headlessui/react";
 import {
   XMarkIcon,
   DocumentIcon,
   ArrowDownTrayIcon,
-  PencilIcon,
   EyeIcon,
+  DocumentDuplicateIcon,
+  PencilIcon,
 } from "@heroicons/react/24/outline";
 import Docxtemplater from "docxtemplater";
 import PizZip from "pizzip";
@@ -14,6 +15,12 @@ import { saveAs } from "file-saver";
 import html2pdf from "html2pdf.js";
 import ResumeEditForm from "./ResumeEditForm";
 import * as docxPreview from "docx-preview";
+import {
+  setShowFullScreenModal,
+  updateExtractedDetails,
+} from "../store/slices/resumeSlice";
+import ResumeDetailsModal from "./ResumeDetailsModal";
+import CoverLetter from "./ApplicationKitCoverLetter";
 
 function ApplicationKitModal({ isOpen, onClose }) {
   const { isLoading, data, error } = useSelector(
@@ -24,6 +31,7 @@ function ApplicationKitModal({ isOpen, onClose }) {
   const [resumeData, setResumeData] = useState(null);
   const previewContainerRef = useRef(null);
   const mainPreviewContainerRef = useRef(null);
+  const dispatch = useDispatch();
 
   // Sample data
   const sampleData = {
@@ -96,19 +104,24 @@ function ApplicationKitModal({ isOpen, onClose }) {
           : data.templates;
 
       // Clone parsedData before modifying
-      let modifiedData = { ...parsedData };
+      let modifiedData = {
+        ...parsedData,
+        skills:
+          typeof data.templates == "string"
+            ? parsedData.skills.map((skill1) => ({ skill: skill1 }))
+            : data.templates?.skills,
+        awardsandAcknowledgements: parsedData.awardsandAcknowledgements.map(
+          (x) => ({ achievements: x })
+        ),
+        address: parsedData?.location?.address,
+      };
 
-      // Modify the skills property
-      modifiedData.skills =
-        typeof data.templates == "string"
-          ? parsedData.skills.map((skill1) => ({ skill: skill1 }))
-          : data.templates?.skills;
-      modifiedData.experience = parsedData.experience?.map((x) => ({
-        duration: x.duration,
-        company: x.company,
-        role: x.role,
-        responsibilities: x.responsibilities?.map((x1) => ({ resp: x1 })),
-      }));
+      // modifiedData.experience = parsedData.experience?.map((x) => ({
+      //   duration: x.duration,
+      //   company: x.company,
+      //   role: x.role,
+      //   responsibilities: x.responsibilities?.map((x1) => ({ resp: x1 })),
+      // }));
       // Set the updated state
       setResumeData(modifiedData);
     } else {
@@ -132,7 +145,7 @@ function ApplicationKitModal({ isOpen, onClose }) {
 
   const generateDocx = async () => {
     try {
-      const response = await fetch("/templates/Document.docx");
+      const response = await fetch("/templates/CVTemplate_Bold.docx");
       if (!response.ok) throw new Error("Failed to load DOCX template.");
 
       const templateBlob = await response.blob();
@@ -142,7 +155,7 @@ function ApplicationKitModal({ isOpen, onClose }) {
         paragraphLoop: true,
         linebreaks: true,
       });
-
+      console.log(resumeData, "resume data");
       await doc.resolveData(resumeData);
       doc.render();
 
@@ -170,32 +183,44 @@ function ApplicationKitModal({ isOpen, onClose }) {
   };
 
   const renderDocxPreview = async (containerRef, docxBlob) => {
-    if (!containerRef) return;
+    if (!containerRef) {
+      console.error("Preview container reference is missing");
+      return;
+    }
 
     containerRef.innerHTML = ""; // Clear previous content
 
     const arrayBuffer = await docxBlob.arrayBuffer();
-    await docxPreview.renderAsync(arrayBuffer, containerRef, null, {
-      className: "custom-docx-preview",
-      inWrapper: true,
-      ignoreWidth: false,
-      ignoreHeight: false,
-      ignoreFonts: false,
-      breakPages: true,
-      useBase64URL: true,
-      renderHeaders: true,
-      renderFooters: true,
-      renderFootnotes: true,
-      renderEndnotes: true,
-      overrideWidth: 816,
-      overrideHeight: 1056,
-      pageShadow: false,
-    });
+
+    try {
+      await docxPreview.renderAsync(arrayBuffer, containerRef, null, {
+        className: "custom-docx-preview",
+        inWrapper: false, // Prevents extra wrapper
+        ignoreWidth: true, // Allows responsive scaling
+        ignoreHeight: true,
+        useBase64URL: true,
+        renderHeaders: true,
+        renderFooters: true,
+        pageShadow: false, // Removes extra padding
+      });
+    } catch (error) {
+      console.error("Error rendering DOCX preview:", error);
+    }
   };
 
   const handleMainPreview = async () => {
     try {
+      if (!mainPreviewContainerRef.current) {
+        console.error("Main preview container ref is null.");
+        return;
+      }
+
       const docxBlob = await generateDocx();
+      if (!docxBlob) {
+        console.error("Error generating DOCX blob");
+        return;
+      }
+
       await renderDocxPreview(mainPreviewContainerRef.current, docxBlob);
     } catch (error) {
       console.error("Error previewing document:", error);
@@ -210,15 +235,6 @@ function ApplicationKitModal({ isOpen, onClose }) {
     } catch (error) {
       console.error("Error previewing document:", error);
     }
-  };
-
-  const blobToBase64 = (blob) => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(blob);
-      reader.onloadend = () => resolve(reader.result);
-      reader.onerror = reject;
-    });
   };
 
   const handleDownloadPdf = async () => {
@@ -262,6 +278,12 @@ function ApplicationKitModal({ isOpen, onClose }) {
     </div>
   );
 
+  const handleEdit = () => {
+    dispatch(setShowFullScreenModal(true));
+    dispatch(updateExtractedDetails(resumeData));
+  };
+
+  console.log(isLoading, "check is loading");
   return (
     <>
       <Transition.Root show={isOpen} as={Fragment}>
@@ -312,88 +334,89 @@ function ApplicationKitModal({ isOpen, onClose }) {
                 {/* Content */}
                 <div className="h-[calc(100vh-73px)] overflow-y-auto">
                   <div className="max-w-[1920px] mx-auto px-6 py-8">
-                    <div className="grid grid-cols-1 lg:grid-cols-10 gap-8">
+                    {/* <div className="grid grid-cols-1 lg:grid-cols-10 gap-8"> */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
                       {/* Cover Letter - 40% width */}
-                      <div className="lg:col-span-4 bg-white rounded-xl border border-gray-200 shadow-lg overflow-hidden">
-                        <div className="p-6">
-                          <h2 className="text-xl font-semibold mb-4">
-                            Job-specific cover letter
-                          </h2>
-                          <div className="prose prose-sm">
-                            {isLoading ? (
-                              <LoadingSkeleton />
-                            ) : (
-                              <div
-                                dangerouslySetInnerHTML={{
-                                  __html:
-                                    data?.coverLetter || sampleData.coverLetter,
-                                }}
-                              />
-                            )}
-                          </div>
-                        </div>
+                      <div className="relative bg-white rounded-xl border border-gray-200 shadow-lg p-6 overflow-hidde">
+                        <h4 className="text-xl font-semibold mb-4 text-gray-900">
+                          Job-specific cover letter
+                        </h4>
+                        {isLoading ? <LoadingSkeleton /> : <CoverLetter />}
                       </div>
 
                       {/* Job-Specific Resume - 60% width */}
-                      <div className="lg:col-span-6 bg-white rounded-xl border border-gray-200 shadow-lg overflow-hidden">
-                        <div className="p-6">
-                          <h2 className="text-xl font-semibold mb-4">
-                            Job-Specific Resume
-                          </h2>
-                          {isLoading ? (
-                            <LoadingSkeleton />
-                          ) : (
-                            <div>
-                              <div className="space-y-4">
-                                <div className="docx-preview-container">
-                                  <div
-                                    ref={mainPreviewContainerRef}
-                                    className="docx-preview"
-                                  />
-                                </div>
-
-                                {/* Buttons One Below the Other */}
-                                <div className="mt-4 flex justify-center gap-3">
-                                  {/* Preview Button */}
-                                  {/* <button
-    onClick={() => setShowPreview(true)}
-    className="flex items-center px-4 py-2 text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 shadow-md transition-transform transform hover:scale-105"
-  >
-    <EyeIcon className="h-5 w-5 mr-2" />
-    Preview
-  </button> */}
-
-                                  {/* Download DOCX Button */}
-                                  <button
-                                    onClick={handleDownloadDocx}
-                                    className="flex items-center px-4 py-2 text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 shadow-md transition-transform transform hover:scale-105"
-                                  >
-                                    <ArrowDownTrayIcon className="h-5 w-5 mr-2" />
-                                    DOCX
-                                  </button>
-
-                                  {/* Download PDF Button */}
-                                  <button
-                                    onClick={handleDownloadPdf}
-                                    className="flex items-center px-4 py-2 text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 shadow-md transition-transform transform hover:scale-105"
-                                  >
-                                    <ArrowDownTrayIcon className="h-5 w-5 mr-2" />
-                                    PDF
-                                  </button>
-
-                                  {/* Edit Button */}
-                                  <button
-                                    onClick={() => setEditMode(true)}
-                                    className="flex items-center px-4 py-2 text-sm font-medium rounded-md text-white bg-gray-600 hover:bg-gray-700 shadow-md transition-transform transform hover:scale-105"
-                                  >
-                                    <PencilIcon className="h-5 w-5 mr-2" />
-                                    Edit
-                                  </button>
-                                </div>
-                              </div>
+                      <div className="relative bg-white rounded-xl border border-gray-200 shadow-lg p-6 overflow-hidden">
+                        <h2 className="text-xl font-semibold mb-4">
+                          Job-Specific Resume
+                        </h2>
+                        {isLoading ? (
+                          <LoadingSkeleton />
+                        ) : (
+                          <div>
+                            <div
+                              ref={mainPreviewContainerRef}
+                              className="docx-preview-container"
+                              style={{
+                                width: "100%",
+                                maxHeight: "450px",
+                                overflow: "auto",
+                              }}
+                            ></div>
+                            <div className="space-y-3 mt-5">
+                              <button
+                                onClick={handleDownloadDocx}
+                                className="w-full flex items-center justify-center px-4 py-2 rounded-full border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 transition"
+                              >
+                                <ArrowDownTrayIcon className="h-5 w-5 mr-2" />
+                                Download Docx
+                              </button>
+                              <button
+                                onClick={handleEdit}
+                                className="w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white bg-indigo-500 hover:bg-indigo-600 transition duration-200"
+                              >
+                                <PencilIcon className="h-5 w-5 mr-2" />
+                                Edit
+                              </button>
                             </div>
-                          )}
-                        </div>
+                          </div>
+                          // <ResumePreview resumeData={resumeData} />
+                        )}
+                      </div>
+                      {/* Follow-up Email Card - Locked */}
+                      <div className="relative bg-white rounded-xl border border-gray-200 shadow-lg p-6 overflow-hidde">
+                        <h4 className="text-xl font-semibold mb-4 text-gray-900">
+                          Job-specific followup email
+                        </h4>
+                        {isLoading ? (
+                          <LoadingSkeleton />
+                        ) : (
+                          <div className="prose prose-sm overflow-y-auto mb-4 text-gray-700">
+                            {/* {console.log(
+                              data?.followUp?.[0]?.subject,
+                              "check followup"
+                            )} */}
+                            {/* {data?.followUp?.map((paragraph, index) => ( */}
+                            <p
+                              // key={index}
+                              dangerouslySetInnerHTML={{
+                                __html: data?.followUp?.[0]?.subject,
+                              }}
+                              className="mb-3"
+                            />
+                            {/* ))} */}
+                            {data?.followUp?.[0]?.body?.map(
+                              (paragraph, index) => (
+                                <p
+                                  key={index}
+                                  dangerouslySetInnerHTML={{
+                                    __html: paragraph,
+                                  }}
+                                  className="mb-3"
+                                />
+                              )
+                            )}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -457,7 +480,6 @@ function ApplicationKitModal({ isOpen, onClose }) {
                         <ResumeEditForm
                           initialData={resumeData || sampleData.resumeData}
                           onSave={handleSaveResume}
-                          templateData={data?.templateData}
                           onCancel={() => setEditMode(false)}
                         />
                       </div>
@@ -516,6 +538,7 @@ function ApplicationKitModal({ isOpen, onClose }) {
           </div>
         </Dialog>
       </Transition.Root>
+      <ResumeDetailsModal onClose={onClose} />
     </>
   );
 }

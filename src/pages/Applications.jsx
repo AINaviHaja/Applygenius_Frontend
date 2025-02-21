@@ -1,11 +1,27 @@
 import { useState, Fragment, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Dialog, Transition } from "@headlessui/react";
-import { PlusIcon, EyeIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import {
+  PlusIcon,
+  EyeIcon,
+  XMarkIcon,
+  DocumentIcon,
+  DocumentTextIcon,
+} from "@heroicons/react/24/outline";
 import ResumeUploadModal from "../components/ResumeUploadModal";
 import ApplicationKitModal from "../components/ApplicationKitModal";
-import { setShowModal, setData } from "../store/slices/applicationKitSlice";
+import {
+  setShowModal,
+  setData,
+  setJobData,
+  setJobLoading,
+  setJobError,
+  setLoading,
+  setError,
+} from "../store/slices/applicationKitSlice";
 import CoverLetterModal from "../components/CoverLetterModal";
+import { getAxios } from "../../api/axiosInstance";
+import axios from "axios";
 
 function Applications() {
   const [viewModalOpen, setViewModalOpen] = useState(false);
@@ -13,122 +29,164 @@ function Applications() {
   const [openView, setOpenView] = useState(false);
   const [showCoverLetter, setShowCoverLetter] = useState(false);
   const dispatch = useDispatch();
-  const { showModal } = useSelector((state) => state.applicationKit);
-  const sampleCoverLetter = `<div style="max-width: 600px; margin: auto; font-family: Arial, sans-serif; line-height: 1.6;"><p>Dear Hiring Manager,</p><br/><p>I am excited to apply for the <strong>Data Analyst</strong> position. With extensive experience in <strong>SQL</strong> and <strong>reporting tools</strong>, I am eager to contribute my expertise to your team.</p><br/><p>In my previous role at <strong>Yozy Technologies LLP</strong>, I successfully <strong>designed User Interactive Web pages and visually appealing User Interfaces</strong> by leveraging <strong>HTML and CSS</strong>. My background in <strong>advanced SQL queries and data visualization</strong> makes me a strong fit for this position.</p><br/><p>I am particularly excited about this opportunity because <strong>of my proficiency in data visualization and dashboard creation aligning with the role expectations</strong>. I am confident that my skills and experience will bring measurable value to your team.</p><br/><p>I welcome the opportunity to discuss how my background aligns with this role. Please feel free to contact me at your convenience.</p><br/><p>Best regards,</p><p><strong>Divviya C</strong></p></div>`;
-  const applications = [
-    {
-      id: 1,
-      jobTitle: "Data Analyst",
-      status: "Interested",
-      coverLetter: sampleCoverLetter,
-      resume: {
-        name: "John Doe",
-        currentposition: "Senior Software Engineer",
-        email: "john.doe@example.com",
-        phone: "+1 (555) 123-4567",
-        location: "San Francisco, CA",
-        summary:
-          "Experienced software engineer with expertise in React, Node.js, and cloud technologies.",
-        experience: [
-          {
-            company: "Tech Corp",
-            role: "Senior Software Engineer",
-            duration: "2020 - Present",
-            responsibilities: [
-              "Led development of enterprise applications using React and Node.js.",
-              "Developed and maintained multiple web applications.",
-            ],
-          },
-          {
-            company: "StartUp Inc",
-            role: "Full Stack Developer",
-            duration: "2018 - 2020",
-            responsibilities: [
-              "Developed and maintained multiple web applications.",
-              "Led development of enterprise applications using React and Node.js.",
-            ],
-          },
-        ],
-        education: [
-          {
-            institution: "University of Technology",
-            degree: "Bachelor of Science in Computer Science",
-            year: "2018",
-          },
-        ],
-        skills: [
-          "React",
-          "Node.js",
-          "TypeScript",
-          "AWS",
-          "Docker",
-          "GraphQL",
-        ]?.map((skill1) => ({ skill: skill1 })),
-      },
-      followUp: "Follow-up email with insights on data trends...",
+  const { showModal, jobData, jobIsLoading, jobError } = useSelector(
+    (state) => state.applicationKit
+  );
+  const sampleData = {
+    _id: "67b5d576953cb8e543cde92b",
+    userId: "67b5b65042ec76f960c9dc2d",
+    Application_id: "67b5d55a953cb8e543cde92a",
+    firstName: "Divviya",
+    lastName: "C",
+    appliedJobTitle: "Reactjs Developer",
+    email: "divviya1999@gmail.com",
+    location: {
+      address: "Plot No-1, Ambaal Colony, R.M.S Colony Extension, Karumandpama",
+      city: "Trichy",
+      country: "",
+      postcode: "1",
     },
-    {
-      id: 2,
-      jobTitle: "ReactJS Developer",
-      status: "Interested",
-      coverLetter: sampleCoverLetter,
-      resume: {
-        name: "John Doe",
-        currentposition: "Senior Software Engineer",
-        email: "john.doe@example.com",
-        phone: "+1 (555) 123-4567",
-        location: "San Francisco, CA",
-        summary:
-          "Experienced software engineer with expertise in React, Node.js, and cloud technologies.",
-        experience: [
-          {
-            company: "Tech Corp",
-            role: "Senior Software Engineer",
-            duration: "2020 - Present",
-            responsibilities: [
-              "Led development of enterprise applications using React and Node.js.",
-              "Developed and maintained multiple web applications.",
-            ],
-          },
-          {
-            company: "StartUp Inc",
-            role: "Full Stack Developer",
-            duration: "2018 - 2020",
-            responsibilities: [
-              "Developed and maintained multiple web applications.",
-              "Led development of enterprise applications using React and Node.js.",
-            ],
-          },
-        ],
-        education: [
-          {
-            institution: "University of Technology",
-            degree: "Bachelor of Science in Computer Science",
-            year: "2018",
-          },
-        ],
-        skills: [
-          "React",
-          "Node.js",
-          "TypeScript",
-          "AWS",
-          "Docker",
-          "GraphQL",
-        ]?.map((skill1) => ({ skill: skill1 })),
+    phoneNumber: "7339446790",
+    linkedinProfile: "",
+    blog: "",
+    portfolio: "",
+    twitterProfile: "",
+    currentPosition: "Software Engineer",
+    summary:
+      "Forward-thinking Software Engineer with strong proficiency in React and React Native, experienced in developing and maintaining web and mobile applications. Proficient in HTML, CSS, and agile methodologies, with excellent problem-solving skills and a collaborative team player.",
+    skills: [
+      "React",
+      "React Native",
+      "HTML",
+      "CSS",
+      "Javascript",
+      "Node.js",
+      "Git",
+      "JIRA",
+      "Agile",
+    ],
+    experience: [
+      {
+        from: "04/2021",
+        to: "Present",
+        companyName: "Yozy Technologies LLP",
+        position: "Software Engineer",
+        responsibilities:
+          "Design, develop, and maintain web applications using React and Redux. Collaborate with team members to ensure project requirements are met, writing clean and efficient code, and participating in code reviews.",
       },
-      followUp: "Follow-up email highlighting frontend skills...",
-    },
-  ];
+      {
+        from: "08/2012",
+        to: "04/2021",
+        companyName: "Pagelightprime Solutions Prvt Lmtd",
+        position: "Software Engineer",
+        responsibilities:
+          "Designed and developed user interfaces with a focus on responsive design, using HTML, CSS, and JavaScript. Participated in agile development practices and collaborated with cross-functional teams.",
+      },
+    ],
+    education: [
+      {
+        degree: "Bachelor Of Information Technology",
+        institution: "Saranathan College Of Engineering (Anna University)",
+        from: "2016",
+        to: "2020",
+        city: "Trichy",
+        region: "",
+        description: "",
+      },
+    ],
+    certifications: [],
+    projects: [
+      {
+        title: "Nippon Paint Mobile Application",
+        description:
+          "Developed a mobile application using React Native, focusing on high-quality user interfaces and efficient coding practices.",
+        technologies: ["React Native", "React", "JavaScript"],
+      },
+      {
+        title: "YozyMe Web Application",
+        description:
+          "Worked on YozyMe using React.js to create interactive and responsive web pages.",
+        technologies: ["React", "JavaScript", "HTML", "CSS"],
+      },
+    ],
+    communication:
+      "Strong communication skills with experience collaborating in team environments.",
+    leadership: "",
+    references: "",
+    awardsandAcknowledgements: [
+      "Led a team of 10 engineers to develop a cloud-based automation system, reducing deployment time by 60%.",
+      "Successfully implemented an AI-driven lead generation system, increasing conversion rates by 35% in six months.",
+    ],
+  };
+
+  console.log(jobData, "job data");
+
+  const getJobApplicationData = () => {
+    dispatch(setJobData([])); // Clear previous data before new request
+    dispatch(setJobLoading(true)); // Set loading true
+    let data = JSON.stringify({
+      userid: "67b5ae0d42ec76f960c9dc27",
+    });
+
+    // Call API with GET method using query parameters
+    getAxios("get-appkit", "post", data, false)
+      .then((res) => {
+        if (res?.length > 0 && Object.keys(res[0]).length > 0) {
+          dispatch(setJobData(res));
+          dispatch(setJobLoading(false));
+        } else {
+          dispatch(setJobLoading(false));
+          // dispatch(setJobError(e?.message || "Something went wrong"));
+        }
+      })
+      .catch((e) => {
+        dispatch(setJobLoading(false));
+        dispatch(setJobError(e?.message || "Something went wrong"));
+      });
+  };
+
+  useEffect(() => {
+    getJobApplicationData();
+  }, []);
+
+  // const handleViewApplication = (application) => {
+  //   // Prepare the data for ApplicationKitModal
+  //   const modalData = {
+  //     coverLetter: application?.coverLetter,
+  //     templates: sampleData,
+  //   };
+  //   setOpenView(true);
+  //   // Update the Redux store with the application data
+  //   dispatch(setData(modalData));
+  // };
 
   const handleViewApplication = (application) => {
-    // Prepare the data for ApplicationKitModal
-    const modalData = {
-      coverLetter: application?.coverLetter,
-      templates: application?.resume,
+    dispatch(setData(null));
+    dispatch(setLoading(true));
+
+    const data = {
+      application_kit_id: application._id,
     };
     setOpenView(true);
+    getAxios("cvdata", "post", data, false)
+      .then((res) => {
+        // dispatch(setLoading(false));
+        // dispatch(setError(null));
+        dispatch(
+          setData({
+            coverLetter: application?.coverLetter,
+            templates: res?.[0],
+            followUp: application?.followUp,
+            application_kit_id: application._id,
+          })
+        );
+      })
+      .catch((e) => {
+        dispatch(setLoading(false));
+        dispatch(setError(e?.message || "Something went wrong"));
+        dispatch(setData(null));
+      });
     // Update the Redux store with the application data
-    dispatch(setData(modalData));
   };
 
   const handleOpenCoverLetter = (application) => {
@@ -136,81 +194,200 @@ function Applications() {
     setShowCoverLetter(true);
   };
 
+  const LoadingSkeleton = () => (
+    <div className="animate-pulse bg-white shadow-lg rounded-lg p-6">
+      <div className="h-6 bg-gray-300 rounded w-1/3 mb-4"></div>
+      <div className="h-4 bg-gray-200 rounded w-2/3 mb-2"></div>
+      <div className="h-4 bg-gray-200 rounded w-1/2 mb-2"></div>
+      <div className="h-4 bg-gray-200 rounded w-full mb-2"></div>
+    </div>
+  );
+
+  // const handleCopyFollowUp = (application) => {
+  //   if (!application?.followUp || application?.followUp.length === 0) {
+  //     alert("No follow-up data available.");
+  //     return;
+  //   }
+
+  //   // Convert array to string with line breaks
+  //   const textToCopy = Array.isArray(application?.followUp)
+  //     ? application?.followUp.join("\n")
+  //     : followUp;
+
+  //   navigator.clipboard
+  //     .writeText(textToCopy)
+  //     .then(() => {
+  //       alert("Follow-up text copied to clipboard!"); // ✅ Show success toast
+  //     })
+  //     .catch((err) => {
+  //       console.error("Failed to copy text: ", err);
+  //       alert("Failed to copy text!"); // ❌ Show error toast
+  //     });
+  // };
+
+  const handleCopyFollowUp = (application) => {
+    if (!application?.followUp || application?.followUp.length === 0) {
+      alert("No follow-up data available.");
+      return;
+    }
+
+    // Format follow-up data properly
+    const textToCopy = application.followUp
+      .map(
+        (item) => `Subject: ${item.subject}\n\n${item.body.join("\n")}` // Merge body text with line breaks
+      )
+      .join("\n\n---\n\n"); // Add separator between multiple follow-ups if they exist
+
+    // Copy to clipboard
+    navigator.clipboard
+      .writeText(textToCopy)
+      .then(() => {
+        alert("Follow-up text copied to clipboard! ✅");
+      })
+      .catch((err) => {
+        console.error("Failed to copy text: ", err);
+        alert("Failed to copy text! ❌");
+      });
+  };
+
   return (
     <div className="py-10 bg-gray-100 min-h-screen">
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header Section */}
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Job Hub</h1>
+        <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+          <div className="text-center sm:text-left">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
+              Job Hub
+            </h1>
             <p className="text-gray-500 text-sm">
               Track and manage all your job applications effortlessly.
             </p>
           </div>
-          <button
-            onClick={() => dispatch(setShowModal(true))}
-            className="flex items-center bg-indigo-600 text-white px-5 py-3 rounded-lg font-medium text-sm hover:bg-indigo-700 shadow-md"
-          >
-            <PlusIcon className="h-5 w-5 mr-2" />
-            New Application Kit
-          </button>
+          {console.log(jobData?.length, "check length")}
+          {jobData?.length !== 0 && (
+            <button
+              onClick={() => dispatch(setShowModal(true))}
+              className="flex items-center bg-indigo-600 text-white px-4 sm:px-5 py-2 sm:py-3 rounded-lg font-medium text-sm hover:bg-indigo-700 shadow-md w-full sm:w-auto"
+            >
+              <PlusIcon className="h-5 w-5 mr-2" />
+              New Application Kit
+            </button>
+          )}
         </div>
 
         {/* Applications Table */}
-        <div className="bg-white shadow-lg rounded-lg overflow-hidden">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-indigo-50 text-gray-700 text-sm">
-              <tr>
-                <th className="px-6 py-4 text-left font-semibold">Status</th>
-                <th className="px-6 py-4 text-left font-semibold">Job</th>
-                <th className="px-6 py-4 text-left font-semibold">
-                  Cover Letter
-                </th>
-                <th className="px-6 py-4 text-left font-semibold">Resume</th>
-                <th className="px-6 py-4 text-left font-semibold">Follow-up</th>
-                <th className="px-6 py-4 text-left font-semibold">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
-              {applications.map((application) => (
-                <tr
-                  key={application.id}
-                  className="hover:bg-gray-50 transition-all"
-                >
-                  <td className="px-6 py-4 text-indigo-600 font-medium">
-                    {application.status}
-                  </td>
-                  <td className="px-6 py-4 text-gray-900 font-semibold">
-                    {application.jobTitle}
-                  </td>
-                  <td className="px-6 py-4">
-                    <button
-                      onClick={() => handleOpenCoverLetter(application)}
-                      className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200"
+        {jobIsLoading ? (
+          <LoadingSkeleton /> // ✅ Show Skeleton when loading
+        ) : jobError ? (
+          <div className="text-red-600 text-center py-4">{jobError}</div> // ✅ Show Error if API fails
+        ) : jobData?.length === 0 ? (
+          // ✅ No Application Kits Found Screen
+          <div className="flex flex-col items-center justify-center min-h-[40vh] bg-gray-100">
+            {/* Document Icon */}
+            <DocumentTextIcon className="w-16 h-16 text-gray-500" />
+
+            {/* Main Heading */}
+            <h2 className="text-gray-600 text-2xl font-semibold mt-4">
+              No application kits found
+            </h2>
+
+            {/* Subtext with italic styling */}
+            <p className="text-gray-500 text-lg italic mt-2">
+              Let's create one!
+            </p>
+
+            {/* Create Button */}
+            <button
+              onClick={() => dispatch(setShowModal(true))}
+              className="mt-6 px-6 py-3 flex items-center bg-indigo-600 text-white rounded-full text-lg font-medium shadow-lg hover:bg-indigo-700 transition-all"
+            >
+              Create Application Kit
+              <span className="ml-2">→</span>
+            </button>
+          </div>
+        ) : (
+          <div className="bg-white shadow-lg rounded-lg overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-indigo-50 text-gray-700 text-sm">
+                  <tr>
+                    <th className="px-6 py-4 text-left font-semibold">
+                      Status
+                    </th>
+                    <th className="px-6 py-4 text-left font-semibold">Job</th>
+                    <th className="px-6 py-4 text-left font-semibold">
+                      Cover Letter
+                    </th>
+                    <th className="px-6 py-4 text-left font-semibold">
+                      Resume
+                    </th>
+                    <th className="px-6 py-4 text-left font-semibold">
+                      Follow-up
+                    </th>
+                    <th className="px-6 py-4 text-left font-semibold">
+                      Application Kit
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {jobData?.map((application) => (
+                    <tr
+                      key={application?.id}
+                      className="hover:bg-gray-50 transition-all"
                     >
-                      Open
-                    </button>
-                  </td>
-                  <td className="px-6 py-4 text-gray-700">
-                    {application.resume.summary}
-                  </td>
-                  <td className="px-6 py-4 text-gray-700">
-                    {application.followUp}
-                  </td>
-                  <td className="px-6 py-4">
-                    <button
-                      onClick={() => handleViewApplication(application)}
-                      className="flex items-center bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 shadow-md"
-                    >
-                      <EyeIcon className="h-4 w-4 mr-2" />
-                      View
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                      <td className="px-6 py-4 text-indigo-600 font-medium">
+                        {"Interested"}
+                      </td>
+                      {console.log(application, "mapped data")}
+                      <td className="px-6 py-4 text-gray-900 font-semibold">
+                        {application.appliedjobtitle}
+                      </td>
+                      <td className="px-6 py-4">
+                        <button
+                          onClick={() => handleOpenCoverLetter(application)}
+                          className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200"
+                        >
+                          Open
+                        </button>
+                      </td>
+                      <td className="px-6 py-4 text-gray-700">
+                        <button
+                          // onClick={() => handleOpenCoverLetter(application)}
+                          className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200"
+                        >
+                          Open
+                        </button>
+                      </td>
+                      <td className="px-6 py-4 text-gray-700">
+                        {/* <button
+                          // onClick={() => handleOpenCoverLetter(application)}
+                          className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200"
+                        >
+                          Copy
+                        </button> */}
+                        <button
+                          onClick={() => handleCopyFollowUp(application)} // ✅ Pass followUp data
+                          className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200"
+                        >
+                          Copy
+                        </button>
+                      </td>
+                      <td className="px-6 py-4">
+                        <button
+                          onClick={() => handleViewApplication(application)}
+                          className="flex items-center bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 shadow-md"
+                        >
+                          <EyeIcon className="h-4 w-4 mr-2" />
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Cover Letter Modal */}

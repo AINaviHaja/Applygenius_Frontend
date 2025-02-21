@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Dialog, Transition } from "@headlessui/react";
 import {
@@ -11,82 +11,115 @@ import {
 } from "@heroicons/react/24/outline";
 import { setShowFullScreenModal } from "../store/slices/resumeSlice";
 import PhoneNumberInput from "./PhoneNumberInput";
+import { getAxios } from "../../api/axiosInstance";
 
-function ResumeDetailsModal() {
+function ResumeDetailsModal({ onClose }) {
   const dispatch = useDispatch();
   const { showFullScreenModal, jobTitle, extractedDetails } = useSelector(
     (state) => state.resume
   );
   const initialData = {
-    "firstName": "Divviya",
-    "lastName": "C",
-    "email": "divviya@gmail.com",
-    "phone": "7339446790",
-    "location": "Trichy",
-    "linkedin": "https://linkedin.com/in/divviya",
-    "professionalSummary": "Forward-thinking Software Engineer with a strong background in React.js and React Native. Adept at developing scalable web and mobile applications. Proven ability to work in dynamic environments and collaborate effectively in teams.",
-    "employmentHistory": [
+    name: "Divviya C",
+    email: "divviya1999@gmail.com",
+    phonenumber: "7339446790",
+    linkedin: "https://linkedin.com/in/divviya",
+    portfolio: "https://portfolio.com",
+    currentposition: "Software Engineer",
+    summary:
+      "Forward-thinking React Developer specializing in development using ReactJS and React Native. Experienced in designing and implementing high-quality web UI and collaborating effectively within Agile teams.",
+    skills: [
       {
-        "jobTitle": "Software Engineer",
-        "employer": "Yozy Technologies LLP",
-        "startDate": "01-04-2021",
-        "endDate": "Present",
-        "description": "• Worked on various projects including Nippon Paint (Mobile App, React Native) and YozyMe (Web App, React.js).\n• Designed complex UI components using Material UI, Bootstrap, and React Native Elements."
+        skill: "React",
       },
       {
-        "jobTitle": "Software Engineer",
-        "employer": "Pagelightprime Solutions Pvt Ltd",
-        "startDate": "01-08-2012",
-        "endDate": "01-04-2021",
-        "description": "• Led the development of a mobile-friendly UI for PLP.\n• Created interactive web applications using HTML, CSS, JavaScript, and React.\n• Implemented ES6+ features to improve application performance."
-      }
+        skill: "React Native",
+      },
+      {
+        skill: "HTML",
+      },
+      {
+        skill: "CSS",
+      },
+      {
+        skill: "Node.js",
+      },
+      {
+        skill: "Git",
+      },
+      {
+        skill: "JIRA",
+      },
     ],
-    "educationHistory": [
+    experience: [
       {
-        "courseName": "Bachelor Of IT",
-        "school": "Saranathan College Of Engineering",
-        "startDate": "01-01-2016",
-        "endDate": "01-01-2020",
-        "description": "Graduated with distinction in Information Technology. Focused on software development, data structures, and algorithms."
-      }
+        duration: "04/2021 - Present",
+        company: "Yozy Technologies LLP",
+        role: "Software Engineer",
+        responsibilities: [
+          {
+            resp: "Develop and maintain high-quality web and mobile applications using ReactJS and React Native.",
+          },
+          {
+            resp: "Collaborate with cross-functional teams to deliver software solutions.",
+          },
+        ],
+      },
+      {
+        duration: "08/2020 - 04/2021",
+        company: "Pagelightprime Solutions Prvt Lmtd",
+        role: "Software Engineer",
+        responsibilities: [
+          {
+            resp: "Designed and implemented user interfaces with HTML, CSS, and JavaScript.",
+          },
+          {
+            resp: "Participated in code reviews and provided constructive feedback.",
+          },
+        ],
+      },
     ],
-    "skills": [
+    education: [
       {
-        "name": "React Native",
-        "proficiency": 5
+        degree: "Bachelor Of IT",
+        institution: "Saranathan College Of Engineering (Anna University)",
+        year: "2020",
       },
-      {
-        "name": "React",
-        "proficiency": 4
-      },
-      {
-        "name": "MongoDB",
-        "proficiency": 3
-      },
-      {
-        "name": "HTML and CSS",
-        "proficiency": 5
-      },
-      {
-        "name": "Express and Node",
-        "proficiency": 4
-      }
     ],
-    "wantedjobtitle": "Software Engineer",
-    "customSections": [
+    certifications: [],
+    projects: [
       {
-        "title": "Certifications",
-        "items": ["AWS Certified Developer – Associate", "React Native Advanced Certification"]
+        title: "Nippon Paint Mobile Application",
+        description:
+          "Developed mobile application using React Native with a focus on user experience and performance.",
+        technologies: ["React Native", "Material UI"],
       },
       {
-        "title": "Languages",
-        "items": ["English - Fluent", "Tamil - Native"]
-      }
-    ]
-  }
-  const [resumeData, setResumeData] = useState(extractedDetails||initialData);
+        title: "YozyMe Web Application",
+        description:
+          "Built a web application using ReactJs, improving functionality and user interface.",
+        technologies: ["React", "CSS", "Bootstrap"],
+      },
+    ],
+    customSections: [],
+  };
+  console.log(extractedDetails, "extractedDetails");
+  const [resumeData, setResumeData] = useState(initialData);
+
+  console.log(extractedDetails, resumeData, "resumeData");
   const [expandedSkill, setExpandedSkill] = useState(null);
 
+  useEffect(() => {
+    const data = {
+      ...extractedDetails,
+      customSections: [],
+      skills: extractedDetails?.skills?.map((skill) => ({
+        name: skill,
+        proficiency: 1,
+      })),
+    };
+    setResumeData(data);
+    // setResumeData(data)
+  }, [extractedDetails]);
   // Handle changes for inputs
   const handleChange = (key, value) => {
     setResumeData((prev) => ({
@@ -94,6 +127,8 @@ function ResumeDetailsModal() {
       [key]: value,
     }));
   };
+
+  console.log(extractedDetails, "extracted Details");
 
   // Handle changes for arrays (employment history, skills)
   const handleArrayChange = (section, index, key, value) => {
@@ -271,6 +306,30 @@ function ResumeDetailsModal() {
     dispatch(setShowFullScreenModal(false));
   };
 
+  const handleLocationChange = (field, value) => {
+    setResumeData((prev) => ({
+      ...prev,
+      location: {
+        ...prev.location, // Preserve existing fields
+        [field]: value, // Update specific field
+      },
+    }));
+  };
+
+  const handleSave = () => {
+    console.log(resumeData, "resume data");
+    getAxios("patchcv", "post", resumeData, false)
+      .then((res) => {
+        console.log(res.data);
+        dispatch(setShowFullScreenModal(false));
+        onClose();
+        alert("Data saved successfully");
+      })
+      .catch((e) => {
+        console.log(e);
+      });
+  };
+  console.log(resumeData, "resume data");
   return (
     <Transition.Root show={showFullScreenModal} as={Fragment}>
       <Dialog
@@ -293,7 +352,7 @@ function ResumeDetailsModal() {
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b bg-gray-50">
             <h2 className="text-xl font-semibold text-gray-900">
-              {jobTitle || "Resume Details"}
+              {extractedDetails?.appliedJobTitle || "Resume Details"}
             </h2>
             <button
               onClick={handleClose}
@@ -326,9 +385,9 @@ function ResumeDetailsModal() {
                 </label>
                 <input
                   type="text"
-                  value={resumeData?.wantedjobtitle}
+                  value={resumeData?.appliedJobTitle}
                   onChange={(e) =>
-                    handleChange("wantedjobtitle", e.target.value)
+                    handleChange("appliedJobTitle", e.target.value)
                   }
                   className="w-full px-3 py-2 border rounded-md"
                 />
@@ -367,27 +426,62 @@ function ResumeDetailsModal() {
             <div className="grid grid-cols-2 gap-4 mt-2">
               <div>
                 <PhoneNumberInput
-                  value={resumeData?.phone || ""}
+                  value={resumeData?.phoneNumber || ""}
                   onChange={(val) => handleChange("phone", val)}
                 />
               </div>
               <div>
-                <label className="text-sm text-gray-500">Location</label>
+                <label className="text-sm text-gray-500">LinkedIn URL</label>
                 <input
                   type="text"
-                  value={resumeData?.location}
-                  onChange={(e) => handleChange("location", e.target.value)}
+                  value={resumeData?.linkedinProfile}
+                  onChange={(e) => handleChange("linkedin", e.target.value)}
                   className="w-full px-3 py-2 border rounded-md"
                 />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4 mt-2">
               <div>
-                <label className="text-sm text-gray-500">LinkedIn URL</label>
+                <label className="text-sm text-gray-500">Address</label>
                 <input
                   type="text"
-                  value={resumeData?.linkedin}
-                  onChange={(e) => handleChange("linkedin", e.target.value)}
+                  value={resumeData?.location?.address}
+                  onChange={(e) =>
+                    handleLocationChange("address", e.target.value)
+                  }
+                  className="w-full px-3 py-2 border rounded-md"
+                />
+              </div>
+              <div>
+                <label className="text-sm text-gray-500">City</label>
+                <input
+                  type="text"
+                  value={resumeData?.location?.city}
+                  onChange={(e) => handleLocationChange("city", e.target.value)}
+                  className="w-full px-3 py-2 border rounded-md"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4 mt-2">
+              <div>
+                <label className="text-sm text-gray-500">Country</label>
+                <input
+                  type="text"
+                  value={resumeData?.location?.country}
+                  onChange={(e) =>
+                    handleLocationChange("country", e.target.value)
+                  }
+                  className="w-full px-3 py-2 border rounded-md"
+                />
+              </div>
+              <div>
+                <label className="text-sm text-gray-500">Postcode</label>
+                <input
+                  type="text"
+                  value={resumeData?.location?.postcode}
+                  onChange={(e) =>
+                    handleLocationChange("postcode", e.target.value)
+                  }
                   className="w-full px-3 py-2 border rounded-md"
                 />
               </div>
@@ -399,10 +493,8 @@ function ResumeDetailsModal() {
                 Professional Summary
               </h3>
               <textarea
-                value={resumeData.professionalSummary}
-                onChange={(e) =>
-                  handleChange("professionalSummary", e.target.value)
-                }
+                value={resumeData.summary}
+                onChange={(e) => handleChange("summary", e.target.value)}
                 className="mt-2 w-full p-3 border rounded-md h-24"
               />
             </div>
@@ -418,7 +510,8 @@ function ResumeDetailsModal() {
                   Add Job
                 </button>
               </h3>
-              {resumeData?.employmentHistory?.map((job, index) => (
+              {console.log(resumeData, "experience data")}
+              {resumeData?.experience?.map((job, index) => (
                 <div
                   key={`employment-${index}`}
                   className="mt-4 p-4 bg-gray-100 rounded-lg shadow relative"
@@ -430,19 +523,19 @@ function ResumeDetailsModal() {
                     <TrashIcon className="w-5 h-5" />
                   </button>
                   <h4 className="text-indigo-600 font-semibold text-lg">
-                    {job.jobTitle}
+                    {job.position}
                   </h4>
                   <div className="grid grid-cols-2 gap-4 mt-2">
                     <div>
                       <label className="text-sm text-gray-500">Job Title</label>
                       <input
                         type="text"
-                        value={job.jobTitle}
+                        value={job.position}
                         onChange={(e) =>
                           handleArrayChange(
                             "employmentHistory",
                             index,
-                            "jobTitle",
+                            "position",
                             e.target.value
                           )
                         }
@@ -453,12 +546,12 @@ function ResumeDetailsModal() {
                       <label className="text-sm text-gray-500">Employer</label>
                       <input
                         type="text"
-                        value={job.employer}
+                        value={job.companyName}
                         onChange={(e) =>
                           handleArrayChange(
                             "employmentHistory",
                             index,
-                            "employer",
+                            "companyName",
                             e.target.value
                           )
                         }
@@ -473,12 +566,12 @@ function ResumeDetailsModal() {
                       </label>
                       <input
                         type="date"
-                        value={job.startDate}
+                        value={job.from || ""}
                         onChange={(e) =>
                           handleArrayChange(
                             "employmentHistory",
                             index,
-                            "startDate",
+                            "from",
                             e.target.value
                           )
                         }
@@ -489,13 +582,13 @@ function ResumeDetailsModal() {
                       <label className="text-sm text-gray-500">End Date</label>
                       <input
                         type="date"
-                        value={job.endDate || "Present"}
-                        disabled={job.endDate === "Present"}
+                        value={job.to || "Present"}
+                        disabled={job.to === "Present"}
                         onChange={(e) =>
                           handleArrayChange(
-                            "employmentHistory",
+                            "experience",
                             index,
-                            "endDate",
+                            "to",
                             e.target.value
                           )
                         }
@@ -507,12 +600,12 @@ function ResumeDetailsModal() {
                     Description
                   </label>
                   <textarea
-                    value={job.description}
+                    value={job.responsibilities}
                     onChange={(e) =>
                       handleArrayChange(
-                        "employmentHistory",
+                        "experience",
                         index,
-                        "description",
+                        "responsibilities",
                         e.target.value
                       )
                     }
@@ -521,7 +614,6 @@ function ResumeDetailsModal() {
                 </div>
               ))}
             </div>
-
             <div className="mt-6">
               <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
                 Education History
@@ -533,7 +625,7 @@ function ResumeDetailsModal() {
                   Add Education
                 </button>
               </h3>
-              {resumeData?.educationHistory?.map((education, index) => (
+              {resumeData?.education?.map((education, index) => (
                 <div
                   key={`education-${index}`}
                   className="mt-4 p-4 bg-gray-100 rounded-lg shadow relative"
@@ -545,7 +637,7 @@ function ResumeDetailsModal() {
                     <TrashIcon className="w-5 h-5" />
                   </button>
                   <h4 className="text-indigo-600 font-semibold text-lg">
-                    {education.courseName}
+                    {education.degree}
                   </h4>
                   <div className="grid grid-cols-2 gap-4 mt-2">
                     <div>
@@ -554,7 +646,7 @@ function ResumeDetailsModal() {
                       </label>
                       <input
                         type="text"
-                        value={education.courseName}
+                        value={education.degree}
                         onChange={(e) =>
                           handleArrayChange(
                             "educationHistory",
@@ -570,7 +662,7 @@ function ResumeDetailsModal() {
                       <label className="text-sm text-gray-500">School</label>
                       <input
                         type="text"
-                        value={education.school}
+                        value={education.institution}
                         onChange={(e) =>
                           handleArrayChange(
                             "educationHistory",
@@ -639,6 +731,121 @@ function ResumeDetailsModal() {
               ))}
             </div>
 
+            <div className="mt-6">
+              <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
+                Projects
+                <button
+                  onClick={handleAddEducation}
+                  className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
+                >
+                  <PlusIcon className="h-4 w-4 mr-1" />
+                  Add Project
+                </button>
+              </h3>
+              {resumeData?.projects?.map((project, index) => (
+                <div
+                  key={`education-${index}`}
+                  className="mt-4 p-4 bg-gray-100 rounded-lg shadow relative"
+                >
+                  <button
+                    onClick={() => handleDeleteEducation(index)}
+                    className="absolute top-2 right-2 text-red-500 hover:text-red-700"
+                  >
+                    <TrashIcon className="w-5 h-5" />
+                  </button>
+                  <h4 className="text-indigo-600 font-semibold text-lg">
+                    {project.title}
+                  </h4>
+                  <div className="grid grid-cols-2 gap-4 mt-2">
+                    <div>
+                      <label className="text-sm text-gray-500">Title</label>
+                      <input
+                        type="text"
+                        value={project.title}
+                        onChange={(e) =>
+                          handleArrayChange(
+                            "projects",
+                            index,
+                            "title",
+                            e.target.value
+                          )
+                        }
+                        className="w-full px-3 py-2 border rounded-md"
+                      />
+                    </div>
+                    {/* <div>
+                      <label className="text-sm text-gray-500">School</label>
+                      <input
+                        type="text"
+                        value={project.school}
+                        onChange={(e) =>
+                          handleArrayChange(
+                            "educationHistory",
+                            index,
+                            "school",
+                            e.target.value
+                          )
+                        }
+                        className="w-full px-3 py-2 border rounded-md"
+                      />
+                    </div> */}
+                  </div>
+                  {/* <div className="grid grid-cols-2 gap-4 mt-2">
+                    <div>
+                      <label className="text-sm text-gray-500">
+                        Start Date
+                      </label>
+                      <input
+                        type="date"
+                        value={education.startDate}
+                        onChange={(e) =>
+                          handleArrayChange(
+                            "educationHistory",
+                            index,
+                            "startDate",
+                            e.target.value
+                          )
+                        }
+                        className="w-full px-3 py-2 border rounded-md"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-sm text-gray-500">End Date</label>
+                      <input
+                        type="date"
+                        value={education.endDate || "Present"}
+                        disabled={education.endDate === "Present"}
+                        onChange={(e) =>
+                          handleArrayChange(
+                            "educationHistory",
+                            index,
+                            "endDate",
+                            e.target.value
+                          )
+                        }
+                        className="w-full px-3 py-2 border rounded-md"
+                      />
+                    </div>
+                  </div> */}
+                  <label className="text-sm text-gray-500 mt-3">
+                    Description
+                  </label>
+                  <textarea
+                    value={project.description}
+                    onChange={(e) =>
+                      handleArrayChange(
+                        "projects",
+                        index,
+                        "description",
+                        e.target.value
+                      )
+                    }
+                    className="mt-2 w-full p-3 border rounded-md h-24"
+                  />
+                </div>
+              ))}
+            </div>
+
             {/* Skills Section with Proficiency Slider */}
 
             {/* Skills Section */}
@@ -657,7 +864,7 @@ function ResumeDetailsModal() {
                 Highlight your top 5 skills that align with the job
                 requirements.
               </p>
-
+              {console.log(resumeData?.skills, "check skills")}
               {resumeData?.skills?.map((skill, index) => (
                 <div
                   key={`skill-${index}`}
@@ -669,7 +876,7 @@ function ResumeDetailsModal() {
                     onClick={() => toggleSkillAccordion(index)}
                   >
                     <h4 className="text-lg font-semibold text-gray-900">
-                      {skill.name || "New Skill"}
+                      {skill?.name || "New Skill"}
                     </h4>
                     <div className="flex items-center space-x-3">
                       {expandedSkill === index ? (
@@ -746,8 +953,245 @@ function ResumeDetailsModal() {
             </div>
             {/* Fixed Height with Scrolling */}
 
+            {/* <div className="mt-6">
+              <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
+                Certifications
+                <button
+                  onClick={handleAddEducation}
+                  className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
+                >
+                  <PlusIcon className="h-4 w-4 mr-1" />
+                  Add Certificate
+                </button>
+              </h3>
+              {resumeData?.certifications?.map((certificate, index) => (
+                <div
+                  key={`project-${index}`}
+                  className="mt-4 p-4 bg-gray-100 rounded-lg shadow relative"
+                >
+                  <button
+                    onClick={() => handleDeleteEducation(index)}
+                    className="absolute top-2 right-2 text-red-500 hover:text-red-700"
+                  >
+                    <TrashIcon className="w-5 h-5" />
+                  </button>
+                  <h4 className="text-indigo-600 font-semibold text-lg">
+                    {certificate.name}
+                  </h4>
+                  <div className="grid grid-cols-2 gap-4 mt-2">
+                    <div>
+                      <label className="text-sm text-gray-500">
+                        Certificate Name
+                      </label>
+                      <input
+                        type="text"
+                        value={certificate.name}
+                        onChange={(e) =>
+                          handleArrayChange(
+                            "certifications",
+                            index,
+                            "name",
+                            e.target.value
+                          )
+                        }
+                        className="w-full px-3 py-2 border rounded-md"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-sm text-gray-500">
+                        Insititution
+                      </label>
+                      <input
+                        type="text"
+                        value={certificate.institution}
+                        onChange={(e) =>
+                          handleArrayChange(
+                            "certifications",
+                            index,
+                            "institution",
+                            e.target.value
+                          )
+                        }
+                        className="w-full px-3 py-2 border rounded-md"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4 mt-2">
+                    <div>
+                      <label className="text-sm text-gray-500">
+                        Start Date
+                      </label>
+                      <input
+                        type="date"
+                        value={certificate.startDate}
+                        onChange={(e) =>
+                          handleArrayChange(
+                            "certifications",
+                            index,
+                            "startDate",
+                            e.target.value
+                          )
+                        }
+                        className="w-full px-3 py-2 border rounded-md"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-sm text-gray-500">End Date</label>
+                      <input
+                        type="date"
+                        value={certificate.endDate || "Present"}
+                        disabled={certificate.endDate === "Present"}
+                        onChange={(e) =>
+                          handleArrayChange(
+                            "certifications",
+                            index,
+                            "endDate",
+                            e.target.value
+                          )
+                        }
+                        className="w-full px-3 py-2 border rounded-md"
+                      />
+                    </div>
+                  </div>
+                  <label className="text-sm text-gray-500 mt-3">
+                    Description
+                  </label>
+                  <textarea
+                    value={certificate.description}
+                    onChange={(e) =>
+                      handleArrayChange(
+                        "certifications",
+                        index,
+                        "description",
+                        e.target.value
+                      )
+                    }
+                    className="mt-2 w-full p-3 border rounded-md h-24"
+                  />
+                </div>
+              ))}
+            </div> */}
+
+            {/* <div className="mt-6">
+              <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
+                Certifications
+                <button
+                  onClick={handleAddEducation}
+                  className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
+                >
+                  <PlusIcon className="h-4 w-4 mr-1" />
+                  Add Certificate
+                </button>
+              </h3>
+              {resumeData?.certifications?.map((certificate, index) => (
+                <div
+                  key={`project-${index}`}
+                  className="mt-4 p-4 bg-gray-100 rounded-lg shadow relative"
+                >
+                  <button
+                    onClick={() => handleDeleteEducation(index)}
+                    className="absolute top-2 right-2 text-red-500 hover:text-red-700"
+                  >
+                    <TrashIcon className="w-5 h-5" />
+                  </button>
+                  <h4 className="text-indigo-600 font-semibold text-lg">
+                    {certificate.name}
+                  </h4>
+                  <div className="grid grid-cols-2 gap-4 mt-2">
+                    <div>
+                      <label className="text-sm text-gray-500">
+                        Certificate Name
+                      </label>
+                      <input
+                        type="text"
+                        value={certificate.name}
+                        onChange={(e) =>
+                          handleArrayChange(
+                            "certifications",
+                            index,
+                            "name",
+                            e.target.value
+                          )
+                        }
+                        className="w-full px-3 py-2 border rounded-md"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-sm text-gray-500">
+                        Insititution
+                      </label>
+                      <input
+                        type="text"
+                        value={certificate.institution}
+                        onChange={(e) =>
+                          handleArrayChange(
+                            "certifications",
+                            index,
+                            "institution",
+                            e.target.value
+                          )
+                        }
+                        className="w-full px-3 py-2 border rounded-md"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4 mt-2">
+                    <div>
+                      <label className="text-sm text-gray-500">
+                        Start Date
+                      </label>
+                      <input
+                        type="date"
+                        value={certificate.startDate}
+                        onChange={(e) =>
+                          handleArrayChange(
+                            "certifications",
+                            index,
+                            "startDate",
+                            e.target.value
+                          )
+                        }
+                        className="w-full px-3 py-2 border rounded-md"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-sm text-gray-500">End Date</label>
+                      <input
+                        type="date"
+                        value={certificate.endDate || "Present"}
+                        disabled={certificate.endDate === "Present"}
+                        onChange={(e) =>
+                          handleArrayChange(
+                            "certifications",
+                            index,
+                            "endDate",
+                            e.target.value
+                          )
+                        }
+                        className="w-full px-3 py-2 border rounded-md"
+                      />
+                    </div>
+                  </div>
+                  <label className="text-sm text-gray-500 mt-3">
+                    Description
+                  </label>
+                  <textarea
+                    value={certificate.description}
+                    onChange={(e) =>
+                      handleArrayChange(
+                        "certifications",
+                        index,
+                        "description",
+                        e.target.value
+                      )
+                    }
+                    className="mt-2 w-full p-3 border rounded-md h-24"
+                  />
+                </div>
+              ))}
+            </div> */}
             {/* Custom Sections */}
-            <div className="mt-6">
+            <div className="mt-6 mb-6">
               <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
                 Custom Sections
                 <button
@@ -893,7 +1337,7 @@ function ResumeDetailsModal() {
             {/* Footer */}
             <div className="flex justify-end p-4 border-t bg-gray-50">
               <button
-                onClick={() => console.log("Save")}
+                onClick={() => handleSave()}
                 className="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700"
               >
                 Save & Close

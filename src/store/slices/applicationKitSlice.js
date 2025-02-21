@@ -5,6 +5,9 @@ const initialState = {
   data: null,
   error: null,
   showModal: false,
+  jobData: null,
+  jobIsLoading: false,
+  jobError: null
 };
 
 const applicationKitSlice = createSlice({
@@ -36,6 +39,23 @@ const applicationKitSlice = createSlice({
         state.isLoading = false;
       }
     },
+    setJobLoading: (state, action) => {
+      state.jobIsLoading = action.payload;
+      if (action.payload) {
+        state.getJobData = null;
+        state.jobError = null;
+      }
+    },
+    setJobData: (state, action) => {
+      state.jobData = action.payload;
+      state.jobIsLoading = false;
+      state.jobError = null;
+    },
+    setJobError: (state, action) => {
+      state.jobError = action.payload;
+      state.jobIsLoading = false;
+      state.jobData = null;
+    },
     resetData: (state) => {
       state.data = null;
       state.error = null;
@@ -45,5 +65,5 @@ const applicationKitSlice = createSlice({
   },
 });
 
-export const { setLoading, setData, setError, resetData, setShowModal } = applicationKitSlice.actions;
+export const { setLoading, setData, setError, resetData, setShowModal, setJobData, setJobError, setJobLoading } = applicationKitSlice.actions;
 export default applicationKitSlice.reducer;
