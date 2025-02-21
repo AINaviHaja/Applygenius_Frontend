@@ -1,0 +1,27 @@
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    exclude:
+      - '*'
+variables:
+  Devozy_DUMMY_VARIABLE: ID_VYg5XHmr
+  IMAGE_NAME: PLN1000811_MERN_Development
+pool:
+  vmImage: ubuntu-latest
+steps:
+  - task: PublishBuildArtifacts@1
+    inputs:
+      versionSpec: 22.14.0
+    displayName: node
+  - script: npm install --force
+    displayName: npm
+  - script: npm run build
+    displayName: npm build
+  - script: cd dist;sudo tar -czvf pln1000811.tar.gz *;mv pln1000811.tar.gz ..
+    displayName: Create tar.gz Archive of Build Files
+  - task: PublishBuildArtifacts@1
+    inputs:
+      pathtoPublish: $(System.DefaultWorkingDirectory)/pln1000811.tar.gz
+      artifactName: react-build
