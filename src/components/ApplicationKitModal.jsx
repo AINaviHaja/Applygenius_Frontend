@@ -21,6 +21,8 @@ import {
 } from "../store/slices/resumeSlice";
 import ResumeDetailsModal from "./ResumeDetailsModal";
 import CoverLetter from "./ApplicationKitCoverLetter";
+import html2canvas from "html2canvas";
+import jsPDF from "jspdf";
 
 function ApplicationKitModal({ isOpen, onClose }) {
   const { isLoading, data, error } = useSelector(
@@ -31,7 +33,10 @@ function ApplicationKitModal({ isOpen, onClose }) {
   const [resumeData, setResumeData] = useState(null);
   const previewContainerRef = useRef(null);
   const mainPreviewContainerRef = useRef(null);
+  const templateRef = useRef(null);
   const [analzingOpen, setAnalyzingOpen] = useState(false);
+  const [imageSrc, setImageSrc] = useState(null);
+  const [htmlPreview, setHtmlPreview] = useState(null);
   const dispatch = useDispatch();
 
   // Sample data
@@ -132,7 +137,8 @@ function ApplicationKitModal({ isOpen, onClose }) {
   // console.log(JSON.parse(resumeData), "resume data");
   useEffect(() => {
     // Update preview whenever resumeData changes
-    if (mainPreviewContainerRef.current && resumeData) {
+    // if (mainPreviewContainerRef.current && resumeData) {
+    if (resumeData) {
       handleMainPreview();
     }
   }, [resumeData]);
@@ -146,11 +152,12 @@ function ApplicationKitModal({ isOpen, onClose }) {
 
   const generateDocx = async () => {
     try {
-      const response = await fetch("/templates/CVTemplate_Bold.docx");
+      const response = await fetch("/templates/CV_Template_Basic_Modern.docx");
       if (!response.ok) throw new Error("Failed to load DOCX template.");
 
       const templateBlob = await response.blob();
       const arrayBuffer = await templateBlob.arrayBuffer();
+
       const zip = new PizZip(arrayBuffer);
       const doc = new Docxtemplater(zip, {
         paragraphLoop: true,
@@ -166,13 +173,18 @@ function ApplicationKitModal({ isOpen, onClose }) {
           type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         }
       );
-
+      console.log(docxBlob, "docx file");
       return docxBlob;
     } catch (error) {
       console.error("Error generating DOCX:", error);
       throw error;
     }
   };
+
+  // const blob = new Blob([arrayBuffer], { type: "image/png" }); // Adjust MIME type accordingly
+  //     // Create Object URL
+  //     const imageUrl = URL.createObjectURL(blob);
+  //     setImageSrc(imageUrl);
 
   const handleDownloadDocx = async () => {
     try {
@@ -181,6 +193,46 @@ function ApplicationKitModal({ isOpen, onClose }) {
     } catch (error) {
       console.error("Error downloading DOCX:", error);
     }
+  };
+
+  const handleDownloadHtmlPdf = async () => {
+    if (!templateRef.current) return;
+
+    // Get element dimensions
+    const element = templateRef.current;
+    const canvas = await html2canvas(element, {
+      scale: 2, // Improves quality
+      useCORS: true, // Fixes cross-origin issues for images
+      scrollX: 0,
+      scrollY: 0,
+      windowWidth: element.scrollWidth,
+      windowHeight: element.scrollHeight,
+    });
+
+    const imgData = canvas.toDataURL("image/png");
+    const pdf = new jsPDF("p", "mm", "a4");
+
+    // Convert to A4 dimensions
+    const imgWidth = 210; // A4 width in mm
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    const pageHeight = 297 - 20; // A4 page height minus margins
+    let yPos = 10;
+
+    if (imgHeight <= pageHeight) {
+      pdf.addImage(imgData, "PNG", 10, yPos, imgWidth - 20, imgHeight);
+    } else {
+      let remainingHeight = imgHeight;
+      while (remainingHeight > 0) {
+        pdf.addImage(imgData, "PNG", 10, yPos, imgWidth - 20, pageHeight);
+        remainingHeight -= pageHeight;
+        if (remainingHeight > 0) {
+          pdf.addPage();
+          yPos = 10;
+        }
+      }
+    }
+
+    pdf.save("template.pdf");
   };
 
   const renderDocxPreview = async (containerRef, docxBlob) => {
@@ -209,14 +261,112 @@ function ApplicationKitModal({ isOpen, onClose }) {
     }
   };
 
+  const handleHtmlPreview = () => {
+    console.log(resumeData, "html preview");
+    fetch("/templates/CVTemplate_Bold.html")
+      .then((response) => response.text())
+      .then((html) => {
+        // Generate Experience Data
+        const experienceHtml = resumeData?.experience
+          .map(
+            (exp) => `
+            <p class="SmallText">
+              <span lang="EN-GB">${exp.from} - ${exp.to}</span>
+            </p>
+            <p class="TextRight">
+              <span lang="EN-GB">${exp.position}</span
+              ><span lang="EN-GB"> • </span
+              ><span lang="EN-GB">${exp.companyName}</span>
+            </p>
+            <p class="TextRight"><span lang="EN-GB">${exp.responsibilities}</span></p>
+            <br>
+            `
+          )
+          .join("");
+        // <p class="TextRight">
+        //     <span lang="EN-GB"
+        //       >${exp.responsibilities}</span
+        //     >
+        //   </p>
+        const educationHtml = resumeData?.education
+          .map(
+            (edu) => `
+            <p class="TextLeft"><span lang="EN-GB">${edu.degree},</span></p>
+             <p class="TextLeft"><span lang="EN-GB">${edu.institution},</span></p>
+             <p class="SmallText">
+              <span lang="EN-GB">${edu.from} - ${edu.to}</span>
+            </p>
+            `
+          )
+          .join("");
+
+        const skillsHtml = resumeData?.skills
+          .map(
+            (skill) => `
+            <p class="TextLeft"><span lang="EN-GB">${skill?.name}</span></p>
+            `
+          )
+          .join("");
+
+        const projectsHtml = resumeData?.projects
+          .map(
+            (project) => `
+              <p class="TextRight">
+                <strong lang="EN-GB">${project.title}</strong>
+              </p>
+              <p class="TextRight"><span lang="EN-GB">${
+                project.description
+              }</span></p>
+              <p class="TextRight"><Strong lang="EN-GB">Technologies used</Strong></p>
+              <ul>
+                ${project.technologies
+                  ?.map((x) => `<p><li lang="EN-GB">${x}</li></p>`)
+                  .join("")}
+              </ul> 
+              <br>
+            `
+          )
+          .join("");
+
+        // Replace Placeholders in HTML
+        let processedHtml = html
+          .replace(/{{firstName}}/g, resumeData.firstName)
+          .replace(/{{lastName}}/g, resumeData.lastName)
+          .replace(/{{appliedJobTitle}}/g, resumeData.appliedJobTitle)
+          .replace(/{{address}}/g, resumeData.location?.address)
+          .replace(/{{city}}/g, resumeData.location.city)
+          .replace(/{{country}}/g, resumeData.location.country)
+          .replace(/{{postcode}}/g, resumeData.location.postcode)
+          .replace(/{{phoneNumber}}/g, resumeData.phoneNumber)
+          .replace(/{{email}}/g, resumeData.email)
+          .replace(/{{summary}}/g, resumeData.summary)
+          // .replace(/{{education}}/g, resumeData.education.school)
+          // .replace(/{{education_city}}/g, resumeData.education.city)
+          // .replace(/{{education_region}}/g, resumeData.education.region)
+          // .replace(/{{education_details}}/g, resumeData.education.details)
+          // .replace(/{{skills}}/g, resumeData.skills.join(", "))
+          // .replace(/{{communication}}/g, resumeData.communication)
+          // .replace(/{{leadership}}/g, resumeData.leadership)
+          .replace(/{#projects}([\s\S]*?){\/projects}/g, projectsHtml)
+          .replace(/{#skills}([\s\S]*?){\/skills}/g, skillsHtml)
+          .replace(/{#education}([\s\S]*?){\/education}/g, educationHtml)
+          .replace(/{#experience}([\s\S]*?){\/experience}/g, experienceHtml);
+
+        setHtmlPreview(processedHtml);
+      })
+      .catch((error) => console.error("Error loading template:", error));
+  };
+
   const handleMainPreview = async () => {
     try {
+      handleHtmlPreview();
       if (!mainPreviewContainerRef.current) {
         console.error("Main preview container ref is null.");
         return;
       }
 
       const docxBlob = await generateDocx();
+      console.log(docxBlob, "docx blob 226");
       if (!docxBlob) {
         console.error("Error generating DOCX blob");
         return;
@@ -347,7 +497,7 @@ function ApplicationKitModal({ isOpen, onClose }) {
 
                       {/* Job-Specific Resume - 60% width */}
                       <div className="relative bg-white rounded-xl border border-gray-200 shadow-lg p-6 overflow-hidden">
-                        <h2 className="text-xl font-semibold mb-4">
+                        <h2 className="text-xl font-semibold mb-4 text-black">
                           Job-Specific Resume
                         </h2>
                         {isLoading ? (
@@ -355,6 +505,23 @@ function ApplicationKitModal({ isOpen, onClose }) {
                         ) : (
                           <div>
                             <div
+                              ref={templateRef}
+                              dangerouslySetInnerHTML={{ __html: htmlPreview }}
+                              // style={{
+                              //   border: "1px solid black",
+                              //   padding: "20px",
+                              //   width: "fit-content",
+                              //   margin: "auto",
+                              // }}
+                              style={{
+                                width: "100%",
+                                maxHeight: "600px", // Keeps a controlled height
+                                overflow: "auto", // Keeps scrolling intact without losing content
+                                padding: "20px",
+                                background: "#fff",
+                              }}
+                            ></div>
+                            {/* <div
                               ref={mainPreviewContainerRef}
                               className="docx-preview-container"
                               style={{
@@ -362,14 +529,14 @@ function ApplicationKitModal({ isOpen, onClose }) {
                                 maxHeight: "450px",
                                 overflow: "auto",
                               }}
-                            ></div>
+                            ></div> */}
                             <div className="space-y-3 mt-5">
                               <button
                                 onClick={handleDownloadDocx}
                                 className="w-full flex items-center justify-center px-4 py-2 rounded-full border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 transition"
                               >
                                 <ArrowDownTrayIcon className="h-5 w-5 mr-2" />
-                                Download Docx
+                                Download DOCX
                               </button>
                               <button
                                 onClick={handleEdit}
