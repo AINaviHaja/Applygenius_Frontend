@@ -20,7 +20,7 @@ function Login() {
     await new Promise((resolve) => setTimeout(resolve, 800));
 
     dispatch(setUser({ email }));
-    dispatch(setShowModal(true)); // Set modal to show
+    // dispatch(setShowModal(true)); // Set modal to show
     navigate("/applications");
     setIsLoading(false);
   };

@@ -355,9 +355,9 @@ function ResumeUploadModal({ isOpen, onClose }) {
                     </label>
                     <div className="flex space-x-2">
                       <button
-                        className={`px-4 py-2 text-sm rounded-md ${
+                        className={`px-4 py-2 text-sm rounded-md border-2 ${
                           resumeType === "upload"
-                            ? "bg-black text-white"
+                            ? " text-indigo-500 border-indigo-500"
                             : "bg-gray-200"
                         }`}
                         onClick={() => handleResumeType("upload")}
@@ -365,9 +365,9 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         Upload Resume
                       </button>
                       <button
-                        className={`px-4 py-2 text-sm rounded-md ${
+                        className={`px-4 py-2 text-sm rounded-md border-2 ${
                           resumeType === "linkedin"
-                            ? "bg-black text-white"
+                            ? "text-indigo-500 border-indigo-500"
                             : "bg-gray-200"
                         }`}
                         onClick={() => handleResumeType("linkedin")}
@@ -448,9 +448,9 @@ function ResumeUploadModal({ isOpen, onClose }) {
                     </label>
                     <div className="flex space-x-2">
                       <button
-                        className={`px-4 py-2 text-sm rounded-md ${
+                        className={`px-4 py-2 text-sm rounded-md border-2 ${
                           jobDescriptionType === "text"
-                            ? "bg-black text-white"
+                            ? "text-indigo-500 border-indigo-500"
                             : "bg-gray-200"
                         }`}
                         onClick={() => handleJobDescriptionType("text")}
@@ -458,9 +458,9 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         Enter Text
                       </button>
                       <button
-                        className={`px-4 py-2 text-sm rounded-md ${
+                        className={`px-4 py-2 text-sm rounded-md border-2 ${
                           jobDescriptionType === "linkedin"
-                            ? "bg-black text-white"
+                            ? "text-indigo-500 border-indigo-500"
                             : "bg-gray-200"
                         }`}
                         onClick={() => handleJobDescriptionType("linkedin")}
@@ -468,9 +468,9 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         Job URL
                       </button>
                       <button
-                        className={`px-4 py-2 text-sm rounded-md ${
+                        className={`px-4 py-2 text-sm rounded-md border-2 ${
                           jobDescriptionType === "upload"
-                            ? "bg-black text-white"
+                            ? "text-indigo-500 border-indigo-500"
                             : "bg-gray-200"
                         }`}
                         onClick={() => handleJobDescriptionType("upload")}

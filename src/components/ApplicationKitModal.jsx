@@ -31,6 +31,7 @@ function ApplicationKitModal({ isOpen, onClose }) {
   const [resumeData, setResumeData] = useState(null);
   const previewContainerRef = useRef(null);
   const mainPreviewContainerRef = useRef(null);
+  const [analzingOpen, setAnalyzingOpen] = useState(false);
   const dispatch = useDispatch();
 
   // Sample data
@@ -426,7 +427,50 @@ function ApplicationKitModal({ isOpen, onClose }) {
           </div>
         </Dialog>
       </Transition.Root>
+      <Transition.Root show={isLoading} as={Fragment} onClose={() => {}}>
+        <Dialog
+          as="div"
+          className="relative z-50"
+          // onClose={() => setAnalyzingOpen(false)}
+        >
+          <Transition.Child
+            as={Fragment}
+            enter="ease-out duration-300"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-200"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+          </Transition.Child>
 
+          <div className="fixed inset-0 z-10 overflow-y-auto flex items-center justify-center">
+            <Transition.Child
+              as={Fragment}
+              enter="ease-out duration-300"
+              enterFrom="opacity-0 scale-95"
+              enterTo="opacity-100 scale-100"
+              leave="ease-in duration-200"
+              leaveFrom="opacity-100 scale-100"
+              leaveTo="opacity-0 scale-95"
+            >
+              <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-6 py-5 text-center shadow-xl transition-all sm:w-full sm:max-w-md">
+                <div className="flex flex-col items-center">
+                  <div className="animate-spin h-10 w-10 border-t-4 border-gray-500 border-solid rounded-full mb-4"></div>
+                  <h3 className="text-xl font-semibold text-gray-900">
+                    Analyzing Resume
+                  </h3>
+                  <p className="mt-2 text-gray-500 text-sm">
+                    We are analyzing your resume. This will help generate
+                    tailored resumes for each job application.
+                  </p>
+                </div>
+              </Dialog.Panel>
+            </Transition.Child>
+          </div>
+        </Dialog>
+      </Transition.Root>
       {/* Resume Edit Modal */}
       <Transition.Root show={editMode} as={Fragment}>
         <Dialog
