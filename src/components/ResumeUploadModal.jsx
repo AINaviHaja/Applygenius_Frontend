@@ -35,6 +35,8 @@ function ResumeUploadModal({ isOpen, onClose }) {
   const [resumeType, setResumeType] = useState("upload");
   const [jobDescriptionType, setJobDescriptionType] = useState("text");
   const [linkedinURL, setLinkedinURL] = useState("");
+  const [isDraggingCV, setIsDraggingCV] = useState(false);
+  const [isDraggingJD, setIsDraggingJD] = useState(false);
   const dispatch = useDispatch();
   const { isLoading, data } = useSelector((state) => state.applicationKit);
 
@@ -112,19 +114,55 @@ function ResumeUploadModal({ isOpen, onClose }) {
 
   console.log(selectedJdFile, "selected jd file");
 
-  // Drag & Drop handlers
-  const handleDragOver = (event) => {
+  // Update handleDragOver and handleDragLeave to handle types
+  const handleDragOver = (event, type) => {
     event.preventDefault();
-    setIsDragging(true);
+    event.dataTransfer.dropEffect = "copy"; // Visual feedback
+    if (type === "cv") setIsDraggingCV(true);
+    if (type === "jd") setIsDraggingJD(true);
   };
 
-  const handleDragLeave = () => setIsDragging(false);
+  const handleDragLeave = (type) => {
+    if (type === "cv") setIsDraggingCV(false);
+    if (type === "jd") setIsDraggingJD(false);
+  };
 
-  const handleDrop = (event) => {
+  // Update handleDrop to reset the correct dragging state
+  const handleDrop = (event, type) => {
     event.preventDefault();
-    setIsDragging(false);
+    if (type === "cv") setIsDraggingCV(false);
+    if (type === "jd") setIsDraggingJD(false);
+
+    if (!event.dataTransfer.files.length) return;
     const droppedFile = event.dataTransfer.files[0];
-    if (droppedFile) setFile(droppedFile);
+
+    if (type === "cv") {
+      setFile(droppedFile);
+      extractTextFromFile(droppedFile, setExtractedCVText, setCVFileType);
+    } else if (type === "jd") {
+      setSelectedJdFile(droppedFile); // Corrected typo here
+      extractTextFromFile(droppedFile, setJobDescription, setJdFileType);
+    }
+  };
+
+  const extractTextFromFile = (file, setText, setFileType) => {
+    if (
+      file.type ===
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    ) {
+      setFileType("docx");
+      const reader = new FileReader();
+      reader.readAsArrayBuffer(file);
+      reader.onload = (event) => {
+        const arrayBuffer = event.target.result;
+        Mammoth.extractRawText({ arrayBuffer })
+          .then((result) => setText(result.value))
+          .catch((error) => console.error("Error extracting text:", error));
+      };
+    } else {
+      setFileType("pdf");
+      setText("");
+    }
   };
 
   const refreshJob = () => {
@@ -288,6 +326,17 @@ function ResumeUploadModal({ isOpen, onClose }) {
       ? !linkedinURL?.trim()
       : !extractedCVText?.trim();
 
+  console.log(
+    jobDescriptionType == "upload" && jdFileType == "pdf",
+    !selectedJdFile,
+    !jobDescription?.trim(),
+    resumeType == "upload" && cvFileType == "pdf",
+    !file,
+    resumeType == "linkedin",
+    !linkedinURL?.trim(),
+    !extractedCVText?.trim(),
+    "check conditions"
+  );
   const isValidURL = (string) => {
     const urlPattern = new RegExp(
       "^(https?:\\/\\/)?" + // validate protocol
@@ -347,7 +396,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       </span>
                     </Dialog.Title>
                   </div>
-
+                  {console.log(file, "resume input file")}
                   {/* Resume Input */}
                   <div className="mt-6">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -377,18 +426,18 @@ function ResumeUploadModal({ isOpen, onClose }) {
                     </div>
 
                     {resumeType === "upload" && (
-                      // <div className="mt-3 border-dashed border-2 p-4 text-center">
                       <div
-                        className={`mt-3  border-2 border-dashed rounded-lg p-6 cursor-pointer text-center transition 
+                        data-drop-target="cv"
+                        className={`mt-3 border-2 border-dashed rounded-lg p-6 cursor-pointer text-center transition 
                         ${
-                          isDragging
+                          isDraggingCV
                             ? "border-indigo-500 bg-indigo-50"
                             : "border-gray-300 hover:border-indigo-500"
-                        } 
+                        }
                         ${file ? "bg-indigo-50 border-indigo-500" : ""}`}
-                        onDragOver={handleDragOver}
-                        onDragLeave={handleDragLeave}
-                        onDrop={handleDrop}
+                        onDragOver={(e) => handleDragOver(e, "cv")}
+                        onDragLeave={() => handleDragLeave("cv")}
+                        onDrop={(event) => handleDrop(event, "cv")}
                         onClick={() => fileInputRef.current?.click()}
                       >
                         <input
@@ -417,7 +466,6 @@ function ResumeUploadModal({ isOpen, onClose }) {
                           </p>
                         )}
                       </div>
-                      // </div>
                     )}
 
                     {resumeType === "linkedin" && (
@@ -490,18 +538,19 @@ function ResumeUploadModal({ isOpen, onClose }) {
                     )}
                     {jobDescriptionType === "upload" && (
                       <div
-                        className={`mt-3  border-2 border-dashed rounded-lg p-6 cursor-pointer text-center transition 
-                      ${
-                        isDragging
-                          ? "border-indigo-500 bg-indigo-50"
-                          : "border-gray-300 hover:border-indigo-500"
-                      } 
-                      ${
-                        selectedJdFile ? "bg-indigo-50 border-indigo-500" : ""
-                      }`}
-                        onDragOver={handleDragOver}
-                        onDragLeave={handleDragLeave}
-                        onDrop={handleDrop}
+                        data-drop-target="jd"
+                        className={`mt-3 border-2 border-dashed rounded-lg p-6 cursor-pointer text-center transition 
+                        ${
+                          isDraggingJD
+                            ? "border-indigo-500 bg-indigo-50"
+                            : "border-gray-300 hover:border-indigo-500"
+                        }
+                        ${
+                          selectedJdFile ? "bg-indigo-50 border-indigo-500" : ""
+                        }`}
+                        onDragOver={(e) => handleDragOver(e, "jd")}
+                        onDragLeave={() => handleDragLeave("jd")}
+                        onDrop={(event) => handleDrop(event, "jd")}
                         onClick={() => jdFileRef.current?.click()}
                       >
                         <input

@@ -120,8 +120,21 @@ function ApplicationKitModal({ isOpen, onClose }) {
           (x) => ({ achievements: x })
         ),
         address: parsedData?.location?.address,
+        experience: parsedData.experience?.map((x) => ({
+          from: x.from,
+          companyName: x.companyName,
+          to: x.to,
+          responsibilities:
+            typeof x.responsibilities == "string"
+              ? x.responsibilities
+              : x.responsibilities?.join(""),
+        })),
       };
-
+      console.log(
+        modifiedData?.experience?.map((x) => {
+          console.log(typeof [{ test: "test" }], "check xxxx");
+        })
+      );
       // modifiedData.experience = parsedData.experience?.map((x) => ({
       //   duration: x.duration,
       //   company: x.company,
@@ -271,14 +284,16 @@ function ApplicationKitModal({ isOpen, onClose }) {
           .map(
             (exp) => `
             <p class="SmallText">
-              <span lang="EN-GB">${exp.from} - ${exp.to}</span>
+              <span lang="EN-GB">${exp?.from || ""} - ${exp?.to || ""}</span>
             </p>
             <p class="TextRight">
-              <span lang="EN-GB">${exp.position}</span
+              <span lang="EN-GB">${exp?.position || ""}</span
               ><span lang="EN-GB"> • </span
-              ><span lang="EN-GB">${exp.companyName}</span>
+              ><span lang="EN-GB">${exp?.companyName || ""}</span>
             </p>
-            <p class="TextRight"><span lang="EN-GB">${exp.responsibilities}</span></p>
+            <p class="TextRight"><span lang="EN-GB">${
+              exp?.responsibilities || ""
+            }</span></p>
             <br>
             `
           )
@@ -291,10 +306,14 @@ function ApplicationKitModal({ isOpen, onClose }) {
         const educationHtml = resumeData?.education
           .map(
             (edu) => `
-            <p class="TextLeft"><span lang="EN-GB">${edu.degree},</span></p>
-             <p class="TextLeft"><span lang="EN-GB">${edu.institution},</span></p>
+            <p class="TextLeft"><span lang="EN-GB">${
+              edu?.degree || ""
+            },</span></p>
+             <p class="TextLeft"><span lang="EN-GB">${
+               edu?.institution || ""
+             },</span></p>
              <p class="SmallText">
-              <span lang="EN-GB">${edu.from} - ${edu.to}</span>
+              <span lang="EN-GB">${edu?.from || ""} - ${edu?.to || ""}</span>
             </p>
             `
           )
@@ -303,7 +322,9 @@ function ApplicationKitModal({ isOpen, onClose }) {
         const skillsHtml = resumeData?.skills
           .map(
             (skill) => `
-            <p class="TextLeft"><span lang="EN-GB">${skill?.name}</span></p>
+            <p class="TextLeft"><span lang="EN-GB">${
+              skill?.name || ""
+            }</span></p>
             `
           )
           .join("");
@@ -312,15 +333,15 @@ function ApplicationKitModal({ isOpen, onClose }) {
           .map(
             (project) => `
               <p class="TextRight">
-                <strong lang="EN-GB">${project.title}</strong>
+                <strong lang="EN-GB">${project?.title || ""}</strong>
               </p>
               <p class="TextRight"><span lang="EN-GB">${
-                project.description
+                project?.description || ""
               }</span></p>
               <p class="TextRight"><Strong lang="EN-GB">Technologies used</Strong></p>
               <ul>
-                ${project.technologies
-                  ?.map((x) => `<p><li lang="EN-GB">${x}</li></p>`)
+                ${project?.technologies
+                  ?.map((x) => `<p><li lang="EN-GB">${x || ""}</li></p>`)
                   .join("")}
               </ul> 
               <br>
@@ -330,16 +351,16 @@ function ApplicationKitModal({ isOpen, onClose }) {
 
         // Replace Placeholders in HTML
         let processedHtml = html
-          .replace(/{{firstName}}/g, resumeData.firstName)
-          .replace(/{{lastName}}/g, resumeData.lastName)
-          .replace(/{{appliedJobTitle}}/g, resumeData.appliedJobTitle)
+          .replace(/{{firstName}}/g, resumeData?.firstName)
+          .replace(/{{lastName}}/g, resumeData?.lastName)
+          .replace(/{{appliedJobTitle}}/g, resumeData?.appliedJobTitle)
           .replace(/{{address}}/g, resumeData.location?.address)
-          .replace(/{{city}}/g, resumeData.location.city)
-          .replace(/{{country}}/g, resumeData.location.country)
-          .replace(/{{postcode}}/g, resumeData.location.postcode)
-          .replace(/{{phoneNumber}}/g, resumeData.phoneNumber)
-          .replace(/{{email}}/g, resumeData.email)
-          .replace(/{{summary}}/g, resumeData.summary)
+          .replace(/{{city}}/g, resumeData?.location?.city)
+          .replace(/{{country}}/g, resumeData?.location?.country)
+          .replace(/{{postcode}}/g, resumeData?.location?.postcode)
+          .replace(/{{phoneNumber}}/g, resumeData?.phoneNumber)
+          .replace(/{{email}}/g, resumeData?.email)
+          .replace(/{{summary}}/g, resumeData?.summary)
           // .replace(/{{education}}/g, resumeData.education.school)
           // .replace(/{{education_city}}/g, resumeData.education.city)
           // .replace(/{{education_region}}/g, resumeData.education.region)
