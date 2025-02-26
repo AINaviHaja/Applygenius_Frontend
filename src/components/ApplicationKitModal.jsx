@@ -124,6 +124,7 @@ function ApplicationKitModal({ isOpen, onClose }) {
           from: x.from,
           companyName: x.companyName,
           to: x.to,
+          position: x.position,
           responsibilities:
             typeof x.responsibilities == "string"
               ? x.responsibilities
@@ -152,7 +153,7 @@ function ApplicationKitModal({ isOpen, onClose }) {
     // Update preview whenever resumeData changes
     // if (mainPreviewContainerRef.current && resumeData) {
     if (resumeData) {
-      handleMainPreview();
+      handleHtmlPreview();
     }
   }, [resumeData]);
 
@@ -280,9 +281,11 @@ function ApplicationKitModal({ isOpen, onClose }) {
       .then((response) => response.text())
       .then((html) => {
         // Generate Experience Data
-        const experienceHtml = resumeData?.experience
-          .map(
-            (exp) => `
+        const experienceHtml =
+          resumeData?.experience?.length > 0 &&
+          resumeData?.experience
+            .map(
+              (exp) => `
             <p class="SmallText">
               <span lang="EN-GB">${exp?.from || ""} - ${exp?.to || ""}</span>
             </p>
@@ -296,16 +299,18 @@ function ApplicationKitModal({ isOpen, onClose }) {
             }</span></p>
             <br>
             `
-          )
-          .join("");
+            )
+            .join("");
         // <p class="TextRight">
         //     <span lang="EN-GB"
         //       >${exp.responsibilities}</span
         //     >
         //   </p>
-        const educationHtml = resumeData?.education
-          .map(
-            (edu) => `
+        const educationHtml =
+          resumeData?.education?.length > 0 &&
+          resumeData?.education
+            .map(
+              (edu) => `
             <p class="TextLeft"><span lang="EN-GB">${
               edu?.degree || ""
             },</span></p>
@@ -316,22 +321,26 @@ function ApplicationKitModal({ isOpen, onClose }) {
               <span lang="EN-GB">${edu?.from || ""} - ${edu?.to || ""}</span>
             </p>
             `
-          )
-          .join("");
+            )
+            .join("");
 
-        const skillsHtml = resumeData?.skills
-          .map(
-            (skill) => `
+        const skillsHtml =
+          resumeData?.skills?.length > 0 &&
+          resumeData?.skills
+            .map(
+              (skill) => `
             <p class="TextLeft"><span lang="EN-GB">${
               skill?.name || ""
             }</span></p>
             `
-          )
-          .join("");
+            )
+            .join("");
 
-        const projectsHtml = resumeData?.projects
-          .map(
-            (project) => `
+        const projectsHtml =
+          resumeData?.projects?.length > 0 &&
+          resumeData?.projects
+            .map(
+              (project) => `
               <p class="TextRight">
                 <strong lang="EN-GB">${project?.title || ""}</strong>
               </p>
@@ -340,39 +349,38 @@ function ApplicationKitModal({ isOpen, onClose }) {
               }</span></p>
               <p class="TextRight"><Strong lang="EN-GB">Technologies used</Strong></p>
               <ul>
-                ${project?.technologies
-                  ?.map((x) => `<p><li lang="EN-GB">${x || ""}</li></p>`)
-                  .join("")}
+                ${
+                  project?.technologies?.length > 0 &&
+                  project?.technologies
+                    ?.map((x) => `<p><li lang="EN-GB">${x || ""}</li></p>`)
+                    .join("")
+                }
               </ul> 
               <br>
             `
-          )
-          .join("");
+            )
+            .join("");
 
         // Replace Placeholders in HTML
         let processedHtml = html
-          .replace(/{{firstName}}/g, resumeData?.firstName)
-          .replace(/{{lastName}}/g, resumeData?.lastName)
-          .replace(/{{appliedJobTitle}}/g, resumeData?.appliedJobTitle)
-          .replace(/{{address}}/g, resumeData.location?.address)
-          .replace(/{{city}}/g, resumeData?.location?.city)
-          .replace(/{{country}}/g, resumeData?.location?.country)
-          .replace(/{{postcode}}/g, resumeData?.location?.postcode)
-          .replace(/{{phoneNumber}}/g, resumeData?.phoneNumber)
-          .replace(/{{email}}/g, resumeData?.email)
-          .replace(/{{summary}}/g, resumeData?.summary)
-          // .replace(/{{education}}/g, resumeData.education.school)
-          // .replace(/{{education_city}}/g, resumeData.education.city)
-          // .replace(/{{education_region}}/g, resumeData.education.region)
-          // .replace(/{{education_details}}/g, resumeData.education.details)
-          // .replace(/{{skills}}/g, resumeData.skills.join(", "))
-          // .replace(/{{communication}}/g, resumeData.communication)
-          // .replace(/{{leadership}}/g, resumeData.leadership)
-          .replace(/{#projects}([\s\S]*?){\/projects}/g, projectsHtml)
-          .replace(/{#skills}([\s\S]*?){\/skills}/g, skillsHtml)
-          .replace(/{#education}([\s\S]*?){\/education}/g, educationHtml)
-          .replace(/{#experience}([\s\S]*?){\/experience}/g, experienceHtml);
-
+          .replace(/{{firstName}}/g, resumeData?.firstName || "")
+          .replace(/{{lastName}}/g, resumeData?.lastName || "")
+          .replace(/{{appliedJobTitle}}/g, resumeData?.appliedJobTitle || "")
+          .replace(/{{address}}/g, resumeData.location?.address || "")
+          .replace(/{{city}}/g, resumeData?.location?.city || "")
+          .replace(/{{country}}/g, resumeData?.location?.country || "")
+          .replace(/{{postcode}}/g, resumeData?.location?.postcode || "")
+          .replace(/{{phoneNumber}}/g, resumeData?.phoneNumber || "")
+          .replace(/{{email}}/g, resumeData?.email || "")
+          .replace(/{{summary}}/g, resumeData?.summary || "")
+          .replace(/{#projects}([\s\S]*?){\/projects}/g, projectsHtml || "")
+          .replace(/{#skills}([\s\S]*?){\/skills}/g, skillsHtml || "")
+          .replace(/{#education}([\s\S]*?){\/education}/g, educationHtml || "")
+          .replace(
+            /{#experience}([\s\S]*?){\/experience}/g,
+            experienceHtml || ""
+          );
+        console.log(processedHtml, "processed html");
         setHtmlPreview(processedHtml);
       })
       .catch((error) => console.error("Error loading template:", error));
