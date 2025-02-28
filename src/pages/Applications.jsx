@@ -32,7 +32,6 @@ function Applications() {
   const { showModal, jobData, jobIsLoading, jobError } = useSelector(
     (state) => state.applicationKit
   );
-  console.log(jobData, "job data");
 
   const getJobApplicationData = () => {
     dispatch(setJobData([])); // Clear previous data before new request
@@ -176,7 +175,6 @@ function Applications() {
               Track and manage all your job applications effortlessly.
             </p>
           </div>
-          {console.log(jobData?.length, "check length")}
           {jobData?.length !== 0 && (
             <button
               onClick={() => dispatch(setShowModal(true))}
@@ -243,7 +241,7 @@ function Applications() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {jobData?.map((application) => (
+                  {jobData?.map((application, index) => (
                     <tr
                       key={application?.id}
                       className="hover:bg-gray-50 transition-all"
@@ -251,7 +249,6 @@ function Applications() {
                       <td className="px-6 py-4 text-indigo-600 font-medium">
                         {"Interested"}
                       </td>
-                      {console.log(application, "mapped data")}
                       <td className="px-6 py-4 text-gray-900 font-semibold">
                         {application.appliedjobtitle}
                       </td>

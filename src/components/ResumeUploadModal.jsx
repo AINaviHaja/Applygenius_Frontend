@@ -67,7 +67,6 @@ function ResumeUploadModal({ isOpen, onClose }) {
           Mammoth.extractRawText({ arrayBuffer })
             .then((result) => {
               setExtractedCVText(result.value);
-              console.log("Extracted Text:", result.value);
             })
             .catch((error) => {
               console.error("Error extracting text:", error);
@@ -99,7 +98,6 @@ function ResumeUploadModal({ isOpen, onClose }) {
           Mammoth.extractRawText({ arrayBuffer })
             .then((result) => {
               setJobDescription(result.value);
-              console.log("Extracted Text:", result.value);
             })
             .catch((error) => {
               console.error("Error extracting text:", error);
@@ -111,8 +109,6 @@ function ResumeUploadModal({ isOpen, onClose }) {
       }
     }
   };
-
-  console.log(selectedJdFile, "selected jd file");
 
   // Update handleDragOver and handleDragLeave to handle types
   const handleDragOver = (event, type) => {
@@ -200,7 +196,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
     setResumeType("upload");
     setJobDescriptionType("text");
   };
-  console.log(extractedCVText, "extracted text");
+
   // Form Submission
   const handleGenerate = async () => {
     setShowApplicationKit(true);
@@ -221,7 +217,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
           : checkResumeType == "file" && checkJDType == "file"
           ? 3
           : 4;
-      console.log(type, "type check");
+
       formData.append(
         "jobDescription",
         checkJDType == "file" ? selectedJdFile : jobDescription
@@ -238,16 +234,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
       formData.append("userid", "67b5ae0d42ec76f960c9dc27");
       getAxios("cv-store", "post", formData, true)
         .then((res) => {
-          // console.log(res?.[0], "response from an api");
           // setLoading(false);
-          console.log(
-            {
-              coverLetter: res?.[0]?.coverLetter,
-              templates: res?.[0],
-              application_kit_id: res?.[0]?.Application_id,
-            },
-            "check response"
-          );
           dispatch(
             setData({
               coverLetter: res?.[0]?.coverLetter,
@@ -326,17 +313,6 @@ function ResumeUploadModal({ isOpen, onClose }) {
       ? !linkedinURL?.trim()
       : !extractedCVText?.trim();
 
-  console.log(
-    jobDescriptionType == "upload" && jdFileType == "pdf",
-    !selectedJdFile,
-    !jobDescription?.trim(),
-    resumeType == "upload" && cvFileType == "pdf",
-    !file,
-    resumeType == "linkedin",
-    !linkedinURL?.trim(),
-    !extractedCVText?.trim(),
-    "check conditions"
-  );
   const isValidURL = (string) => {
     const urlPattern = new RegExp(
       "^(https?:\\/\\/)?" + // validate protocol
@@ -396,7 +372,6 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       </span>
                     </Dialog.Title>
                   </div>
-                  {console.log(file, "resume input file")}
                   {/* Resume Input */}
                   <div className="mt-6">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -607,14 +582,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                     >
                       Close
                     </button>
-                    {console.log(
-                      checkJdData,
-                      checkCvData,
-                      !checkJdData,
-                      !checkCvData,
-                      !checkJdData && !checkCvData,
-                      "check generate"
-                    )}
+
                     <button
                       className="flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:bg-indigo-400"
                       onClick={handleGenerate}

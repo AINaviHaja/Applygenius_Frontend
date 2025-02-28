@@ -9,7 +9,6 @@ import { useSelector } from "react-redux";
 
 export default function CoverLetter() {
   const { data } = useSelector((state) => state.applicationKit);
-  console.log(data, "check cover data");
   const coverLetterData = data?.coverLetter;
 
   const [copied, setCopied] = useState(false);

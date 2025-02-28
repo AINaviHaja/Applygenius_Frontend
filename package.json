@@ -13,6 +13,7 @@
     "@auth0/auth0-react": "^2.2.4",
     "@headlessui/react": "^1.7.18",
     "@heroicons/react": "^2.1.1",
+    "@nativedocuments/docx-wasm": "^2.2.13-1561490777",
     "@react-pdf/renderer": "^3.3.8",
     "@reduxjs/toolkit": "^2.2.1",
     "axios": "^1.6.7",

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Dialog, Transition } from "@headlessui/react";
 import {
@@ -8,136 +8,215 @@ import {
   PlusIcon,
   ChevronUpIcon,
   ChevronDownIcon,
+  ArrowUturnLeftIcon,
+  ArrowDownTrayIcon,
 } from "@heroicons/react/24/outline";
 import { setShowFullScreenModal } from "../store/slices/resumeSlice";
 import PhoneNumberInput from "./PhoneNumberInput";
 import { getAxios } from "../../api/axiosInstance";
+import { SparklesIcon } from "lucide-react";
 
 function ResumeDetailsModal({ onClose }) {
   const dispatch = useDispatch();
   const { showFullScreenModal, jobTitle, extractedDetails } = useSelector(
     (state) => state.resume
   );
+
   const initialData = {
-    name: "Divviya C",
-    email: "divviya1999@gmail.com",
-    phonenumber: "7339446790",
-    linkedin: "https://linkedin.com/in/divviya",
-    portfolio: "https://portfolio.com",
-    currentposition: "Software Engineer",
-    summary:
-      "Forward-thinking React Developer specializing in development using ReactJS and React Native. Experienced in designing and implementing high-quality web UI and collaborating effectively within Agile teams.",
+    firstName: "",
+    lastName: "",
+    appliedJobTitle: "",
+    email: "",
+    location: {
+      address: "",
+      city: "",
+      country: "",
+      postcode: "",
+    },
+    phoneNumber: "",
+    linkedinProfile: "",
+    blog: "",
+    portfolio: "",
+    twitterProfile: "",
+    currentPosition: "",
+    summary: "",
     skills: [
       {
-        skill: "React",
-      },
-      {
-        skill: "React Native",
-      },
-      {
-        skill: "HTML",
-      },
-      {
-        skill: "CSS",
-      },
-      {
-        skill: "Node.js",
-      },
-      {
-        skill: "Git",
-      },
-      {
-        skill: "JIRA",
+        name: "",
+        proficiency: "5",
       },
     ],
     experience: [
       {
-        duration: "04/2021 - Present",
-        company: "Yozy Technologies LLP",
-        role: "Software Engineer",
-        responsibilities: [
-          {
-            resp: "Develop and maintain high-quality web and mobile applications using ReactJS and React Native.",
-          },
-          {
-            resp: "Collaborate with cross-functional teams to deliver software solutions.",
-          },
-        ],
-      },
-      {
-        duration: "08/2020 - 04/2021",
-        company: "Pagelightprime Solutions Prvt Lmtd",
-        role: "Software Engineer",
-        responsibilities: [
-          {
-            resp: "Designed and implemented user interfaces with HTML, CSS, and JavaScript.",
-          },
-          {
-            resp: "Participated in code reviews and provided constructive feedback.",
-          },
-        ],
+        from: "",
+        companyName: "",
+        to: "",
+        position: "",
+        keyAchievements: "",
       },
     ],
     education: [
       {
-        degree: "Bachelor Of IT",
-        institution: "Saranathan College Of Engineering (Anna University)",
-        year: "2020",
+        degree: "",
+        institution: "",
+        from: "",
+        to: "",
+        city: "",
+        region: "",
+        description: "",
       },
     ],
     certifications: [],
     projects: [
       {
-        title: "Nippon Paint Mobile Application",
-        description:
-          "Developed mobile application using React Native with a focus on user experience and performance.",
-        technologies: ["React Native", "Material UI"],
-      },
-      {
-        title: "YozyMe Web Application",
-        description:
-          "Built a web application using ReactJs, improving functionality and user interface.",
-        technologies: ["React", "CSS", "Bootstrap"],
+        title: "",
+        description: "",
+        technologies: [],
       },
     ],
+    communication: "",
+    leadership: "",
+    references: "",
+    awardsandAcknowledgements: [],
+    address: "",
     customSections: [],
   };
-  console.log(extractedDetails, "extractedDetails");
-  const [resumeData, setResumeData] = useState(initialData);
 
-  console.log(extractedDetails, resumeData, "resumeData");
+  const [resumeData, setResumeData] = useState(initialData);
   const [expandedSkill, setExpandedSkill] = useState(null);
+  const [baseTemplate, setBaseTemplate] = useState("");
+  const [template, setTemplate] = useState("");
+  const templateRef = useRef(null);
 
   useEffect(() => {
-    const data = {
-      ...extractedDetails,
-      customSections: extractedDetails?.customSections ?? [],
-      // skills: extractedDetails?.skills?.map((skill) => ({
-      //   name: skill,
-      //   proficiency: 1,
-      // })),
-    };
-    setResumeData(data);
-    // setResumeData(data)
+    fetch("/templates/CVTemplate_Bold.html")
+      .then((response) => response.text())
+      .then((html) => {
+        setBaseTemplate(html);
+      })
+      .catch((error) => console.error("Error loading template:", error));
+  }, []);
+
+  // Process and update the HTML template whenever the base template or resume data changes.
+  useEffect(() => {
+    if (!baseTemplate) return;
+    const experienceHtml =
+      resumeData?.experience?.length > 0 &&
+      resumeData?.experience
+        .map(
+          (exp) => `
+            <p class="SmallText">
+              <span lang="EN-GB">${exp?.from || ""} - ${exp?.to || ""}</span>
+            </p>
+            <p class="TextRight">
+              <span lang="EN-GB"><Strong lang="EN-GB">${
+                exp?.position || ""
+              }</Strong></span
+              ><span lang="EN-GB"> • </span
+              ><span lang="EN-GB"><Strong lang="EN-GB">${
+                exp?.companyName || ""
+              }</Strong></span>
+            </p>
+            <p class="TextRight"><span lang="EN-GB">${
+              exp?.keyAchievements || ""
+            }</span></p>
+            <br>
+            `
+        )
+        .join("");
+
+    const educationHtml =
+      resumeData?.education?.length > 0 &&
+      resumeData?.education
+        .map(
+          (edu) => `
+            <p class="TextLeft"><span lang="EN-GB">${
+              edu?.degree || ""
+            },</span></p>
+             <p class="TextLeft"><span lang="EN-GB">${
+               edu?.institution || ""
+             },</span></p>
+             <p class="TextLeft SmallText">
+              <span lang="EN-GB">${edu?.from || ""} - ${edu?.to || ""}</span>
+            </p>`
+        )
+        .join("");
+
+    const skillsHtml =
+      resumeData?.skills?.length > 0 &&
+      resumeData?.skills
+        .map(
+          (skill) => `
+            <p class="TextLeft"><span lang="EN-GB">${
+              skill?.name || ""
+            }</span></p>
+            `
+        )
+        .join("");
+
+    const projectsHtml =
+      resumeData?.projects?.length > 0 &&
+      resumeData?.projects
+        .map(
+          (project) => `
+              <p class="TextRight">
+                <strong lang="EN-GB">${project?.title || ""}</strong>
+              </p>
+              <p class="TextRight"><span lang="EN-GB">${
+                project?.description || ""
+              }</span></p>
+              <p class="TextRight"><Strong lang="EN-GB">Technologies used</Strong></p>
+              <ul>
+                ${
+                  project?.technologies?.length > 0 &&
+                  project?.technologies
+                    ?.map((x) => `<p><li lang="EN-GB">${x || ""}</li></p>`)
+                    .join("")
+                }
+              </ul> 
+              <br>
+            `
+        )
+        .join("");
+
+    // Replace Placeholders in HTML
+    let processedHtml = baseTemplate
+      .replace(/{{firstName}}/g, resumeData?.firstName || "")
+      .replace(/{{lastName}}/g, resumeData?.lastName || "")
+      .replace(/{{appliedJobTitle}}/g, resumeData?.appliedJobTitle || "")
+      .replace(/{{address}}/g, resumeData.location?.address || "")
+      .replace(/{{city}}/g, resumeData?.location?.city || "")
+      .replace(/{{country}}/g, resumeData?.location?.country || "")
+      .replace(/{{postcode}}/g, resumeData?.location?.postcode || "")
+      .replace(/{{phoneNumber}}/g, resumeData?.phoneNumber || "")
+      .replace(/{{email}}/g, resumeData?.email || "")
+      .replace(/{{summary}}/g, resumeData?.summary || "")
+      .replace(
+        /{#projects}([\s\S]*?){\/projects}/g,
+        (projectsHtml &&
+          `<h2><span lang="EN-GB">Projects</span></h2>${projectsHtml}`) ||
+          ""
+      )
+      .replace(/{#skills}([\s\S]*?){\/skills}/g, skillsHtml || "")
+      .replace(/{#education}([\s\S]*?){\/education}/g, educationHtml || "")
+      .replace(/{#experience}([\s\S]*?){\/experience}/g, experienceHtml || "");
+    setTemplate(processedHtml);
+  }, [baseTemplate, resumeData]);
+
+  useEffect(() => {
+    if (extractedDetails) {
+      setTimeout(() => {
+        setResumeData({
+          ...extractedDetails,
+          currentposition: extractedDetails?.jobTitle,
+          firstName: extractedDetails?.firstName,
+          lastName: extractedDetails?.lastName,
+          phonenumber: extractedDetails?.phoneNumber,
+          customSections: extractedDetails?.customSections ?? [],
+        });
+      }, 50);
+    }
   }, [extractedDetails]);
-  // Handle changes for inputs
-  const handleChange = (key, value) => {
-    setResumeData((prev) => ({
-      ...prev,
-      [key]: value,
-    }));
-  };
-
-  console.log(extractedDetails, resumeData, "extracted Details");
-
-  // Handle changes for arrays (employment history, skills)
-  const handleArrayChange = (section, index, key, value) => {
-    setResumeData((prev) => {
-      const updatedArray = [...prev[section]];
-      updatedArray[index] = { ...updatedArray[index], [key]: value };
-      return { ...prev, [section]: updatedArray };
-    });
-  };
 
   const handleAddSkill = () => {
     setResumeData((prev) => ({
@@ -173,7 +252,12 @@ function ResumeDetailsModal({ onClose }) {
   };
 
   // Add new education history entry
-  const handleAddEducation = () => {
+  const handleAddEducation = (e) => {
+    if (e) {
+      e.preventDefault();
+      if (e.stopPropagation) e.stopPropagation();
+    }
+
     setResumeData((prev) => ({
       ...prev,
       educationHistory: [
@@ -215,7 +299,7 @@ function ResumeDetailsModal({ onClose }) {
     setResumeData((prev) => ({
       ...prev,
       customSections: [
-        ...prev.customSections,
+        ...(prev.customSections || []),
         { id: generateId(), title: "New Section", items: [] }, // New section with empty items
       ],
     }));
@@ -302,25 +386,9 @@ function ResumeDetailsModal({ onClose }) {
     setExpandedSkill(expandedSkill === index ? null : index);
   };
 
-  const handleClose = () => {
-    dispatch(setShowFullScreenModal(false));
-  };
-
-  const handleLocationChange = (field, value) => {
-    setResumeData((prev) => ({
-      ...prev,
-      location: {
-        ...prev.location, // Preserve existing fields
-        [field]: value, // Update specific field
-      },
-    }));
-  };
-
   const handleSave = () => {
-    console.log(resumeData, "resume data");
     getAxios("patchcv", "patch", resumeData, false)
       .then((res) => {
-        console.log(res.data);
         dispatch(setShowFullScreenModal(false));
         onClose();
         alert("Data saved successfully");
@@ -329,15 +397,65 @@ function ResumeDetailsModal({ onClose }) {
         console.log(e);
       });
   };
-  console.log(resumeData, "resume data");
+
+  const handleClose = () => {
+    dispatch(setShowFullScreenModal(false));
+    onClose();
+  };
+
+  // Handle changes for text inputs
+  const handleChange = (key, value) => {
+    setResumeData((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
+
+  // Handle array changes (like experience, skills, etc.)
+  const handleArrayChange = (section, index, key, value) => {
+    setResumeData((prev) => {
+      const updatedArray = [...(prev[section] || [])];
+      if (!updatedArray[index]) {
+        updatedArray[index] = {};
+      }
+      updatedArray[index] = { ...updatedArray[index], [key]: value };
+      return { ...prev, [section]: updatedArray };
+    });
+  };
+
+  // Handle skills change
+  const handleSkillsChange = (index, key, value) => {
+    setResumeData((prev) => {
+      const updatedSkills = [...(prev.skills || [])];
+      if (!updatedSkills[index]) {
+        updatedSkills[index] = {};
+      }
+      updatedSkills[index] = { ...updatedSkills[index], [key]: value };
+      return { ...prev, skills: updatedSkills };
+    });
+  };
+
+  // Handle location change
+  const handleLocationChange = (field, value) => {
+    setResumeData((prev) => ({
+      ...prev,
+      location: {
+        ...(prev.location || {}),
+        [field]: value,
+      },
+    }));
+  };
+
   return (
-    <Transition.Root show={showFullScreenModal} as={Fragment}>
+    <Transition.Root show={showFullScreenModal} as={Fragment} unmount={false}>
       <Dialog
         as="div"
         className="fixed inset-0 z-50 flex items-center justify-center"
-        onClose={handleClose}
+        // initialFocus={templateRef} // Try focusing on an element inside the modal
+        onClose={() => {}}
       >
         <Transition.Child
+          as="div"
           enter="ease-out duration-300"
           enterFrom="opacity-0"
           enterTo="opacity-100"
@@ -347,1004 +465,866 @@ function ResumeDetailsModal({ onClose }) {
         >
           <div className="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" />
         </Transition.Child>
-
-        <div className="relative z-50 w-full max-w-5xl mx-auto bg-white rounded-lg shadow-xl overflow-hidden">
-          {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b bg-gray-50">
-            <h2 className="text-xl font-semibold text-gray-900">
-              {extractedDetails?.appliedJobTitle || "Resume Details"}
-            </h2>
-            <button
-              onClick={handleClose}
-              className="text-gray-400 hover:text-gray-600"
-            >
-              <XMarkIcon className="w-6 h-6" />
-            </button>
-          </div>
-
-          {/* Resume Score Progress */}
-          <div className="px-6 py-3 bg-gray-100 border-b flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <CheckCircleIcon className="h-6 w-6 text-green-500" />
-              <span className="text-green-600 font-medium text-sm">
-                100% Resume Score
-              </span>
-            </div>
-          </div>
-
-          {console.log(resumeData, "resume data")}
-          {/* Fixed Height with Scrolling */}
-          <div className="px-6 py-4 h-[70vh] overflow-y-auto">
-            <h3 className="text-lg font-semibold text-gray-900">
-              Personal Details
-            </h3>
-            <div className="grid grid-cols-2 gap-4 mt-2">
-              <div>
-                <label className="text-sm text-gray-500">
-                  Wanted Job Title
-                </label>
-                <input
-                  type="text"
-                  value={resumeData?.appliedJobTitle}
-                  onChange={(e) =>
-                    handleChange("appliedJobTitle", e.target.value)
-                  }
-                  className="w-full px-3 py-2 border rounded-md"
-                />
-              </div>
-              <div>
-                <label className="text-sm text-gray-500">First Name</label>
-                <input
-                  type="text"
-                  value={resumeData?.firstName}
-                  onChange={(e) => handleChange("firstName", e.target.value)}
-                  className="w-full px-3 py-2 border rounded-md"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 mt-2">
-              <div>
-                <label className="text-sm text-gray-500">Last Name</label>
-                <input
-                  type="text"
-                  value={resumeData?.lastName}
-                  onChange={(e) => handleChange("lastName", e.target.value)}
-                  className="w-full px-3 py-2 border rounded-md"
-                />
-              </div>
-              <div>
-                <label className="text-sm text-gray-500">Email</label>
-                <input
-                  type="text"
-                  value={resumeData?.email}
-                  onChange={(e) => handleChange("email", e.target.value)}
-                  className="w-full px-3 py-2 border rounded-md"
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4 mt-2">
-              <div>
-                <PhoneNumberInput
-                  value={resumeData?.phoneNumber || ""}
-                  onChange={(val) => handleChange("phone", val)}
-                />
-              </div>
-              <div>
-                <label className="text-sm text-gray-500">LinkedIn URL</label>
-                <input
-                  type="text"
-                  value={resumeData?.linkedinProfile}
-                  onChange={(e) => handleChange("linkedin", e.target.value)}
-                  className="w-full px-3 py-2 border rounded-md"
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4 mt-2">
-              <div>
-                <label className="text-sm text-gray-500">Address</label>
-                <input
-                  type="text"
-                  value={resumeData?.location?.address}
-                  onChange={(e) =>
-                    handleLocationChange("address", e.target.value)
-                  }
-                  className="w-full px-3 py-2 border rounded-md"
-                />
-              </div>
-              <div>
-                <label className="text-sm text-gray-500">City</label>
-                <input
-                  type="text"
-                  value={resumeData?.location?.city}
-                  onChange={(e) => handleLocationChange("city", e.target.value)}
-                  className="w-full px-3 py-2 border rounded-md"
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4 mt-2">
-              <div>
-                <label className="text-sm text-gray-500">Country</label>
-                <input
-                  type="text"
-                  value={resumeData?.location?.country}
-                  onChange={(e) =>
-                    handleLocationChange("country", e.target.value)
-                  }
-                  className="w-full px-3 py-2 border rounded-md"
-                />
-              </div>
-              <div>
-                <label className="text-sm text-gray-500">Postcode</label>
-                <input
-                  type="text"
-                  value={resumeData?.location?.postcode}
-                  onChange={(e) =>
-                    handleLocationChange("postcode", e.target.value)
-                  }
-                  className="w-full px-3 py-2 border rounded-md"
-                />
-              </div>
-            </div>
-
-            {/* Professional Summary */}
-            <div className="mt-6">
-              <h3 className="text-lg font-semibold text-gray-900">
-                Professional Summary
-              </h3>
-              <textarea
-                value={resumeData.summary}
-                onChange={(e) => handleChange("summary", e.target.value)}
-                className="mt-2 w-full p-3 border rounded-md h-24"
-              />
-            </div>
-            {/* Employment History */}
-            <div className="mt-6">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
-                Employment History
-                <button
-                  onClick={handleAddEmployment}
-                  className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
-                >
-                  <PlusIcon className="h-4 w-4 mr-1" />
-                  Add Job
-                </button>
-              </h3>
-              {console.log(resumeData, "experience data")}
-              {resumeData?.experience?.map((job, index) => (
-                <div
-                  key={`employment-${index}`}
-                  className="mt-4 p-4 bg-gray-100 rounded-lg shadow relative"
-                >
+        <Dialog.Panel className="fixed inset-0 w-full h-full flex flex-col bg-gray-100 overflow-y-auto">
+          {/* Main Section: Left (Form) & Right (Preview) */}
+          <div className="flex flex-1">
+            {/* Left Side: Editable Form */}
+            <div className="w-[53%] p-6 shadow-sm overflow-y-auto">
+              {/* Header Section */}
+              <div className="px-6 py-4 bg-gray-100 flex items-center justify-between">
+                <div className="flex items-center space-x-4">
                   <button
-                    onClick={() => handleDeleteEmployment(index)}
-                    className="absolute top-2 right-2 text-red-500 hover:text-red-700"
+                    type="button"
+                    className="p-2 hover:bg-gray-300 rounded"
+                    onClick={handleClose}
                   >
-                    <TrashIcon className="w-5 h-5" />
+                    <ArrowUturnLeftIcon className="w-6 h-6 text-gray-700" />
                   </button>
-                  <h4 className="text-indigo-600 font-semibold text-lg">
-                    {job.position}
-                  </h4>
-                  <div className="grid grid-cols-2 gap-4 mt-2">
-                    <div>
-                      <label className="text-sm text-gray-500">Job Title</label>
-                      <input
-                        type="text"
-                        value={job.position}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "employmentHistory",
-                            index,
-                            "position",
-                            e.target.value
-                          )
-                        }
-                        className="w-full px-3 py-2 border rounded-md"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-500">Employer</label>
-                      <input
-                        type="text"
-                        value={job.companyName}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "employmentHistory",
-                            index,
-                            "companyName",
-                            e.target.value
-                          )
-                        }
-                        className="w-full px-3 py-2 border rounded-md"
-                      />
-                    </div>
+                  <h2 className="text-lg font-semibold">
+                    {resumeData?.firstName} {resumeData?.lastName} {" - "}
+                    {resumeData?.appliedJobTitle}
+                  </h2>
+                </div>
+              </div>
+
+              <p className="text-center text-sm font-semibold text-black-500">
+                US English
+              </p>
+
+              <div className="mt-3 mb-3 bg-white p-3 rounded-lg shadow-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold text-gray-700">
+                    100% Resume Score
+                  </span>
+                  {/* <button
+                    type="button"
+                    className="text-gray-500 hover:text-gray-700 text-sm"
+                  >
+                    ❓ Tips
+                  </button> */}
+                </div>
+                <div className="w-full bg-gray-300 rounded-full h-2 mt-2">
+                  <div
+                    className="bg-green-500 h-2 rounded-full"
+                    style={{ width: "100%" }}
+                  ></div>
+                </div>
+              </div>
+
+              <div className="bg-white px-6 py-4">
+                <h3 className="text-lg font-semibold text-gray-900">
+                  Personal Details
+                </h3>
+                <div className="grid grid-cols-2 gap-4 mt-2">
+                  <div>
+                    <label className="block text-sm text-gray-500 mb-1">
+                      Wanted Job Title
+                    </label>
+                    <input
+                      type="text"
+                      value={resumeData?.appliedJobTitle || ""}
+                      onChange={(e) =>
+                        handleChange("appliedJobTitle", e.target.value)
+                      }
+                      className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                    />
                   </div>
-                  <div className="grid grid-cols-2 gap-4 mt-2">
-                    <div>
-                      <label className="text-sm text-gray-500">
-                        Start Date
-                      </label>
-                      <input
-                        type="date"
-                        value={job.from || ""}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "employmentHistory",
-                            index,
-                            "from",
-                            e.target.value
-                          )
-                        }
-                        className="w-full px-3 py-2 border rounded-md"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-500">End Date</label>
-                      <input
-                        type="date"
-                        value={job.to || "Present"}
-                        disabled={job.to === "Present"}
+                  <div>
+                    <label className="block text-sm text-gray-500 mb-1">
+                      First Name
+                    </label>
+                    <input
+                      type="text"
+                      value={resumeData?.firstName || ""}
+                      onChange={(e) =>
+                        handleChange("firstName", e.target.value)
+                      }
+                      autoFocus
+                      className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 mt-2">
+                  <div>
+                    <label className="block text-sm text-gray-500 mb-1">
+                      Last Name
+                    </label>
+                    <input
+                      type="text"
+                      value={resumeData?.lastName || ""}
+                      onChange={(e) => handleChange("lastName", e.target.value)}
+                      className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm text-gray-500 mb-1">
+                      Email
+                    </label>
+                    <input
+                      type="text"
+                      value={resumeData?.email || ""}
+                      onChange={(e) => handleChange("email", e.target.value)}
+                      className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 mt-2">
+                  <div>
+                    <PhoneNumberInput
+                      value={resumeData?.phoneNumber || ""}
+                      onChange={(val) => handleChange("phoneNumber", val)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm text-gray-500 mb-1">
+                      LinkedIn URL
+                    </label>
+                    <input
+                      type="text"
+                      value={resumeData?.linkedinProfile || ""}
+                      onChange={(e) =>
+                        handleChange("linkedinProfile", e.target.value)
+                      }
+                      className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 mt-2">
+                  <div>
+                    <label className="block text-sm text-gray-500 mb-1">
+                      Address
+                    </label>
+                    <input
+                      type="text"
+                      value={resumeData?.location?.address || ""}
+                      onChange={(e) =>
+                        handleLocationChange("address", e.target.value)
+                      }
+                      className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm text-gray-500 mb-1">
+                      City
+                    </label>
+                    <input
+                      type="text"
+                      value={resumeData?.location?.city || ""}
+                      onChange={(e) =>
+                        handleLocationChange("city", e.target.value)
+                      }
+                      className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 mt-2">
+                  <div>
+                    <label className="block text-sm text-gray-500 mb-1">
+                      Country
+                    </label>
+                    <input
+                      type="text"
+                      value={resumeData?.location?.country || ""}
+                      onChange={(e) =>
+                        handleLocationChange("country", e.target.value)
+                      }
+                      className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm text-gray-500 mb-1">
+                      Postcode
+                    </label>
+                    <input
+                      type="text"
+                      value={resumeData?.location?.postcode || ""}
+                      onChange={(e) =>
+                        handleLocationChange("postcode", e.target.value)
+                      }
+                      className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                  </div>
+                </div>
+                {/* Divider */}
+                <hr className="my-8 border-gray-300" />
+                {/* Professional Summary */}
+                <div className="mt-6">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-semibold text-gray-900">
+                      Professional Summary
+                    </h3>
+                    <button className="flex items-center gap-2 px-2 py-1 mt-2 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-300">
+                      <span className="text-sm">
+                        <SparklesIcon className="w-4 h-4" />
+                      </span>{" "}
+                      AI Generate
+                    </button>
+                  </div>
+                  <textarea
+                    value={resumeData.summary || ""}
+                    onChange={(e) => handleChange("summary", e.target.value)}
+                    className="mt-2 w-full p-3 border rounded-md h-24 focus:ring-indigo-500 focus:border-indigo-500"
+                  />
+                </div>
+                {/* Divider */}
+                <hr className="my-8 border-gray-300" />
+                {/* Employment History */}
+                <div className="mt-6">
+                  <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
+                    Employment History
+                    <button
+                      type="button"
+                      onClick={handleAddEmployment}
+                      className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
+                    >
+                      <PlusIcon className="h-4 w-4 mr-1" />
+                      Add Job
+                    </button>
+                  </h3>
+                  {resumeData?.experience?.map((job, index) => (
+                    <div
+                      key={`employment-${index}`}
+                      className="mt-4 p-4 bg-white shadow-lg border rounded-lg relative"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteEmployment(index)}
+                        className="absolute top-2 right-2 text-red-500 hover:text-red-700"
+                      >
+                        <TrashIcon className="w-5 h-5" />
+                      </button>
+                      <h4 className="text-indigo-600 font-semibold text-lg">
+                        {job.position || "New Position"}
+                      </h4>
+                      <div className="grid grid-cols-2 gap-4 mt-2">
+                        <div>
+                          <label className="block text-sm text-gray-500 mb-1">
+                            Job Title
+                          </label>
+                          <input
+                            type="text"
+                            value={job.position || ""}
+                            onChange={(e) =>
+                              handleArrayChange(
+                                "experience",
+                                index,
+                                "position",
+                                e.target.value
+                              )
+                            }
+                            className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm text-gray-500 mb-1">
+                            Employer
+                          </label>
+                          <input
+                            type="text"
+                            value={job.companyName || ""}
+                            onChange={(e) =>
+                              handleArrayChange(
+                                "experience",
+                                index,
+                                "companyName",
+                                e.target.value
+                              )
+                            }
+                            className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4 mt-2">
+                        <div>
+                          <label className="block text-sm text-gray-500 mb-1">
+                            Start Date
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="MM/YYYY"
+                            value={job.from || ""}
+                            onChange={(e) =>
+                              handleArrayChange(
+                                "experience",
+                                index,
+                                "from",
+                                e.target.value
+                              )
+                            }
+                            className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm text-gray-500 mb-1">
+                            End Date
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="MM/YYYY or Present"
+                            value={job.to || ""}
+                            onChange={(e) =>
+                              handleArrayChange(
+                                "experience",
+                                index,
+                                "to",
+                                e.target.value
+                              )
+                            }
+                            className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                          />
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <label className="block text-sm text-gray-500 mt-3 mb-1">
+                          Description
+                        </label>
+                        <button className="flex items-center gap-2 px-2 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-300 mt-2">
+                          <span className="text-sm">
+                            <SparklesIcon className="w-4 h-4" />
+                          </span>{" "}
+                          AI Generate
+                        </button>
+                      </div>
+
+                      <textarea
+                        value={job.keyAchievements || ""}
                         onChange={(e) =>
                           handleArrayChange(
                             "experience",
                             index,
-                            "to",
+                            "keyAchievements",
                             e.target.value
                           )
                         }
-                        className="w-full px-3 py-2 border rounded-md"
+                        className="mt-2 w-full p-3 border rounded-md h-24 focus:ring-indigo-500 focus:border-indigo-500"
                       />
                     </div>
-                  </div>
-                  <label className="text-sm text-gray-500 mt-3">
-                    Description
-                  </label>
-                  <textarea
-                    value={job.responsibilities}
-                    onChange={(e) =>
-                      handleArrayChange(
-                        "experience",
-                        index,
-                        "responsibilities",
-                        e.target.value
-                      )
-                    }
-                    className="mt-2 w-full p-3 border rounded-md h-24"
-                  />
+                  ))}
                 </div>
-              ))}
-            </div>
-            <div className="mt-6">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
-                Education History
-                <button
-                  onClick={handleAddEducation}
-                  className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
-                >
-                  <PlusIcon className="h-4 w-4 mr-1" />
-                  Add Education
-                </button>
-              </h3>
-              {resumeData?.education?.map((education, index) => (
-                <div
-                  key={`education-${index}`}
-                  className="mt-4 p-4 bg-gray-100 rounded-lg shadow relative"
-                >
-                  <button
-                    onClick={() => handleDeleteEducation(index)}
-                    className="absolute top-2 right-2 text-red-500 hover:text-red-700"
-                  >
-                    <TrashIcon className="w-5 h-5" />
-                  </button>
-                  <h4 className="text-indigo-600 font-semibold text-lg">
-                    {education.degree}
-                  </h4>
-                  <div className="grid grid-cols-2 gap-4 mt-2">
-                    <div>
-                      <label className="text-sm text-gray-500">
-                        Course Name
-                      </label>
-                      <input
-                        type="text"
-                        value={education.degree}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "educationHistory",
-                            index,
-                            "courseName",
-                            e.target.value
-                          )
-                        }
-                        className="w-full px-3 py-2 border rounded-md"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-500">School</label>
-                      <input
-                        type="text"
-                        value={education.institution}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "educationHistory",
-                            index,
-                            "school",
-                            e.target.value
-                          )
-                        }
-                        className="w-full px-3 py-2 border rounded-md"
-                      />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4 mt-2">
-                    <div>
-                      <label className="text-sm text-gray-500">
-                        Start Date
-                      </label>
-                      <input
-                        type="date"
-                        value={education.startDate}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "educationHistory",
-                            index,
-                            "startDate",
-                            e.target.value
-                          )
-                        }
-                        className="w-full px-3 py-2 border rounded-md"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-500">End Date</label>
-                      <input
-                        type="date"
-                        value={education.endDate || "Present"}
-                        disabled={education.endDate === "Present"}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "educationHistory",
-                            index,
-                            "endDate",
-                            e.target.value
-                          )
-                        }
-                        className="w-full px-3 py-2 border rounded-md"
-                      />
-                    </div>
-                  </div>
-                  <label className="text-sm text-gray-500 mt-3">
-                    Description
-                  </label>
-                  <textarea
-                    value={education.description}
-                    onChange={(e) =>
-                      handleArrayChange(
-                        "educationHistory",
-                        index,
-                        "description",
-                        e.target.value
-                      )
-                    }
-                    className="mt-2 w-full p-3 border rounded-md h-24"
-                  />
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-6">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
-                Projects
-                <button
-                  onClick={handleAddEducation}
-                  className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
-                >
-                  <PlusIcon className="h-4 w-4 mr-1" />
-                  Add Project
-                </button>
-              </h3>
-              {resumeData?.projects?.map((project, index) => (
-                <div
-                  key={`education-${index}`}
-                  className="mt-4 p-4 bg-gray-100 rounded-lg shadow relative"
-                >
-                  <button
-                    onClick={() => handleDeleteEducation(index)}
-                    className="absolute top-2 right-2 text-red-500 hover:text-red-700"
-                  >
-                    <TrashIcon className="w-5 h-5" />
-                  </button>
-                  <h4 className="text-indigo-600 font-semibold text-lg">
-                    {project.title}
-                  </h4>
-                  <div className="grid grid-cols-2 gap-4 mt-2">
-                    <div>
-                      <label className="text-sm text-gray-500">Title</label>
-                      <input
-                        type="text"
-                        value={project.title}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "projects",
-                            index,
-                            "title",
-                            e.target.value
-                          )
-                        }
-                        className="w-full px-3 py-2 border rounded-md"
-                      />
-                    </div>
-                    {/* <div>
-                      <label className="text-sm text-gray-500">School</label>
-                      <input
-                        type="text"
-                        value={project.school}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "educationHistory",
-                            index,
-                            "school",
-                            e.target.value
-                          )
-                        }
-                        className="w-full px-3 py-2 border rounded-md"
-                      />
-                    </div> */}
-                  </div>
-                  {/* <div className="grid grid-cols-2 gap-4 mt-2">
-                    <div>
-                      <label className="text-sm text-gray-500">
-                        Start Date
-                      </label>
-                      <input
-                        type="date"
-                        value={education.startDate}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "educationHistory",
-                            index,
-                            "startDate",
-                            e.target.value
-                          )
-                        }
-                        className="w-full px-3 py-2 border rounded-md"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-500">End Date</label>
-                      <input
-                        type="date"
-                        value={education.endDate || "Present"}
-                        disabled={education.endDate === "Present"}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "educationHistory",
-                            index,
-                            "endDate",
-                            e.target.value
-                          )
-                        }
-                        className="w-full px-3 py-2 border rounded-md"
-                      />
-                    </div>
-                  </div> */}
-                  <label className="text-sm text-gray-500 mt-3">
-                    Description
-                  </label>
-                  <textarea
-                    value={project.description}
-                    onChange={(e) =>
-                      handleArrayChange(
-                        "projects",
-                        index,
-                        "description",
-                        e.target.value
-                      )
-                    }
-                    className="mt-2 w-full p-3 border rounded-md h-24"
-                  />
-                </div>
-              ))}
-            </div>
-
-            {/* Skills Section with Proficiency Slider */}
-
-            {/* Skills Section */}
-            <div className="mt-6">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
-                Skills
-                <button
-                  onClick={handleAddSkill}
-                  className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
-                >
-                  <PlusIcon className="h-4 w-4 mr-1" />
-                  Add Skill
-                </button>
-              </h3>
-              <p className="text-sm text-gray-500">
-                Highlight your top 5 skills that align with the job
-                requirements.
-              </p>
-              {console.log(resumeData?.skills, "check skills")}
-              {resumeData?.skills?.map((skill, index) => (
-                <div
-                  key={`skill-${index}`}
-                  className="mt-4 bg-white border rounded-md shadow"
-                >
-                  {/* Skill Name (Accordion Header) */}
-                  <div
-                    className="flex items-center justify-between p-4 cursor-pointer"
-                    onClick={() => toggleSkillAccordion(index)}
-                  >
-                    <h4 className="text-lg font-semibold text-gray-900">
-                      {skill?.name || "New Skill"}
-                    </h4>
-                    <div className="flex items-center space-x-3">
-                      {expandedSkill === index ? (
-                        <ChevronUpIcon className="w-5 h-5 text-gray-500" />
-                      ) : (
-                        <ChevronDownIcon className="w-5 h-5 text-gray-500" />
-                      )}
+                {/* Divider */}
+                <hr className="my-8 border-gray-300" />
+                <div className="mt-6">
+                  <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
+                    Education History
+                    <button
+                      type="button"
+                      onClick={handleAddEducation}
+                      className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
+                    >
+                      <PlusIcon className="h-4 w-4 mr-1" />
+                      Add Education
+                    </button>
+                  </h3>
+                  {resumeData?.education?.map((education, index) => (
+                    <div
+                      key={`education-${index}`}
+                      className="mt-4 p-4 bg-white shadow-lg border rounded-lg relative"
+                    >
                       <button
-                        onClick={() => handleDeleteSkill(index)}
-                        className="text-red-500 hover:text-red-700"
+                        type="button"
+                        onClick={() => handleDeleteEducation(index)}
+                        className="absolute top-2 right-2 text-red-500 hover:text-red-700"
                       >
                         <TrashIcon className="w-5 h-5" />
                       </button>
-                    </div>
-                  </div>
-
-                  {/* Accordion Content (Proficiency Slider) */}
-                  {expandedSkill === index && (
-                    <div className="p-4 border-t">
-                      {/* Skill Name Input */}
-                      <div className="mb-3">
-                        <label className="text-sm text-gray-500">
-                          Skill Name
-                        </label>
-                        <input
-                          type="text"
-                          value={skill.name}
-                          onChange={(e) =>
-                            handleArrayChange(
-                              "skills",
-                              index,
-                              "name",
-                              e.target.value
-                            )
-                          }
-                          className="w-full px-3 py-2 border rounded-md"
-                        />
-                      </div>
-
-                      {/* Proficiency Slider */}
-                      <div>
-                        <label className="text-sm text-gray-500">
-                          Proficiency Level
-                        </label>
-                        <div className="relative mt-1">
+                      <h4 className="text-indigo-600 font-semibold text-lg">
+                        {education.degree || "New Education"}
+                      </h4>
+                      <div className="grid grid-cols-2 gap-4 mt-2">
+                        <div>
+                          <label className="block text-sm text-gray-500 mb-1">
+                            Degree
+                          </label>
                           <input
-                            type="range"
-                            min="1"
-                            max="5"
-                            value={skill.proficiency}
+                            type="text"
+                            value={education.degree || ""}
                             onChange={(e) =>
                               handleArrayChange(
-                                "skills",
+                                "education",
                                 index,
-                                "proficiency",
-                                Number(e.target.value)
+                                "degree",
+                                e.target.value
                               )
                             }
-                            className="w-full"
+                            className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
                           />
-                          <div className="flex justify-between text-xs text-gray-500 mt-1">
-                            <span>Beginner</span>
-                            <span>Intermediate</span>
-                            <span>Advanced</span>
-                            <span>Expert</span>
-                            <span>Proficient</span>
-                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-sm text-gray-500 mb-1">
+                            Institution
+                          </label>
+                          <input
+                            type="text"
+                            value={education.institution || ""}
+                            onChange={(e) =>
+                              handleArrayChange(
+                                "education",
+                                index,
+                                "institution",
+                                e.target.value
+                              )
+                            }
+                            className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                          />
                         </div>
                       </div>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-            {/* Fixed Height with Scrolling */}
-
-            {/* <div className="mt-6">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
-                Certifications
-                <button
-                  onClick={handleAddEducation}
-                  className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
-                >
-                  <PlusIcon className="h-4 w-4 mr-1" />
-                  Add Certificate
-                </button>
-              </h3>
-              {resumeData?.certifications?.map((certificate, index) => (
-                <div
-                  key={`project-${index}`}
-                  className="mt-4 p-4 bg-gray-100 rounded-lg shadow relative"
-                >
-                  <button
-                    onClick={() => handleDeleteEducation(index)}
-                    className="absolute top-2 right-2 text-red-500 hover:text-red-700"
-                  >
-                    <TrashIcon className="w-5 h-5" />
-                  </button>
-                  <h4 className="text-indigo-600 font-semibold text-lg">
-                    {certificate.name}
-                  </h4>
-                  <div className="grid grid-cols-2 gap-4 mt-2">
-                    <div>
-                      <label className="text-sm text-gray-500">
-                        Certificate Name
-                      </label>
-                      <input
-                        type="text"
-                        value={certificate.name}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "certifications",
-                            index,
-                            "name",
-                            e.target.value
-                          )
-                        }
-                        className="w-full px-3 py-2 border rounded-md"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-500">
-                        Insititution
-                      </label>
-                      <input
-                        type="text"
-                        value={certificate.institution}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "certifications",
-                            index,
-                            "institution",
-                            e.target.value
-                          )
-                        }
-                        className="w-full px-3 py-2 border rounded-md"
-                      />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4 mt-2">
-                    <div>
-                      <label className="text-sm text-gray-500">
-                        Start Date
-                      </label>
-                      <input
-                        type="date"
-                        value={certificate.startDate}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "certifications",
-                            index,
-                            "startDate",
-                            e.target.value
-                          )
-                        }
-                        className="w-full px-3 py-2 border rounded-md"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-500">End Date</label>
-                      <input
-                        type="date"
-                        value={certificate.endDate || "Present"}
-                        disabled={certificate.endDate === "Present"}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "certifications",
-                            index,
-                            "endDate",
-                            e.target.value
-                          )
-                        }
-                        className="w-full px-3 py-2 border rounded-md"
-                      />
-                    </div>
-                  </div>
-                  <label className="text-sm text-gray-500 mt-3">
-                    Description
-                  </label>
-                  <textarea
-                    value={certificate.description}
-                    onChange={(e) =>
-                      handleArrayChange(
-                        "certifications",
-                        index,
-                        "description",
-                        e.target.value
-                      )
-                    }
-                    className="mt-2 w-full p-3 border rounded-md h-24"
-                  />
-                </div>
-              ))}
-            </div> */}
-
-            {/* <div className="mt-6">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
-                Certifications
-                <button
-                  onClick={handleAddEducation}
-                  className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
-                >
-                  <PlusIcon className="h-4 w-4 mr-1" />
-                  Add Certificate
-                </button>
-              </h3>
-              {resumeData?.certifications?.map((certificate, index) => (
-                <div
-                  key={`project-${index}`}
-                  className="mt-4 p-4 bg-gray-100 rounded-lg shadow relative"
-                >
-                  <button
-                    onClick={() => handleDeleteEducation(index)}
-                    className="absolute top-2 right-2 text-red-500 hover:text-red-700"
-                  >
-                    <TrashIcon className="w-5 h-5" />
-                  </button>
-                  <h4 className="text-indigo-600 font-semibold text-lg">
-                    {certificate.name}
-                  </h4>
-                  <div className="grid grid-cols-2 gap-4 mt-2">
-                    <div>
-                      <label className="text-sm text-gray-500">
-                        Certificate Name
-                      </label>
-                      <input
-                        type="text"
-                        value={certificate.name}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "certifications",
-                            index,
-                            "name",
-                            e.target.value
-                          )
-                        }
-                        className="w-full px-3 py-2 border rounded-md"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-500">
-                        Insititution
-                      </label>
-                      <input
-                        type="text"
-                        value={certificate.institution}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "certifications",
-                            index,
-                            "institution",
-                            e.target.value
-                          )
-                        }
-                        className="w-full px-3 py-2 border rounded-md"
-                      />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4 mt-2">
-                    <div>
-                      <label className="text-sm text-gray-500">
-                        Start Date
-                      </label>
-                      <input
-                        type="date"
-                        value={certificate.startDate}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "certifications",
-                            index,
-                            "startDate",
-                            e.target.value
-                          )
-                        }
-                        className="w-full px-3 py-2 border rounded-md"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-500">End Date</label>
-                      <input
-                        type="date"
-                        value={certificate.endDate || "Present"}
-                        disabled={certificate.endDate === "Present"}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "certifications",
-                            index,
-                            "endDate",
-                            e.target.value
-                          )
-                        }
-                        className="w-full px-3 py-2 border rounded-md"
-                      />
-                    </div>
-                  </div>
-                  <label className="text-sm text-gray-500 mt-3">
-                    Description
-                  </label>
-                  <textarea
-                    value={certificate.description}
-                    onChange={(e) =>
-                      handleArrayChange(
-                        "certifications",
-                        index,
-                        "description",
-                        e.target.value
-                      )
-                    }
-                    className="mt-2 w-full p-3 border rounded-md h-24"
-                  />
-                </div>
-              ))}
-            </div> */}
-            {/* Custom Sections */}
-            <div className="mt-6 mb-6">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
-                Custom Sections
-                <button
-                  onClick={handleAddCustomSection}
-                  className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
-                >
-                  <PlusIcon className="h-4 w-4 mr-1" />
-                  Add Custom Section
-                </button>
-              </h3>
-
-              {resumeData.customSections.map((section) => (
-                <div
-                  key={`custom-section-${section.id}`}
-                  className="mt-4 p-4 bg-gray-100 rounded-lg shadow relative"
-                >
-                  {/* Section Title */}
-                  <div className="flex items-center justify-between">
-                    <input
-                      type="text"
-                      value={section.title}
-                      onChange={(e) =>
-                        handleEditSectionTitle(section.id, e.target.value)
-                      }
-                      className="w-full px-3 py-2 border rounded-md text-lg font-semibold"
-                    />
-                    <button
-                      onClick={() => handleDeleteCustomSection(section.id)}
-                      className="text-red-500 hover:text-red-700 ml-3"
-                    >
-                      <TrashIcon className="w-5 h-5" />
-                    </button>
-                  </div>
-
-                  {/* Items List */}
-                  {section.items.map((item, itemIndex) => (
-                    <div
-                      key={`custom-item-${section.id}-${itemIndex}`}
-                      className="mt-4 p-4 bg-white border rounded-md"
-                    >
-                      <div className="flex items-center justify-between">
-                        <h4 className="text-indigo-600 font-semibold text-lg">
-                          {item.name || "New Item"}
-                        </h4>
-                        <button
-                          onClick={() =>
-                            handleDeleteCustomItem(section.id, itemIndex)
-                          }
-                          className="text-red-500 hover:text-red-700"
-                        >
-                          <TrashIcon className="w-5 h-5" />
-                        </button>
-                      </div>
-
                       <div className="grid grid-cols-2 gap-4 mt-2">
-                        <input
-                          type="text"
-                          placeholder="Activity Name"
-                          value={item.name}
-                          onChange={(e) =>
-                            handleItemChange(
-                              section.id,
-                              itemIndex,
-                              "name",
-                              e.target.value
-                            )
-                          }
-                          className="w-full px-3 py-2 border rounded-md"
-                        />
-                        <input
-                          type="text"
-                          placeholder="Location"
-                          value={item.location}
-                          onChange={(e) =>
-                            handleItemChange(
-                              section.id,
-                              itemIndex,
-                              "location",
-                              e.target.value
-                            )
-                          }
-                          className="w-full px-3 py-2 border rounded-md"
-                        />
-                        <input
-                          type="date"
-                          placeholder="Start Date"
-                          value={item.startDate}
-                          onChange={(e) =>
-                            handleItemChange(
-                              section.id,
-                              itemIndex,
-                              "startDate",
-                              e.target.value
-                            )
-                          }
-                          className="w-full px-3 py-2 border rounded-md"
-                        />
-                        <input
-                          type="date"
-                          placeholder="End Date"
-                          value={item.endDate}
-                          onChange={(e) =>
-                            handleItemChange(
-                              section.id,
-                              itemIndex,
-                              "endDate",
-                              e.target.value
-                            )
-                          }
-                          className="w-full px-3 py-2 border rounded-md"
-                        />
+                        <div>
+                          <label className="block text-sm text-gray-500 mb-1">
+                            Start Date
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="MM/YYYY"
+                            value={education.from || ""}
+                            onChange={(e) =>
+                              handleArrayChange(
+                                "education",
+                                index,
+                                "from",
+                                e.target.value
+                              )
+                            }
+                            className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm text-gray-500 mb-1">
+                            End Date
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="MM/YYYY or Present"
+                            value={education.to || ""}
+                            onChange={(e) =>
+                              handleArrayChange(
+                                "education",
+                                index,
+                                "to",
+                                e.target.value
+                              )
+                            }
+                            className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                          />
+                        </div>
                       </div>
-                      <label className="text-sm text-gray-500 mt-3">
+                      <label className="block text-sm text-gray-500 mt-3 mb-1">
                         Description
                       </label>
                       <textarea
-                        value={item.description}
+                        value={education.description || ""}
                         onChange={(e) =>
-                          handleItemChange(
-                            section.id,
-                            itemIndex,
+                          handleArrayChange(
+                            "education",
+                            index,
                             "description",
                             e.target.value
                           )
                         }
-                        className="mt-2 w-full p-3 border rounded-md h-24"
+                        className="mt-2 w-full p-3 border rounded-md h-24 focus:ring-indigo-500 focus:border-indigo-500"
                       />
                     </div>
                   ))}
+                </div>
+                {/* Divider */}
+                <hr className="my-8 border-gray-300" />
+                <div className="mt-6">
+                  <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
+                    Projects
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResumeData((prev) => ({
+                          ...prev,
+                          projects: [
+                            ...(prev.projects || []),
+                            {
+                              title: "",
+                              description: "",
+                              technologies: [],
+                            },
+                          ],
+                        }));
+                      }}
+                      className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
+                    >
+                      <PlusIcon className="h-4 w-4 mr-1" />
+                      Add Project
+                    </button>
+                  </h3>
+                  {resumeData?.projects?.map((project, index) => (
+                    <div
+                      key={`project-${index}`}
+                      className="mt-4 p-4 bg-white shadow-lg border rounded-lg relative"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setResumeData((prev) => ({
+                            ...prev,
+                            projects: prev.projects.filter(
+                              (_, i) => i !== index
+                            ),
+                          }));
+                        }}
+                        className="absolute top-2 right-2 text-red-500 hover:text-red-700"
+                      >
+                        <TrashIcon className="w-5 h-5" />
+                      </button>
+                      <h4 className="text-indigo-600 font-semibold text-lg">
+                        {project.title || "New Project"}
+                      </h4>
+                      <div className="grid grid-cols-1 gap-4 mt-2">
+                        <div>
+                          <label className="block text-sm text-gray-500 mb-1">
+                            Title
+                          </label>
+                          <input
+                            type="text"
+                            value={project.title || ""}
+                            onChange={(e) =>
+                              handleArrayChange(
+                                "projects",
+                                index,
+                                "title",
+                                e.target.value
+                              )
+                            }
+                            className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                          />
+                        </div>
+                      </div>
 
-                  {/* Add Item Button */}
+                      <label className="block text-sm text-gray-500 mt-3 mb-1">
+                        Description
+                      </label>
+                      <textarea
+                        value={project.description || ""}
+                        onChange={(e) =>
+                          handleArrayChange(
+                            "projects",
+                            index,
+                            "description",
+                            e.target.value
+                          )
+                        }
+                        className="mt-2 w-full p-3 border rounded-md h-24 focus:ring-indigo-500 focus:border-indigo-500"
+                      />
+                    </div>
+                  ))}
+                </div>
+                {/* Divider */}
+                <hr className="my-8 border-gray-300" />
+                {/* Skills Section */}
+                <div className="mt-6">
+                  <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
+                    Skills
+                    <button
+                      type="button"
+                      onClick={handleAddSkill}
+                      className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
+                    >
+                      <PlusIcon className="h-4 w-4 mr-1" />
+                      Add Skill
+                    </button>
+                  </h3>
+                  <p className="text-sm text-gray-500">
+                    Highlight your top 5 skills that align with the job
+                    requirements.
+                  </p>
+                  {resumeData?.skills?.map((skill, index) => (
+                    <div
+                      key={`skill-${index}`}
+                      className="mt-4 bg-white border rounded-md shadow"
+                    >
+                      {/* Skill Name (Accordion Header) */}
+                      <div
+                        className="flex items-center justify-between p-4 cursor-pointer"
+                        onClick={() => toggleSkillAccordion(index)}
+                      >
+                        <h4 className="text-lg font-semibold text-gray-900">
+                          {skill?.name || "New Skill"}
+                        </h4>
+                        <div className="flex items-center space-x-3">
+                          {expandedSkill === index ? (
+                            <ChevronUpIcon className="w-5 h-5 text-gray-500" />
+                          ) : (
+                            <ChevronDownIcon className="w-5 h-5 text-gray-500" />
+                          )}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteSkill(index);
+                            }}
+                            className="text-red-500 hover:text-red-700"
+                          >
+                            <TrashIcon className="w-5 h-5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Accordion Content (Proficiency Slider) */}
+                      {expandedSkill === index && (
+                        <div className="p-4 border-t">
+                          {/* Skill Name Input */}
+                          <div className="mb-3">
+                            <label className="block text-sm text-gray-500 mb-1">
+                              Skill Name
+                            </label>
+                            <input
+                              type="text"
+                              value={skill.name || ""}
+                              onChange={(e) =>
+                                handleSkillsChange(
+                                  index,
+                                  "name",
+                                  e.target.value
+                                )
+                              }
+                              className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                            />
+                          </div>
+
+                          {/* Proficiency Slider */}
+                          <div>
+                            <label className="block text-sm text-gray-500 mb-1">
+                              Proficiency Level
+                            </label>
+                            <div className="relative mt-1">
+                              <input
+                                type="range"
+                                min="1"
+                                max="5"
+                                value={skill.proficiency || 1}
+                                onChange={(e) =>
+                                  handleSkillsChange(
+                                    index,
+                                    "proficiency",
+                                    Number(e.target.value)
+                                  )
+                                }
+                                className="w-full"
+                              />
+                              <div className="flex justify-between text-xs text-gray-500 mt-1">
+                                <span>Beginner</span>
+                                <span>Intermediate</span>
+                                <span>Advanced</span>
+                                <span>Expert</span>
+                                <span>Proficient</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Custom Sections */}
+                <div className="mt-6 mb-6">
+                  <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
+                    Custom Sections
+                    <button
+                      type="button"
+                      onClick={handleAddCustomSection}
+                      className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
+                    >
+                      <PlusIcon className="h-4 w-4 mr-1" />
+                      Add Custom Section
+                    </button>
+                  </h3>
+
+                  {resumeData.customSections &&
+                    resumeData.customSections.map((section) => (
+                      <div
+                        key={`custom-section-${section.id}`}
+                        className="mt-4 p-4 bg-white shadow-lg border rounded-lg relative"
+                      >
+                        {/* Section Title */}
+                        <div className="flex items-center justify-between">
+                          <input
+                            type="text"
+                            value={section.title || ""}
+                            onChange={(e) =>
+                              handleEditSectionTitle(section.id, e.target.value)
+                            }
+                            className="w-full px-3 py-2 border rounded-md text-lg font-semibold focus:ring-indigo-500 focus:border-indigo-500"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleDeleteCustomSection(section.id)
+                            }
+                            className="text-red-500 hover:text-red-700 ml-3"
+                          >
+                            <TrashIcon className="w-5 h-5" />
+                          </button>
+                        </div>
+
+                        {/* Items List */}
+                        {section.items &&
+                          section.items.map((item, itemIndex) => (
+                            <div
+                              key={`custom-item-${section.id}-${itemIndex}`}
+                              className="mt-4 p-4 bg-white border rounded-md"
+                            >
+                              <div className="flex items-center justify-between">
+                                <h4 className="text-indigo-600 font-semibold text-lg">
+                                  {item.name || "New Item"}
+                                </h4>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleDeleteCustomItem(
+                                      section.id,
+                                      itemIndex
+                                    )
+                                  }
+                                  className="text-red-500 hover:text-red-700"
+                                >
+                                  <TrashIcon className="w-5 h-5" />
+                                </button>
+                              </div>
+
+                              <div className="grid grid-cols-2 gap-4 mt-2">
+                                <input
+                                  type="text"
+                                  placeholder="Activity Name"
+                                  value={item.name || ""}
+                                  onChange={(e) =>
+                                    handleItemChange(
+                                      section.id,
+                                      itemIndex,
+                                      "name",
+                                      e.target.value
+                                    )
+                                  }
+                                  className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                                />
+                                <input
+                                  type="text"
+                                  placeholder="Location"
+                                  value={item.location || ""}
+                                  onChange={(e) =>
+                                    handleItemChange(
+                                      section.id,
+                                      itemIndex,
+                                      "location",
+                                      e.target.value
+                                    )
+                                  }
+                                  className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                                />
+                                <input
+                                  type="text"
+                                  placeholder="Start Date (MM/YYYY)"
+                                  value={item.startDate || ""}
+                                  onChange={(e) =>
+                                    handleItemChange(
+                                      section.id,
+                                      itemIndex,
+                                      "startDate",
+                                      e.target.value
+                                    )
+                                  }
+                                  className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                                />
+                                <input
+                                  type="text"
+                                  placeholder="End Date (MM/YYYY)"
+                                  value={item.endDate || ""}
+                                  onChange={(e) =>
+                                    handleItemChange(
+                                      section.id,
+                                      itemIndex,
+                                      "endDate",
+                                      e.target.value
+                                    )
+                                  }
+                                  className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                                />
+                              </div>
+                              <label className="block text-sm text-gray-500 mt-3 mb-1">
+                                Description
+                              </label>
+                              <textarea
+                                value={item.description || ""}
+                                onChange={(e) =>
+                                  handleItemChange(
+                                    section.id,
+                                    itemIndex,
+                                    "description",
+                                    e.target.value
+                                  )
+                                }
+                                className="mt-2 w-full p-3 border rounded-md h-24 focus:ring-indigo-500 focus:border-indigo-500"
+                              />
+                            </div>
+                          ))}
+
+                        {/* Add Item Button */}
+                        <button
+                          type="button"
+                          onClick={() => handleAddCustomItem(section.id)}
+                          className="mt-3 px-3 py-1 text-sm text-white bg-blue-600 rounded-md hover:bg-blue-700"
+                        >
+                          <PlusIcon className="h-4 w-4 inline mr-1" />
+                          Add Item
+                        </button>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Right Side: Resume Preview */}
+            <div className="w-[47%] bg-gray-100 sticky top-0 h-screen flex flex-col">
+              <div className="px-6 py-4 bg-gray-100 flex items-center justify-between">
+                <div className="flex items-center space-x-4 mt-2">
                   <button
-                    onClick={() => handleAddCustomItem(section.id)}
-                    className="mt-3 px-3 py-1 text-sm text-white bg-blue-600 rounded-md hover:bg-blue-700"
+                    type="button"
+                    className="flex items-center border border-black px-4 py-1 rounded-full text-black hover:bg-gray-100"
                   >
-                    <PlusIcon className="h-4 w-4 mr-1" />
-                    Add Item
+                    <span className="text-sm ml-2">Select Template</span>
                   </button>
                 </div>
-              ))}
-            </div>
-
-            {/* Footer */}
-            <div className="flex justify-end p-4 border-t bg-gray-50">
-              <button
-                onClick={() => handleSave()}
-                className="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700"
-              >
-                Save & Close
-              </button>
+                <div className="flex space-x-2">
+                  <button
+                    type="button"
+                    className="flex items-center px-4 py-1 text-white bg-purple-600 rounded-full hover:bg-purple-700"
+                  >
+                    <ArrowDownTrayIcon className="w-4 h-4 text-white" />
+                    <span className="text-sm ml-2">PDF</span>
+                  </button>
+                </div>
+              </div>
+              {/* Scrollable Template Content */}
+              <div className="flex-1 overflow-y-auto p-6">
+                <div
+                  ref={templateRef}
+                  dangerouslySetInnerHTML={{ __html: template }}
+                  className="border p-5 max-w-2xl mx-auto"
+                />
+              </div>
             </div>
           </div>
-        </div>
+
+          {/* Footer */}
+          <div className="flex justify-end p-4 border-t bg-gray-100">
+            <button
+              type="button"
+              onClick={handleSave}
+              className="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700"
+            >
+              Save & Close
+            </button>
+          </div>
+        </Dialog.Panel>
       </Dialog>
     </Transition.Root>
   );
