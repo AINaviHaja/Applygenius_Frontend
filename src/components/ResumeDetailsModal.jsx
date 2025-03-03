@@ -15,6 +15,8 @@ import { setShowFullScreenModal } from "../store/slices/resumeSlice";
 import PhoneNumberInput from "./PhoneNumberInput";
 import { getAxios } from "../../api/axiosInstance";
 import { SparklesIcon } from "lucide-react";
+import html2canvas from "html2canvas";
+import jsPDF from "jspdf";
 
 function ResumeDetailsModal({ onClose }) {
   const dispatch = useDispatch();
@@ -444,6 +446,72 @@ function ResumeDetailsModal({ onClose }) {
         [field]: value,
       },
     }));
+  };
+
+  // const handleDownloadPDF = async () => {
+  //   if (!templateRef.current) return;
+
+  //   const content = templateRef.current;
+
+  //   // Set dimensions for A4
+  //   const pdfWidth = 210; // A4 width in mm
+  //   const pdfHeight = 297; // A4 height in mm
+  //   const padding = 10; // Padding to prevent cropping
+
+  //   // Convert content to canvas
+  //   const canvas = await html2canvas(content, {
+  //     scale: 2, // Higher resolution
+  //     useCORS: true, // Fix CORS issues for external images
+  //     width: content.scrollWidth, // Full width
+  //     height: content.scrollHeight, // Full height
+  //   });
+
+  //   const imgData = canvas.toDataURL("image/png");
+  //   const imgWidth = pdfWidth - padding * 2; // Adjusted width for padding
+  //   const imgHeight = (canvas.height * imgWidth) / canvas.width; // Scale height proportionally
+
+  //   const pdf = new jsPDF("p", "mm", "a4");
+  //   let yPosition = padding;
+  //   let remainingHeight = imgHeight;
+
+  //   while (remainingHeight > 0) {
+  //     pdf.addImage(imgData, "PNG", padding, yPosition, imgWidth, imgHeight);
+  //     remainingHeight -= pdfHeight - padding * 2;
+  //     yPosition -= pdfHeight - padding * 2;
+  //     if (remainingHeight > 0) pdf.addPage();
+  //   }
+
+  //   pdf.save("Resume.pdf");
+  // };
+
+  const handleDownloadPDF = async () => {
+    if (!templateRef.current) return;
+
+    const content = templateRef.current;
+
+    // Set dimensions for a single page
+    const pdfWidth = 210; // A4 width in mm
+    const pdfHeight = 297; // A4 height in mm
+
+    // Convert content to canvas
+    const canvas = await html2canvas(content, {
+      scale: 3, // High resolution for clarity
+      useCORS: true, // Fix CORS issues for external images
+      width: content.scrollWidth, // Capture full width
+      height: content.scrollHeight, // Capture full height
+    });
+
+    const imgData = canvas.toDataURL("image/png");
+
+    // Auto-scale the image to fit within a single A4 page
+    const imgWidth = pdfWidth; // Full A4 width
+    const imgHeight = (canvas.height * imgWidth) / canvas.width; // Maintain aspect ratio
+
+    const pdf = new jsPDF("p", "mm", [imgWidth, imgHeight]); // Custom page size based on content
+
+    pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
+
+    pdf.save("Resume.pdf");
   };
 
   return (
@@ -1296,6 +1364,7 @@ function ResumeDetailsModal({ onClose }) {
                 <div className="flex space-x-2">
                   <button
                     type="button"
+                    onClick={handleDownloadPDF}
                     className="flex items-center px-4 py-1 text-white bg-purple-600 rounded-full hover:bg-purple-700"
                   >
                     <ArrowDownTrayIcon className="w-4 h-4 text-white" />
@@ -1308,7 +1377,7 @@ function ResumeDetailsModal({ onClose }) {
                 <div
                   ref={templateRef}
                   dangerouslySetInnerHTML={{ __html: template }}
-                  className="border p-5 max-w-2xl mx-auto"
+                  // className="border p-5 max-w-2xl mx-auto"
                 />
               </div>
             </div>

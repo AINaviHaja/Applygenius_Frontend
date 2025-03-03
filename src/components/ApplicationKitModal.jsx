@@ -432,79 +432,6 @@ function ApplicationKitModal({ isOpen, onClose }) {
     }
   };
 
-  const handleDownloadPdf = async () => {
-    const originalNode = document.getElementById("cv-template");
-    if (!originalNode) {
-      console.error("CV template not found!");
-      return;
-    }
-
-    // Create a clone for capturing
-    const clone = originalNode.cloneNode(true);
-    Object.assign(clone.style, {
-      position: "fixed",
-      left: "-9999px",
-      top: "0",
-      overflow: "visible",
-      height: "auto",
-      maxHeight: "none",
-      width: "800px",
-      background: "#fff",
-      padding: "10px",
-      visibility: "visible",
-    });
-
-    document.body.appendChild(clone);
-
-    try {
-      // Ensure rendering before capture
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-
-      const canvas = await html2canvas(clone, {
-        scale: 3, // High-quality scaling
-        useCORS: true,
-        scrollX: 0,
-        scrollY: 0,
-        windowWidth: clone.scrollWidth,
-        windowHeight: clone.scrollHeight,
-        logging: false,
-      });
-
-      const imgData = canvas.toDataURL("image/png");
-
-      // Convert image to PDF
-      const pdf = new jsPDF("p", "mm", "a4");
-      const imgWidth = 210;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      const pageHeight = 297 - 20;
-      let yPos = 10;
-
-      if (imgHeight <= pageHeight) {
-        pdf.addImage(imgData, "PNG", 10, yPos, imgWidth - 20, imgHeight);
-      } else {
-        let remainingHeight = imgHeight;
-        while (remainingHeight > 0) {
-          pdf.addImage(imgData, "PNG", 10, yPos, imgWidth - 20, pageHeight);
-          remainingHeight -= pageHeight;
-          if (remainingHeight > 0) {
-            pdf.addPage();
-            yPos = 10;
-          }
-        }
-      }
-
-      // Save PDF file
-      pdf.save("resume.pdf");
-
-      setImageSrc(imgData);
-      setGetImage(false);
-    } catch (error) {
-      console.error("Error generating PDF:", error);
-    } finally {
-      document.body.removeChild(clone);
-    }
-  };
-
   const handleDownloadDocxAsPdf = async () => {
     try {
       // Step 1: Generate DOCX file
@@ -653,6 +580,61 @@ function ApplicationKitModal({ isOpen, onClose }) {
     } finally {
       // Clean up clone immediately
       document.body.removeChild(clone);
+    }
+  };
+
+  const handleDownloadImageAsPDF = () => {
+    if (!imageSrc) {
+      console.error("No image found to download!");
+      return;
+    }
+
+    const pdfWidth = 210; // A4 width in mm
+    const pdfHeight = 297; // A4 height in mm
+
+    // Create a new image object
+    const img = new Image();
+    img.src = imageSrc;
+
+    img.onload = () => {
+      // Get original image dimensions
+      const imgWidth = img.width;
+      const imgHeight = img.height;
+
+      // Calculate aspect ratio to prevent compression
+      const aspectRatio = imgWidth / imgHeight;
+      let newImgWidth = pdfWidth; // Default full width
+      let newImgHeight = pdfWidth / aspectRatio; // Adjust height based on width
+
+      // If the height exceeds A4, scale down width to fit properly
+      if (newImgHeight > pdfHeight) {
+        newImgHeight = pdfHeight;
+        newImgWidth = pdfHeight * aspectRatio;
+      }
+
+      const pdf = new jsPDF("p", "mm", [newImgWidth, newImgHeight]);
+
+      // Add image with proper scaling
+      pdf.addImage(img, "PNG", 0, 0, newImgWidth, newImgHeight);
+
+      pdf.save("Resume.pdf");
+    };
+  };
+
+  const openImageInNewTab = () => {
+    if (!imageSrc) return;
+
+    // Open image in a new tab
+    const newTab = window.open();
+    if (newTab) {
+      newTab.document.write(
+        `<html><head><title>Generated CV Preview</title></head>
+            <body style="margin:0; display:flex; justify-content:center; align-items:center; height:100vh; background:#f5f5f5;">
+                <img src="${imageSrc}" alt="Generated CV Preview" style="max-width:100%; max-height:100vh; border: 5px solid #ddd; border-radius:10px; box-shadow:0px 4px 10px rgba(0,0,0,0.2);">
+            </body></html>`
+      );
+    } else {
+      alert("Popup blocked! Please allow pop-ups for this site.");
     }
   };
 
@@ -1031,17 +1013,17 @@ function ApplicationKitModal({ isOpen, onClose }) {
                 <div className="h-[calc(100vh-73px)] overflow-y-auto">
                   <div className="max-w-[1920px] mx-auto px-6 py-8">
                     {/* <div className="grid grid-cols-1 lg:grid-cols-10 gap-8"> */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-                      {/* Cover Letter - 40% width */}
-                      <div className="relative bg-white rounded-xl border border-gray-200 shadow-lg p-6 overflow-hidde">
+                    <div className="grid grid-cols-10 gap-6 mt-6">
+                      {/* Cover Letter - 30% width */}
+                      <div className="relative bg-white rounded-xl border border-gray-200 shadow-lg p-6 overflow-hidden col-span-4">
                         <h4 className="text-xl font-semibold mb-4 text-gray-900">
                           Job-specific cover letter
                         </h4>
                         {isLoading ? <LoadingSkeleton /> : <CoverLetter />}
                       </div>
 
-                      {/* Job-Specific Resume - 60% width */}
-                      <div className="relative bg-white rounded-xl border border-gray-200 shadow-lg p-6 overflow-hidden">
+                      {/* Job-Specific Resume - 70% width */}
+                      <div className="relative bg-white rounded-xl border border-gray-200 shadow-lg p-6 overflow-hidden col-span-6">
                         <h2 className="text-xl font-semibold mb-4 text-black">
                           Job-Specific Resume
                         </h2>
@@ -1049,17 +1031,6 @@ function ApplicationKitModal({ isOpen, onClose }) {
                           <LoadingSkeleton />
                         ) : (
                           <div>
-                            {/* <div
-                              ref={templateRef}
-                              dangerouslySetInnerHTML={{ __html: htmlPreview }}
-                              style={{
-                                width: "100%",
-                                maxHeight: "600px", // Keeps a controlled height
-                                overflow: "auto", // Keeps scrolling intact without losing content
-                                padding: "20px",
-                                background: "#fff",
-                              }}
-                            ></div> */}
                             <div
                               id="cv-template"
                               dangerouslySetInnerHTML={{ __html: htmlPreview }}
@@ -1069,17 +1040,15 @@ function ApplicationKitModal({ isOpen, onClose }) {
                                 top: "0",
                                 width: "800px",
                                 overflow: "auto",
-                                visibility: "hidden", // Extra protection
+                                visibility: "hidden",
                               }}
                             />
-                            {/* <button onClick={generateImage}>
-                              Preview as Image
-                            </button> */}
                             {!getImage && imageSrc ? (
                               <div
                                 style={{
                                   width: "100%",
-                                  aspectRatio: "400/620",
+                                  // aspectRatio: "400/620",
+                                  height: "70%",
                                   paddingLeft: "20px",
                                   paddingRight: "20px",
                                   paddingTop: "10px",
@@ -1096,13 +1065,20 @@ function ApplicationKitModal({ isOpen, onClose }) {
                             )}
                             <div className="space-y-3 mt-5">
                               <button
-                                // onClick={handleDownloadDocx}
-                                onClick={handleDownloadDocx}
+                                // onClick={openImageInNewTab}
+                                onClick={handleDownloadImageAsPDF}
                                 className="w-full flex items-center justify-center px-4 py-2 rounded-full border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 transition"
                               >
                                 <ArrowDownTrayIcon className="h-5 w-5 mr-2" />
-                                Download DOCX
+                                Download PDF
                               </button>
+                              {/* <button
+                                onClick={handleDownloadDocx}
+                               className="w-full flex items-center justify-center px-4 py-2 rounded-full border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 transition"
+                              >
+                                <ArrowDownTrayIcon className="h-5 w-5 mr-2" />
+                                Download DOCX
+                              </button> */}
                               <button
                                 onClick={handleEdit}
                                 className="w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white bg-indigo-500 hover:bg-indigo-600 transition duration-200"
@@ -1111,43 +1087,6 @@ function ApplicationKitModal({ isOpen, onClose }) {
                                 Edit
                               </button>
                             </div>
-                          </div>
-                          // <ResumePreview resumeData={resumeData} />
-                        )}
-                      </div>
-                      {/* Follow-up Email Card - Locked */}
-                      <div className="relative bg-white rounded-xl border border-gray-200 shadow-lg p-6 overflow-hidde">
-                        <h4 className="text-xl font-semibold mb-4 text-gray-900">
-                          Job-specific followup email
-                        </h4>
-                        {isLoading ? (
-                          <LoadingSkeleton />
-                        ) : (
-                          <div className="prose prose-sm overflow-y-auto mb-4 text-gray-700">
-                            {/* {console.log(
-                              data?.followUp?.[0]?.subject,
-                              "check followup"
-                            )} */}
-                            {/* {data?.followUp?.map((paragraph, index) => ( */}
-                            <p
-                              // key={index}
-                              dangerouslySetInnerHTML={{
-                                __html: data?.followUp?.[0]?.subject,
-                              }}
-                              className="mb-3"
-                            />
-                            {/* ))} */}
-                            {data?.followUp?.[0]?.body?.map(
-                              (paragraph, index) => (
-                                <p
-                                  key={index}
-                                  dangerouslySetInnerHTML={{
-                                    __html: paragraph,
-                                  }}
-                                  className="mb-3"
-                                />
-                              )
-                            )}
                           </div>
                         )}
                       </div>

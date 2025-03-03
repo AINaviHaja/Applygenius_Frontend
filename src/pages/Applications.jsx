@@ -226,15 +226,16 @@ function Applications() {
                       Status
                     </th>
                     <th className="px-6 py-4 text-left font-semibold">Job</th>
-                    <th className="px-6 py-4 text-left font-semibold">
-                      Cover Letter
-                    </th>
+
                     <th className="px-6 py-4 text-left font-semibold">
                       Resume
                     </th>
                     <th className="px-6 py-4 text-left font-semibold">
-                      Follow-up
+                      Cover Letter
                     </th>
+                    {/* <th className="px-6 py-4 text-left font-semibold">
+                      Follow-up
+                    </th> */}
                     <th className="px-6 py-4 text-left font-semibold">
                       Application Kit
                     </th>
@@ -252,6 +253,15 @@ function Applications() {
                       <td className="px-6 py-4 text-gray-900 font-semibold">
                         {application.appliedjobtitle}
                       </td>
+
+                      <td className="px-6 py-4 text-gray-700">
+                        <button
+                          // onClick={() => handleOpenCoverLetter(application)}
+                          className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200"
+                        >
+                          Open
+                        </button>
+                      </td>
                       <td className="px-6 py-4">
                         <button
                           onClick={() => handleOpenCoverLetter(application)}
@@ -260,28 +270,14 @@ function Applications() {
                           Open
                         </button>
                       </td>
-                      <td className="px-6 py-4 text-gray-700">
-                        <button
-                          // onClick={() => handleOpenCoverLetter(application)}
-                          className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200"
-                        >
-                          Open
-                        </button>
-                      </td>
-                      <td className="px-6 py-4 text-gray-700">
-                        {/* <button
-                          // onClick={() => handleOpenCoverLetter(application)}
-                          className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200"
-                        >
-                          Copy
-                        </button> */}
-                        <button
+                      {/* <td className="px-6 py-4 text-gray-700">
+                       <button
                           onClick={() => handleCopyFollowUp(application)} // ✅ Pass followUp data
                           className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200"
                         >
                           Copy
                         </button>
-                      </td>
+                      </td> */}
                       <td className="px-6 py-4">
                         <button
                           onClick={() => handleViewApplication(application)}
