@@ -22,6 +22,9 @@ import {
 import CoverLetterModal from "../components/CoverLetterModal";
 import { getAxios } from "../../api/axiosInstance";
 import axios from "axios";
+import Button from "../components/ui/Button";
+import html2canvas from "html2canvas";
+import HtmlPreview from "../components/HtmlPreview";
 
 function Applications() {
   const [viewModalOpen, setViewModalOpen] = useState(false);
@@ -162,6 +165,170 @@ function Applications() {
       });
   };
 
+  const handleOpenResume = async (application) => {
+    try {
+      // 🔹 Step 1: Fetch Resume Data
+      const data = { application_kit_id: application._id };
+      const response = await getAxios("cvdata", "post", data, false);
+
+      if (!response || response.length === 0) {
+        alert("No resume data found!");
+        return;
+      }
+
+      console.log(response, "check response");
+      const resumeData = response[0];
+      console.log(resumeData, "check resume data");
+
+      // 🔹 Step 2: Fetch and Process HTML Template
+      let processedHtml = await HtmlPreview(resumeData);
+      if (!processedHtml) {
+        alert("Failed to generate resume preview!");
+        return;
+      }
+
+      console.log(processedHtml, "Processed HTML");
+
+      // 🔹 Step 3: Convert Processed HTML to Image
+      const tempDiv = document.createElement("div");
+      tempDiv.innerHTML = processedHtml;
+
+      // ✅ Apply styles to ensure full capture
+      tempDiv.style.position = "absolute";
+      tempDiv.style.left = "-9999px"; // Hide from viewport
+      tempDiv.style.width = "fit-content"; // Ensure full width capture
+      // tempDiv.style.padding = "20px"; // Add padding to prevent cutting off
+
+      document.body.appendChild(tempDiv);
+
+      const canvas = await html2canvas(tempDiv, {
+        scale: 3, // ✅ Higher scale for better resolution
+        useCORS: true, // ✅ Handle cross-origin images
+        scrollX: 0,
+        scrollY: 0,
+        windowWidth: tempDiv.scrollWidth, // ✅ Ensure full width is captured
+        windowHeight: tempDiv.scrollHeight, // ✅ Ensure full height is captured
+      });
+
+      document.body.removeChild(tempDiv);
+      const imageUrl = canvas.toDataURL("image/png");
+
+      // 🔹 Step 4: Open Image in New Tab
+      const newTab = window.open("", "_blank");
+      if (!newTab) {
+        alert("Popup blocked! Please allow pop-ups.");
+        return;
+      }
+
+      setTimeout(() => {
+        // Use a wider fixed width and center the image
+        newTab.document.write(`
+          <html>
+            <head>
+              <title>Resume Preview</title>
+              <style>
+                body {
+                  margin: 0;
+                  display: flex;
+                  justify-content: center;
+                  align-items: center;
+                  background: #f5f5f5;
+                }
+                .resume-container {
+                  display: flex;
+                  justify-content: center;
+                  align-items: center;
+                  width: 50vw;
+                  height: auto;
+                  padding: 20px;
+                  background: white;
+                  border-radius: 10px;
+                  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+                }
+                img {
+                  width: 100%;
+                }
+              </style>
+            </head>
+            <body>
+              <div class="resume-container">
+                <img src="${imageUrl}" alt="Resume Preview">
+              </div>
+            </body>
+          </html>
+        `);
+      }, 500);
+    } catch (error) {
+      console.error("Error loading resume:", error);
+      alert("Failed to load resume.");
+    }
+  };
+
+  // const handleOpenResume = async (application) => {
+  //   try {
+  //     // Step 1: Fetch Resume Data
+  //     const data = { application_kit_id: application._id };
+  //     getAxios("cvdata", "post", data, false).then(async (res) => {
+  //       // Step 2: Generate Resume HTML Template
+  //       const resumeData = res[0]?.templates;
+  //       console.log(resumeData, "check resume data");
+  //       const resumeHtml = `
+  //     <div id="resume-template" style="
+  //       width: 800px;
+  //       padding: 20px;
+  //       font-family: Arial, sans-serif;
+  //       line-height: 1.5;
+  //       background: white;
+
+  //     ">
+  //       <h3>test<>
+  //     </div>
+  //   `;
+
+  //       // Step 3: Convert HTML to Image
+  //       const tempDiv = document.createElement("div");
+  //       tempDiv.innerHTML = resumeHtml;
+  //       document.body.appendChild(tempDiv);
+
+  //       const canvas = await html2canvas(tempDiv, {
+  //         scale: 2, // Higher scale for better resolution
+  //         useCORS: true,
+  //       });
+
+  //       document.body.removeChild(tempDiv);
+  //       const imageUrl = canvas.toDataURL("image/png");
+
+  //       // Step 4: Open Image in New Tab
+  //       const newTab = window.open("", "_blank");
+  //       if (!newTab) {
+  //         alert("Popup blocked! Please allow pop-ups.");
+  //         return;
+  //       }
+
+  //       newTab.document.write(`
+  //     <html>
+  //       <head>
+  //         <title>Resume Preview</title>
+  //         <style>
+  //           body { display: flex; justify-content: center; align-items: center; height: 100vh; background: #f5f5f5; margin: 0; }
+  //           .resume-container { text-align: center; padding: 20px; background: white; border-radius: 10px; box-shadow: 0px 4px 10px rgba(0,0,0,0.2); }
+  //           img { max-width: 90%; max-height: 90vh; border: 5px solid #ddd; border-radius: 10px; }
+  //         </style>
+  //       </head>
+  //       <body>
+  //         <div class="resume-container">
+  //           <img src="${imageUrl}" alt="Resume Preview">
+  //         </div>
+  //       </body>
+  //     </html>
+  //   `);
+  //     });
+  //   } catch (error) {
+  //     console.error("Error loading resume:", error);
+  //     alert("Failed to load resume.");
+  //   }
+  // };
+
   return (
     <div className="py-10 bg-gray-100 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -176,13 +343,20 @@ function Applications() {
             </p>
           </div>
           {jobData?.length !== 0 && (
-            <button
+            <Button
               onClick={() => dispatch(setShowModal(true))}
-              className="flex items-center bg-indigo-600 text-white px-4 sm:px-5 py-2 sm:py-3 rounded-lg font-medium text-sm hover:bg-indigo-700 shadow-md w-full sm:w-auto"
+              leftIcon={<PlusIcon className="h-5 w-5" />}
+              variant="primary"
             >
-              <PlusIcon className="h-5 w-5 mr-2" />
               New Application Kit
-            </button>
+            </Button>
+            // <button
+            //   onClick={() => dispatch(setShowModal(true))}
+            //   className="flex items-center bg-indigo-600 text-white px-4 sm:px-5 py-2 sm:py-3 rounded-lg font-medium text-sm hover:bg-indigo-700 shadow-md w-full sm:w-auto"
+            // >
+
+            //   New Application Kit
+            // </button>
           )}
         </div>
 
@@ -256,7 +430,7 @@ function Applications() {
 
                       <td className="px-6 py-4 text-gray-700">
                         <button
-                          // onClick={() => handleOpenCoverLetter(application)}
+                          onClick={() => handleOpenResume(application)}
                           className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200"
                         >
                           Open

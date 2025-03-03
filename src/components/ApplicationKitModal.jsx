@@ -23,6 +23,7 @@ import ResumeDetailsModal from "./ResumeDetailsModal";
 import CoverLetter from "./ApplicationKitCoverLetter";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
+import HtmlPreview from "./HtmlPreview";
 
 function ApplicationKitModal({ isOpen, onClose }) {
   const { isLoading, data, error } = useSelector(
@@ -280,126 +281,10 @@ function ApplicationKitModal({ isOpen, onClose }) {
     }
   };
 
-  const handleHtmlPreview = () => {
+  const handleHtmlPreview = async () => {
     setGetImage(true);
-    fetch("/templates/CVTemplate_Bold.html")
-      .then((response) => response.text())
-      .then((html) => {
-        // Generate Experience Data
-        const experienceHtml =
-          resumeData?.experience?.length > 0 &&
-          resumeData?.experience
-            .map(
-              (exp) => `
-            <p class="SmallText">
-              <span lang="EN-GB">${exp?.from || ""} - ${exp?.to || ""}</span>
-            </p>
-            <p class="TextRight">
-              <span lang="EN-GB"><Strong lang="EN-GB">${
-                exp?.position || ""
-              }</Strong></span
-              ><span lang="EN-GB"> • </span
-              ><span lang="EN-GB"><Strong lang="EN-GB">${
-                exp?.companyName || ""
-              }</Strong></span>
-            </p>
-            <p class="TextRight"><span lang="EN-GB">${
-              exp?.keyAchievements || ""
-            }</span></p>
-            <br>
-            `
-            )
-            .join("");
-        // <p class="TextRight">
-        //     <span lang="EN-GB"
-        //       >${exp.responsibilities}</span
-        //     >
-        //   </p>
-        const educationHtml =
-          resumeData?.education?.length > 0 &&
-          resumeData?.education
-            .map(
-              (edu) => `
-            <p class="TextLeft"><span lang="EN-GB">${
-              edu?.degree || ""
-            },</span></p>
-             <p class="TextLeft"><span lang="EN-GB">${
-               edu?.institution || ""
-             },</span></p>
-             <p class="TextLeft SmallText">
-              <span lang="EN-GB">${edu?.from || ""} - ${edu?.to || ""}</span>
-            </p>
-            `
-            )
-            .join("");
-        console.log(resumeData?.skills, "check resume data skills");
-        const skillsHtml =
-          resumeData?.skills?.length > 0 &&
-          resumeData?.skills
-            .map(
-              (skill) => `
-            <p class="TextLeft"><span lang="EN-GB">${
-              skill?.name || ""
-            }</span></p>
-            `
-            )
-            .join("");
-
-        const projectsHtml =
-          resumeData?.projects?.length > 0 &&
-          resumeData?.projects
-            .map(
-              (project) => `
-              <p class="TextRight">
-                <strong lang="EN-GB">${project?.title || ""}</strong>
-              </p>
-              <p class="TextRight"><span lang="EN-GB">${
-                project?.description || ""
-              }</span></p>
-              <p class="TextRight"><Strong lang="EN-GB">Technologies used</Strong></p>
-              <ul>
-                ${
-                  project?.technologies?.length > 0 &&
-                  project?.technologies
-                    ?.map((x) => `<p><li lang="EN-GB">${x || ""}</li></p>`)
-                    .join("")
-                }
-              </ul> 
-              <br>
-            `
-            )
-            .join("");
-
-        // Replace Placeholders in HTML
-        let processedHtml = html
-          .replace(/{{firstName}}/g, resumeData?.firstName || "")
-          .replace(/{{lastName}}/g, resumeData?.lastName || "")
-          .replace(/{{appliedJobTitle}}/g, resumeData?.appliedJobTitle || "")
-          .replace(/{{address}}/g, resumeData.location?.address || "")
-          .replace(/{{city}}/g, resumeData?.location?.city || "")
-          .replace(/{{country}}/g, resumeData?.location?.country || "")
-          .replace(/{{postcode}}/g, resumeData?.location?.postcode || "")
-          .replace(/{{phoneNumber}}/g, resumeData?.phoneNumber || "")
-          .replace(/{{email}}/g, resumeData?.email || "")
-          .replace(/{{summary}}/g, resumeData?.summary || "")
-          .replace(
-            /{#projects}([\s\S]*?){\/projects}/g,
-            (projectsHtml &&
-              `<h2><span lang="EN-GB">Projects</span></h2>${projectsHtml}`) ||
-              ""
-          )
-          .replace(/{#skills}([\s\S]*?){\/skills}/g, skillsHtml || "")
-          .replace(/{#education}([\s\S]*?){\/education}/g, educationHtml || "")
-          .replace(
-            /{#experience}([\s\S]*?){\/experience}/g,
-            experienceHtml || ""
-          );
-        setHtmlPreview(processedHtml);
-        // setTimeout(() => {
-        //   generateImage();
-        // }, 10000);
-      })
-      .catch((error) => console.error("Error loading template:", error));
+    let processedHtml = await HtmlPreview(resumeData);
+    setHtmlPreview(processedHtml);
   };
 
   const handleMainPreview = async () => {
@@ -636,6 +521,60 @@ function ApplicationKitModal({ isOpen, onClose }) {
     } else {
       alert("Popup blocked! Please allow pop-ups for this site.");
     }
+  };
+
+  const handlePreviewInNewTab = () => {
+    if (!imageSrc) {
+      console.error("No image available for preview!");
+      return;
+    }
+
+    // Open a new blank tab first
+    const newTab = window.open("", "_blank");
+    if (!newTab) {
+      alert("Popup blocked! Please allow pop-ups for this site.");
+      return;
+    }
+
+    // Delay execution to ensure image is ready
+    setTimeout(() => {
+      // Use a wider fixed width and center the image
+      newTab.document.write(`
+        <html>
+          <head>
+            <title>Resume Preview</title>
+            <style>
+              body {
+                margin: 0;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                background: #f5f5f5;
+              }
+              .resume-container {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                width: 50vw;
+                height: auto;
+                padding: 20px;
+                background: white;
+                border-radius: 10px;
+                box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+              }
+              img {
+                width: 100%;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="resume-container">
+              <img src="${imageSrc}" alt="Resume Preview">
+            </div>
+          </body>
+        </html>
+      `);
+    }, 500); // Ensure a short delay to avoid blank loading
   };
 
   return (
@@ -1064,6 +1003,13 @@ function ApplicationKitModal({ isOpen, onClose }) {
                               <LoadingSkeleton />
                             )}
                             <div className="space-y-3 mt-5">
+                              <button
+                                onClick={handlePreviewInNewTab}
+                                className="w-full flex items-center justify-center px-4 py-2 rounded-full border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 transition"
+                              >
+                                <EyeIcon className="h-5 w-5 mr-2" />
+                                Open
+                              </button>
                               <button
                                 // onClick={openImageInNewTab}
                                 onClick={handleDownloadImageAsPDF}

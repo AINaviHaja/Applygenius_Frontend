@@ -17,6 +17,7 @@ import { getAxios } from "../../api/axiosInstance";
 import { SparklesIcon } from "lucide-react";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
+import HtmlPreview from "./HtmlPreview";
 
 function ResumeDetailsModal({ onClose }) {
   const dispatch = useDispatch();
@@ -102,107 +103,13 @@ function ResumeDetailsModal({ onClose }) {
   // Process and update the HTML template whenever the base template or resume data changes.
   useEffect(() => {
     if (!baseTemplate) return;
-    const experienceHtml =
-      resumeData?.experience?.length > 0 &&
-      resumeData?.experience
-        .map(
-          (exp) => `
-            <p class="SmallText">
-              <span lang="EN-GB">${exp?.from || ""} - ${exp?.to || ""}</span>
-            </p>
-            <p class="TextRight">
-              <span lang="EN-GB"><Strong lang="EN-GB">${
-                exp?.position || ""
-              }</Strong></span
-              ><span lang="EN-GB"> • </span
-              ><span lang="EN-GB"><Strong lang="EN-GB">${
-                exp?.companyName || ""
-              }</Strong></span>
-            </p>
-            <p class="TextRight"><span lang="EN-GB">${
-              exp?.keyAchievements || ""
-            }</span></p>
-            <br>
-            `
-        )
-        .join("");
 
-    const educationHtml =
-      resumeData?.education?.length > 0 &&
-      resumeData?.education
-        .map(
-          (edu) => `
-            <p class="TextLeft"><span lang="EN-GB">${
-              edu?.degree || ""
-            },</span></p>
-             <p class="TextLeft"><span lang="EN-GB">${
-               edu?.institution || ""
-             },</span></p>
-             <p class="TextLeft SmallText">
-              <span lang="EN-GB">${edu?.from || ""} - ${edu?.to || ""}</span>
-            </p>`
-        )
-        .join("");
+    const fetchTemplate = async () => {
+      let processedHtml = await HtmlPreview(resumeData);
+      setTemplate(processedHtml);
+    };
 
-    const skillsHtml =
-      resumeData?.skills?.length > 0 &&
-      resumeData?.skills
-        .map(
-          (skill) => `
-            <p class="TextLeft"><span lang="EN-GB">${
-              skill?.name || ""
-            }</span></p>
-            `
-        )
-        .join("");
-
-    const projectsHtml =
-      resumeData?.projects?.length > 0 &&
-      resumeData?.projects
-        .map(
-          (project) => `
-              <p class="TextRight">
-                <strong lang="EN-GB">${project?.title || ""}</strong>
-              </p>
-              <p class="TextRight"><span lang="EN-GB">${
-                project?.description || ""
-              }</span></p>
-              <p class="TextRight"><Strong lang="EN-GB">Technologies used</Strong></p>
-              <ul>
-                ${
-                  project?.technologies?.length > 0 &&
-                  project?.technologies
-                    ?.map((x) => `<p><li lang="EN-GB">${x || ""}</li></p>`)
-                    .join("")
-                }
-              </ul> 
-              <br>
-            `
-        )
-        .join("");
-
-    // Replace Placeholders in HTML
-    let processedHtml = baseTemplate
-      .replace(/{{firstName}}/g, resumeData?.firstName || "")
-      .replace(/{{lastName}}/g, resumeData?.lastName || "")
-      .replace(/{{appliedJobTitle}}/g, resumeData?.appliedJobTitle || "")
-      .replace(/{{address}}/g, resumeData.location?.address || "")
-      .replace(/{{city}}/g, resumeData?.location?.city || "")
-      .replace(/{{country}}/g, resumeData?.location?.country || "")
-      .replace(/{{postcode}}/g, resumeData?.location?.postcode || "")
-      .replace(/{{phoneNumber}}/g, resumeData?.phoneNumber || "")
-      .replace(/{{email}}/g, resumeData?.email || "")
-      .replace(/{{summary}}/g, resumeData?.summary || "")
-      .replace(
-        /{#projects}([\s\S]*?){\/projects}/g,
-        (projectsHtml &&
-          `<h2><span lang="EN-GB">Projects</span></h2>${projectsHtml}`) ||
-          ""
-      )
-      .replace(/{#skills}([\s\S]*?){\/skills}/g, skillsHtml || "")
-      .replace(/{#education}([\s\S]*?){\/education}/g, educationHtml || "")
-      .replace(/{#experience}([\s\S]*?){\/experience}/g, experienceHtml || "");
-    setTemplate(processedHtml);
+    fetchTemplate(); // Call the async function inside useEffect
   }, [baseTemplate, resumeData]);
 
   useEffect(() => {
@@ -1354,12 +1261,12 @@ function ResumeDetailsModal({ onClose }) {
             <div className="w-[47%] bg-gray-100 sticky top-0 h-screen flex flex-col">
               <div className="px-6 py-4 bg-gray-100 flex items-center justify-between">
                 <div className="flex items-center space-x-4 mt-2">
-                  <button
+                  {/* <button
                     type="button"
                     className="flex items-center border border-black px-4 py-1 rounded-full text-black hover:bg-gray-100"
                   >
                     <span className="text-sm ml-2">Select Template</span>
-                  </button>
+                  </button> */}
                 </div>
                 <div className="flex space-x-2">
                   <button
