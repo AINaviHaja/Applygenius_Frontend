@@ -1,8 +1,8 @@
-import { Fragment, useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { useSelector, useDispatch } from "react-redux";
-import { logout } from "../store/slices/authSlice";
-import { Menu, Transition } from "@headlessui/react";
+import { Fragment, useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useSelector, useDispatch } from 'react-redux';
+import { logout } from '../store/slices/authSlice';
+import { Menu, Transition } from '@headlessui/react';
 import {
   BellIcon,
   MagnifyingGlassIcon,
@@ -13,7 +13,7 @@ import {
   Cog6ToothIcon,
   ArrowRightOnRectangleIcon,
   DocumentDuplicateIcon,
-} from "@heroicons/react/24/outline";
+} from '@heroicons/react/24/outline';
 
 function Navbar() {
   const dispatch = useDispatch();
@@ -23,15 +23,15 @@ function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navigation = [
-    { name: "Dashboard", href: "/", icon: HomeIcon },
+    { name: 'Dashboard', href: '/', icon: HomeIcon },
     {
-      name: "Application Kit",
-      href: "/applications",
+      name: 'Application Kit',
+      href: '/applications',
       icon: DocumentDuplicateIcon,
     },
-    { name: "Resume", href: "/resume", icon: DocumentTextIcon },
-    { name: "Jobs", href: "/jobs", icon: BriefcaseIcon },
-    { name: "Settings", href: "/settings", icon: Cog6ToothIcon },
+    { name: 'Resume', href: '/resume', icon: DocumentTextIcon },
+    { name: 'Jobs', href: '/jobs', icon: BriefcaseIcon },
+    { name: 'Settings', href: '/settings', icon: Cog6ToothIcon },
   ];
 
   return (
@@ -65,7 +65,7 @@ function Navbar() {
               <Menu.Button className="flex items-center">
                 <div className="h-8 w-8 rounded-full bg-indigo-50 flex items-center justify-center">
                   <span className="text-sm font-medium text-indigo-600">
-                    {"A"}
+                    {'A'}
                   </span>
                 </div>
               </Menu.Button>
@@ -82,7 +82,7 @@ function Navbar() {
                 <Menu.Items className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none">
                   <div className="p-4 border-b">
                     <p className="text-sm font-semibold text-gray-900">
-                      {user?.name || "Admin"}
+                      {user?.name || 'Admin'}
                     </p>
                     {/* <p className="text-xs text-gray-500 flex items-center">
                       <span className="h-2 w-2 bg-green-500 rounded-full mr-2"></span>
@@ -95,7 +95,7 @@ function Navbar() {
                         <button
                           onClick={() => dispatch(logout())}
                           className={`${
-                            active ? "bg-gray-100" : ""
+                            active ? 'bg-gray-100' : ''
                           } flex items-center w-full text-left px-4 py-2 text-sm text-gray-700`}
                         >
                           <ArrowRightOnRectangleIcon className="h-5 w-5 mr-2 text-gray-500" />
@@ -144,13 +144,13 @@ function Navbar() {
                     }}
                     className={`${
                       isActive
-                        ? "bg-indigo-50 text-indigo-600"
-                        : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                        ? 'bg-indigo-50 text-indigo-600'
+                        : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                     } group flex items-center w-full px-3 py-2 text-base font-medium rounded-md`}
                   >
                     <Icon
                       className={`mr-4 h-6 w-6 ${
-                        isActive ? "text-indigo-500" : "text-gray-400"
+                        isActive ? 'text-indigo-500' : 'text-gray-400'
                       }`}
                     />
                     {item.name}

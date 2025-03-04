@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Login from './pages/Login';
+import OTPVerification from './pages/OTPVerification';
 import Dashboard from './pages/Dashboard';
 import Resume from './pages/Resume';
 import Jobs from './pages/Jobs';
 import Applications from './pages/Applications';
 import Settings from './pages/Settings';
 import AddCV from './pages/AddCV';
+import ButtonDemoPage from './pages/ButtonDemoPage';
 import PrivateRoute from './components/PrivateRoute';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
+import { HomePage } from './components/landingpage/HomePage';
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -35,8 +38,10 @@ function App() {
 
   return (
     <Routes>
+      <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<Login />} />
-      <Route path="/" element={
+      <Route path="/verify-otp" element={<OTPVerification />} />
+      <Route path="/dashboard" element={
         <PrivateRoute>
           <Layout>
             <Dashboard />
@@ -75,6 +80,13 @@ function App() {
         <PrivateRoute>
           <Layout>
             <Settings />
+          </Layout>
+        </PrivateRoute>
+      } />
+      <Route path="/button-demo" element={
+        <PrivateRoute>
+          <Layout>
+            <ButtonDemoPage />
           </Layout>
         </PrivateRoute>
       } />

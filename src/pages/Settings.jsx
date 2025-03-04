@@ -1,21 +1,16 @@
-import { useState } from "react";
-import { useSelector } from "react-redux";
-import { Switch } from "@headlessui/react";
-import {
-  CameraIcon,
-  KeyIcon,
-  ShieldCheckIcon,
-  DevicePhoneMobileIcon,
-} from "@heroicons/react/24/outline";
+import { useState } from 'react';
+import { useSelector } from 'react-redux';
+import { Switch } from '@headlessui/react';
+import { CameraIcon, KeyIcon, ShieldCheckIcon, DevicePhoneMobileIcon } from '@heroicons/react/24/outline';
 
 function Settings() {
   const user = useSelector((state) => state.auth.user);
   const [formData, setFormData] = useState({
-    name: user?.name || "Admin User",
-    email: user?.email || "admin@example.com",
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: "",
+    name: user?.name || 'Admin User',
+    email: user?.email || 'admin@example.com',
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
   });
   const [notifications, setNotifications] = useState({
     email: true,
@@ -43,12 +38,12 @@ function Settings() {
   const handleSubmit = (e) => {
     e.preventDefault();
     // Handle form submission
-    console.log("Form submitted:", formData);
+    console.log('Form submitted:', formData);
   };
 
   const handleSignOutAll = () => {
     // Handle sign out from all devices
-    console.log("Signing out from all devices");
+    console.log('Signing out from all devices');
   };
 
   return (
@@ -60,9 +55,7 @@ function Settings() {
           {/* Profile Section */}
           <div className="bg-white shadow rounded-lg overflow-hidden">
             <div className="p-6">
-              <h2 className="text-lg font-medium text-gray-900 mb-4">
-                Profile Information
-              </h2>
+              <h2 className="text-lg font-medium text-gray-900 mb-4">Profile Information</h2>
               <div className="flex items-center mb-6">
                 <div className="relative">
                   <div className="h-24 w-24 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
@@ -91,19 +84,14 @@ function Settings() {
                   </label>
                 </div>
                 <div className="ml-6">
-                  <h3 className="text-lg font-medium text-gray-900">
-                    {formData.name}
-                  </h3>
+                  <h3 className="text-lg font-medium text-gray-900">{formData.name}</h3>
                   <p className="text-sm text-gray-500">{formData.email}</p>
                 </div>
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label
-                    htmlFor="name"
-                    className="block text-sm font-medium text-gray-700"
-                  >
+                  <label htmlFor="name" className="block text-sm font-medium text-gray-700">
                     Name
                   </label>
                   <input
@@ -116,10 +104,7 @@ function Settings() {
                   />
                 </div>
                 <div>
-                  <label
-                    htmlFor="email"
-                    className="block text-sm font-medium text-gray-700"
-                  >
+                  <label htmlFor="email" className="block text-sm font-medium text-gray-700">
                     Email
                   </label>
                   <input
@@ -138,29 +123,23 @@ function Settings() {
           {/* Account Settings */}
           <div className="bg-white shadow rounded-lg overflow-hidden">
             <div className="p-6">
-              <h2 className="text-lg font-medium text-gray-900 mb-4">
-                Account Settings
-              </h2>
+              <h2 className="text-lg font-medium text-gray-900 mb-4">Account Settings</h2>
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
                     <DevicePhoneMobileIcon className="h-5 w-5 text-gray-400" />
-                    <span className="text-sm font-medium text-gray-700">
-                      Email Notifications
-                    </span>
+                    <span className="text-sm font-medium text-gray-700">Email Notifications</span>
                   </div>
                   <Switch
                     checked={notifications.email}
-                    onChange={(checked) =>
-                      setNotifications((prev) => ({ ...prev, email: checked }))
-                    }
+                    onChange={(checked) => setNotifications((prev) => ({ ...prev, email: checked }))}
                     className={`${
-                      notifications.email ? "bg-indigo-600" : "bg-gray-200"
+                      notifications.email ? 'bg-indigo-600' : 'bg-gray-200'
                     } relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2`}
                   >
                     <span
                       className={`${
-                        notifications.email ? "translate-x-6" : "translate-x-1"
+                        notifications.email ? 'translate-x-6' : 'translate-x-1'
                       } inline-block h-4 w-4 transform rounded-full bg-white transition-transform`}
                     />
                   </Switch>
@@ -169,22 +148,18 @@ function Settings() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
                     <DevicePhoneMobileIcon className="h-5 w-5 text-gray-400" />
-                    <span className="text-sm font-medium text-gray-700">
-                      Push Notifications
-                    </span>
+                    <span className="text-sm font-medium text-gray-700">Push Notifications</span>
                   </div>
                   <Switch
                     checked={notifications.push}
-                    onChange={(checked) =>
-                      setNotifications((prev) => ({ ...prev, push: checked }))
-                    }
+                    onChange={(checked) => setNotifications((prev) => ({ ...prev, push: checked }))}
                     className={`${
-                      notifications.push ? "bg-indigo-600" : "bg-gray-200"
+                      notifications.push ? 'bg-indigo-600' : 'bg-gray-200'
                     } relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2`}
                   >
                     <span
                       className={`${
-                        notifications.push ? "translate-x-6" : "translate-x-1"
+                        notifications.push ? 'translate-x-6' : 'translate-x-1'
                       } inline-block h-4 w-4 transform rounded-full bg-white transition-transform`}
                     />
                   </Switch>
@@ -197,10 +172,7 @@ function Settings() {
                   </h3>
                   <form className="space-y-4">
                     <div>
-                      <label
-                        htmlFor="current-password"
-                        className="block text-sm font-medium text-gray-700"
-                      >
+                      <label htmlFor="current-password" className="block text-sm font-medium text-gray-700">
                         Current Password
                       </label>
                       <input
@@ -213,10 +185,7 @@ function Settings() {
                       />
                     </div>
                     <div>
-                      <label
-                        htmlFor="new-password"
-                        className="block text-sm font-medium text-gray-700"
-                      >
+                      <label htmlFor="new-password" className="block text-sm font-medium text-gray-700">
                         New Password
                       </label>
                       <input
@@ -229,10 +198,7 @@ function Settings() {
                       />
                     </div>
                     <div>
-                      <label
-                        htmlFor="confirm-password"
-                        className="block text-sm font-medium text-gray-700"
-                      >
+                      <label htmlFor="confirm-password" className="block text-sm font-medium text-gray-700">
                         Confirm New Password
                       </label>
                       <input
@@ -253,9 +219,7 @@ function Settings() {
           {/* Security & Privacy */}
           <div className="bg-white shadow rounded-lg overflow-hidden">
             <div className="p-6">
-              <h2 className="text-lg font-medium text-gray-900 mb-4">
-                Security & Privacy
-              </h2>
+              <h2 className="text-lg font-medium text-gray-900 mb-4">Security & Privacy</h2>
               <div className="space-y-6">
                 <div>
                   <p className="text-sm text-gray-500">
@@ -269,20 +233,18 @@ function Settings() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
                     <ShieldCheckIcon className="h-5 w-5 text-gray-400" />
-                    <span className="text-sm font-medium text-gray-700">
-                      Two-Factor Authentication
-                    </span>
+                    <span className="text-sm font-medium text-gray-700">Two-Factor Authentication</span>
                   </div>
                   <Switch
                     checked={twoFactorEnabled}
                     onChange={setTwoFactorEnabled}
                     className={`${
-                      twoFactorEnabled ? "bg-indigo-600" : "bg-gray-200"
+                      twoFactorEnabled ? 'bg-indigo-600' : 'bg-gray-200'
                     } relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2`}
                   >
                     <span
                       className={`${
-                        twoFactorEnabled ? "translate-x-6" : "translate-x-1"
+                        twoFactorEnabled ? 'translate-x-6' : 'translate-x-1'
                       } inline-block h-4 w-4 transform rounded-full bg-white transition-transform`}
                     />
                   </Switch>

@@ -1,8 +1,8 @@
-import { Fragment, useRef, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { Dialog, Transition } from "@headlessui/react";
-import { XMarkIcon, DocumentArrowUpIcon } from "@heroicons/react/24/outline";
-import axios from "axios";
+import { Fragment, useRef, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Dialog, Transition } from '@headlessui/react';
+import { XMarkIcon, DocumentArrowUpIcon } from '@heroicons/react/24/outline';
+import axios from 'axios';
 import {
   setLoading,
   setData,
@@ -11,30 +11,30 @@ import {
   setJobData,
   setJobLoading,
   setJobError,
-} from "../store/slices/applicationKitSlice";
-import ApplicationKitModal from "./ApplicationKitModal";
-import { getAxios } from "../../api/axiosInstance";
-import * as Mammoth from "mammoth";
+} from '../store/slices/applicationKitSlice';
+import ApplicationKitModal from './ApplicationKitModal';
+import { getAxios } from '../../api/axiosInstance';
+import * as Mammoth from 'mammoth';
 
 const api = axios.create({
-  baseURL: "https://n8n.ytlabs.click/webhook",
+  baseURL: 'https://n8n.ytlabs.click/webhook',
 });
 
 function ResumeUploadModal({ isOpen, onClose }) {
-  const [jobDescription, setJobDescription] = useState("");
+  const [jobDescription, setJobDescription] = useState('');
   const [file, setFile] = useState(null);
   const fileInputRef = useRef(null);
   const jdFileRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
   const [showApplicationKit, setShowApplicationKit] = useState(false);
-  const [extractedCVText, setExtractedCVText] = useState("");
-  const [jdExtractedText, setJdExtractedText] = useState("");
-  const [cvFileType, setCVFileType] = useState("");
-  const [jdFileType, setJdFileType] = useState("");
-  const [selectedJdFile, setSelectedJdFile] = useState("");
-  const [resumeType, setResumeType] = useState("upload");
-  const [jobDescriptionType, setJobDescriptionType] = useState("text");
-  const [linkedinURL, setLinkedinURL] = useState("");
+  const [extractedCVText, setExtractedCVText] = useState('');
+  const [jdExtractedText, setJdExtractedText] = useState('');
+  const [cvFileType, setCVFileType] = useState('');
+  const [jdFileType, setJdFileType] = useState('');
+  const [selectedJdFile, setSelectedJdFile] = useState('');
+  const [resumeType, setResumeType] = useState('upload');
+  const [jobDescriptionType, setJobDescriptionType] = useState('text');
+  const [linkedinURL, setLinkedinURL] = useState('');
   const [isDraggingCV, setIsDraggingCV] = useState(false);
   const [isDraggingJD, setIsDraggingJD] = useState(false);
   const dispatch = useDispatch();
@@ -45,7 +45,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
   // }
   // Handle file selection
   const handleFileChange = (event, type) => {
-    if (type != "jd") {
+    if (type != 'jd') {
       const selectedFile = event.target.files[0];
 
       if (!selectedFile) return;
@@ -53,9 +53,9 @@ function ResumeUploadModal({ isOpen, onClose }) {
       // Check if file is a Word document
       if (
         selectedFile.type ===
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
       ) {
-        setCVFileType("docx");
+        setCVFileType('docx');
         // Read file as ArrayBuffer
         const reader = new FileReader();
         reader.readAsArrayBuffer(selectedFile);
@@ -69,12 +69,12 @@ function ResumeUploadModal({ isOpen, onClose }) {
               setExtractedCVText(result.value);
             })
             .catch((error) => {
-              console.error("Error extracting text:", error);
+              console.error('Error extracting text:', error);
             });
         };
       } else {
-        setCVFileType("pdf");
-        setExtractedCVText("");
+        setCVFileType('pdf');
+        setExtractedCVText('');
       }
     } else {
       const selectedFile = event.target.files[0];
@@ -84,9 +84,9 @@ function ResumeUploadModal({ isOpen, onClose }) {
       // Check if file is a Word document
       if (
         selectedFile.type ===
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
       ) {
-        setJdFileType("docx");
+        setJdFileType('docx');
         // Read file as ArrayBuffer
         const reader = new FileReader();
         reader.readAsArrayBuffer(selectedFile);
@@ -100,12 +100,12 @@ function ResumeUploadModal({ isOpen, onClose }) {
               setJobDescription(result.value);
             })
             .catch((error) => {
-              console.error("Error extracting text:", error);
+              console.error('Error extracting text:', error);
             });
         };
       } else {
-        setJdFileType("pdf");
-        setJobDescription("");
+        setJdFileType('pdf');
+        setJobDescription('');
       }
     }
   };
@@ -113,29 +113,29 @@ function ResumeUploadModal({ isOpen, onClose }) {
   // Update handleDragOver and handleDragLeave to handle types
   const handleDragOver = (event, type) => {
     event.preventDefault();
-    event.dataTransfer.dropEffect = "copy"; // Visual feedback
-    if (type === "cv") setIsDraggingCV(true);
-    if (type === "jd") setIsDraggingJD(true);
+    event.dataTransfer.dropEffect = 'copy'; // Visual feedback
+    if (type === 'cv') setIsDraggingCV(true);
+    if (type === 'jd') setIsDraggingJD(true);
   };
 
   const handleDragLeave = (type) => {
-    if (type === "cv") setIsDraggingCV(false);
-    if (type === "jd") setIsDraggingJD(false);
+    if (type === 'cv') setIsDraggingCV(false);
+    if (type === 'jd') setIsDraggingJD(false);
   };
 
   // Update handleDrop to reset the correct dragging state
   const handleDrop = (event, type) => {
     event.preventDefault();
-    if (type === "cv") setIsDraggingCV(false);
-    if (type === "jd") setIsDraggingJD(false);
+    if (type === 'cv') setIsDraggingCV(false);
+    if (type === 'jd') setIsDraggingJD(false);
 
     if (!event.dataTransfer.files.length) return;
     const droppedFile = event.dataTransfer.files[0];
 
-    if (type === "cv") {
+    if (type === 'cv') {
       setFile(droppedFile);
       extractTextFromFile(droppedFile, setExtractedCVText, setCVFileType);
-    } else if (type === "jd") {
+    } else if (type === 'jd') {
       setSelectedJdFile(droppedFile); // Corrected typo here
       extractTextFromFile(droppedFile, setJobDescription, setJdFileType);
     }
@@ -144,20 +144,20 @@ function ResumeUploadModal({ isOpen, onClose }) {
   const extractTextFromFile = (file, setText, setFileType) => {
     if (
       file.type ===
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
     ) {
-      setFileType("docx");
+      setFileType('docx');
       const reader = new FileReader();
       reader.readAsArrayBuffer(file);
       reader.onload = (event) => {
         const arrayBuffer = event.target.result;
         Mammoth.extractRawText({ arrayBuffer })
           .then((result) => setText(result.value))
-          .catch((error) => console.error("Error extracting text:", error));
+          .catch((error) => console.error('Error extracting text:', error));
       };
     } else {
-      setFileType("pdf");
-      setText("");
+      setFileType('pdf');
+      setText('');
     }
   };
 
@@ -165,11 +165,11 @@ function ResumeUploadModal({ isOpen, onClose }) {
     dispatch(setJobData([])); // Clear previous data before new request
     dispatch(setJobLoading(true)); // Set loading true
     let data = JSON.stringify({
-      userid: "67b5ae0d42ec76f960c9dc27",
+      userid: '67b5ae0d42ec76f960c9dc27',
     });
 
     // Call API with GET method using query parameters
-    getAxios("get-appkit", "post", data, false)
+    getAxios('get-appkit', 'post', data, false)
       .then((res) => {
         if (res?.length > 0 && Object.keys(res[0]).length > 0) {
           dispatch(setJobData(res));
@@ -181,20 +181,20 @@ function ResumeUploadModal({ isOpen, onClose }) {
       })
       .catch((e) => {
         dispatch(setJobLoading(false));
-        dispatch(setJobError(e?.message || "Something went wrong"));
+        dispatch(setJobError(e?.message || 'Something went wrong'));
       });
   };
 
   const handleRefresh = () => {
-    setCVFileType("");
-    setJobDescription("");
-    setJdFileType("");
+    setCVFileType('');
+    setJobDescription('');
+    setJdFileType('');
     setFile(null);
-    setExtractedCVText("");
-    setJdExtractedText("");
+    setExtractedCVText('');
+    setJdExtractedText('');
     dispatch(setShowModal(false));
-    setResumeType("upload");
-    setJobDescriptionType("text");
+    setResumeType('upload');
+    setJobDescriptionType('text');
   };
 
   // Form Submission
@@ -206,33 +206,33 @@ function ResumeUploadModal({ isOpen, onClose }) {
       // Create form data for API request
       const formData = new FormData();
       const checkResumeType =
-        resumeType == "upload" && cvFileType == "pdf" ? "file" : "text";
+        resumeType == 'upload' && cvFileType == 'pdf' ? 'file' : 'text';
       const checkJDType =
-        jobDescriptionType == "upload" && jdFileType == "pdf" ? "file" : "text";
+        jobDescriptionType == 'upload' && jdFileType == 'pdf' ? 'file' : 'text';
       const type =
-        checkResumeType == "text" && checkJDType == "text"
+        checkResumeType == 'text' && checkJDType == 'text'
           ? 1
-          : checkResumeType == "file" && checkJDType == "text"
+          : checkResumeType == 'file' && checkJDType == 'text'
           ? 2
-          : checkResumeType == "file" && checkJDType == "file"
+          : checkResumeType == 'file' && checkJDType == 'file'
           ? 3
           : 4;
 
       formData.append(
-        "jobDescription",
-        checkJDType == "file" ? selectedJdFile : jobDescription
+        'jobDescription',
+        checkJDType == 'file' ? selectedJdFile : jobDescription
       );
       formData.append(
-        "cv",
-        checkResumeType == "file"
+        'cv',
+        checkResumeType == 'file'
           ? file
-          : resumeType == "linkedin"
+          : resumeType == 'linkedin'
           ? linkedinURL
           : extractedCVText
       );
-      formData.append("type", type);
-      formData.append("userid", "67b5ae0d42ec76f960c9dc27");
-      getAxios("cv-store", "post", formData, true)
+      formData.append('type', type);
+      formData.append('userid', '67b5ae0d42ec76f960c9dc27');
+      getAxios('cv-store', 'post', formData, true)
         .then((res) => {
           // setLoading(false);
           dispatch(
@@ -248,7 +248,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
         })
         .catch((e) => {
           setLoading(false);
-          console.error("Generation error:", e);
+          console.error('Generation error:', e);
           dispatch(setError(e.message));
         });
       // Create a serializable version of the file data
@@ -272,7 +272,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
       //   })
       // );
     } catch (err) {
-      console.error("Generation error:", err);
+      console.error('Generation error:', err);
       dispatch(setError(err.message));
       // dispatch(setData(null));
     }
@@ -288,40 +288,40 @@ function ResumeUploadModal({ isOpen, onClose }) {
     if (type != resumeType) {
       setResumeType(type);
       setFile(null);
-      setLinkedinURL("");
-      setExtractedCVText("");
+      setLinkedinURL('');
+      setExtractedCVText('');
     }
   };
 
   const handleJobDescriptionType = (type) => {
     if (type != jobDescriptionType) {
       setJobDescriptionType(type);
-      setJobDescription("");
-      setJdExtractedText("");
+      setJobDescription('');
+      setJdExtractedText('');
       setSelectedJdFile(null);
     }
   };
 
   const checkJdData =
-    jobDescriptionType == "upload" && jdFileType == "pdf"
+    jobDescriptionType == 'upload' && jdFileType == 'pdf'
       ? !selectedJdFile
       : !jobDescription?.trim();
   const checkCvData =
-    resumeType == "upload" && cvFileType == "pdf"
+    resumeType == 'upload' && cvFileType == 'pdf'
       ? !file
-      : resumeType == "linkedin"
+      : resumeType == 'linkedin'
       ? !linkedinURL?.trim()
       : !extractedCVText?.trim();
 
   const isValidURL = (string) => {
     const urlPattern = new RegExp(
-      "^(https?:\\/\\/)?" + // validate protocol
-        "((([a-zA-Z\\d]([a-zA-Z\\d-]*[a-zA-Z\\d])*)\\.)+[a-zA-Z]{2,}|" + // domain name
-        "((\\d{1,3}\\.){3}\\d{1,3}))" + // OR ipv4
-        "(\\:\\d+)?(\\/[-a-zA-Z\\d%_.~+]*)*" + // port and path
-        "(\\?[;&a-zA-Z\\d%_.~+=-]*)?" + // query string
-        "(\\#[-a-zA-Z\\d_]*)?$", // fragment locator
-      "i"
+      '^(https?:\\/\\/)?' + // validate protocol
+        '((([a-zA-Z\\d]([a-zA-Z\\d-]*[a-zA-Z\\d])*)\\.)+[a-zA-Z]{2,}|' + // domain name
+        '((\\d{1,3}\\.){3}\\d{1,3}))' + // OR ipv4
+        '(\\:\\d+)?(\\/[-a-zA-Z\\d%_.~+]*)*' + // port and path
+        '(\\?[;&a-zA-Z\\d%_.~+=-]*)?' + // query string
+        '(\\#[-a-zA-Z\\d_]*)?$', // fragment locator
+      'i'
     );
     return !!urlPattern.test(string);
   };
@@ -366,7 +366,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
 
                   <div className="text-center">
                     <Dialog.Title className="text-xl font-semibold leading-6 text-gray-900">
-                      Generate a{" "}
+                      Generate a{' '}
                       <span className="text-indigo-600">
                         New Application Kit
                       </span>
@@ -380,51 +380,51 @@ function ResumeUploadModal({ isOpen, onClose }) {
                     <div className="flex space-x-2">
                       <button
                         className={`px-4 py-2 text-sm rounded-md border-2 ${
-                          resumeType === "upload"
-                            ? " text-indigo-500 border-indigo-500"
-                            : "bg-gray-200"
+                          resumeType === 'upload'
+                            ? ' text-indigo-500 border-indigo-500'
+                            : 'bg-gray-200'
                         }`}
-                        onClick={() => handleResumeType("upload")}
+                        onClick={() => handleResumeType('upload')}
                       >
                         Upload Resume
                       </button>
                       <button
                         className={`px-4 py-2 text-sm rounded-md border-2 ${
-                          resumeType === "linkedin"
-                            ? "text-indigo-500 border-indigo-500"
-                            : "bg-gray-200"
+                          resumeType === 'linkedin'
+                            ? 'text-indigo-500 border-indigo-500'
+                            : 'bg-gray-200'
                         }`}
-                        onClick={() => handleResumeType("linkedin")}
+                        onClick={() => handleResumeType('linkedin')}
                       >
                         LinkedIn URL
                       </button>
                     </div>
 
-                    {resumeType === "upload" && (
+                    {resumeType === 'upload' && (
                       <div
                         data-drop-target="cv"
                         className={`mt-3 border-2 border-dashed rounded-lg p-6 cursor-pointer text-center transition 
                         ${
                           isDraggingCV
-                            ? "border-indigo-500 bg-indigo-50"
-                            : "border-gray-300 hover:border-indigo-500"
+                            ? 'border-indigo-500 bg-indigo-50'
+                            : 'border-gray-300 hover:border-indigo-500'
                         }
-                        ${file ? "bg-indigo-50 border-indigo-500" : ""}`}
-                        onDragOver={(e) => handleDragOver(e, "cv")}
-                        onDragLeave={() => handleDragLeave("cv")}
-                        onDrop={(event) => handleDrop(event, "cv")}
+                        ${file ? 'bg-indigo-50 border-indigo-500' : ''}`}
+                        onDragOver={(e) => handleDragOver(e, 'cv')}
+                        onDragLeave={() => handleDragLeave('cv')}
+                        onDrop={(event) => handleDrop(event, 'cv')}
                         onClick={() => fileInputRef.current?.click()}
                       >
                         <input
                           type="file"
                           ref={fileInputRef}
-                          onChange={(e) => handleFileChange(e, "cv")}
+                          onChange={(e) => handleFileChange(e, 'cv')}
                           accept=".pdf,.docx"
                           className="hidden"
                         />
                         <DocumentArrowUpIcon
                           className={`mx-auto h-12 w-12 ${
-                            file ? "text-indigo-500" : "text-gray-400"
+                            file ? 'text-indigo-500' : 'text-gray-400'
                           }`}
                         />
                         {file ? (
@@ -443,7 +443,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       </div>
                     )}
 
-                    {resumeType === "linkedin" && (
+                    {resumeType === 'linkedin' && (
                       <>
                         <input
                           type="text"
@@ -472,37 +472,37 @@ function ResumeUploadModal({ isOpen, onClose }) {
                     <div className="flex space-x-2">
                       <button
                         className={`px-4 py-2 text-sm rounded-md border-2 ${
-                          jobDescriptionType === "text"
-                            ? "text-indigo-500 border-indigo-500"
-                            : "bg-gray-200"
+                          jobDescriptionType === 'text'
+                            ? 'text-indigo-500 border-indigo-500'
+                            : 'bg-gray-200'
                         }`}
-                        onClick={() => handleJobDescriptionType("text")}
+                        onClick={() => handleJobDescriptionType('text')}
                       >
                         Enter Text
                       </button>
                       <button
                         className={`px-4 py-2 text-sm rounded-md border-2 ${
-                          jobDescriptionType === "linkedin"
-                            ? "text-indigo-500 border-indigo-500"
-                            : "bg-gray-200"
+                          jobDescriptionType === 'linkedin'
+                            ? 'text-indigo-500 border-indigo-500'
+                            : 'bg-gray-200'
                         }`}
-                        onClick={() => handleJobDescriptionType("linkedin")}
+                        onClick={() => handleJobDescriptionType('linkedin')}
                       >
                         Job URL
                       </button>
                       <button
                         className={`px-4 py-2 text-sm rounded-md border-2 ${
-                          jobDescriptionType === "upload"
-                            ? "text-indigo-500 border-indigo-500"
-                            : "bg-gray-200"
+                          jobDescriptionType === 'upload'
+                            ? 'text-indigo-500 border-indigo-500'
+                            : 'bg-gray-200'
                         }`}
-                        onClick={() => handleJobDescriptionType("upload")}
+                        onClick={() => handleJobDescriptionType('upload')}
                       >
                         Upload File
                       </button>
                     </div>
 
-                    {jobDescriptionType === "text" && (
+                    {jobDescriptionType === 'text' && (
                       <textarea
                         rows={8}
                         className="block mt-3 w-full rounded-md border focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-3"
@@ -511,33 +511,33 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         onChange={(e) => setJobDescription(e.target.value)}
                       />
                     )}
-                    {jobDescriptionType === "upload" && (
+                    {jobDescriptionType === 'upload' && (
                       <div
                         data-drop-target="jd"
                         className={`mt-3 border-2 border-dashed rounded-lg p-6 cursor-pointer text-center transition 
                         ${
                           isDraggingJD
-                            ? "border-indigo-500 bg-indigo-50"
-                            : "border-gray-300 hover:border-indigo-500"
+                            ? 'border-indigo-500 bg-indigo-50'
+                            : 'border-gray-300 hover:border-indigo-500'
                         }
                         ${
-                          selectedJdFile ? "bg-indigo-50 border-indigo-500" : ""
+                          selectedJdFile ? 'bg-indigo-50 border-indigo-500' : ''
                         }`}
-                        onDragOver={(e) => handleDragOver(e, "jd")}
-                        onDragLeave={() => handleDragLeave("jd")}
-                        onDrop={(event) => handleDrop(event, "jd")}
+                        onDragOver={(e) => handleDragOver(e, 'jd')}
+                        onDragLeave={() => handleDragLeave('jd')}
+                        onDrop={(event) => handleDrop(event, 'jd')}
                         onClick={() => jdFileRef.current?.click()}
                       >
                         <input
                           type="file"
                           ref={jdFileRef}
-                          onChange={(e) => handleFileChange(e, "jd")}
+                          onChange={(e) => handleFileChange(e, 'jd')}
                           accept=".pdf,.docx"
                           className="hidden"
                         />
                         <DocumentArrowUpIcon
                           className={`mx-auto h-12 w-12 ${
-                            selectedJdFile ? "text-indigo-500" : "text-gray-400"
+                            selectedJdFile ? 'text-indigo-500' : 'text-gray-400'
                           }`}
                         />
                         {selectedJdFile ? (
@@ -556,7 +556,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         )}
                       </div>
                     )}
-                    {jobDescriptionType === "linkedin" && (
+                    {jobDescriptionType === 'linkedin' && (
                       <input
                         type="text"
                         className="mt-3 w-full px-3 py-2 border rounded-md"

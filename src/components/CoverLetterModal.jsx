@@ -1,39 +1,39 @@
-import { Fragment, useState } from "react";
-import { Dialog, Transition } from "@headlessui/react";
+import { Fragment, useState } from 'react';
+import { Dialog, Transition } from '@headlessui/react';
 import {
   DocumentArrowDownIcon,
   ClipboardIcon,
   ArrowPathIcon,
   InformationCircleIcon,
   XMarkIcon,
-} from "@heroicons/react/24/outline";
-import { jsPDF } from "jspdf";
-import html2canvas from "html2canvas";
+} from '@heroicons/react/24/outline';
+import { jsPDF } from 'jspdf';
+import html2canvas from 'html2canvas';
 
 const CoverLetterModal = ({ isOpen, onClose, selectedCV }) => {
-  const [coverLetter, setCoverLetter] = useState(selectedCV?.coverLetter || "");
+  const [coverLetter, setCoverLetter] = useState(selectedCV?.coverLetter || '');
 
   // Function to download cover letter as a PDF
   const handleDownloadPDF = async () => {
-    const element = document.getElementById("cover-letter-content");
+    const element = document.getElementById('cover-letter-content');
     const canvas = await html2canvas(element);
-    const imgData = canvas.toDataURL("image/png");
+    const imgData = canvas.toDataURL('image/png');
 
-    const pdf = new jsPDF("p", "mm", "a4");
+    const pdf = new jsPDF('p', 'mm', 'a4');
     const imgWidth = 190;
     const imgHeight = (canvas.height * imgWidth) / canvas.width;
 
-    pdf.addImage(imgData, "PNG", 10, 10, imgWidth, imgHeight);
-    pdf.save("cover_letter.pdf");
+    pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
+    pdf.save('cover_letter.pdf');
   };
 
   // Function to copy cover letter text to clipboard
   const handleCopyText = () => {
     const text = selectedCV?.coverLetter
-      ?.map((p) => p.replace(/<[^>]+>/g, ""))
-      .join("\n\n"); // Remove HTML tags
+      ?.map((p) => p.replace(/<[^>]+>/g, ''))
+      .join('\n\n'); // Remove HTML tags
     navigator.clipboard.writeText(text);
-    alert("Cover letter copied to clipboard!");
+    alert('Cover letter copied to clipboard!');
   };
 
   return (
@@ -92,7 +92,7 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV }) => {
                 id="cover-letter-content"
               >
                 <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                  {selectedCV?.firstName + " " + selectedCV?.lastName}
+                  {selectedCV?.firstName + ' ' + selectedCV?.lastName}
                 </h2>
                 <p className="text-gray-600 flex items-center space-x-2">
                   📞 {selectedCV?.phoneNumber} • 📧 {selectedCV?.email}

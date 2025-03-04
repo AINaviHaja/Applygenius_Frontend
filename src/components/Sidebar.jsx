@@ -1,6 +1,6 @@
-import { useNavigate, useLocation } from "react-router-dom";
-import { useDispatch } from "react-redux";
-import { logout } from "../store/slices/authSlice";
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { logout } from '../store/slices/authSlice';
 import {
   HomeIcon,
   DocumentTextIcon,
@@ -8,8 +8,8 @@ import {
   Cog6ToothIcon,
   ArrowLeftOnRectangleIcon,
   DocumentDuplicateIcon,
-} from "@heroicons/react/24/outline";
-import { Target } from "lucide-react";
+} from '@heroicons/react/24/outline';
+import { Target } from 'lucide-react';
 
 function Sidebar({ open, setOpen }) {
   const navigate = useNavigate();
@@ -17,19 +17,19 @@ function Sidebar({ open, setOpen }) {
   const dispatch = useDispatch();
 
   const navigation = [
-    { name: "Dashboard", href: "/", icon: HomeIcon },
+    { name: 'Dashboard', href: '/', icon: HomeIcon },
     {
-      name: "Application Kit",
-      href: "/applications",
+      name: 'Application Kit',
+      href: '/applications',
       icon: DocumentDuplicateIcon,
     },
-    { name: "Resume", href: "/resume", icon: DocumentTextIcon },
-    { name: "Jobs", href: "/jobs", icon: BriefcaseIcon },
-    { name: "Settings", href: "/settings", icon: Cog6ToothIcon },
+    { name: 'Resume', href: '/resume', icon: DocumentTextIcon },
+    { name: 'Jobs', href: '/jobs', icon: BriefcaseIcon },
+    { name: 'Settings', href: '/settings', icon: Cog6ToothIcon },
   ];
 
   return (
-    <div className={`h-screen  ${open ? "block" : "hidden"} md:block `}>
+    <div className={`h-screen  ${open ? 'block' : 'hidden'} md:block `}>
       <div className="h-full w-52 bg-gray-50 border-r border-gray-200 overflow-hidden">
         <div className="flex flex-col h-full">
           {/* Logo */}
@@ -58,13 +58,13 @@ function Sidebar({ open, setOpen }) {
                     }}
                     className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-200 ${
                       isActive
-                        ? "bg-white text-indigo-600 shadow-sm"
-                        : "text-gray-600 hover:bg-white hover:text-gray-900"
+                        ? 'bg-white text-indigo-600 shadow-sm'
+                        : 'text-gray-600 hover:bg-white hover:text-gray-900'
                     }`}
                   >
                     <Icon
                       className={`mr-3 flex-shrink-0 h-5 w-5 ${
-                        isActive ? "text-indigo-500" : "text-gray-400"
+                        isActive ? 'text-indigo-500' : 'text-gray-400'
                       }`}
                     />
                     {item.name}
@@ -79,7 +79,7 @@ function Sidebar({ open, setOpen }) {
             <button
               onClick={() => {
                 dispatch(logout());
-                navigate("/login");
+                navigate('/login');
               }}
               className="flex items-center w-full px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900"
             >

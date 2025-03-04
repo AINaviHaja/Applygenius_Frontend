@@ -85,7 +85,7 @@ const HtmlPreview = (resumeData) => {
                         .join("")
                     : ""
                 }
-              </ul> 
+              </ul>
               <br>
             `
               )
@@ -127,3 +127,90 @@ const HtmlPreview = (resumeData) => {
 };
 
 export default HtmlPreview;
+
+// import React from "react";
+
+// const HtmlPreview = (resumeData) => {
+//   return fetch("/templates/htmltemplate.html")
+//     .then((response) => response.text()) // ✅ Fetch HTML Template
+//     .then((html) => {
+//       console.log(html, "HTML Template Loaded");
+
+//       // ✅ Experience Section
+//       const experienceHtml = resumeData?.experience?.length
+//         ? resumeData.experience
+//             .map(
+//               (exp) => `
+//           <div class="experience-item">
+//             <h3>${exp?.position || ""} | ${exp?.companyName || ""}
+//               <span class="experience-dates">${exp?.from || ""} - ${
+//                 exp?.to || ""
+//               }</span>
+//             </h3>
+//             <ul>
+//               ${
+//                 exp?.keyAchievements
+//                   ?.map((item) => `<li>${item}</li>`)
+//                   .join("") || ""
+//               }
+//             </ul>
+//           </div>
+//         `
+//             )
+//             .join("")
+//         : "";
+
+//       // ✅ Education Section
+//       const educationHtml = resumeData?.education?.length
+//         ? resumeData.education
+//             .map(
+//               (edu) => `
+//           <div class="education-item">
+//             <p><strong>${edu?.degree || ""}</strong>, ${
+//                 edu?.institution || ""
+//               }</p>
+//             <p>${edu?.from || ""} - ${edu?.to || ""}</p>
+//           </div>
+//         `
+//             )
+//             .join("")
+//         : "";
+
+//       // ✅ Skills Section
+//       const skillsHtml = resumeData?.skills?.length
+//         ? `<div class="skills-container">
+//             ${resumeData.skills
+//               .map(
+//                 (skill) =>
+//                   `<div class="skills-column">${skill?.name || ""}</div>`
+//               )
+//               .join("")}
+//           </div>`
+//         : "";
+
+//       // ✅ Replace Placeholders in HTML Template
+//       let processedHtml = html
+//         .replace(/{{firstName}}/g, resumeData?.firstName || "")
+//         .replace(/{{lastName}}/g, resumeData?.lastName || "")
+//         .replace(/{{location}}/g, resumeData?.location || "Not Provided")
+//         .replace(/{{email}}/g, resumeData?.email || "")
+//         .replace(/{{jobTitle}}/g, resumeData?.jobTitle || "")
+//         .replace(/{{linkedin}}/g, resumeData?.linkedin || "#")
+//         .replace(/{{summary}}/g, resumeData?.summary || "")
+//         .replace(/{#skills}([\s\S]*?){\/skills}/g, skillsHtml || "")
+//         .replace(/{#education}([\s\S]*?){\/education}/g, educationHtml || "")
+//         .replace(
+//           /{#experience}([\s\S]*?){\/experience}/g,
+//           experienceHtml || ""
+//         );
+
+//       console.log(processedHtml, "Generated HTML Preview");
+//       return processedHtml;
+//     })
+//     .catch((error) => {
+//       console.error("Error loading template:", error);
+//       return "<p>Error generating resume preview.</p>";
+//     });
+// };
+
+// export default HtmlPreview;

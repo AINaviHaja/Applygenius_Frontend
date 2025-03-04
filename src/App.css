@@ -43,7 +43,7 @@
 
 /* DOCX Preview Styles */
 .docx {
-  font-family: "Calibri", "Arial", sans-serif;
+  font-family: 'Calibri', 'Arial', sans-serif;
   line-height: 1.6;
   color: #000;
   background: white;
@@ -144,7 +144,7 @@
 
 /* Resume Preview Styles */
 .resume-preview {
-  font-family: "Calibri", "Arial", sans-serif;
+  font-family: 'Calibri', 'Arial', sans-serif;
   line-height: 1.6;
   color: #000;
   background: white;
