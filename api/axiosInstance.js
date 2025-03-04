@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Create an Axios instance
 const api = axios.create({
-  baseURL: 'https://51.141.76.60/webhook/',
+  baseURL: 'https://n8n.applygenius.ai/webhook/',
 });
 
 // Function to handle both GET (query params) and POST (body) requests
