@@ -23,7 +23,7 @@ import ResumeDetailsModal from "./ResumeDetailsModal";
 import CoverLetter from "./ApplicationKitCoverLetter";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
-import HtmlPreview from "./HtmlPreview";
+import HtmlPreview from "./htmlPreview";
 
 function ApplicationKitModal({ isOpen, onClose }) {
   const { isLoading, data, error } = useSelector(

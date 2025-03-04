@@ -1,202 +1,115 @@
-import React from "react";
-
-const HtmlPreview = (resumeData) => {
-  return fetch("/templates/CVTemplate_Bold.html")
-    .then((response) => response.text()) // ✅ Fix: return response.text()
-    .then((html) => {
-      console.log(html, "call html preview in check html"); // ✅ Now it will log the correct HTML
-
-      // Generate Experience Data
-      const experienceHtml =
-        resumeData?.experience?.length > 0
-          ? resumeData.experience
-              .map(
-                (exp) => `
-            <p class="SmallText">
-              <span lang="EN-GB">${exp?.from || ""} - ${exp?.to || ""}</span>
-            </p>
-            <p class="TextRight">
-              <span lang="EN-GB"><strong>${exp?.position || ""}</strong></span>
-              <span lang="EN-GB"> • </span>
-              <span lang="EN-GB"><strong>${
-                exp?.companyName || ""
-              }</strong></span>
-            </p>
-            <p class="TextRight"><span lang="EN-GB">${
-              exp?.keyAchievements || ""
-            }</span></p>
-            <br>
-          `
-              )
-              .join("")
-          : "";
-
-      const educationHtml =
-        resumeData?.education?.length > 0
-          ? resumeData.education
-              .map(
-                (edu) => `
-            <p class="TextLeft"><span lang="EN-GB">${
-              edu?.degree || ""
-            },</span></p>
-            <p class="TextLeft"><span lang="EN-GB">${
-              edu?.institution || ""
-            },</span></p>
-            <p class="TextLeft SmallText">
-              <span lang="EN-GB">${edu?.from || ""} - ${edu?.to || ""}</span>
-            </p>
-          `
-              )
-              .join("")
-          : "";
-
-      console.log(resumeData?.skills, "check resume data skills");
-
-      const skillsHtml =
-        resumeData?.skills?.length > 0
-          ? resumeData.skills
-              .map(
-                (skill) => `
-            <p class="TextLeft"><span lang="EN-GB">${
-              skill?.name || ""
-            }</span></p>
-          `
-              )
-              .join("")
-          : "";
-
-      const projectsHtml =
-        resumeData?.projects?.length > 0
-          ? resumeData.projects
-              .map(
-                (project) => `
-              <p class="TextRight">
-                <strong lang="EN-GB">${project?.title || ""}</strong>
-              </p>
-              <p class="TextRight"><span lang="EN-GB">${
-                project?.description || ""
-              }</span></p>
-              <p class="TextRight"><strong lang="EN-GB">Technologies used</strong></p>
-              <ul>
-                ${
-                  project?.technologies?.length > 0
-                    ? project.technologies
-                        .map((x) => `<li lang="EN-GB">${x || ""}</li>`)
-                        .join("")
-                    : ""
-                }
-              </ul>
-              <br>
-            `
-              )
-              .join("")
-          : "";
-
-      // Replace Placeholders in HTML
-      let processedHtml = html
-        .replace(/{{firstName}}/g, resumeData?.firstName || "")
-        .replace(/{{lastName}}/g, resumeData?.lastName || "")
-        .replace(/{{appliedJobTitle}}/g, resumeData?.appliedJobTitle || "")
-        .replace(/{{address}}/g, resumeData.location?.address || "")
-        .replace(/{{city}}/g, resumeData?.location?.city || "")
-        .replace(/{{country}}/g, resumeData?.location?.country || "")
-        .replace(/{{postcode}}/g, resumeData?.location?.postcode || "")
-        .replace(/{{phoneNumber}}/g, resumeData?.phoneNumber || "")
-        .replace(/{{email}}/g, resumeData?.email || "")
-        .replace(/{{summary}}/g, resumeData?.summary || "")
-        .replace(
-          /{#projects}([\s\S]*?){\/projects}/g,
-          projectsHtml
-            ? `<h2><span lang="EN-GB">Projects</span></h2>${projectsHtml}`
-            : ""
-        )
-        .replace(/{#skills}([\s\S]*?){\/skills}/g, skillsHtml || "")
-        .replace(/{#education}([\s\S]*?){\/education}/g, educationHtml || "")
-        .replace(
-          /{#experience}([\s\S]*?){\/experience}/g,
-          experienceHtml || ""
-        );
-
-      console.log(processedHtml, "check processed html");
-      return processedHtml;
-    })
-    .catch((error) => {
-      console.error("Error loading template:", error);
-      return "<p>Error generating resume preview.</p>";
-    });
-};
-
-export default HtmlPreview;
-
 // import React from "react";
 
 // const HtmlPreview = (resumeData) => {
-//   return fetch("/templates/htmltemplate.html")
-//     .then((response) => response.text()) // ✅ Fetch HTML Template
+//   return fetch("/templates/CVTemplate_Bold.html")
+//     .then((response) => response.text()) // ✅ Fix: return response.text()
 //     .then((html) => {
-//       console.log(html, "HTML Template Loaded");
+//       console.log(html, "call html preview in check html"); // ✅ Now it will log the correct HTML
 
-//       // ✅ Experience Section
-//       const experienceHtml = resumeData?.experience?.length
-//         ? resumeData.experience
-//             .map(
-//               (exp) => `
-//           <div class="experience-item">
-//             <h3>${exp?.position || ""} | ${exp?.companyName || ""}
-//               <span class="experience-dates">${exp?.from || ""} - ${
-//                 exp?.to || ""
-//               }</span>
-//             </h3>
-//             <ul>
-//               ${
-//                 exp?.keyAchievements
-//                   ?.map((item) => `<li>${item}</li>`)
-//                   .join("") || ""
-//               }
-//             </ul>
-//           </div>
-//         `
-//             )
-//             .join("")
-//         : "";
-
-//       // ✅ Education Section
-//       const educationHtml = resumeData?.education?.length
-//         ? resumeData.education
-//             .map(
-//               (edu) => `
-//           <div class="education-item">
-//             <p><strong>${edu?.degree || ""}</strong>, ${
-//                 edu?.institution || ""
-//               }</p>
-//             <p>${edu?.from || ""} - ${edu?.to || ""}</p>
-//           </div>
-//         `
-//             )
-//             .join("")
-//         : "";
-
-//       // ✅ Skills Section
-//       const skillsHtml = resumeData?.skills?.length
-//         ? `<div class="skills-container">
-//             ${resumeData.skills
+//       // Generate Experience Data
+//       const experienceHtml =
+//         resumeData?.experience?.length > 0
+//           ? resumeData.experience
 //               .map(
-//                 (skill) =>
-//                   `<div class="skills-column">${skill?.name || ""}</div>`
+//                 (exp) => `
+//             <p class="SmallText">
+//               <span lang="EN-GB">${exp?.from || ""} - ${exp?.to || ""}</span>
+//             </p>
+//             <p class="TextRight">
+//               <span lang="EN-GB"><strong>${exp?.position || ""}</strong></span>
+//               <span lang="EN-GB"> • </span>
+//               <span lang="EN-GB"><strong>${
+//                 exp?.companyName || ""
+//               }</strong></span>
+//             </p>
+//             <p class="TextRight"><span lang="EN-GB">${
+//               exp?.keyAchievements || ""
+//             }</span></p>
+//             <br>
+//           `
 //               )
-//               .join("")}
-//           </div>`
-//         : "";
+//               .join("")
+//           : "";
 
-//       // ✅ Replace Placeholders in HTML Template
+//       const educationHtml =
+//         resumeData?.education?.length > 0
+//           ? resumeData.education
+//               .map(
+//                 (edu) => `
+//             <p class="TextLeft"><span lang="EN-GB">${
+//               edu?.degree || ""
+//             },</span></p>
+//             <p class="TextLeft"><span lang="EN-GB">${
+//               edu?.institution || ""
+//             },</span></p>
+//             <p class="TextLeft SmallText">
+//               <span lang="EN-GB">${edu?.from || ""} - ${edu?.to || ""}</span>
+//             </p>
+//           `
+//               )
+//               .join("")
+//           : "";
+
+//       console.log(resumeData?.skills, "check resume data skills");
+
+//       const skillsHtml =
+//         resumeData?.skills?.length > 0
+//           ? resumeData.skills
+//               .map(
+//                 (skill) => `
+//             <p class="TextLeft"><span lang="EN-GB">${
+//               skill?.name || ""
+//             }</span></p>
+//           `
+//               )
+//               .join("")
+//           : "";
+
+//       const projectsHtml =
+//         resumeData?.projects?.length > 0
+//           ? resumeData.projects
+//               .map(
+//                 (project) => `
+//               <p class="TextRight">
+//                 <strong lang="EN-GB">${project?.title || ""}</strong>
+//               </p>
+//               <p class="TextRight"><span lang="EN-GB">${
+//                 project?.description || ""
+//               }</span></p>
+//               <p class="TextRight"><strong lang="EN-GB">Technologies used</strong></p>
+//               <ul>
+//                 ${
+//                   project?.technologies?.length > 0
+//                     ? project.technologies
+//                         .map((x) => `<li lang="EN-GB">${x || ""}</li>`)
+//                         .join("")
+//                     : ""
+//                 }
+//               </ul>
+//               <br>
+//             `
+//               )
+//               .join("")
+//           : "";
+
+//       // Replace Placeholders in HTML
 //       let processedHtml = html
 //         .replace(/{{firstName}}/g, resumeData?.firstName || "")
 //         .replace(/{{lastName}}/g, resumeData?.lastName || "")
-//         .replace(/{{location}}/g, resumeData?.location || "Not Provided")
+//         .replace(/{{appliedJobTitle}}/g, resumeData?.appliedJobTitle || "")
+//         .replace(/{{address}}/g, resumeData.location?.address || "")
+//         .replace(/{{city}}/g, resumeData?.location?.city || "")
+//         .replace(/{{country}}/g, resumeData?.location?.country || "")
+//         .replace(/{{postcode}}/g, resumeData?.location?.postcode || "")
+//         .replace(/{{phoneNumber}}/g, resumeData?.phoneNumber || "")
 //         .replace(/{{email}}/g, resumeData?.email || "")
-//         .replace(/{{jobTitle}}/g, resumeData?.jobTitle || "")
-//         .replace(/{{linkedin}}/g, resumeData?.linkedin || "#")
 //         .replace(/{{summary}}/g, resumeData?.summary || "")
+//         .replace(
+//           /{#projects}([\s\S]*?){\/projects}/g,
+//           projectsHtml
+//             ? `<h2><span lang="EN-GB">Projects</span></h2>${projectsHtml}`
+//             : ""
+//         )
 //         .replace(/{#skills}([\s\S]*?){\/skills}/g, skillsHtml || "")
 //         .replace(/{#education}([\s\S]*?){\/education}/g, educationHtml || "")
 //         .replace(
@@ -204,7 +117,7 @@ export default HtmlPreview;
 //           experienceHtml || ""
 //         );
 
-//       console.log(processedHtml, "Generated HTML Preview");
+//       console.log(processedHtml, "check processed html");
 //       return processedHtml;
 //     })
 //     .catch((error) => {
@@ -214,3 +127,144 @@ export default HtmlPreview;
 // };
 
 // export default HtmlPreview;
+
+import React from "react";
+
+const HtmlPreview = (resumeData) => {
+  console.log(resumeData, "check resume data");
+  return fetch("/templates/htmltemplate.html")
+    .then((response) => response.text()) // Fetch HTML Template
+    .then((html) => {
+      console.log(html, "HTML Template Loaded");
+
+      // ✅ EXPERIENCE SECTION
+      const experienceHtml = resumeData?.experience?.length
+        ? resumeData.experience
+            .map(
+              (exp) => `
+      <div class="experience-item">
+        <h3>
+          <strong>${exp?.position || "N/A"} | ${
+                exp?.companyName || "N/A"
+              }</strong>
+          <span class="experience-dates">${exp?.from || ""}  ${
+                " to " + exp?.to || "Present"
+              }</span>
+        </h3>
+        <p>${exp?.description || ""}</p>
+        <ul>
+           ${
+             exp?.keyAchievements?.length
+               ? `<ul class="bullet-list">
+                ${exp.keyAchievements
+                  .map((item) => `<li>${item}</li>`)
+                  .join("")}
+              </ul>`
+               : "<p>No key achievements provided.</p>"
+           }
+        </ul>
+      </div>
+    `
+            )
+            .join("")
+        : "<p>No experience added yet.</p>";
+
+      // ✅ EDUCATION SECTION
+      const educationHtml = resumeData?.education?.length
+        ? resumeData.education
+            .map(
+              (edu) => `
+      <div class="education-item">
+        <p><strong>${edu?.degree || "N/A"}</strong>, ${
+                edu?.institution || "N/A"
+              }</p>
+              <span class="experience-dates">${edu?.from || ""} ${
+                " to " + edu?.to || "Present"
+              }</span>
+        </div>
+    `
+            )
+            .join("")
+        : "<p>No education details available.</p>";
+
+      // ✅ SKILLS SECTION
+      const skillsHtml = resumeData?.skills?.length
+        ? `<div class="skills-container">
+            ${resumeData.skills
+              .map(
+                (skill) =>
+                  `<div class="skills-column">${skill?.name || ""}</div>`
+              )
+              .join("")}
+          </div>`
+        : "<p>No skills listed.</p>";
+
+      // ✅ Replace Placeholders in HTML Template
+      let processedHtml = html
+        .replace(/{{firstName}}/g, resumeData?.firstName || "")
+        .replace(/{{lastName}}/g, resumeData?.lastName || "")
+        .replace(
+          /{{jobTitle}}/g,
+          (resumeData?.appliedJobTitle &&
+            `<span class="icon">💼</span>${resumeData?.appliedJobTitle}`) ||
+            ""
+        )
+        .replace(
+          /{{location}}/g,
+          `<span class="icon">📍</span>${
+            resumeData?.location?.city + "," ||
+            "" + " " + resumeData?.location?.country ||
+            ""
+          }`
+        )
+        .replace(
+          /{{phoneNumber}}/g,
+          (resumeData?.phoneNumber &&
+            `<span class="icon">📞</span> ${resumeData?.phoneNumber}`) ||
+            ""
+        )
+        .replace(
+          /{{email}}/g,
+          (resumeData?.email &&
+            `<span class="icon">✉️</span><a>${resumeData?.email}</a>`) ||
+            ""
+        )
+        .replace(
+          /{{linkedin}}/g,
+          (resumeData?.linkedinProfile &&
+            `<span class="icon">🔗</span>${resumeData?.linkedinProfile}</a>`) ||
+            ""
+        )
+        .replace(/{{summary}}/g, resumeData?.summary || "")
+        .replace(
+          /{{experience}}/g,
+          (resumeData?.experience?.length > 0 &&
+            `<h2 class="section-title">EXPERIENCE</h2>${experienceHtml}<br />
+      <hr />`) ||
+            ""
+        ) // Inject Experience
+        .replace(
+          /{{education}}/g,
+          (resumeData?.education?.length > 0 &&
+            `<h2 class="section-title">EDUCATION</h2>${educationHtml}<br />
+      <hr />`) ||
+            ""
+        ) // Inject Education
+        .replace(
+          /{{skills}}/g,
+          (resumeData?.skills?.length > 0 &&
+            `<h2 class="section-title">SKILLS</h2>${skillsHtml}<br />
+      <hr />`) ||
+            ""
+        ); // Inject Skills
+
+      // console.log(processedHtml, "Generated HTML Preview");
+      return processedHtml;
+    })
+    .catch((error) => {
+      console.error("Error loading template:", error);
+      return "<p>Error generating resume preview.</p>";
+    });
+};
+
+export default HtmlPreview;

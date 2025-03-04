@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { setUser } from "../store/slices/authSlice";
 import { getAxios } from "../../api/axiosInstance";
+import { setShowSignUpKit } from "../store/slices/resumeSlice";
 
 function OTPVerification() {
   const [otp, setOtp] = useState("");
@@ -66,6 +67,9 @@ function OTPVerification() {
       getAxios("verify-otp", "post", data, false)
         .then(async (res) => {
           dispatch(setUser({ email }));
+          if (email == "divviya1999@gmail.com") {
+            dispatch(setShowSignUpKit(true));
+          }
           // Navigate to applications page
           navigate("/applications");
         })

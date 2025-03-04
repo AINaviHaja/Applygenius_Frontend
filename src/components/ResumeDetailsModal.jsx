@@ -17,7 +17,9 @@ import { getAxios } from "../../api/axiosInstance";
 import { SparklesIcon } from "lucide-react";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
-import HtmlPreview from "./HtmlPreview";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+import HtmlPreview from "./htmlPreview";
 
 function ResumeDetailsModal({ onClose }) {
   const dispatch = useDispatch();
@@ -90,6 +92,8 @@ function ResumeDetailsModal({ onClose }) {
   const [baseTemplate, setBaseTemplate] = useState("");
   const [template, setTemplate] = useState("");
   const templateRef = useRef(null);
+  const [loadingSummary, setLoadingSummary] = useState(false);
+  const [loadingIndex, setLoadingIndex] = useState(null);
 
   useEffect(() => {
     fetch("/templates/CVTemplate_Bold.html")
@@ -421,6 +425,57 @@ function ResumeDetailsModal({ onClose }) {
     pdf.save("Resume.pdf");
   };
 
+  const generateAISummary = async () => {
+    setLoadingSummary(true); // ✅ Show loading state
+    try {
+      const response = await getAxios(
+        "summary",
+        "post",
+        { summary: resumeData.summary },
+        false
+      );
+      setResumeData((prev) => ({
+        ...prev,
+        summary: response?.[0].summary, // ✅ Update summary with API response
+      }));
+    } catch (error) {
+      console.error("Error generating summary:", error);
+      alert("Failed to generate AI summary. Please try again.");
+    } finally {
+      setLoadingSummary(false); // ✅ Remove loading state
+    }
+  };
+
+  const handleGenerateAchievements = async (index, achievements) => {
+    try {
+      setLoadingIndex(index); // Set loading state
+      const response = await await getAxios(
+        "expe",
+        "post",
+        { experience: achievements },
+        false
+      );
+
+      setResumeData((prev) => {
+        const updatedExperience = prev.experience.map((exp, expIndex) =>
+          expIndex === index
+            ? {
+                ...exp,
+                keyAchievements: response?.[0]?.keyAchievements, // API response
+              }
+            : exp
+        );
+
+        return { ...prev, experience: updatedExperience };
+      });
+
+      setLoadingIndex(null); // Reset loading state
+    } catch (error) {
+      console.error("Error generating achievements:", error);
+      setLoadingIndex(null);
+    }
+  };
+
   return (
     <Transition.Root show={showFullScreenModal} as={Fragment} unmount={false}>
       <Dialog
@@ -632,11 +687,19 @@ function ResumeDetailsModal({ onClose }) {
                     <h3 className="text-lg font-semibold text-gray-900">
                       Professional Summary
                     </h3>
-                    <button className="flex items-center gap-2 px-2 py-1 mt-2 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-300">
-                      <span className="text-sm">
-                        <SparklesIcon className="w-4 h-4" />
-                      </span>{" "}
-                      AI Generate
+                    <button
+                      className="flex items-center gap-2 px-2 py-1 mt-2 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-300"
+                      onClick={generateAISummary} // 🔥 Call API on click
+                      disabled={loadingSummary} // Disable button while loading
+                    >
+                      {loadingSummary ? (
+                        <span className="text-sm">Generating...</span> // ✅ Show loading text
+                      ) : (
+                        <>
+                          <SparklesIcon className="w-4 h-4" />
+                          AI Generate
+                        </>
+                      )}
                     </button>
                   </div>
                   <textarea
@@ -713,23 +776,24 @@ function ResumeDetailsModal({ onClose }) {
                           />
                         </div>
                       </div>
+                      {/* Start Date and End Date with Date Pickers */}
                       <div className="grid grid-cols-2 gap-4 mt-2">
                         <div>
                           <label className="block text-sm text-gray-500 mb-1">
                             Start Date
                           </label>
-                          <input
-                            type="text"
-                            placeholder="MM/YYYY"
-                            value={job.from || ""}
-                            onChange={(e) =>
+                          <DatePicker
+                            selected={job.from ? new Date(job.from) : null}
+                            onChange={(date) =>
                               handleArrayChange(
                                 "experience",
                                 index,
                                 "from",
-                                e.target.value
+                                date ? date.toISOString().slice(0, 7) : "" // ✅ Store as YYYY-MM
                               )
                             }
+                            dateFormat="MM/yyyy" // ✅ Show only Month/Year
+                            showMonthYearPicker // ✅ Month & Year Picker Only
                             className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
                           />
                         </div>
@@ -737,51 +801,179 @@ function ResumeDetailsModal({ onClose }) {
                           <label className="block text-sm text-gray-500 mb-1">
                             End Date
                           </label>
-                          <input
-                            type="text"
-                            placeholder="MM/YYYY or Present"
-                            value={job.to || ""}
-                            onChange={(e) =>
-                              handleArrayChange(
-                                "experience",
-                                index,
-                                "to",
-                                e.target.value
-                              )
-                            }
-                            className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
-                          />
+                          <div className="flex items-center">
+                            {console.log(job?.to, "job to")}
+                            <DatePicker
+                              selected={
+                                job?.to &&
+                                job?.to !== "Present" &&
+                                job?.to !== "Till date"
+                                  ? new Date(job?.to)
+                                  : null
+                              }
+                              onChange={(date) =>
+                                handleArrayChange(
+                                  "experience",
+                                  index,
+                                  "to",
+                                  date ? date.toISOString().slice(0, 7) : ""
+                                )
+                              }
+                              dateFormat="MM/yyyy"
+                              showMonthYearPicker
+                              className={`w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500 ${
+                                job.to === "Present"
+                                  ? "opacity-50 cursor-not-allowed"
+                                  : ""
+                              }`}
+                              disabled={job.to === "Present"}
+                            />
+                            <button
+                              type="button"
+                              className={`ml-2 px-3 py-1 text-sm rounded-md ${
+                                job.to === "Present"
+                                  ? "bg-gray-400 text-white"
+                                  : "bg-blue-600 text-white hover:bg-blue-700"
+                              }`}
+                              onClick={() =>
+                                handleArrayChange(
+                                  "experience",
+                                  index,
+                                  "to",
+                                  job.to === "Present" ? "" : "Present"
+                                )
+                              }
+                            >
+                              {job.to === "Present" ? "Undo" : "Present"}
+                            </button>
+                          </div>
                         </div>
                       </div>
                       <div className="flex items-center justify-between">
                         <label className="block text-sm text-gray-500 mt-3 mb-1">
                           Description
                         </label>
-                        <button className="flex items-center gap-2 px-2 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-300 mt-2">
-                          <span className="text-sm">
-                            <SparklesIcon className="w-4 h-4" />
-                          </span>{" "}
-                          AI Generate
+                        <button
+                          onClick={() =>
+                            handleGenerateAchievements(
+                              index,
+                              job?.keyAchievements
+                            )
+                          }
+                          className="flex items-center gap-2 px-2 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-300 mt-2"
+                          disabled={loadingIndex === index}
+                        >
+                          {loadingIndex === index ? (
+                            <span className="text-sm">Generating...</span>
+                          ) : (
+                            <>
+                              <SparklesIcon className="w-4 h-4" />
+                              AI Generate
+                            </>
+                          )}
                         </button>
                       </div>
 
-                      <textarea
-                        value={job.keyAchievements || ""}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "experience",
-                            index,
-                            "keyAchievements",
-                            e.target.value
-                          )
-                        }
-                        className="mt-2 w-full p-3 border rounded-md h-24 focus:ring-indigo-500 focus:border-indigo-500"
-                      />
+                      {(job?.keyAchievements || []).map(
+                        (achievement, achIndex) => (
+                          <div
+                            key={`achievement-${index}-${achIndex}`}
+                            className="flex items-center mt-2"
+                          >
+                            <textarea
+                              value={achievement || ""}
+                              onChange={(e) => {
+                                setResumeData((prev) => {
+                                  // ✅ Update state immutably
+                                  const updatedExperience = prev.experience.map(
+                                    (exp, expIndex) =>
+                                      expIndex === index
+                                        ? {
+                                            ...exp,
+                                            keyAchievements:
+                                              exp.keyAchievements.map(
+                                                (ach, i) =>
+                                                  i === achIndex
+                                                    ? e.target.value
+                                                    : ach
+                                              ),
+                                          }
+                                        : exp
+                                  );
+
+                                  return {
+                                    ...prev,
+                                    experience: updatedExperience,
+                                  };
+                                });
+                              }}
+                              className="mt-2 w-full p-3 border rounded-md h-20 focus:ring-indigo-500 focus:border-indigo-500"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setResumeData((prev) => {
+                                  // ✅ Properly remove item
+                                  const updatedExperience = prev.experience.map(
+                                    (exp, expIndex) =>
+                                      expIndex === index
+                                        ? {
+                                            ...exp,
+                                            keyAchievements:
+                                              exp.keyAchievements.filter(
+                                                (_, i) => i !== achIndex
+                                              ),
+                                          }
+                                        : exp
+                                  );
+
+                                  return {
+                                    ...prev,
+                                    experience: updatedExperience,
+                                  };
+                                });
+                              }}
+                              className="ml-2 text-red-500 hover:text-red-700"
+                            >
+                              <TrashIcon className="w-5 h-5" />
+                            </button>
+                          </div>
+                        )
+                      )}
+
+                      {/* Button to add a new Key Achievement */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setResumeData((prev) => {
+                            // ✅ Create a new experience array
+                            const updatedExperience = prev.experience.map(
+                              (exp, expIndex) =>
+                                expIndex === index
+                                  ? {
+                                      ...exp,
+                                      keyAchievements: [
+                                        ...(exp.keyAchievements || []),
+                                        "",
+                                      ], // ✅ Append new empty string
+                                    }
+                                  : exp
+                            );
+
+                            return { ...prev, experience: updatedExperience }; // ✅ Ensure a new state object
+                          });
+                        }}
+                        className="mt-3 px-3 py-1 text-sm text-white bg-blue-600 rounded-md hover:bg-blue-700"
+                      >
+                        <PlusIcon className="h-4 w-4 inline mr-1" />
+                        Add Achievement
+                      </button>
                     </div>
                   ))}
                 </div>
                 {/* Divider */}
                 <hr className="my-8 border-gray-300" />
+
                 <div className="mt-6">
                   <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
                     Education History
@@ -852,7 +1044,23 @@ function ResumeDetailsModal({ onClose }) {
                           <label className="block text-sm text-gray-500 mb-1">
                             Start Date
                           </label>
-                          <input
+                          <DatePicker
+                            selected={
+                              education.from ? new Date(education.from) : null
+                            }
+                            onChange={(date) =>
+                              handleArrayChange(
+                                "education",
+                                index,
+                                "from",
+                                date ? date.toISOString().slice(0, 7) : "" // ✅ Store as YYYY-MM
+                              )
+                            }
+                            dateFormat="MM/yyyy" // ✅ Show only Month/Year
+                            showMonthYearPicker // ✅ Month & Year Picker Only
+                            className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                          />
+                          {/* <input
                             type="text"
                             placeholder="MM/YYYY"
                             value={education.from || ""}
@@ -865,26 +1073,62 @@ function ResumeDetailsModal({ onClose }) {
                               )
                             }
                             className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
-                          />
+                          /> */}
                         </div>
                         <div>
                           <label className="block text-sm text-gray-500 mb-1">
                             End Date
                           </label>
-                          <input
-                            type="text"
-                            placeholder="MM/YYYY or Present"
-                            value={education.to || ""}
-                            onChange={(e) =>
-                              handleArrayChange(
-                                "education",
-                                index,
-                                "to",
-                                e.target.value
-                              )
-                            }
-                            className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
-                          />
+                          <div className="flex items-center">
+                            <DatePicker
+                              selected={
+                                education?.to &&
+                                education?.to !== "Present" &&
+                                education?.to !== "Till date"
+                                  ? new Date(education?.to)
+                                  : null
+                              }
+                              onChange={(date) =>
+                                handleArrayChange(
+                                  "education",
+                                  index,
+                                  "to",
+                                  date ? date.toISOString().slice(0, 7) : ""
+                                )
+                              }
+                              dateFormat="MM/yyyy"
+                              showMonthYearPicker
+                              className={`w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500 ${
+                                education.to === "Present" ||
+                                education?.to === "Till date"
+                                  ? "opacity-50 cursor-not-allowed"
+                                  : ""
+                              }`}
+                              disabled={
+                                education.to === "Present" ||
+                                education?.to === "Till date"
+                              }
+                            />
+                            <button
+                              type="button"
+                              className={`ml-2 px-3 py-1 text-sm rounded-md ${
+                                education.to === "Present" ||
+                                education?.to === "Till date"
+                                  ? "bg-gray-400 text-white"
+                                  : "bg-blue-600 text-white hover:bg-blue-700"
+                              }`}
+                              onClick={() =>
+                                handleArrayChange(
+                                  "education",
+                                  index,
+                                  "to",
+                                  education.to === "Present" ? "" : "Present"
+                                )
+                              }
+                            >
+                              {education.to === "Present" ? "Undo" : "Present"}
+                            </button>
+                          </div>
                         </div>
                       </div>
                       <label className="block text-sm text-gray-500 mt-3 mb-1">

@@ -7,8 +7,6 @@
     <style>
       body {
         font-family: Arial, sans-serif;
-        /* margin: 40px;
-        padding: 20px; */
         background-color: #fff;
         color: #000;
       }
@@ -17,8 +15,6 @@
         margin: auto;
         background: #fff;
         padding: 20px;
-        /* border-radius: 10px; */
-        /* box-shadow: 0px 4px 10px rgba(255, 255, 255, 0.1); */
       }
       .header {
         text-align: center;
@@ -29,28 +25,43 @@
       }
       .contact-info {
         display: flex;
+        flex-wrap: wrap; /* Allows wrapping only when needed */
+        align-items: center;
         justify-content: center;
         gap: 15px;
         font-size: 16px;
         color: #000;
+        text-align: center;
       }
+
       .contact-info a {
         color: #4da6ff;
         text-decoration: none;
+        word-break: break-word; /* Ensures long text (like links) wraps */
       }
+
       .contact-info a:hover {
         text-decoration: underline;
       }
+
       .icon {
         font-size: 14px;
         margin-right: 5px;
+      }
+
+      /* Ensure each item doesn't take too much space */
+      .contact-info > * {
+        flex-shrink: 1; /* Prevents elements from stretching too much */
+        min-width: auto;
+        max-width: 100%; /* Ensures the items stay within bounds */
+        text-align: center;
       }
       hr {
         border: 1px solid #555;
       }
       .section-title {
         margin-bottom: 10px;
-        padding-bottom: 5px;
+        padding-bottom: 15px;
         border-bottom: 2px solid #d4d4d4;
         font-size: 20px;
         font-weight: bold;
@@ -84,97 +95,42 @@
         font-weight: bold;
         padding: 5px 0;
       }
+      .bullet-list {
+        list-style-type: disc; /* Ensure default bullet points */
+        padding-left: 20px; /* Indent for readability */
+      }
+
+      .bullet-list li {
+        margin-bottom: 5px; /* Space between bullet points */
+      }
     </style>
   </head>
   <body>
     <div class="resume-container">
       <div class="header">{{firstName}} {{lastName}}</div>
       <div class="contact-info">
-        <span class="icon">📍</span> Not Provided <span class="icon">✉️</span>
-        <a>{{email}}</a>
-        <span class="icon">💼</span> {{jobTitle}}
-        <span class="icon">🔗</span>
-        <a>{{linkedin}}</a>
+        <span>{{location}}</span>
+        <span>{{email}}</span>
+        <span>{{phoneNumber}}</span>
+        <span>{{jobTitle}}</span>
+        <span>{{linkedin}}</span>
       </div>
-
+      <br />
       <hr />
 
       <h2 class="section-title">SUMMARY</h2>
       <p>{{summary}}</p>
-
+      <br />
       <hr />
 
-      <h2 class="section-title">EXPERIENCE</h2>
+      <div>{{experience}}</div>
+      <!-- Dynamically Injected Experience -->
 
-      <div class="experience-item">
-        <h3>
-          Software Engineer | Yozy Technologies LLP
-          <span class="experience-dates">04/2021 to Present</span>
-        </h3>
-        <ul>
-          <li>
-            Analyzed business requirement to translate functional requirements
-            into technical requirements and developed web applications using
-            MongoDB, Express, Node.js, React.js/Redux, and React Native.
-          </li>
-          <li>
-            Developed multiple mobile applications using React Native with
-            camera access and Microsoft login integration.
-          </li>
-          <li>
-            Designed and built responsive React websites using Reactstrap,
-            Bootstrap, and Material UI frameworks.
-          </li>
-          <li>
-            Used React Axios to fetch data from the backend and update the Redux
-            store.
-          </li>
-          <li>
-            Implemented MongoDB for data storage, schema design, and
-            communication with backend services.
-          </li>
-          <li>
-            Developed NodeJS & Express middleware for handling HTTP requests.
-          </li>
-          <li>
-            Experienced with GitHub and Jira for version control and project
-            management.
-          </li>
-        </ul>
-      </div>
+      <div>{{education}}</div>
+      <!-- Dynamically Injected Education -->
 
-      <div class="experience-item">
-        <h3>
-          Software Engineer | Pagelightprime Solutions Pvt Ltd
-          <span class="experience-dates">08/2020 to 04/2021</span>
-        </h3>
-        <ul>
-          <li>Worked on the PLP project across all mobile devices.</li>
-          <li>
-            Designed UI pages and user-friendly interfaces using HTML, CSS, and
-            modern style guides.
-          </li>
-          <li>
-            Implemented ES6 features like arrow functions, constants, and
-            block-scope variables.
-          </li>
-          <li>
-            Expert in writing semantic HTML and CSS with a focus on
-            cross-browser compatibility.
-          </li>
-        </ul>
-      </div>
-
-      <hr />
-
-      <h2 class="section-title">SKILLS</h2>
-      <div class="skills-container">
-        <div class="skills-column">React Native</div>
-        <div class="skills-column">React</div>
-        <div class="skills-column">MongoDB</div>
-        <div class="skills-column">HTML and CSS</div>
-        <div class="skills-column">Express and Node</div>
-      </div>
+      <div>{{skills}}</div>
+      <!-- Dynamically Injected Skills -->
     </div>
   </body>
 </html>

@@ -24,7 +24,7 @@ import { getAxios } from "../../api/axiosInstance";
 import axios from "axios";
 import Button from "../components/ui/Button";
 import html2canvas from "html2canvas";
-import HtmlPreview from "../components/HtmlPreview";
+import HtmlPreview from "../components/htmlPreview";
 
 function Applications() {
   const [viewModalOpen, setViewModalOpen] = useState(false);
