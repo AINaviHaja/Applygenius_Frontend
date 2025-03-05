@@ -1,0 +1,149 @@
+import React, { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { ArrowRightIcon, FileIcon, XIcon } from 'lucide-react';
+
+function CreateApplicationKit({ isModal = false, onComplete = null }) {
+  const [jobDescription, setJobDescription] = useState('');
+  const navigate = useNavigate();
+  const location = useLocation();
+  
+  // This would typically come from the previous screen or context
+  const resumeData = location.state?.resumeData || {
+    name: 'John Doe',
+    title: 'Software Engineer',
+    fileName: 'john_doe_resume.pdf'
+  };
+
+  const handleClose = () => {
+    navigate(-1); // Go back to previous page
+  };
+
+  const handleGenerate = () => {
+    if (!jobDescription.trim()) {
+      alert('Please enter a job description');
+      return;
+    }
+    
+    if (isModal && onComplete) {
+      onComplete();
+    } else {
+      // Navigate to the Applications page with the job description and resume data
+      navigate('/applications', { 
+        state: { 
+          jobDescription,
+          resumeData
+        } 
+      });
+    }
+  };
+
+  const modalContent = (
+    <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-8 z-10 max-h-[90vh] overflow-y-auto scrollbar-hide">
+      <h1 className="text-2xl font-bold text-gray-900 text-center">
+        Create a New Application Kit
+      </h1>
+      
+      {/* Progress Steps */}
+      {isModal && (
+        <div className="flex items-center justify-center my-8">
+          <div className="flex flex-col items-center">
+            <div className="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center font-semibold">
+              ✓
+            </div>
+            <div className="text-sm font-medium text-gray-900 mt-2">Import data</div>
+          </div>
+          <div className="w-24 h-[1px] bg-gray-300 mx-2"></div>
+          <div className="flex flex-col items-center">
+            <div className="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center font-semibold">
+              ✓
+            </div>
+            <div className="text-sm font-medium text-gray-900 mt-2">Job Profile</div>
+          </div>
+          <div className="w-24 h-[1px] bg-gray-300 mx-2"></div>
+          <div className="flex flex-col items-center">
+            <div className="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center font-semibold">
+              3
+            </div>
+            <div className="text-sm font-medium text-gray-900 mt-2">Application Kit</div>
+          </div>
+        </div>
+      )}
+      
+      {/* Resume Preview Section */}
+      <div className="mt-8 border border-gray-200 rounded-lg p-4">
+        <div className="flex items-start">
+          <div className="bg-blue-100 p-3 rounded-lg">
+            <FileIcon className="h-6 w-6 text-blue-600" />
+          </div>
+          <div className="ml-4">
+            <h3 className="font-medium text-gray-900">Uploaded Resume</h3>
+            <p className="text-sm text-gray-500 mt-1">{resumeData.fileName}</p>
+            {/* <div className="mt-2 text-xs text-gray-500 flex items-center">
+              <span className="inline-block w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+              Ready for tailoring
+            </div> */}
+          </div>
+        </div>
+      </div>
+      
+      {/* Job Description Input */}
+      <div className="mt-6">
+        <label htmlFor="jobDescription" className="block text-sm font-medium text-gray-700 mb-2">
+          Job description for personalizing your application kit
+        </label>
+        <textarea
+          id="jobDescription"
+          rows={8}
+          className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+          placeholder="Paste the job description here..."
+          value={jobDescription}
+          onChange={(e) => setJobDescription(e.target.value)}
+        />
+        <p className="mt-2 text-xs text-gray-500">
+          The more detailed the job description, the better we can tailor your application.
+        </p>
+      </div>
+      
+      {/* Action Buttons */}
+      <div className="mt-8 flex justify-between items-center">
+        <button
+          onClick={isModal ? null : handleClose}
+          className="text-gray-600 hover:text-gray-900 font-medium"
+          style={{ visibility: isModal ? 'hidden' : 'visible' }}
+        >
+          Close
+        </button>
+        
+        <button
+          onClick={handleGenerate}
+          disabled={!jobDescription.trim()}
+          className={`
+            flex items-center px-6 py-3 rounded-lg font-medium
+            ${jobDescription.trim() 
+              ? 'bg-blue-600 text-white hover:bg-blue-700' 
+              : 'bg-gray-200 text-gray-400 cursor-not-allowed'}
+          `}
+        >
+          Generate My Tailored Application
+          <ArrowRightIcon className="ml-2 h-5 w-5" />
+        </button>
+      </div>
+    </div>
+  );
+
+  if (isModal) {
+    return (
+      <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+        {modalContent}
+      </div>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 flex items-center justify-center bg-gray-100 bg-opacity-75">
+      {modalContent}
+    </div>
+  );
+}
+
+export default CreateApplicationKit;

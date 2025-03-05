@@ -128,14 +128,14 @@
 
 // export default HtmlPreview;
 
-import React from "react";
+import React from 'react';
 
 const HtmlPreview = (resumeData) => {
-  console.log(resumeData, "check resume data");
-  return fetch("/templates/htmltemplate.html")
+  console.log(resumeData, 'check resume data');
+  return fetch('/templates/htmltemplate.html')
     .then((response) => response.text()) // Fetch HTML Template
     .then((html) => {
-      console.log(html, "HTML Template Loaded");
+      console.log(html, 'HTML Template Loaded');
 
       // ✅ EXPERIENCE SECTION
       const experienceHtml = resumeData?.experience?.length
@@ -144,30 +144,30 @@ const HtmlPreview = (resumeData) => {
               (exp) => `
       <div class="experience-item">
         <h3>
-          <strong>${exp?.position || "N/A"} | ${
-                exp?.companyName || "N/A"
+          <strong>${exp?.position || 'N/A'} | ${
+                exp?.companyName || 'N/A'
               }</strong>
-          <span class="experience-dates">${exp?.from || ""}  ${
-                " to " + exp?.to || "Present"
+          <span class="experience-dates">${exp?.from || ''}  ${
+                ' to ' + exp?.to || 'Present'
               }</span>
         </h3>
-        <p>${exp?.description || ""}</p>
+        <p>${exp?.description || ''}</p>
         <ul>
            ${
              exp?.keyAchievements?.length
                ? `<ul class="bullet-list">
                 ${exp.keyAchievements
                   .map((item) => `<li>${item}</li>`)
-                  .join("")}
+                  .join('')}
               </ul>`
-               : "<p>No key achievements provided.</p>"
+               : '<p>No key achievements provided.</p>'
            }
         </ul>
       </div>
     `
             )
-            .join("")
-        : "<p>No experience added yet.</p>";
+            .join('')
+        : '<p>No experience added yet.</p>';
 
       // ✅ EDUCATION SECTION
       const educationHtml = resumeData?.education?.length
@@ -175,17 +175,17 @@ const HtmlPreview = (resumeData) => {
             .map(
               (edu) => `
       <div class="education-item">
-        <p><strong>${edu?.degree || "N/A"}</strong>, ${
-                edu?.institution || "N/A"
+        <p><strong>${edu?.degree || 'N/A'}</strong>, ${
+                edu?.institution || 'N/A'
               }</p>
-              <span class="experience-dates">${edu?.from || ""} ${
-                " to " + edu?.to || "Present"
+              <span class="experience-dates">${edu?.from || ''} ${
+                ' to ' + edu?.to || 'Present'
               }</span>
         </div>
     `
             )
-            .join("")
-        : "<p>No education details available.</p>";
+            .join('')
+        : '<p>No education details available.</p>';
 
       // ✅ SKILLS SECTION
       const skillsHtml = resumeData?.skills?.length
@@ -193,77 +193,77 @@ const HtmlPreview = (resumeData) => {
             ${resumeData.skills
               .map(
                 (skill) =>
-                  `<div class="skills-column">${skill?.name || ""}</div>`
+                  `<div class="skills-column">${skill?.name || ''}</div>`
               )
-              .join("")}
+              .join('')}
           </div>`
-        : "<p>No skills listed.</p>";
+        : '<p>No skills listed.</p>';
 
       // ✅ Replace Placeholders in HTML Template
       let processedHtml = html
-        .replace(/{{firstName}}/g, resumeData?.firstName || "")
-        .replace(/{{lastName}}/g, resumeData?.lastName || "")
+        .replace(/{{firstName}}/g, resumeData?.firstName || '')
+        .replace(/{{lastName}}/g, resumeData?.lastName || '')
         .replace(
           /{{jobTitle}}/g,
           (resumeData?.appliedJobTitle &&
             `<span class="icon">💼</span>${resumeData?.appliedJobTitle}`) ||
-            ""
+            ''
         )
         .replace(
           /{{location}}/g,
           `<span class="icon">📍</span>${
-            resumeData?.location?.city + "," ||
-            "" + " " + resumeData?.location?.country ||
-            ""
+            resumeData?.location?.city + ',' ||
+            '' + ' ' + resumeData?.location?.country ||
+            ''
           }`
         )
         .replace(
           /{{phoneNumber}}/g,
           (resumeData?.phoneNumber &&
             `<span class="icon">📞</span> ${resumeData?.phoneNumber}`) ||
-            ""
+            ''
         )
         .replace(
           /{{email}}/g,
           (resumeData?.email &&
             `<span class="icon">✉️</span><a>${resumeData?.email}</a>`) ||
-            ""
+            ''
         )
         .replace(
           /{{linkedin}}/g,
           (resumeData?.linkedinProfile &&
             `<span class="icon">🔗</span>${resumeData?.linkedinProfile}</a>`) ||
-            ""
+            ''
         )
-        .replace(/{{summary}}/g, resumeData?.summary || "")
+        .replace(/{{summary}}/g, resumeData?.summary || '')
         .replace(
           /{{experience}}/g,
           (resumeData?.experience?.length > 0 &&
             `<h2 class="section-title">EXPERIENCE</h2>${experienceHtml}<br />
       <hr />`) ||
-            ""
+            ''
         ) // Inject Experience
         .replace(
           /{{education}}/g,
           (resumeData?.education?.length > 0 &&
             `<h2 class="section-title">EDUCATION</h2>${educationHtml}<br />
       <hr />`) ||
-            ""
+            ''
         ) // Inject Education
         .replace(
           /{{skills}}/g,
           (resumeData?.skills?.length > 0 &&
             `<h2 class="section-title">SKILLS</h2>${skillsHtml}<br />
       <hr />`) ||
-            ""
+            ''
         ); // Inject Skills
 
       // console.log(processedHtml, "Generated HTML Preview");
       return processedHtml;
     })
     .catch((error) => {
-      console.error("Error loading template:", error);
-      return "<p>Error generating resume preview.</p>";
+      console.error('Error loading template:', error);
+      return '<p>Error generating resume preview.</p>';
     });
 };
 

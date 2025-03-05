@@ -1,6 +1,6 @@
-import { Fragment, useEffect, useRef, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { Dialog, Transition } from "@headlessui/react";
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Dialog, Transition } from '@headlessui/react';
 import {
   XMarkIcon,
   CheckCircleIcon,
@@ -10,16 +10,16 @@ import {
   ChevronDownIcon,
   ArrowUturnLeftIcon,
   ArrowDownTrayIcon,
-} from "@heroicons/react/24/outline";
-import { setShowFullScreenModal } from "../store/slices/resumeSlice";
-import PhoneNumberInput from "./PhoneNumberInput";
-import { getAxios } from "../../api/axiosInstance";
-import { SparklesIcon } from "lucide-react";
-import html2canvas from "html2canvas";
-import jsPDF from "jspdf";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
-import HtmlPreview from "./htmlPreview";
+} from '@heroicons/react/24/outline';
+import { setShowFullScreenModal } from '../store/slices/resumeSlice';
+import PhoneNumberInput from './PhoneNumberInput';
+import { getAxios } from '../../api/axiosInstance';
+import { SparklesIcon } from 'lucide-react';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import HtmlPreview from './htmlPreview';
 
 function ResumeDetailsModal({ onClose }) {
   const dispatch = useDispatch();
@@ -28,80 +28,80 @@ function ResumeDetailsModal({ onClose }) {
   );
 
   const initialData = {
-    firstName: "",
-    lastName: "",
-    appliedJobTitle: "",
-    email: "",
+    firstName: '',
+    lastName: '',
+    appliedJobTitle: '',
+    email: '',
     location: {
-      address: "",
-      city: "",
-      country: "",
-      postcode: "",
+      address: '',
+      city: '',
+      country: '',
+      postcode: '',
     },
-    phoneNumber: "",
-    linkedinProfile: "",
-    blog: "",
-    portfolio: "",
-    twitterProfile: "",
-    currentPosition: "",
-    summary: "",
+    phoneNumber: '',
+    linkedinProfile: '',
+    blog: '',
+    portfolio: '',
+    twitterProfile: '',
+    currentPosition: '',
+    summary: '',
     skills: [
       {
-        name: "",
-        proficiency: "5",
+        name: '',
+        proficiency: '5',
       },
     ],
     experience: [
       {
-        from: "",
-        companyName: "",
-        to: "",
-        position: "",
-        keyAchievements: "",
+        from: '',
+        companyName: '',
+        to: '',
+        position: '',
+        keyAchievements: '',
       },
     ],
     education: [
       {
-        degree: "",
-        institution: "",
-        from: "",
-        to: "",
-        city: "",
-        region: "",
-        description: "",
+        degree: '',
+        institution: '',
+        from: '',
+        to: '',
+        city: '',
+        region: '',
+        description: '',
       },
     ],
     certifications: [],
     projects: [
       {
-        title: "",
-        description: "",
+        title: '',
+        description: '',
         technologies: [],
       },
     ],
-    communication: "",
-    leadership: "",
-    references: "",
+    communication: '',
+    leadership: '',
+    references: '',
     awardsandAcknowledgements: [],
-    address: "",
+    address: '',
     customSections: [],
   };
 
   const [resumeData, setResumeData] = useState(initialData);
   const [expandedSkill, setExpandedSkill] = useState(null);
-  const [baseTemplate, setBaseTemplate] = useState("");
-  const [template, setTemplate] = useState("");
+  const [baseTemplate, setBaseTemplate] = useState('');
+  const [template, setTemplate] = useState('');
   const templateRef = useRef(null);
   const [loadingSummary, setLoadingSummary] = useState(false);
   const [loadingIndex, setLoadingIndex] = useState(null);
 
   useEffect(() => {
-    fetch("/templates/CVTemplate_Bold.html")
+    fetch('/templates/CVTemplate_Bold.html')
       .then((response) => response.text())
       .then((html) => {
         setBaseTemplate(html);
       })
-      .catch((error) => console.error("Error loading template:", error));
+      .catch((error) => console.error('Error loading template:', error));
   }, []);
 
   // Process and update the HTML template whenever the base template or resume data changes.
@@ -134,7 +134,7 @@ function ResumeDetailsModal({ onClose }) {
   const handleAddSkill = () => {
     setResumeData((prev) => ({
       ...prev,
-      skills: [...(prev.skills || []), { name: "", proficiency: 4 }], // Default to "Proficient"
+      skills: [...(prev.skills || []), { name: '', proficiency: 4 }], // Default to "Proficient"
     }));
   };
 
@@ -145,11 +145,11 @@ function ResumeDetailsModal({ onClose }) {
       employmentHistory: [
         ...(prev.employmentHistory || []),
         {
-          jobTitle: "",
-          employer: "",
-          startDate: "",
-          endDate: "",
-          description: "",
+          jobTitle: '',
+          employer: '',
+          startDate: '',
+          endDate: '',
+          description: '',
         },
       ],
     }));
@@ -176,11 +176,11 @@ function ResumeDetailsModal({ onClose }) {
       educationHistory: [
         ...(prev.educationHistory || []),
         {
-          courseName: "",
-          school: "",
-          startDate: "",
-          endDate: "",
-          description: "",
+          courseName: '',
+          school: '',
+          startDate: '',
+          endDate: '',
+          description: '',
         },
       ],
     }));
@@ -213,7 +213,7 @@ function ResumeDetailsModal({ onClose }) {
       ...prev,
       customSections: [
         ...(prev.customSections || []),
-        { id: generateId(), title: "New Section", items: [] }, // New section with empty items
+        { id: generateId(), title: 'New Section', items: [] }, // New section with empty items
       ],
     }));
   };
@@ -249,11 +249,11 @@ function ResumeDetailsModal({ onClose }) {
               items: [
                 ...section.items,
                 {
-                  name: "",
-                  location: "",
-                  startDate: "",
-                  endDate: "",
-                  description: "",
+                  name: '',
+                  location: '',
+                  startDate: '',
+                  endDate: '',
+                  description: '',
                 },
               ],
             }
@@ -300,11 +300,11 @@ function ResumeDetailsModal({ onClose }) {
   };
 
   const handleSave = () => {
-    getAxios("patchcv", "patch", resumeData, false)
+    getAxios('patchcv', 'patch', resumeData, false)
       .then((res) => {
         dispatch(setShowFullScreenModal(false));
         onClose();
-        alert("Data saved successfully");
+        alert('Data saved successfully');
       })
       .catch((e) => {
         console.log(e);
@@ -412,25 +412,25 @@ function ResumeDetailsModal({ onClose }) {
       height: content.scrollHeight, // Capture full height
     });
 
-    const imgData = canvas.toDataURL("image/png");
+    const imgData = canvas.toDataURL('image/png');
 
     // Auto-scale the image to fit within a single A4 page
     const imgWidth = pdfWidth; // Full A4 width
     const imgHeight = (canvas.height * imgWidth) / canvas.width; // Maintain aspect ratio
 
-    const pdf = new jsPDF("p", "mm", [imgWidth, imgHeight]); // Custom page size based on content
+    const pdf = new jsPDF('p', 'mm', [imgWidth, imgHeight]); // Custom page size based on content
 
-    pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
+    pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
 
-    pdf.save("Resume.pdf");
+    pdf.save('Resume.pdf');
   };
 
   const generateAISummary = async () => {
     setLoadingSummary(true); // ✅ Show loading state
     try {
       const response = await getAxios(
-        "summary",
-        "post",
+        'summary',
+        'post',
         { summary: resumeData.summary },
         false
       );
@@ -439,8 +439,8 @@ function ResumeDetailsModal({ onClose }) {
         summary: response?.[0].summary, // ✅ Update summary with API response
       }));
     } catch (error) {
-      console.error("Error generating summary:", error);
-      alert("Failed to generate AI summary. Please try again.");
+      console.error('Error generating summary:', error);
+      alert('Failed to generate AI summary. Please try again.');
     } finally {
       setLoadingSummary(false); // ✅ Remove loading state
     }
@@ -450,8 +450,8 @@ function ResumeDetailsModal({ onClose }) {
     try {
       setLoadingIndex(index); // Set loading state
       const response = await await getAxios(
-        "expe",
-        "post",
+        'expe',
+        'post',
         { experience: achievements },
         false
       );
@@ -471,7 +471,7 @@ function ResumeDetailsModal({ onClose }) {
 
       setLoadingIndex(null); // Reset loading state
     } catch (error) {
-      console.error("Error generating achievements:", error);
+      console.error('Error generating achievements:', error);
       setLoadingIndex(null);
     }
   };
@@ -511,7 +511,7 @@ function ResumeDetailsModal({ onClose }) {
                     <ArrowUturnLeftIcon className="w-6 h-6 text-gray-700" />
                   </button>
                   <h2 className="text-lg font-semibold">
-                    {resumeData?.firstName} {resumeData?.lastName} {" - "}
+                    {resumeData?.firstName} {resumeData?.lastName} {' - '}
                     {resumeData?.appliedJobTitle}
                   </h2>
                 </div>
@@ -536,7 +536,7 @@ function ResumeDetailsModal({ onClose }) {
                 <div className="w-full bg-gray-300 rounded-full h-2 mt-2">
                   <div
                     className="bg-green-500 h-2 rounded-full"
-                    style={{ width: "100%" }}
+                    style={{ width: '100%' }}
                   ></div>
                 </div>
               </div>
@@ -552,9 +552,9 @@ function ResumeDetailsModal({ onClose }) {
                     </label>
                     <input
                       type="text"
-                      value={resumeData?.appliedJobTitle || ""}
+                      value={resumeData?.appliedJobTitle || ''}
                       onChange={(e) =>
-                        handleChange("appliedJobTitle", e.target.value)
+                        handleChange('appliedJobTitle', e.target.value)
                       }
                       className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
                     />
@@ -565,9 +565,9 @@ function ResumeDetailsModal({ onClose }) {
                     </label>
                     <input
                       type="text"
-                      value={resumeData?.firstName || ""}
+                      value={resumeData?.firstName || ''}
                       onChange={(e) =>
-                        handleChange("firstName", e.target.value)
+                        handleChange('firstName', e.target.value)
                       }
                       autoFocus
                       className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
@@ -582,8 +582,8 @@ function ResumeDetailsModal({ onClose }) {
                     </label>
                     <input
                       type="text"
-                      value={resumeData?.lastName || ""}
-                      onChange={(e) => handleChange("lastName", e.target.value)}
+                      value={resumeData?.lastName || ''}
+                      onChange={(e) => handleChange('lastName', e.target.value)}
                       className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
                     />
                   </div>
@@ -593,8 +593,8 @@ function ResumeDetailsModal({ onClose }) {
                     </label>
                     <input
                       type="text"
-                      value={resumeData?.email || ""}
-                      onChange={(e) => handleChange("email", e.target.value)}
+                      value={resumeData?.email || ''}
+                      onChange={(e) => handleChange('email', e.target.value)}
                       className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
                     />
                   </div>
@@ -603,8 +603,8 @@ function ResumeDetailsModal({ onClose }) {
                 <div className="grid grid-cols-2 gap-4 mt-2">
                   <div>
                     <PhoneNumberInput
-                      value={resumeData?.phoneNumber || ""}
-                      onChange={(val) => handleChange("phoneNumber", val)}
+                      value={resumeData?.phoneNumber || ''}
+                      onChange={(val) => handleChange('phoneNumber', val)}
                     />
                   </div>
                   <div>
@@ -613,9 +613,9 @@ function ResumeDetailsModal({ onClose }) {
                     </label>
                     <input
                       type="text"
-                      value={resumeData?.linkedinProfile || ""}
+                      value={resumeData?.linkedinProfile || ''}
                       onChange={(e) =>
-                        handleChange("linkedinProfile", e.target.value)
+                        handleChange('linkedinProfile', e.target.value)
                       }
                       className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
                     />
@@ -629,9 +629,9 @@ function ResumeDetailsModal({ onClose }) {
                     </label>
                     <input
                       type="text"
-                      value={resumeData?.location?.address || ""}
+                      value={resumeData?.location?.address || ''}
                       onChange={(e) =>
-                        handleLocationChange("address", e.target.value)
+                        handleLocationChange('address', e.target.value)
                       }
                       className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
                     />
@@ -642,9 +642,9 @@ function ResumeDetailsModal({ onClose }) {
                     </label>
                     <input
                       type="text"
-                      value={resumeData?.location?.city || ""}
+                      value={resumeData?.location?.city || ''}
                       onChange={(e) =>
-                        handleLocationChange("city", e.target.value)
+                        handleLocationChange('city', e.target.value)
                       }
                       className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
                     />
@@ -658,9 +658,9 @@ function ResumeDetailsModal({ onClose }) {
                     </label>
                     <input
                       type="text"
-                      value={resumeData?.location?.country || ""}
+                      value={resumeData?.location?.country || ''}
                       onChange={(e) =>
-                        handleLocationChange("country", e.target.value)
+                        handleLocationChange('country', e.target.value)
                       }
                       className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
                     />
@@ -671,9 +671,9 @@ function ResumeDetailsModal({ onClose }) {
                     </label>
                     <input
                       type="text"
-                      value={resumeData?.location?.postcode || ""}
+                      value={resumeData?.location?.postcode || ''}
                       onChange={(e) =>
-                        handleLocationChange("postcode", e.target.value)
+                        handleLocationChange('postcode', e.target.value)
                       }
                       className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
                     />
@@ -703,8 +703,8 @@ function ResumeDetailsModal({ onClose }) {
                     </button>
                   </div>
                   <textarea
-                    value={resumeData.summary || ""}
-                    onChange={(e) => handleChange("summary", e.target.value)}
+                    value={resumeData.summary || ''}
+                    onChange={(e) => handleChange('summary', e.target.value)}
                     className="mt-2 w-full p-3 border rounded-md h-24 focus:ring-indigo-500 focus:border-indigo-500"
                   />
                 </div>
@@ -736,7 +736,7 @@ function ResumeDetailsModal({ onClose }) {
                         <TrashIcon className="w-5 h-5" />
                       </button>
                       <h4 className="text-indigo-600 font-semibold text-lg">
-                        {job.position || "New Position"}
+                        {job.position || 'New Position'}
                       </h4>
                       <div className="grid grid-cols-2 gap-4 mt-2">
                         <div>
@@ -745,12 +745,12 @@ function ResumeDetailsModal({ onClose }) {
                           </label>
                           <input
                             type="text"
-                            value={job.position || ""}
+                            value={job.position || ''}
                             onChange={(e) =>
                               handleArrayChange(
-                                "experience",
+                                'experience',
                                 index,
-                                "position",
+                                'position',
                                 e.target.value
                               )
                             }
@@ -763,12 +763,12 @@ function ResumeDetailsModal({ onClose }) {
                           </label>
                           <input
                             type="text"
-                            value={job.companyName || ""}
+                            value={job.companyName || ''}
                             onChange={(e) =>
                               handleArrayChange(
-                                "experience",
+                                'experience',
                                 index,
-                                "companyName",
+                                'companyName',
                                 e.target.value
                               )
                             }
@@ -786,10 +786,10 @@ function ResumeDetailsModal({ onClose }) {
                             selected={job.from ? new Date(job.from) : null}
                             onChange={(date) =>
                               handleArrayChange(
-                                "experience",
+                                'experience',
                                 index,
-                                "from",
-                                date ? date.toISOString().slice(0, 7) : "" // ✅ Store as YYYY-MM
+                                'from',
+                                date ? date.toISOString().slice(0, 7) : '' // ✅ Store as YYYY-MM
                               )
                             }
                             dateFormat="MM/yyyy" // ✅ Show only Month/Year
@@ -802,49 +802,49 @@ function ResumeDetailsModal({ onClose }) {
                             End Date
                           </label>
                           <div className="flex items-center">
-                            {console.log(job?.to, "job to")}
+                            {console.log(job?.to, 'job to')}
                             <DatePicker
                               selected={
                                 job?.to &&
-                                job?.to !== "Present" &&
-                                job?.to !== "Till date"
+                                job?.to !== 'Present' &&
+                                job?.to !== 'Till date'
                                   ? new Date(job?.to)
                                   : null
                               }
                               onChange={(date) =>
                                 handleArrayChange(
-                                  "experience",
+                                  'experience',
                                   index,
-                                  "to",
-                                  date ? date.toISOString().slice(0, 7) : ""
+                                  'to',
+                                  date ? date.toISOString().slice(0, 7) : ''
                                 )
                               }
                               dateFormat="MM/yyyy"
                               showMonthYearPicker
                               className={`w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500 ${
-                                job.to === "Present"
-                                  ? "opacity-50 cursor-not-allowed"
-                                  : ""
+                                job.to === 'Present'
+                                  ? 'opacity-50 cursor-not-allowed'
+                                  : ''
                               }`}
-                              disabled={job.to === "Present"}
+                              disabled={job.to === 'Present'}
                             />
                             <button
                               type="button"
                               className={`ml-2 px-3 py-1 text-sm rounded-md ${
-                                job.to === "Present"
-                                  ? "bg-gray-400 text-white"
-                                  : "bg-blue-600 text-white hover:bg-blue-700"
+                                job.to === 'Present'
+                                  ? 'bg-gray-400 text-white'
+                                  : 'bg-blue-600 text-white hover:bg-blue-700'
                               }`}
                               onClick={() =>
                                 handleArrayChange(
-                                  "experience",
+                                  'experience',
                                   index,
-                                  "to",
-                                  job.to === "Present" ? "" : "Present"
+                                  'to',
+                                  job.to === 'Present' ? '' : 'Present'
                                 )
                               }
                             >
-                              {job.to === "Present" ? "Undo" : "Present"}
+                              {job.to === 'Present' ? 'Undo' : 'Present'}
                             </button>
                           </div>
                         </div>
@@ -881,7 +881,7 @@ function ResumeDetailsModal({ onClose }) {
                             className="flex items-center mt-2"
                           >
                             <textarea
-                              value={achievement || ""}
+                              value={achievement || ''}
                               onChange={(e) => {
                                 setResumeData((prev) => {
                                   // ✅ Update state immutably
@@ -954,7 +954,7 @@ function ResumeDetailsModal({ onClose }) {
                                       ...exp,
                                       keyAchievements: [
                                         ...(exp.keyAchievements || []),
-                                        "",
+                                        '',
                                       ], // ✅ Append new empty string
                                     }
                                   : exp
@@ -999,7 +999,7 @@ function ResumeDetailsModal({ onClose }) {
                         <TrashIcon className="w-5 h-5" />
                       </button>
                       <h4 className="text-indigo-600 font-semibold text-lg">
-                        {education.degree || "New Education"}
+                        {education.degree || 'New Education'}
                       </h4>
                       <div className="grid grid-cols-2 gap-4 mt-2">
                         <div>
@@ -1008,12 +1008,12 @@ function ResumeDetailsModal({ onClose }) {
                           </label>
                           <input
                             type="text"
-                            value={education.degree || ""}
+                            value={education.degree || ''}
                             onChange={(e) =>
                               handleArrayChange(
-                                "education",
+                                'education',
                                 index,
-                                "degree",
+                                'degree',
                                 e.target.value
                               )
                             }
@@ -1026,12 +1026,12 @@ function ResumeDetailsModal({ onClose }) {
                           </label>
                           <input
                             type="text"
-                            value={education.institution || ""}
+                            value={education.institution || ''}
                             onChange={(e) =>
                               handleArrayChange(
-                                "education",
+                                'education',
                                 index,
-                                "institution",
+                                'institution',
                                 e.target.value
                               )
                             }
@@ -1050,10 +1050,10 @@ function ResumeDetailsModal({ onClose }) {
                             }
                             onChange={(date) =>
                               handleArrayChange(
-                                "education",
+                                'education',
                                 index,
-                                "from",
-                                date ? date.toISOString().slice(0, 7) : "" // ✅ Store as YYYY-MM
+                                'from',
+                                date ? date.toISOString().slice(0, 7) : '' // ✅ Store as YYYY-MM
                               )
                             }
                             dateFormat="MM/yyyy" // ✅ Show only Month/Year
@@ -1083,50 +1083,50 @@ function ResumeDetailsModal({ onClose }) {
                             <DatePicker
                               selected={
                                 education?.to &&
-                                education?.to !== "Present" &&
-                                education?.to !== "Till date"
+                                education?.to !== 'Present' &&
+                                education?.to !== 'Till date'
                                   ? new Date(education?.to)
                                   : null
                               }
                               onChange={(date) =>
                                 handleArrayChange(
-                                  "education",
+                                  'education',
                                   index,
-                                  "to",
-                                  date ? date.toISOString().slice(0, 7) : ""
+                                  'to',
+                                  date ? date.toISOString().slice(0, 7) : ''
                                 )
                               }
                               dateFormat="MM/yyyy"
                               showMonthYearPicker
                               className={`w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500 ${
-                                education.to === "Present" ||
-                                education?.to === "Till date"
-                                  ? "opacity-50 cursor-not-allowed"
-                                  : ""
+                                education.to === 'Present' ||
+                                education?.to === 'Till date'
+                                  ? 'opacity-50 cursor-not-allowed'
+                                  : ''
                               }`}
                               disabled={
-                                education.to === "Present" ||
-                                education?.to === "Till date"
+                                education.to === 'Present' ||
+                                education?.to === 'Till date'
                               }
                             />
                             <button
                               type="button"
                               className={`ml-2 px-3 py-1 text-sm rounded-md ${
-                                education.to === "Present" ||
-                                education?.to === "Till date"
-                                  ? "bg-gray-400 text-white"
-                                  : "bg-blue-600 text-white hover:bg-blue-700"
+                                education.to === 'Present' ||
+                                education?.to === 'Till date'
+                                  ? 'bg-gray-400 text-white'
+                                  : 'bg-blue-600 text-white hover:bg-blue-700'
                               }`}
                               onClick={() =>
                                 handleArrayChange(
-                                  "education",
+                                  'education',
                                   index,
-                                  "to",
-                                  education.to === "Present" ? "" : "Present"
+                                  'to',
+                                  education.to === 'Present' ? '' : 'Present'
                                 )
                               }
                             >
-                              {education.to === "Present" ? "Undo" : "Present"}
+                              {education.to === 'Present' ? 'Undo' : 'Present'}
                             </button>
                           </div>
                         </div>
@@ -1135,12 +1135,12 @@ function ResumeDetailsModal({ onClose }) {
                         Description
                       </label>
                       <textarea
-                        value={education.description || ""}
+                        value={education.description || ''}
                         onChange={(e) =>
                           handleArrayChange(
-                            "education",
+                            'education',
                             index,
-                            "description",
+                            'description',
                             e.target.value
                           )
                         }
@@ -1162,8 +1162,8 @@ function ResumeDetailsModal({ onClose }) {
                           projects: [
                             ...(prev.projects || []),
                             {
-                              title: "",
-                              description: "",
+                              title: '',
+                              description: '',
                               technologies: [],
                             },
                           ],
@@ -1195,7 +1195,7 @@ function ResumeDetailsModal({ onClose }) {
                         <TrashIcon className="w-5 h-5" />
                       </button>
                       <h4 className="text-indigo-600 font-semibold text-lg">
-                        {project.title || "New Project"}
+                        {project.title || 'New Project'}
                       </h4>
                       <div className="grid grid-cols-1 gap-4 mt-2">
                         <div>
@@ -1204,12 +1204,12 @@ function ResumeDetailsModal({ onClose }) {
                           </label>
                           <input
                             type="text"
-                            value={project.title || ""}
+                            value={project.title || ''}
                             onChange={(e) =>
                               handleArrayChange(
-                                "projects",
+                                'projects',
                                 index,
-                                "title",
+                                'title',
                                 e.target.value
                               )
                             }
@@ -1222,12 +1222,12 @@ function ResumeDetailsModal({ onClose }) {
                         Description
                       </label>
                       <textarea
-                        value={project.description || ""}
+                        value={project.description || ''}
                         onChange={(e) =>
                           handleArrayChange(
-                            "projects",
+                            'projects',
                             index,
-                            "description",
+                            'description',
                             e.target.value
                           )
                         }
@@ -1266,7 +1266,7 @@ function ResumeDetailsModal({ onClose }) {
                         onClick={() => toggleSkillAccordion(index)}
                       >
                         <h4 className="text-lg font-semibold text-gray-900">
-                          {skill?.name || "New Skill"}
+                          {skill?.name || 'New Skill'}
                         </h4>
                         <div className="flex items-center space-x-3">
                           {expandedSkill === index ? (
@@ -1297,11 +1297,11 @@ function ResumeDetailsModal({ onClose }) {
                             </label>
                             <input
                               type="text"
-                              value={skill.name || ""}
+                              value={skill.name || ''}
                               onChange={(e) =>
                                 handleSkillsChange(
                                   index,
-                                  "name",
+                                  'name',
                                   e.target.value
                                 )
                               }
@@ -1323,7 +1323,7 @@ function ResumeDetailsModal({ onClose }) {
                                 onChange={(e) =>
                                   handleSkillsChange(
                                     index,
-                                    "proficiency",
+                                    'proficiency',
                                     Number(e.target.value)
                                   )
                                 }
@@ -1368,7 +1368,7 @@ function ResumeDetailsModal({ onClose }) {
                         <div className="flex items-center justify-between">
                           <input
                             type="text"
-                            value={section.title || ""}
+                            value={section.title || ''}
                             onChange={(e) =>
                               handleEditSectionTitle(section.id, e.target.value)
                             }
@@ -1394,7 +1394,7 @@ function ResumeDetailsModal({ onClose }) {
                             >
                               <div className="flex items-center justify-between">
                                 <h4 className="text-indigo-600 font-semibold text-lg">
-                                  {item.name || "New Item"}
+                                  {item.name || 'New Item'}
                                 </h4>
                                 <button
                                   type="button"
@@ -1414,12 +1414,12 @@ function ResumeDetailsModal({ onClose }) {
                                 <input
                                   type="text"
                                   placeholder="Activity Name"
-                                  value={item.name || ""}
+                                  value={item.name || ''}
                                   onChange={(e) =>
                                     handleItemChange(
                                       section.id,
                                       itemIndex,
-                                      "name",
+                                      'name',
                                       e.target.value
                                     )
                                   }
@@ -1428,12 +1428,12 @@ function ResumeDetailsModal({ onClose }) {
                                 <input
                                   type="text"
                                   placeholder="Location"
-                                  value={item.location || ""}
+                                  value={item.location || ''}
                                   onChange={(e) =>
                                     handleItemChange(
                                       section.id,
                                       itemIndex,
-                                      "location",
+                                      'location',
                                       e.target.value
                                     )
                                   }
@@ -1442,12 +1442,12 @@ function ResumeDetailsModal({ onClose }) {
                                 <input
                                   type="text"
                                   placeholder="Start Date (MM/YYYY)"
-                                  value={item.startDate || ""}
+                                  value={item.startDate || ''}
                                   onChange={(e) =>
                                     handleItemChange(
                                       section.id,
                                       itemIndex,
-                                      "startDate",
+                                      'startDate',
                                       e.target.value
                                     )
                                   }
@@ -1456,12 +1456,12 @@ function ResumeDetailsModal({ onClose }) {
                                 <input
                                   type="text"
                                   placeholder="End Date (MM/YYYY)"
-                                  value={item.endDate || ""}
+                                  value={item.endDate || ''}
                                   onChange={(e) =>
                                     handleItemChange(
                                       section.id,
                                       itemIndex,
-                                      "endDate",
+                                      'endDate',
                                       e.target.value
                                     )
                                   }
@@ -1472,12 +1472,12 @@ function ResumeDetailsModal({ onClose }) {
                                 Description
                               </label>
                               <textarea
-                                value={item.description || ""}
+                                value={item.description || ''}
                                 onChange={(e) =>
                                   handleItemChange(
                                     section.id,
                                     itemIndex,
-                                    "description",
+                                    'description',
                                     e.target.value
                                   )
                                 }

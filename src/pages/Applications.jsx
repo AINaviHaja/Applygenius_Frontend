@@ -1,15 +1,15 @@
-import { useState, Fragment, useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { Dialog, Transition } from "@headlessui/react";
+import { useState, Fragment, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Dialog, Transition } from '@headlessui/react';
 import {
   PlusIcon,
   EyeIcon,
   XMarkIcon,
   DocumentIcon,
   DocumentTextIcon,
-} from "@heroicons/react/24/outline";
-import ResumeUploadModal from "../components/ResumeUploadModal";
-import ApplicationKitModal from "../components/ApplicationKitModal";
+} from '@heroicons/react/24/outline';
+import ResumeUploadModal from '../components/ResumeUploadModal';
+import ApplicationKitModal from '../components/ApplicationKitModal';
 import {
   setShowModal,
   setData,
@@ -18,33 +18,43 @@ import {
   setJobError,
   setLoading,
   setError,
-} from "../store/slices/applicationKitSlice";
-import CoverLetterModal from "../components/CoverLetterModal";
-import { getAxios } from "../../api/axiosInstance";
-import axios from "axios";
-import Button from "../components/ui/Button";
-import html2canvas from "html2canvas";
-import HtmlPreview from "../components/htmlPreview";
+} from '../store/slices/applicationKitSlice';
+import { setIsNewUser, setOnboardingComplete } from '../store/slices/authSlice';
+import CoverLetterModal from '../components/CoverLetterModal';
+import { getAxios } from '../../api/axiosInstance';
+import axios from 'axios';
+import UploadScreen from './UploadScreen';
+import JobProfileScreen from './JobProfileScreen';
+import CreateApplicationKit from './CreateApplicationKit';
 
 function Applications() {
   const [viewModalOpen, setViewModalOpen] = useState(false);
   const [selectedCV, setSelectedCV] = useState(null);
   const [openView, setOpenView] = useState(false);
   const [showCoverLetter, setShowCoverLetter] = useState(false);
+  const [onboardingStep, setOnboardingStep] = useState(1); // 1: Upload, 2: Profile, 3: Application Kit
   const dispatch = useDispatch();
   const { showModal, jobData, jobIsLoading, jobError } = useSelector(
     (state) => state.applicationKit
   );
+  const { isNewUser, onboardingComplete } = useSelector((state) => state.auth);
+
+  // Show onboarding flow for new users
+  useEffect(() => {
+    if (isNewUser && !onboardingComplete) {
+      setOnboardingStep(1);
+    }
+  }, [isNewUser, onboardingComplete]);
 
   const getJobApplicationData = () => {
     dispatch(setJobData([])); // Clear previous data before new request
     dispatch(setJobLoading(true)); // Set loading true
     let data = JSON.stringify({
-      userid: "67b5ae0d42ec76f960c9dc27",
+      userid: '67b5ae0d42ec76f960c9dc27',
     });
 
     // Call API with GET method using query parameters
-    getAxios("get-appkit", "post", data, false)
+    getAxios('get-appkit', 'post', data, false)
       .then((res) => {
         if (res?.length > 0 && Object.keys(res[0]).length > 0) {
           dispatch(setJobData(res));
@@ -56,24 +66,13 @@ function Applications() {
       })
       .catch((e) => {
         dispatch(setJobLoading(false));
-        dispatch(setJobError(e?.message || "Something went wrong"));
+        dispatch(setJobError(e?.message || 'Something went wrong'));
       });
   };
 
   useEffect(() => {
     getJobApplicationData();
   }, []);
-
-  // const handleViewApplication = (application) => {
-  //   // Prepare the data for ApplicationKitModal
-  //   const modalData = {
-  //     coverLetter: application?.coverLetter,
-  //     templates: sampleData,
-  //   };
-  //   setOpenView(true);
-  //   // Update the Redux store with the application data
-  //   dispatch(setData(modalData));
-  // };
 
   const handleViewApplication = (application) => {
     dispatch(setData(null));
@@ -83,7 +82,7 @@ function Applications() {
       application_kit_id: application._id,
     };
     setOpenView(true);
-    getAxios("cvdata", "post", data, false)
+    getAxios('cvdata', 'post', data, false)
       .then((res) => {
         // dispatch(setLoading(false));
         // dispatch(setError(null));
@@ -98,7 +97,7 @@ function Applications() {
       })
       .catch((e) => {
         dispatch(setLoading(false));
-        dispatch(setError(e?.message || "Something went wrong"));
+        dispatch(setError(e?.message || 'Something went wrong'));
         dispatch(setData(null));
       });
     // Update the Redux store with the application data
@@ -107,6 +106,15 @@ function Applications() {
   const handleOpenCoverLetter = (application) => {
     setSelectedCV(application);
     setShowCoverLetter(true);
+  };
+
+  const handleNextStep = () => {
+    setOnboardingStep((prev) => prev + 1);
+  };
+
+  const handleCompleteOnboarding = () => {
+    dispatch(setOnboardingComplete(true));
+    setOnboardingStep(0);
   };
 
   const LoadingSkeleton = () => (
@@ -118,85 +126,84 @@ function Applications() {
     </div>
   );
 
-  // const handleCopyFollowUp = (application) => {
-  //   if (!application?.followUp || application?.followUp.length === 0) {
-  //     alert("No follow-up data available.");
-  //     return;
-  //   }
-
-  //   // Convert array to string with line breaks
-  //   const textToCopy = Array.isArray(application?.followUp)
-  //     ? application?.followUp.join("\n")
-  //     : followUp;
-
-  //   navigator.clipboard
-  //     .writeText(textToCopy)
-  //     .then(() => {
-  //       alert("Follow-up text copied to clipboard!"); // ✅ Show success toast
-  //     })
-  //     .catch((err) => {
-  //       console.error("Failed to copy text: ", err);
-  //       alert("Failed to copy text!"); // ❌ Show error toast
-  //     });
-  // };
-
   const handleCopyFollowUp = (application) => {
     if (!application?.followUp || application?.followUp.length === 0) {
-      alert("No follow-up data available.");
+      alert('No follow-up data available.');
       return;
     }
 
     // Format follow-up data properly
     const textToCopy = application.followUp
       .map(
-        (item) => `Subject: ${item.subject}\n\n${item.body.join("\n")}` // Merge body text with line breaks
+        (item) => `Subject: ${item.subject}\n\n${item.body.join('\n')}` // Merge body text with line breaks
       )
-      .join("\n\n---\n\n"); // Add separator between multiple follow-ups if they exist
+      .join('\n\n---\n\n'); // Add separator between multiple follow-ups if they exist
 
     // Copy to clipboard
     navigator.clipboard
       .writeText(textToCopy)
       .then(() => {
-        alert("Follow-up text copied to clipboard! ✅");
+        alert('Follow-up text copied to clipboard! ✅');
       })
       .catch((err) => {
-        console.error("Failed to copy text: ", err);
-        alert("Failed to copy text! ❌");
+        console.error('Failed to copy text: ', err);
+        alert('Failed to copy text! ❌');
       });
+  };
+
+  // Render onboarding modals for new users
+  const renderOnboardingModal = () => {
+    if (!isNewUser || onboardingComplete) return null;
+
+    switch (onboardingStep) {
+      case 1:
+        return <UploadScreen isModal={true} onNext={handleNextStep} />;
+      case 2:
+        return <JobProfileScreen isModal={true} onNext={handleNextStep} />;
+      case 3:
+        return (
+          <CreateApplicationKit
+            isModal={true}
+            onComplete={handleCompleteOnboarding}
+          />
+        );
+      default:
+        return null;
+    }
   };
 
   const handleOpenResume = async (application) => {
     try {
       // 🔹 Step 1: Fetch Resume Data
       const data = { application_kit_id: application._id };
-      const response = await getAxios("cvdata", "post", data, false);
+      const response = await getAxios('cvdata', 'post', data, false);
 
       if (!response || response.length === 0) {
-        alert("No resume data found!");
+        alert('No resume data found!');
         return;
       }
 
-      console.log(response, "check response");
+      console.log(response, 'check response');
       const resumeData = response[0];
-      console.log(resumeData, "check resume data");
+      console.log(resumeData, 'check resume data');
 
       // 🔹 Step 2: Fetch and Process HTML Template
       let processedHtml = await HtmlPreview(resumeData);
       if (!processedHtml) {
-        alert("Failed to generate resume preview!");
+        alert('Failed to generate resume preview!');
         return;
       }
 
-      console.log(processedHtml, "Processed HTML");
+      console.log(processedHtml, 'Processed HTML');
 
       // 🔹 Step 3: Convert Processed HTML to Image
-      const tempDiv = document.createElement("div");
+      const tempDiv = document.createElement('div');
       tempDiv.innerHTML = processedHtml;
 
       // ✅ Apply styles to ensure full capture
-      tempDiv.style.position = "absolute";
-      tempDiv.style.left = "-9999px"; // Hide from viewport
-      tempDiv.style.width = "fit-content"; // Ensure full width capture
+      tempDiv.style.position = 'absolute';
+      tempDiv.style.left = '-9999px'; // Hide from viewport
+      tempDiv.style.width = 'fit-content'; // Ensure full width capture
       // tempDiv.style.padding = "20px"; // Add padding to prevent cutting off
 
       document.body.appendChild(tempDiv);
@@ -211,12 +218,12 @@ function Applications() {
       });
 
       document.body.removeChild(tempDiv);
-      const imageUrl = canvas.toDataURL("image/png");
+      const imageUrl = canvas.toDataURL('image/png');
 
       // 🔹 Step 4: Open Image in New Tab
-      const newTab = window.open("", "_blank");
+      const newTab = window.open('', '_blank');
       if (!newTab) {
-        alert("Popup blocked! Please allow pop-ups.");
+        alert('Popup blocked! Please allow pop-ups.');
         return;
       }
 
@@ -259,75 +266,10 @@ function Applications() {
         `);
       }, 500);
     } catch (error) {
-      console.error("Error loading resume:", error);
-      alert("Failed to load resume.");
+      console.error('Error loading resume:', error);
+      alert('Failed to load resume.');
     }
   };
-
-  // const handleOpenResume = async (application) => {
-  //   try {
-  //     // Step 1: Fetch Resume Data
-  //     const data = { application_kit_id: application._id };
-  //     getAxios("cvdata", "post", data, false).then(async (res) => {
-  //       // Step 2: Generate Resume HTML Template
-  //       const resumeData = res[0]?.templates;
-  //       console.log(resumeData, "check resume data");
-  //       const resumeHtml = `
-  //     <div id="resume-template" style="
-  //       width: 800px;
-  //       padding: 20px;
-  //       font-family: Arial, sans-serif;
-  //       line-height: 1.5;
-  //       background: white;
-
-  //     ">
-  //       <h3>test<>
-  //     </div>
-  //   `;
-
-  //       // Step 3: Convert HTML to Image
-  //       const tempDiv = document.createElement("div");
-  //       tempDiv.innerHTML = resumeHtml;
-  //       document.body.appendChild(tempDiv);
-
-  //       const canvas = await html2canvas(tempDiv, {
-  //         scale: 2, // Higher scale for better resolution
-  //         useCORS: true,
-  //       });
-
-  //       document.body.removeChild(tempDiv);
-  //       const imageUrl = canvas.toDataURL("image/png");
-
-  //       // Step 4: Open Image in New Tab
-  //       const newTab = window.open("", "_blank");
-  //       if (!newTab) {
-  //         alert("Popup blocked! Please allow pop-ups.");
-  //         return;
-  //       }
-
-  //       newTab.document.write(`
-  //     <html>
-  //       <head>
-  //         <title>Resume Preview</title>
-  //         <style>
-  //           body { display: flex; justify-content: center; align-items: center; height: 100vh; background: #f5f5f5; margin: 0; }
-  //           .resume-container { text-align: center; padding: 20px; background: white; border-radius: 10px; box-shadow: 0px 4px 10px rgba(0,0,0,0.2); }
-  //           img { max-width: 90%; max-height: 90vh; border: 5px solid #ddd; border-radius: 10px; }
-  //         </style>
-  //       </head>
-  //       <body>
-  //         <div class="resume-container">
-  //           <img src="${imageUrl}" alt="Resume Preview">
-  //         </div>
-  //       </body>
-  //     </html>
-  //   `);
-  //     });
-  //   } catch (error) {
-  //     console.error("Error loading resume:", error);
-  //     alert("Failed to load resume.");
-  //   }
-  // };
 
   return (
     <div className="py-10 bg-gray-100 min-h-screen">
@@ -342,21 +284,16 @@ function Applications() {
               Track and manage all your job applications effortlessly.
             </p>
           </div>
-          {jobData?.length !== 0 && (
-            <Button
-              onClick={() => dispatch(setShowModal(true))}
-              leftIcon={<PlusIcon className="h-5 w-5" />}
-              variant="primary"
-            >
-              New Application Kit
-            </Button>
-            // <button
-            //   onClick={() => dispatch(setShowModal(true))}
-            //   className="flex items-center bg-indigo-600 text-white px-4 sm:px-5 py-2 sm:py-3 rounded-lg font-medium text-sm hover:bg-indigo-700 shadow-md w-full sm:w-auto"
-            // >
 
-            //   New Application Kit
-            // </button>
+          {jobData?.length !== 0 && (
+            <button
+              // onClick={() => dispatch(setShowModal(true))}
+              onClick={() => dispatch(setIsNewUser(true))}
+              className="flex items-center bg-indigo-600 text-white px-4 sm:px-5 py-2 sm:py-3 rounded-lg font-medium text-sm hover:bg-indigo-700 shadow-md w-full sm:w-auto"
+            >
+              <PlusIcon className="h-5 w-5 mr-2" />
+              New Application Kit
+            </button>
           )}
         </div>
 
@@ -407,9 +344,6 @@ function Applications() {
                     <th className="px-6 py-4 text-left font-semibold">
                       Cover Letter
                     </th>
-                    {/* <th className="px-6 py-4 text-left font-semibold">
-                      Follow-up
-                    </th> */}
                     <th className="px-6 py-4 text-left font-semibold">
                       Application Kit
                     </th>
@@ -422,7 +356,7 @@ function Applications() {
                       className="hover:bg-gray-50 transition-all"
                     >
                       <td className="px-6 py-4 text-indigo-600 font-medium">
-                        {"Interested"}
+                        {'Interested'}
                       </td>
                       <td className="px-6 py-4 text-gray-900 font-semibold">
                         {application.appliedjobtitle}
@@ -444,14 +378,6 @@ function Applications() {
                           Open
                         </button>
                       </td>
-                      {/* <td className="px-6 py-4 text-gray-700">
-                       <button
-                          onClick={() => handleCopyFollowUp(application)} // ✅ Pass followUp data
-                          className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200"
-                        >
-                          Copy
-                        </button>
-                      </td> */}
                       <td className="px-6 py-4">
                         <button
                           onClick={() => handleViewApplication(application)}
@@ -469,6 +395,9 @@ function Applications() {
           </div>
         )}
       </div>
+
+      {/* Render onboarding modals for new users */}
+      {renderOnboardingModal()}
 
       {/* Cover Letter Modal */}
       <CoverLetterModal

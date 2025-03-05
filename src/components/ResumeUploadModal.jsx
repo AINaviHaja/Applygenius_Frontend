@@ -15,6 +15,7 @@ import {
 import ApplicationKitModal from './ApplicationKitModal';
 import { getAxios } from '../../api/axiosInstance';
 import * as Mammoth from 'mammoth';
+// import SignUp_Kit from './SignUp_Kit';
 
 const api = axios.create({
   baseURL: 'https://n8n.ytlabs.click/webhook',
@@ -602,6 +603,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
         isOpen={showApplicationKit}
         onClose={handleApplicationKitClose}
       />
+      {/* <SignUp_Kit /> */}
     </>
   );
 }

@@ -1,6 +1,6 @@
-import { Fragment, useState, useEffect, useRef } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { Dialog, Transition } from "@headlessui/react";
+import { Fragment, useState, useEffect, useRef } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Dialog, Transition } from '@headlessui/react';
 import {
   XMarkIcon,
   DocumentIcon,
@@ -8,22 +8,22 @@ import {
   EyeIcon,
   DocumentDuplicateIcon,
   PencilIcon,
-} from "@heroicons/react/24/outline";
-import Docxtemplater from "docxtemplater";
-import PizZip from "pizzip";
-import { saveAs } from "file-saver";
-import html2pdf from "html2pdf.js";
-import ResumeEditForm from "./ResumeEditForm";
-import * as docxPreview from "docx-preview";
+} from '@heroicons/react/24/outline';
+import Docxtemplater from 'docxtemplater';
+import PizZip from 'pizzip';
+import { saveAs } from 'file-saver';
+import html2pdf from 'html2pdf.js';
+import ResumeEditForm from './ResumeEditForm';
+import * as docxPreview from 'docx-preview';
 import {
   setShowFullScreenModal,
   updateExtractedDetails,
-} from "../store/slices/resumeSlice";
-import ResumeDetailsModal from "./ResumeDetailsModal";
-import CoverLetter from "./ApplicationKitCoverLetter";
-import html2canvas from "html2canvas";
-import jsPDF from "jspdf";
-import HtmlPreview from "./htmlPreview";
+} from '../store/slices/resumeSlice';
+import ResumeDetailsModal from './ResumeDetailsModal';
+import CoverLetter from './ApplicationKitCoverLetter';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
+import HtmlPreview from './htmlPreview';
 
 function ApplicationKitModal({ isOpen, onClose }) {
   const { isLoading, data, error } = useSelector(
@@ -58,47 +58,47 @@ function ApplicationKitModal({ isOpen, onClose }) {
       <p>Best regards,<br>John Doe</p>
     `,
     resumeData: {
-      name: "John Doe",
-      currentposition: "Senior Software Engineer",
-      email: "john.doe@example.com",
-      phone: "+1 (555) 123-4567",
-      location: "San Francisco, CA",
+      name: 'John Doe',
+      currentposition: 'Senior Software Engineer',
+      email: 'john.doe@example.com',
+      phone: '+1 (555) 123-4567',
+      location: 'San Francisco, CA',
       summary:
-        "Experienced software engineer with expertise in React, Node.js, and cloud technologies.",
+        'Experienced software engineer with expertise in React, Node.js, and cloud technologies.',
       experience: [
         {
-          company: "Tech Corp",
-          role: "Senior Software Engineer",
-          duration: "2020 - Present",
+          company: 'Tech Corp',
+          role: 'Senior Software Engineer',
+          duration: '2020 - Present',
           responsibilities: [
-            "Led development of enterprise applications using React and Node.js.",
-            "Developed and maintained multiple web applications.",
+            'Led development of enterprise applications using React and Node.js.',
+            'Developed and maintained multiple web applications.',
           ],
         },
         {
-          company: "StartUp Inc",
-          role: "Full Stack Developer",
-          duration: "2018 - 2020",
+          company: 'StartUp Inc',
+          role: 'Full Stack Developer',
+          duration: '2018 - 2020',
           responsibilities: [
-            "Developed and maintained multiple web applications.",
-            "Led development of enterprise applications using React and Node.js.",
+            'Developed and maintained multiple web applications.',
+            'Led development of enterprise applications using React and Node.js.',
           ],
         },
       ],
       education: [
         {
-          institution: "University of Technology",
-          degree: "Bachelor of Science in Computer Science",
-          year: "2018",
+          institution: 'University of Technology',
+          degree: 'Bachelor of Science in Computer Science',
+          year: '2018',
         },
       ],
       skills: [
-        "React",
-        "Node.js",
-        "TypeScript",
-        "AWS",
-        "Docker",
-        "GraphQL",
+        'React',
+        'Node.js',
+        'TypeScript',
+        'AWS',
+        'Docker',
+        'GraphQL',
       ]?.map((skill1) => ({ skill: skill1 })),
     },
   };
@@ -107,22 +107,22 @@ function ApplicationKitModal({ isOpen, onClose }) {
     // if (data?.templates!=undefined) {
     if (data?.templates != undefined) {
       let parsedData =
-        typeof data.templates == "string"
+        typeof data.templates == 'string'
           ? JSON.parse(data.templates)
           : data.templates;
       // Clone parsedData before modifying
       const skillsFormat = (data) => {
         return (
-          Array.isArray(data) && data.every((item) => typeof item === "string")
+          Array.isArray(data) && data.every((item) => typeof item === 'string')
         );
       };
       let modifiedData = {
         ...parsedData,
         skills:
-          typeof data.templates == "string"
+          typeof data.templates == 'string'
             ? parsedData.skills.map((skill1) => ({ skill: skill1 }))
             : skillsFormat(parsedData?.skills)
-            ? parsedData?.skills?.map((s) => ({ name: s, proficiency: "1" }))
+            ? parsedData?.skills?.map((s) => ({ name: s, proficiency: '1' }))
             : data.templates?.skills,
         awardsandAcknowledgements: parsedData.awardsandAcknowledgements.map(
           (x) => ({ achievements: x })
@@ -174,8 +174,8 @@ function ApplicationKitModal({ isOpen, onClose }) {
 
   const generateDocx = async () => {
     try {
-      const response = await fetch("/templates/CV_Template_Basic_Modern.docx");
-      if (!response.ok) throw new Error("Failed to load DOCX template.");
+      const response = await fetch('/templates/CV_Template_Basic_Modern.docx');
+      if (!response.ok) throw new Error('Failed to load DOCX template.');
 
       const templateBlob = await response.blob();
       const arrayBuffer = await templateBlob.arrayBuffer();
@@ -189,14 +189,14 @@ function ApplicationKitModal({ isOpen, onClose }) {
       doc.render();
 
       const docxBlob = new Blob(
-        [doc.getZip().generate({ type: "arraybuffer" })],
+        [doc.getZip().generate({ type: 'arraybuffer' })],
         {
-          type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
         }
       );
       return docxBlob;
     } catch (error) {
-      console.error("Error generating DOCX:", error);
+      console.error('Error generating DOCX:', error);
       throw error;
     }
   };
@@ -209,9 +209,9 @@ function ApplicationKitModal({ isOpen, onClose }) {
   const handleDownloadDocx = async () => {
     try {
       const docxBlob = await generateDocx();
-      saveAs(docxBlob, "resume.docx");
+      saveAs(docxBlob, 'resume.docx');
     } catch (error) {
-      console.error("Error downloading DOCX:", error);
+      console.error('Error downloading DOCX:', error);
     }
   };
 
@@ -229,8 +229,8 @@ function ApplicationKitModal({ isOpen, onClose }) {
       windowHeight: element.scrollHeight,
     });
 
-    const imgData = canvas.toDataURL("image/png");
-    const pdf = new jsPDF("p", "mm", "a4");
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new jsPDF('p', 'mm', 'a4');
 
     // Convert to A4 dimensions
     const imgWidth = 210; // A4 width in mm
@@ -239,11 +239,11 @@ function ApplicationKitModal({ isOpen, onClose }) {
     let yPos = 10;
 
     if (imgHeight <= pageHeight) {
-      pdf.addImage(imgData, "PNG", 10, yPos, imgWidth - 20, imgHeight);
+      pdf.addImage(imgData, 'PNG', 10, yPos, imgWidth - 20, imgHeight);
     } else {
       let remainingHeight = imgHeight;
       while (remainingHeight > 0) {
-        pdf.addImage(imgData, "PNG", 10, yPos, imgWidth - 20, pageHeight);
+        pdf.addImage(imgData, 'PNG', 10, yPos, imgWidth - 20, pageHeight);
         remainingHeight -= pageHeight;
         if (remainingHeight > 0) {
           pdf.addPage();
@@ -252,22 +252,22 @@ function ApplicationKitModal({ isOpen, onClose }) {
       }
     }
 
-    pdf.save("template.pdf");
+    pdf.save('template.pdf');
   };
 
   const renderDocxPreview = async (containerRef, docxBlob) => {
     if (!containerRef) {
-      console.error("Preview container reference is missing");
+      console.error('Preview container reference is missing');
       return;
     }
 
-    containerRef.innerHTML = ""; // Clear previous content
+    containerRef.innerHTML = ''; // Clear previous content
 
     const arrayBuffer = await docxBlob.arrayBuffer();
 
     try {
       await docxPreview.renderAsync(arrayBuffer, containerRef, null, {
-        className: "custom-docx-preview",
+        className: 'custom-docx-preview',
         inWrapper: false, // Prevents extra wrapper
         ignoreWidth: true, // Allows responsive scaling
         ignoreHeight: true,
@@ -277,7 +277,7 @@ function ApplicationKitModal({ isOpen, onClose }) {
         pageShadow: false, // Removes extra padding
       });
     } catch (error) {
-      console.error("Error rendering DOCX preview:", error);
+      console.error('Error rendering DOCX preview:', error);
     }
   };
 
@@ -291,19 +291,19 @@ function ApplicationKitModal({ isOpen, onClose }) {
     try {
       handleHtmlPreview();
       if (!mainPreviewContainerRef.current) {
-        console.error("Main preview container ref is null.");
+        console.error('Main preview container ref is null.');
         return;
       }
 
       const docxBlob = await generateDocx();
       if (!docxBlob) {
-        console.error("Error generating DOCX blob");
+        console.error('Error generating DOCX blob');
         return;
       }
 
       await renderDocxPreview(mainPreviewContainerRef.current, docxBlob);
     } catch (error) {
-      console.error("Error previewing document:", error);
+      console.error('Error previewing document:', error);
     }
   };
 
@@ -313,7 +313,7 @@ function ApplicationKitModal({ isOpen, onClose }) {
       const arrayBuffer = await docxBlob.arrayBuffer();
       await renderDocxPreview(previewContainerRef.current, arrayBuffer);
     } catch (error) {
-      console.error("Error previewing document:", error);
+      console.error('Error previewing document:', error);
     }
   };
 
@@ -324,15 +324,15 @@ function ApplicationKitModal({ isOpen, onClose }) {
       const arrayBuffer = await docxBlob.arrayBuffer();
 
       // Step 2: Create a hidden container for rendering DOCX
-      const previewContainer = document.createElement("div");
-      previewContainer.style.width = "800px"; // Ensure proper rendering
-      previewContainer.style.visibility = "hidden"; // Hide from user view
-      previewContainer.style.position = "absolute";
+      const previewContainer = document.createElement('div');
+      previewContainer.style.width = '800px'; // Ensure proper rendering
+      previewContainer.style.visibility = 'hidden'; // Hide from user view
+      previewContainer.style.position = 'absolute';
       document.body.appendChild(previewContainer);
 
       // Step 3: Render DOCX file into the hidden container
       await docxPreview.renderAsync(arrayBuffer, previewContainer, null, {
-        className: "custom-docx-preview",
+        className: 'custom-docx-preview',
         inWrapper: false,
         ignoreWidth: true,
         ignoreHeight: true,
@@ -358,8 +358,8 @@ function ApplicationKitModal({ isOpen, onClose }) {
       document.body.removeChild(previewContainer);
 
       // Step 5: Convert captured image to PDF
-      const imgData = canvas.toDataURL("image/png");
-      const pdf = new jsPDF("p", "mm", "a4");
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'a4');
 
       const imgWidth = 210;
       const imgHeight = (canvas.height * imgWidth) / canvas.width;
@@ -367,11 +367,11 @@ function ApplicationKitModal({ isOpen, onClose }) {
       let yPos = 10;
 
       if (imgHeight <= pageHeight) {
-        pdf.addImage(imgData, "PNG", 10, yPos, imgWidth - 20, imgHeight);
+        pdf.addImage(imgData, 'PNG', 10, yPos, imgWidth - 20, imgHeight);
       } else {
         let remainingHeight = imgHeight;
         while (remainingHeight > 0) {
-          pdf.addImage(imgData, "PNG", 10, yPos, imgWidth - 20, pageHeight);
+          pdf.addImage(imgData, 'PNG', 10, yPos, imgWidth - 20, pageHeight);
           remainingHeight -= pageHeight;
           if (remainingHeight > 0) {
             pdf.addPage();
@@ -381,9 +381,9 @@ function ApplicationKitModal({ isOpen, onClose }) {
       }
 
       // Step 6: Save PDF file
-      pdf.save("resume.pdf");
+      pdf.save('resume.pdf');
     } catch (error) {
-      console.error("Error converting DOCX to PDF:", error);
+      console.error('Error converting DOCX to PDF:', error);
     }
   };
 
@@ -417,9 +417,9 @@ function ApplicationKitModal({ isOpen, onClose }) {
   };
 
   const generateImage = async () => {
-    const originalNode = document.getElementById("cv-template");
+    const originalNode = document.getElementById('cv-template');
     if (!originalNode) {
-      console.error("CV template not found!");
+      console.error('CV template not found!');
       return;
     }
 
@@ -428,16 +428,16 @@ function ApplicationKitModal({ isOpen, onClose }) {
 
     // Style clone for off-screen rendering
     Object.assign(clone.style, {
-      position: "fixed",
-      left: "-9999px",
-      top: "0",
-      overflow: "visible",
-      height: "auto",
-      maxHeight: "none",
-      width: "800px",
-      background: "#fff",
-      padding: "10px",
-      visibility: "visible", // Ensure clone is renderable
+      position: 'fixed',
+      left: '-9999px',
+      top: '0',
+      overflow: 'visible',
+      height: 'auto',
+      maxHeight: 'none',
+      width: '800px',
+      background: '#fff',
+      padding: '10px',
+      visibility: 'visible', // Ensure clone is renderable
     });
 
     document.body.appendChild(clone);
@@ -456,12 +456,12 @@ function ApplicationKitModal({ isOpen, onClose }) {
         logging: false, // Disable console logging
       });
 
-      const dataUrl = canvas.toDataURL("image/png");
+      const dataUrl = canvas.toDataURL('image/png');
       setImageSrc(dataUrl);
       setGetImage(false);
       // window.open(dataUrl, "_blank");
     } catch (error) {
-      console.error("Error generating image:", error);
+      console.error('Error generating image:', error);
     } finally {
       // Clean up clone immediately
       document.body.removeChild(clone);
@@ -470,7 +470,7 @@ function ApplicationKitModal({ isOpen, onClose }) {
 
   const handleDownloadImageAsPDF = () => {
     if (!imageSrc) {
-      console.error("No image found to download!");
+      console.error('No image found to download!');
       return;
     }
 
@@ -497,12 +497,12 @@ function ApplicationKitModal({ isOpen, onClose }) {
         newImgWidth = pdfHeight * aspectRatio;
       }
 
-      const pdf = new jsPDF("p", "mm", [newImgWidth, newImgHeight]);
+      const pdf = new jsPDF('p', 'mm', [newImgWidth, newImgHeight]);
 
       // Add image with proper scaling
-      pdf.addImage(img, "PNG", 0, 0, newImgWidth, newImgHeight);
+      pdf.addImage(img, 'PNG', 0, 0, newImgWidth, newImgHeight);
 
-      pdf.save("Resume.pdf");
+      pdf.save('Resume.pdf');
     };
   };
 
@@ -519,20 +519,20 @@ function ApplicationKitModal({ isOpen, onClose }) {
             </body></html>`
       );
     } else {
-      alert("Popup blocked! Please allow pop-ups for this site.");
+      alert('Popup blocked! Please allow pop-ups for this site.');
     }
   };
 
   const handlePreviewInNewTab = () => {
     if (!imageSrc) {
-      console.error("No image available for preview!");
+      console.error('No image available for preview!');
       return;
     }
 
     // Open a new blank tab first
-    const newTab = window.open("", "_blank");
+    const newTab = window.open('', '_blank');
     if (!newTab) {
-      alert("Popup blocked! Please allow pop-ups for this site.");
+      alert('Popup blocked! Please allow pop-ups for this site.');
       return;
     }
 
@@ -974,23 +974,23 @@ function ApplicationKitModal({ isOpen, onClose }) {
                               id="cv-template"
                               dangerouslySetInnerHTML={{ __html: htmlPreview }}
                               style={{
-                                position: "absolute",
-                                left: "-9999px",
-                                top: "0",
-                                width: "800px",
-                                overflow: "auto",
-                                visibility: "hidden",
+                                position: 'absolute',
+                                left: '-9999px',
+                                top: '0',
+                                width: '800px',
+                                overflow: 'auto',
+                                visibility: 'hidden',
                               }}
                             />
                             {!getImage && imageSrc ? (
                               <div
                                 style={{
-                                  width: "100%",
+                                  width: '100%',
                                   // aspectRatio: "400/620",
-                                  height: "70%",
-                                  paddingLeft: "20px",
-                                  paddingRight: "20px",
-                                  paddingTop: "10px",
+                                  height: '70%',
+                                  paddingLeft: '20px',
+                                  paddingRight: '20px',
+                                  paddingTop: '10px',
                                 }}
                               >
                                 <img

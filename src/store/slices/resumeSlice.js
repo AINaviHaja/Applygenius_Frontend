@@ -20,7 +20,6 @@ const initialState = {
   isLoading: false,
   error: null,
   showUploadModal: false,
-  showSignUpKit: false,
   showFullScreenModal: false,
 };
 
@@ -36,9 +35,6 @@ const resumeSlice = createSlice({
     },
     setShowFullScreenModal: (state, action) => {
       state.showFullScreenModal = action.payload;
-    },
-    setShowSignUpKit: (state, action) => {
-      state.showSignUpKit = action.payload;
     },
     resetState: (state) => {
       return initialState;
@@ -67,10 +63,9 @@ const resumeSlice = createSlice({
   },
 });
 
-export const {
-  setShowUploadModal,
+export const { 
+  setShowUploadModal, 
   setShowFullScreenModal,
-  setShowSignUpKit,
   resetState,
   updateExtractedDetails
 } = resumeSlice.actions;

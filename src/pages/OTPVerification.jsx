@@ -1,14 +1,13 @@
-import React, { useState, useEffect, useRef } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { useDispatch } from "react-redux";
-import { setUser } from "../store/slices/authSlice";
-import { getAxios } from "../../api/axiosInstance";
-import { setShowSignUpKit } from "../store/slices/resumeSlice";
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { setUser, setIsNewUser } from '../store/slices/authSlice';
+import { getAxios } from '../../api/axiosInstance';
 
 function OTPVerification() {
-  const [otp, setOtp] = useState("");
+  const [otp, setOtp] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [countdown, setCountdown] = useState(30);
   const navigate = useNavigate();
   const location = useLocation();
@@ -16,7 +15,7 @@ function OTPVerification() {
   const inputRef = useRef(null);
 
   // Get email from location state
-  const email = location.state?.email || "";
+  const email = location.state?.email || '';
 
   useEffect(() => {
     // Focus the input field when component mounts
@@ -43,7 +42,7 @@ function OTPVerification() {
     // Only allow numbers and limit to 6 digits
     if (/^\d*$/.test(value) && value.length <= 6) {
       setOtp(value);
-      setError("");
+      setError('');
     }
   };
 
@@ -51,34 +50,43 @@ function OTPVerification() {
     e.preventDefault();
 
     if (otp.length !== 6) {
-      setError("Please enter a valid 6-digit OTP");
+      setError('Please enter a valid 6-digit OTP');
       return;
     }
 
     setIsLoading(true);
 
-    // For demo purposes, any 6-digit OTP is valid
-    if (otp.length === 6) {
-      const data = {
-        email: email,
-        code: otp,
-      };
-      // Set user as authenticated
-      getAxios("verify-otp", "post", data, false)
-        .then(async (res) => {
-          dispatch(setUser({ email }));
-          if (email == "divviya1999@gmail.com") {
-            dispatch(setShowSignUpKit(true));
-          }
-          // Navigate to applications page
-          navigate("/applications");
-        })
-        .catch((e) => {
-          setIsLoading(false);
-        });
-    } else {
-      setIsLoading(false);
-    }
+    // Simulate OTP verification and user check
+    setTimeout(() => {
+      // For demo purposes, any 6-digit OTP is valid
+      if (otp.length === 6) {
+        // Set user as authenticated
+        dispatch(setUser({ email }));
+        const data = {
+          email: email,
+          code: otp,
+        };
+        // Set user as authenticated
+        getAxios('verify-otp', 'post', data, false)
+          .then(async (res) => {
+            dispatch(setUser({ email }));
+            const isExistingUser = otp.startsWith('1');
+            dispatch(setIsNewUser(!isExistingUser));
+
+            // Navigate to applications page
+            navigate('/applications');
+          })
+          .catch((e) => {
+            setIsLoading(false);
+            setError('');
+          });
+
+        // Simulate checking if user is new or existing
+        // For demo: if OTP starts with 1, treat as existing user
+      } else {
+        setError('Invalid OTP. Please try again.');
+      }
+    }, 1500);
   };
 
   const handleResendOTP = () => {
@@ -86,7 +94,7 @@ function OTPVerification() {
     // Simulate OTP resend
     setTimeout(() => {
       // Show success message or notification
-      alert("A new OTP has been sent to your email");
+      alert('A new OTP has been sent to your email');
     }, 1000);
   };
 
@@ -98,7 +106,7 @@ function OTPVerification() {
             Sign <span className="text-blue-600">in</span>
           </h1>
           <p className="mt-2 text-sm text-gray-600">
-            Enter the OTP we sent to {email || "your email"}
+            Enter the OTP we sent to {email || 'your email'}
           </p>
         </div>
 
@@ -134,18 +142,18 @@ function OTPVerification() {
               disabled={isLoading || otp.length !== 6}
               className={`group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
                 isLoading || otp.length !== 6
-                  ? "opacity-70 cursor-not-allowed"
-                  : ""
+                  ? 'opacity-70 cursor-not-allowed'
+                  : ''
               }`}
             >
-              {isLoading ? "Verifying..." : "Sign in"}
+              {isLoading ? 'Verifying...' : 'Sign in'}
             </button>
           </div>
         </form>
 
         <div className="text-center">
           <p className="text-sm text-gray-500">
-            Didn't receive the code?{" "}
+            Didn't receive the code?{' '}
             {countdown > 0 ? (
               <span className="text-gray-400">Resend in {countdown}s</span>
             ) : (

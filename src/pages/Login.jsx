@@ -1,11 +1,11 @@
-import { useState } from "react";
-import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import { Target } from "lucide-react";
-import { getAxios } from "../../api/axiosInstance";
+import { useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { Target } from 'lucide-react';
+import { getAxios } from '../../api/axiosInstance';
 
 function Login() {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -14,15 +14,14 @@ function Login() {
     e.preventDefault();
     if (!email.trim()) return;
 
-    setIsLoading(true);
     const data = {
       email: email,
     };
-    getAxios("user-getcode", "post", data, false)
+    getAxios('user-getcode', 'post', data, false)
       .then(async (res) => {
         // Simulate loading for better UX
         // Navigate to OTP verification screen with email as state
-        navigate("/verify-otp", { state: { email } });
+        navigate('/verify-otp', { state: { email } });
 
         setIsLoading(false);
       })
@@ -35,10 +34,10 @@ function Login() {
     <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 py-6 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-6 bg-white p-6 sm:p-8 md:p-10 rounded-xl shadow-sm">
         <div className="text-center">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
+          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
             Your <span className="text-blue-600">AI-Powered</span> Job
             Application Assistant
-          </h1>
+          </h2>
           <p className="mt-2 text-sm text-gray-600">
             Sign in to access your personalized job application tools
           </p>
@@ -154,15 +153,15 @@ function Login() {
               type="submit"
               disabled={isLoading}
               className={`group relative w-full flex justify-center py-2.5 sm:py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
-                isLoading ? "opacity-70 cursor-not-allowed" : ""
+                isLoading ? 'opacity-70 cursor-not-allowed' : ''
               }`}
             >
-              {isLoading ? "Processing..." : "Get My Code"}
+              {isLoading ? 'Processing...' : 'Get My Code'}
             </button>
           </div>
 
           <p className="text-xs text-center text-gray-500">
-            By signing up, you agree to{" "}
+            By signing up, you agree to{' '}
             <a
               href="#"
               className="font-medium text-blue-600 hover:text-blue-500"
