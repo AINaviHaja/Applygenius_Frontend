@@ -23,6 +23,7 @@ export function HomePage() {
   const { isAuthenticated } = useSelector((state) => state.auth);
   const token = Cookies.get("token");
   const handleClick = () => {
+    console.log(isAuthenticated, token, "token authentication");
     if (isAuthenticated || token) {
       navigate("/applications");
     } else {
