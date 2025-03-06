@@ -42,8 +42,8 @@ function Login() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 py-6 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-6 bg-white p-6 sm:p-8 md:p-10 rounded-xl shadow-sm">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 bg-opacity-10 py-6 px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-md space-y-6 bg-white p-6 sm:p-8 md:p-10 rounded-xl shadow-lg">
         <div className="text-center">
           <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
             Your <span className="text-blue-600">AI-Powered</span> Job

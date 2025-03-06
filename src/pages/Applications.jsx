@@ -34,6 +34,7 @@ import Cookies from "js-cookie";
 import HtmlPreview from "../components/htmlPreview";
 import html2canvas from "html2canvas";
 import { message } from "antd";
+import Button from "../components/ui/Button";
 
 function Applications() {
   const [viewModalOpen, setViewModalOpen] = useState(false);
@@ -42,6 +43,7 @@ function Applications() {
   const [showCoverLetter, setShowCoverLetter] = useState(false);
   const [onboardingStep, setOnboardingStep] = useState(1); // 1: Upload, 2: Profile, 3: Application Kit
   const dispatch = useDispatch();
+  const [loadingType, setLoadingType] = useState("");
   const { showModal, jobData, jobIsLoading, jobError } = useSelector(
     (state) => state.applicationKit
   );
@@ -90,7 +92,7 @@ function Applications() {
   const handleViewApplication = (application) => {
     dispatch(setData(null));
     dispatch(setLoading(true));
-
+    setLoadingType("view");
     const data = {
       application_kit_id: application._id,
     };
@@ -297,6 +299,7 @@ function Applications() {
                 }
               }}
               className="flex items-center bg-indigo-600 text-white px-4 sm:px-5 py-2 sm:py-3 rounded-lg font-medium text-sm hover:bg-indigo-700 shadow-md w-full sm:w-auto"
+              style={{ backgroundColor: "#0c98ee" }}
             >
               <PlusIcon className="h-5 w-5 mr-2" />
               New Application Kit
@@ -372,7 +375,7 @@ function Applications() {
                       <td className="px-6 py-4 text-gray-700">
                         <button
                           onClick={() => handleOpenResume(application)}
-                          className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200"
+                          className="px-4 py-2  text-gray-700 rounded-2xl border text-sm font-medium hover:bg-gray-200"
                         >
                           Open
                         </button>
@@ -380,7 +383,7 @@ function Applications() {
                       <td className="px-6 py-4">
                         <button
                           onClick={() => handleOpenCoverLetter(application)}
-                          className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200"
+                          className="px-4 py-2  text-gray-700 rounded-2xl border text-sm font-medium hover:bg-gray-200"
                         >
                           Open
                         </button>
@@ -389,6 +392,7 @@ function Applications() {
                         <button
                           onClick={() => handleViewApplication(application)}
                           className="flex items-center bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 shadow-md"
+                          style={{ backgroundColor: "#0c98ee" }}
                         >
                           <EyeIcon className="h-4 w-4 mr-2" />
                           View
@@ -425,7 +429,11 @@ function Applications() {
       {/* Application Kit Modal */}
       <ApplicationKitModal
         isOpen={openView}
-        onClose={() => setOpenView(false)}
+        loadingType={loadingType}
+        onClose={() => {
+          setOpenView(false);
+          setLoadingType("");
+        }}
       />
 
       {/* Upgrade Modal */}

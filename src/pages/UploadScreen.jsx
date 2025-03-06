@@ -407,7 +407,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
                   ></div>
 
                   <h3
-                    className="text-xl font-semibold"
+                    className="text-xl font-semibold pb-4"
                     style={{ color: "#0c98ee" }}
                   >
                     Processing Your Application...

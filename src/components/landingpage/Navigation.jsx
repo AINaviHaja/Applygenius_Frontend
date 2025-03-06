@@ -30,24 +30,46 @@ export function Navigation() {
   return (
     <nav
       className={`fixed w-full z-50 transition-all duration-300 ${
-        hasScrolled ? "bg-white/95 backdrop-blur-sm shadow-md" : "bg-transparent"
+        hasScrolled
+          ? "bg-white/95 backdrop-blur-sm shadow-md"
+          : "bg-transparent"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
           <Link to="/" className="flex items-center">
-            {/* Custom Target Icon */}
             <svg
               className="h-12 w-12"
               viewBox="0 0 100 100"
               xmlns="http://www.w3.org/2000/svg"
             >
-              {/* Outer Pink Circle */}
-              <circle cx="50" cy="50" r="45" fill="none" stroke="#E442FC" strokeWidth="6" />
-              {/* Middle Blue Circle */}
-              <circle cx="50" cy="50" r="30" fill="none" stroke="#0C98EE" strokeWidth="6" />
-              {/* Inner Green Circle */}
-              <circle cx="50" cy="50" r="15" fill="none" stroke="#19DA08" strokeWidth="6" />
+              {/* Outer Circle */}
+              <circle
+                cx="50"
+                cy="50"
+                r="45"
+                fill="none"
+                stroke={hasScrolled ? "#E442FC" : "#FFFFFF"}
+                strokeWidth="6"
+              />
+              {/* Middle Circle */}
+              <circle
+                cx="50"
+                cy="50"
+                r="30"
+                fill="none"
+                stroke={hasScrolled ? "#0C98EE" : "#FFFFFF"}
+                strokeWidth="6"
+              />
+              {/* Inner Circle */}
+              <circle
+                cx="50"
+                cy="50"
+                r="15"
+                fill="none"
+                stroke={hasScrolled ? "#19DA08" : "#FFFFFF"}
+                strokeWidth="6"
+              />
             </svg>
 
             <span
@@ -56,7 +78,9 @@ export function Navigation() {
               }`}
             >
               ApplyGenius
-              <span className="text-[#E543FC]">.ai</span>
+              <span className={hasScrolled ? "text-[#E543FC]" : "text-white"}>
+                .ai
+              </span>
             </span>
           </Link>
           <div className="hidden md:flex items-center space-x-8">

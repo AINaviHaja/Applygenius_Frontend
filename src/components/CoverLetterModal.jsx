@@ -158,6 +158,7 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
                 <button
                   onClick={handleDownloadPDF}
                   className="px-4 py-2 bg-indigo-600 text-white rounded-lg"
+                  style={{ backgroundColor: "#0c98ee" }}
                 >
                   Download PDF
                 </button>
@@ -200,9 +201,19 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
                     className="mb-3"
                   />
                 ))}
+              {/* <textarea
+  className="w-full min-h-[150px] max-h-[60vh] p-3 resize-y outline-none focus:ring-0 overflow-y-auto"
+  value={coverLetter.join("\n")}
+  disabled={!edit}
+  onChange={(e) => {
+    setCoverLetter(e.target.value.split("\n"));
+    setHasChanges(true);
+  }}
+/> */}
+
               {edit && (
                 <textarea
-                  className="w-full h-[50vh] max-h-[50vh] p-3 resize-none outline-none focus:ring-0 overflow-y-auto"
+                  className="w-full min-h-[50vh] max-h-[60vh] p-3 resize-y outline-none focus:ring-0 overflow-y-auto"
                   value={coverLetter.join("\n")}
                   disabled={!edit}
                   onChange={(e) => {
@@ -234,6 +245,7 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
                   ? "bg-gray-400 cursor-not-allowed"
                   : "bg-purple-600 text-white"
               }`}
+                    // style={{ backgroundColor: "#0c98ee" }}
                   >
                     {regenerateDisable ? (
                       <>

@@ -28,35 +28,37 @@ export function HomePage() {
     howItWorks: false,
     testimonials: false,
     features: false,
-    pricing: false
+    pricing: false,
   });
 
   const statusMessages = [
     "Analyzing Resume ✅",
     "Matching Jobs ✅",
     "Optimizing Content ✅",
-    "Generating Application Kit ✅"
+    "Generating Application Kit ✅",
   ];
 
   useEffect(() => {
     const handleScroll = () => {
       setScrollY(window.scrollY);
-      
+
       // Check if sections are in viewport
-      ['howItWorks', 'testimonials', 'features', 'pricing'].forEach(sectionId => {
-        const element = document.getElementById(sectionId);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          setIsVisible(prev => ({
-            ...prev,
-            [sectionId]: rect.top < window.innerHeight && rect.bottom >= 0
-          }));
+      ["howItWorks", "testimonials", "features", "pricing"].forEach(
+        (sectionId) => {
+          const element = document.getElementById(sectionId);
+          if (element) {
+            const rect = element.getBoundingClientRect();
+            setIsVisible((prev) => ({
+              ...prev,
+              [sectionId]: rect.top < window.innerHeight && rect.bottom >= 0,
+            }));
+          }
         }
-      });
+      );
     };
-    
+
     window.addEventListener("scroll", handleScroll);
-    
+
     const statusInterval = setInterval(() => {
       setStatusIndex((prev) => (prev + 1) % statusMessages.length);
     }, 2000);
@@ -78,16 +80,17 @@ export function HomePage() {
   return (
     <div className="min-h-screen overflow-hidden">
       <Navigation />
-      
+
       {/* Hero Section */}
-      <section className="hero-gradient relative min-h-screen flex items-center pt-20">
+      <section className="hero-gradient relative min-h-[80vh] flex items-center pt-16">
         <div className="absolute inset-0 parallax">
-          <div 
+          <div
             className="absolute inset-0 opacity-20"
             style={{
-              backgroundImage: "radial-gradient(circle at 50% 50%, white 1px, transparent 1px)",
+              backgroundImage:
+                "radial-gradient(circle at 50% 50%, white 1px, transparent 1px)",
               backgroundSize: "50px 50px",
-              transform: `translateY(${scrollY * 0.5}px)`
+              transform: `translateY(${scrollY * 0.5}px)`,
             }}
           />
         </div>
@@ -100,34 +103,40 @@ export function HomePage() {
         {/* Main Content */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-left md:text-left">
-            <h1 className="text-4xl sm:text-6xl font-bold text-white tracking-tight leading-tight fade-in-up">
+            <h1 className="text-3xl sm:text-5xl font-bold text-white tracking-tight leading-tight fade-in-up">
               Smarter CVs, Faster Job Offers
               <span className="block mt-2 bg-clip-text text-transparent bg-gradient-to-r from-white to-blue-200">
                 AI-Powered Tailoring for Mid-Career Professionals
               </span>
             </h1>
-            <p className="mt-6 text-xl text-blue-100 max-w-3xl fade-in-up" style={{ animationDelay: "0.2s" }}>
+            <p
+              className="mt-4 text-lg text-blue-100 max-w-3xl fade-in-up"
+              style={{ animationDelay: "0.2s" }}
+            >
               Get 3 CV Tailorings for Free. Let AI customize your resume to
               match any job description in seconds.
             </p>
-         <div className="mt-10 flex flex-col sm:flex-row gap-4 fade-in-up w-full sm:w-auto" style={{ animationDelay: "0.4s" }}>
-  <button
-    onClick={handleClick}
-    className="cta-button bg-white text-blue-600 px-6 py-3 rounded-lg hover:bg-opacity-90 transition flex items-center justify-center text-lg font-semibold w-full sm:w-auto"
-  >
-    {isAuthenticated || token ? "Dashboard" : "Sign up for free"}
-    <ArrowRight className="ml-2 h-5 w-5" />
-  </button>
-  {/* <button className="cta-button bg-transparent border-2 border-white text-white px-6 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition text-lg font-semibold w-full sm:w-auto">
-    Watch Demo
-  </button> */}
-</div>
-
+            <div
+              className="mt-8 flex flex-col sm:flex-row gap-4 fade-in-up w-full sm:w-auto"
+              style={{ animationDelay: "0.4s" }}
+            >
+              <button
+                onClick={handleClick}
+                className="cta-button bg-white text-blue-600 px-6 py-3 rounded-lg hover:bg-opacity-90 transition flex items-center justify-center text-lg font-semibold w-full sm:w-auto"
+              >
+                {isAuthenticated || token ? "Dashboard" : "Sign up for free"}
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Decorative Elements */}
-        <svg className="absolute left-0 right-0 bottom-0 w-full" viewBox="0 0 1440 100" preserveAspectRatio="none">
+        <svg
+          className="absolute left-0 right-0 bottom-0 w-full"
+          viewBox="0 0 1440 100"
+          preserveAspectRatio="none"
+        >
           <path
             fill="#fff"
             fillOpacity="1"
@@ -136,10 +145,15 @@ export function HomePage() {
         </svg>
       </section>
 
-      {/* How It Works Section */}
-      <section id="howItWorks" className={`py-20 bg-white transition-all duration-500 transform ${
-        isVisible.howItWorks ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-      }`}>
+      {/* How It Works Section - No floating animation */}
+      <section
+        id="howItWorks"
+        className={`py-20 bg-white transition-all duration-500 transform ${
+          isVisible.howItWorks
+            ? "translate-y-0 opacity-100"
+            : "translate-y-10 opacity-0"
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <h2 className="text-3xl font-bold text-gray-900">How It Works</h2>
@@ -167,18 +181,15 @@ export function HomePage() {
             ].map((step, index) => (
               <div
                 key={index}
-                className="relative floating-element"
-                style={{ animationDelay: `${index * 0.2}s` }}
+                className="relative bg-white p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
               >
-                <div className="bg-white p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">
-                  <div className="flex justify-center">{step.icon}</div>
-                  <h3 className="mt-4 text-xl font-semibold text-gray-900 text-center">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 text-gray-600 text-center">
-                    {step.description}
-                  </p>
-                </div>
+                <div className="flex justify-center">{step.icon}</div>
+                <h3 className="mt-4 text-xl font-semibold text-gray-900 text-center">
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-gray-600 text-center">
+                  {step.description}
+                </p>
                 {index < 2 && (
                   <div className="hidden md:block absolute top-1/2 -right-4 transform -translate-y-1/2">
                     <ArrowRight className="h-8 w-8 text-gray-300" />
@@ -190,10 +201,15 @@ export function HomePage() {
         </div>
       </section>
 
-         {/* Features Section */}
-      <section id="features" className={`py-20 bg-white transition-all duration-500 transform ${
-        isVisible.features ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-      }`}>
+      {/* Features Section */}
+      <section
+        id="features"
+        className={`py-20 bg-white transition-all duration-500 transform ${
+          isVisible.features
+            ? "translate-y-0 opacity-100"
+            : "translate-y-10 opacity-0"
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center fade-in-up">
             <h2 className="text-3xl font-bold text-gray-900">
@@ -230,8 +246,7 @@ export function HomePage() {
             ].map((feature, index) => (
               <div
                 key={index}
-                className="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 floating-element"
-                style={{ animationDelay: `${index * 0.2}s` }}
+                className="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
               >
                 <div className="flex justify-center">{feature.icon}</div>
                 <h3 className="mt-4 text-lg font-semibold text-gray-900 text-center">
@@ -247,12 +262,19 @@ export function HomePage() {
       </section>
 
       {/* Success Stories Section */}
-      <section id="testimonials" className={`py-20 bg-gray-50 transition-all duration-500 transform ${
-        isVisible.testimonials ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-      }`}>
+      <section
+        id="testimonials"
+        className={`py-20 bg-gray-50 transition-all duration-500 transform ${
+          isVisible.testimonials
+            ? "translate-y-0 opacity-100"
+            : "translate-y-10 opacity-0"
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h2 className="text-3xl font-bold text-gray-900">Success Stories</h2>
+            <h2 className="text-3xl font-bold text-gray-900">
+              Success Stories
+            </h2>
             <p className="mt-4 text-xl text-gray-600">
               Real results from professionals who transformed their careers
             </p>
@@ -263,57 +285,68 @@ export function HomePage() {
                 name: "David Chen",
                 role: "Senior Software Engineer",
                 company: "Google",
-                image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&h=200&q=80",
-                quote: "ApplyGenius helped me <span class='highlight'>land my dream job at Google in just 2 weeks</span>! The AI-powered optimization made my resume stand out.",
-                featured: true
+                image:
+                  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&h=200&q=80",
+                quote:
+                  "ApplyGenius helped me <span class='highlight'>land my dream job at Google in just 2 weeks</span>! The AI-powered optimization made my resume stand out.",
+                featured: true,
               },
               {
                 name: "Emily Rodriguez",
                 role: "Product Marketing Manager",
                 company: "Salesforce",
-                image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&h=200&q=80",
-                quote: "Using ApplyGenius was <span class='highlight'>life-changing</span>. Went from zero callbacks to <span class='highlight'>5 interview offers in one week</span>!",
-                featured: false
+                image:
+                  "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&h=200&q=80",
+                quote:
+                  "Using ApplyGenius was <span class='highlight'>life-changing</span>. Went from zero callbacks to <span class='highlight'>5 interview offers in one week</span>!",
+                featured: false,
               },
               {
                 name: "James Wilson",
                 role: "Data Scientist",
                 company: "Amazon",
-                image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&h=200&q=80",
-                quote: "The AI tailoring is incredible. <span class='highlight'>Landed a $150k/year position</span> after just 3 applications.",
-                featured: false
+                image:
+                  "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&h=200&q=80",
+                quote:
+                  "The AI tailoring is incredible. <span class='highlight'>Landed a $150k/year position</span> after just 3 applications.",
+                featured: false,
               },
               {
                 name: "Sarah Kim",
                 role: "UX Design Lead",
                 company: "Apple",
-                image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&h=200&q=80",
-                quote: "From endless rejections to <span class='highlight'>multiple offers in 10 days</span>. The ATS optimization really works!",
-                featured: false
+                image:
+                  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&h=200&q=80",
+                quote:
+                  "From endless rejections to <span class='highlight'>multiple offers in 10 days</span>. The ATS optimization really works!",
+                featured: false,
               },
               {
                 name: "Michael Patel",
                 role: "Finance Director",
                 company: "Morgan Stanley",
-                image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&h=200&q=80",
-                quote: "<span class='highlight'>Doubled my salary</span> with the perfectly tailored resume. Worth every penny!",
-                featured: false
+                image:
+                  "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&h=200&q=80",
+                quote:
+                  "<span class='highlight'>Doubled my salary</span> with the perfectly tailored resume. Worth every penny!",
+                featured: false,
               },
               {
                 name: "Lisa Thompson",
                 role: "Project Manager",
                 company: "Microsoft",
-                image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=200&h=200&q=80",
-                quote: "ApplyGenius helped me <span class='highlight'>transition industries seamlessly</span>. Now working my dream role!",
-                featured: true
-              }
+                image:
+                  "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=200&h=200&q=80",
+                quote:
+                  "ApplyGenius helped me <span class='highlight'>transition industries seamlessly</span>. Now working my dream role!",
+                featured: true,
+              },
             ].map((testimonial, index) => (
               <div
                 key={index}
-                className={`testimonial-card bg-white p-8 rounded-xl shadow-lg transition-all duration-300 floating-element ${
-                  testimonial.featured ? 'testimonial-gradient-border' : ''
+                className={`testimonial-card bg-white p-8 rounded-xl shadow-lg transition-all duration-300 ${
+                  testimonial.featured ? "testimonial-gradient-border" : ""
                 }`}
-                style={{ animationDelay: `${index * 0.2}s` }}
               >
                 <div className="flex flex-col items-center mb-6">
                   <img
@@ -326,10 +359,12 @@ export function HomePage() {
                       {testimonial.name}
                     </h3>
                     <p className="text-sm text-gray-500">{testimonial.role}</p>
-                    <p className="text-sm text-gray-500">{testimonial.company}</p>
+                    <p className="text-sm text-gray-500">
+                      {testimonial.company}
+                    </p>
                   </div>
                 </div>
-                <p 
+                <p
                   className="text-lg italic text-gray-700 text-center"
                   dangerouslySetInnerHTML={{ __html: `"${testimonial.quote}"` }}
                 />
@@ -348,9 +383,14 @@ export function HomePage() {
       </section>
 
       {/* Pricing Section */}
-      <section id="pricing" className={`py-20 bg-gray-50 transition-all duration-500 transform ${
-        isVisible.pricing ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-      }`}>
+      <section
+        id="pricing"
+        className={`py-20 bg-gray-50 transition-all duration-500 transform ${
+          isVisible.pricing
+            ? "translate-y-0 opacity-100"
+            : "translate-y-10 opacity-0"
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <h2 className="text-3xl font-bold text-gray-900">
@@ -403,14 +443,17 @@ export function HomePage() {
             ].map((plan, index) => (
               <div
                 key={index}
-                className={`relative bg-white p-8 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 floating-element ${
-                  plan.popular 
-                    ? 'border-2 border-transparent bg-gradient-to-r from-[#0C98EE] to-[#E442FC] p-[2px]'
-                    : ''
+                className={`relative bg-white p-8 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 ${
+                  plan.popular
+                    ? "border-2 border-transparent bg-gradient-to-r from-[#0C98EE] to-[#E442FC] p-[2px]"
+                    : ""
                 }`}
-                style={{ animationDelay: `${index * 0.2}s` }}
               >
-                <div className={`h-full w-full rounded-xl bg-white p-6 ${plan.popular ? 'relative z-10' : ''}`}>
+                <div
+                  className={`h-full w-full rounded-xl bg-white p-6 ${
+                    plan.popular ? "relative z-10" : ""
+                  }`}
+                >
                   {plan.popular && (
                     <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
                       <span className="bg-gradient-to-r from-[#0C98EE] to-[#E442FC] text-white px-4 py-1 rounded-full text-sm font-semibold">
@@ -441,8 +484,8 @@ export function HomePage() {
                     onClick={handleClick}
                     className={`mt-8 w-full px-4 py-2 rounded-lg transition ${
                       plan.popular
-                        ? 'bg-gradient-to-r from-[#0C98EE] to-[#E442FC] text-white hover:opacity-90'
-                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        ? "bg-gradient-to-r from-[#0C98EE] to-[#E442FC] text-white hover:opacity-90"
+                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                     }`}
                   >
                     {plan.price === "0" ? "Start Free Trial" : "Subscribe Now"}

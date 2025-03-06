@@ -106,23 +106,21 @@
       }
       .education-item {
         display: flex;
-        justify-content: space-between; /* Pushes content to opposite sides */
-        align-items: center; /* Aligns items vertically */
+        flex-direction: column; /* Stack items vertically */
         padding: 5px 0;
       }
 
       .education-details {
-        flex-grow: 1;
         display: flex;
-        justify-content: space-between; /* Keeps text on the left, dates on the right */
+        justify-content: space-between; /* Degree on the left, Date on the right */
         align-items: center;
       }
 
       .education-dates {
-        white-space: nowrap; /* Prevents wrapping */
-        text-align: right; /* Aligns text to the right */
+        white-space: nowrap; /* Prevent wrapping */
+        text-align: right; /* Align text to the right */
         min-width: 120px; /* Ensures consistent width */
-        color: #555; /* Makes it slightly subtle */
+        color: #555; /* Subtle color */
       }
     </style>
   </head>

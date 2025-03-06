@@ -502,11 +502,11 @@ function ResumeDetailsModal({ onClose }) {
         >
           <div className="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" />
         </Transition.Child>
-        <Dialog.Panel className="fixed inset-0 w-full h-full flex flex-col bg-gray-100 overflow-y-auto">
+        <Dialog.Panel className="fixed inset-0 w-full min-h-screen flex flex-col bg-gray-100 overflow-y-auto">
           {/* Main Section: Left (Form) & Right (Preview) */}
-          <div className="flex flex-1">
+          <div className="flex flex-col sm:flex-row flex-1">
             {/* Left Side: Editable Form */}
-            <div className="w-[53%] p-6 shadow-sm overflow-y-auto">
+            <div className="w-full sm:w-[53%] p-6 shadow-sm overflow-y-auto">
               {/* Header Section */}
               <div className="px-6 py-4 bg-gray-100 flex items-center justify-between">
                 <div className="flex items-center space-x-4">
@@ -1658,7 +1658,7 @@ function ResumeDetailsModal({ onClose }) {
             </div>
 
             {/* Right Side: Resume Preview */}
-            <div className="w-[47%] bg-gray-100 sticky top-0 h-screen flex flex-col">
+            <div className="w-full sm:w-[47%] bg-gray-100 sticky top-0 h-screen flex flex-col pb-20">
               <div className="px-6 py-4 bg-gray-100 flex items-center justify-between">
                 <div className="flex items-center space-x-4 mt-2">
                   {/* <button
@@ -1673,6 +1673,7 @@ function ResumeDetailsModal({ onClose }) {
                     type="button"
                     onClick={handleDownloadPDF}
                     className="flex items-center px-4 py-1 text-white bg-purple-600 rounded-full hover:bg-purple-700"
+                    style={{ backgroundColor: "#0c98ee" }}
                   >
                     <ArrowDownTrayIcon className="w-4 h-4 text-white" />
                     <span className="text-sm ml-2">PDF</span>
@@ -1691,13 +1692,15 @@ function ResumeDetailsModal({ onClose }) {
           </div>
 
           {/* Footer */}
-          <div className="flex justify-end p-4 border-t bg-gray-100">
+          {/* Footer - Fixed at Bottom of Right Section Only */}
+          <div className="fixed bottom-0 right-0 w-[47%] p-4 flex justify-end pr-12 ">
             <button
               type="button"
               onClick={handleSave}
-              className="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700"
+              className="px-6 py-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 flex items-center"
             >
-              Save & Close
+              Save & Exit
+              <span className="ml-2">↪</span> {/* Icon for better UX */}
             </button>
           </div>
         </Dialog.Panel>

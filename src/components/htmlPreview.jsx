@@ -175,14 +175,16 @@ const HtmlPreview = (resumeData) => {
             .map(
               (edu) => `
       <div class="education-item">
-        <p><strong>${edu?.degree || "N/A"}</strong>, ${
+        <div class="education-details">
+          <p><strong>${edu?.degree || "N/A"}</strong>, ${
                 edu?.institution || "N/A"
               }</p>
-              <span class="experience-dates">${edu?.from || ""} ${
-                edu?.from && edu?.to && " to "
-              } ${edu?.to}</span>
-              <p>${edu?.description || ""}</p>
+          <span class="education-dates">${edu?.from || ""} ${
+                edu?.from && edu?.to ? " to " : ""
+              } ${edu?.to || ""}</span>
         </div>
+        <p>${edu?.description || ""}</p>
+      </div>
     `
             )
             .join("")

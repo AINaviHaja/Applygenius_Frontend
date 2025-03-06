@@ -25,7 +25,7 @@ import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import HtmlPreview from "./htmlPreview";
 
-function ApplicationKitModal({ isOpen, onClose }) {
+function ApplicationKitModal({ isOpen, onClose, loadingType }) {
   const { isLoading, data, error } = useSelector(
     (state) => state.applicationKit
   );
@@ -821,7 +821,7 @@ function ApplicationKitModal({ isOpen, onClose }) {
                 <div className="h-[calc(100vh-73px)] overflow-y-auto">
                   <div className="max-w-[1920px] mx-auto px-6 py-8">
                     {/* <div className="grid grid-cols-1 lg:grid-cols-10 gap-8"> */}
-                    <div className="grid grid-cols-10 gap-6 mt-6">
+                    <div className="grid grid-cols-1 md:grid-cols-10 gap-6 mt-6">
                       {/* Cover Letter - 30% width */}
                       <div className="relative bg-white rounded-xl border border-gray-200 shadow-lg p-6 overflow-hidden col-span-4">
                         <h4 className="text-xl font-semibold mb-4 text-gray-900">
@@ -903,6 +903,7 @@ function ApplicationKitModal({ isOpen, onClose }) {
                               <button
                                 onClick={handleEdit}
                                 className="w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white bg-indigo-500 hover:bg-indigo-600 transition duration-200"
+                                style={{ backgroundColor: "#0c98ee" }}
                               >
                                 <PencilIcon className="h-5 w-5 mr-2" />
                                 Edit
@@ -948,16 +949,34 @@ function ApplicationKitModal({ isOpen, onClose }) {
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-6 py-5 text-center shadow-xl transition-all sm:w-full sm:max-w-md">
+              <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-6 py-8 text-center shadow-xl transition-all sm:w-full sm:max-w-md sm:min-h-[250px] sm:max-h-[500px]">
                 <div className="flex flex-col items-center">
-                  <div className="animate-spin h-10 w-10 border-t-4 border-gray-500 border-solid rounded-full mb-4"></div>
-                  <h3 className="text-xl font-semibold text-gray-900">
-                    Analyzing Resume
+                  <div
+                    className="animate-spin h-10 w-10 border-t-4 border-solid rounded-full mb-4"
+                    style={{ borderTopColor: "#00C851" }} // ✅ Custom Green Color
+                  ></div>
+
+                  <h3
+                    className="text-xl font-semibold pb-4"
+                    style={{ color: "#0c98ee" }}
+                  >
+                    {loadingType == "view"
+                      ? "Fetching Your Application..."
+                      : "Processing Your Application..."}
                   </h3>
-                  <p className="mt-2 text-gray-500 text-sm">
-                    We are analyzing your resume. This will help generate
-                    tailored resumes for each job application.
-                  </p>
+                  {loadingType == "view" ? (
+                    <p className="mt-2 text-gray-500 text-sm">
+                      Our AI is retrieving and optimizing your tailored CV.{" "}
+                      <br />
+                      Hang tight, this takes about <b>30 seconds!</b>
+                    </p>
+                  ) : (
+                    <p className="mt-2 text-gray-500 text-sm">
+                      Our AI is crafting the perfect job application for you.{" "}
+                      <br />
+                      Hang tight, this takes about <b>30 seconds!</b>
+                    </p>
+                  )}
                 </div>
               </Dialog.Panel>
             </Transition.Child>
