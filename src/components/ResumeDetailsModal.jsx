@@ -424,7 +424,9 @@ function ResumeDetailsModal({ onClose }) {
 
     pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
 
-    pdf.save("Resume.pdf");
+    pdf.save(
+      resumeData?.firstName + " " + resumeData?.lastName + "_Resume.pdf"
+    );
   };
 
   const generateAISummary = async () => {

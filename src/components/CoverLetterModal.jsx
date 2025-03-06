@@ -9,23 +9,28 @@ import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
 import { getAxios } from "../../api/axiosInstance";
 import { setData } from "../store/slices/applicationKitSlice";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { message } from "antd";
 
 const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
   const [coverLetter, setCoverLetter] = useState(
     Array.isArray(selectedCV?.coverLetter) ? selectedCV.coverLetter : []
   );
-  console.log(coverLetter, selectedCV, "check cover letter");
   const [textInput, setTextInput] = useState("");
   const [hasChanges, setHasChanges] = useState(false);
   const [regenerateDisable, setRegenerateDisable] = useState(false);
+  const { data } = useSelector((state) => state.applicationKit);
   const dispatch = useDispatch();
 
   const handleOptionClick = (option) => {
     setTextInput(option);
   };
 
+  const handleClose = () => {
+    onClose();
+    setTextInput("");
+    setRegenerateDisable(false);
+  };
   const handleRegenerate = async () => {
     setRegenerateDisable(true);
     if (textInput.trim()) {
@@ -35,7 +40,6 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
           improvementRequest: textInput,
         };
         const response = await getAxios("coverletter", "post", postdata, false);
-        console.log(response, "response data");
         setRegenerateDisable(false);
         const data = await response?.[0]?.coverLetter;
         setCoverLetter(Array.isArray(data) ? data : [data]);
@@ -48,26 +52,28 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
       }
     }
   };
-  console.log(selectedCV, "selected cv data");
+
   const handleSave = async () => {
     try {
       const postData = {
         appkitid: selectedCV?.application_kit_id,
         coverLetter: coverLetter,
       };
-      await getAxios("patchCL", "patch", postData, false);
-      setTextInput("");
-      onClose();
-      dispatch(
-        setData({
-          coverLetter: coverLetter,
-          templates: res?.[0],
-          followUp: "",
-          application_kit_id: selectedCV?.application_kit_id,
+      await getAxios("patchCL", "patch", postData, false)
+        .then((res) => {
+          handleClose();
+          dispatch(
+            setData({
+              ...data, // Spread the current state
+              coverLetter: res?.[0]?.coverLetter, // Update only coverLetter
+            })
+          );
+          message.success("Cover letter saved successfully!");
+          setHasChanges(false);
         })
-      );
-      message.success("Cover letter saved successfully!");
-      setHasChanges(false);
+        .catch((e) => {
+          console.log(e);
+        });
     } catch (error) {
       console.error("Error saving cover letter:", error);
     }
@@ -81,7 +87,6 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
     message.success("Cover letter copied to clipboard!");
   };
 
-  console.log(selectedCV?.email, selectedCV?.phoneNumber, "check cv mail");
   const handleDownloadPDF = () => {
     const doc = new jsPDF("p", "mm", "a4"); // A4 size in portrait mode
 
@@ -135,12 +140,14 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
       cursorY += splitText.length * lineHeight;
     });
 
-    doc.save("cover_letter.pdf");
+    doc.save(
+      selectedCV?.firstName + " " + selectedCV?.lastName + "_cover_letter.pdf"
+    );
   };
 
   return (
     <Transition.Root show={isOpen} as={Fragment}>
-      <Dialog as="div" className="relative z-50" onClose={onClose}>
+      <Dialog as="div" className="relative z-50" onClose={() => {}}>
         <div className="fixed inset-0 bg-gray-900 bg-opacity-50" />
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <Dialog.Panel className="relative bg-white w-full max-w-4xl h-[90vh] rounded-lg shadow-xl flex flex-col">
@@ -161,7 +168,7 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
                 </button>
               </div>
               <button
-                onClick={onClose}
+                onClick={handleClose}
                 className="p-2 rounded-full hover:bg-gray-200"
               >
                 <XMarkIcon className="h-6 w-6 text-gray-700" />
@@ -217,7 +224,7 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
                   />
                   <button
                     onClick={handleRegenerate}
-                    disabled={regenerateDisable}
+                    disabled={regenerateDisable || !textInput}
                     className={`px-4 py-2 rounded-lg text-sm flex items-center justify-center gap-2 
               ${
                 regenerateDisable

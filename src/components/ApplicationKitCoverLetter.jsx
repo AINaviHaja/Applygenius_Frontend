@@ -73,7 +73,12 @@ export default function CoverLetter() {
       yPosition += splitText.length * 7;
     });
 
-    pdf.save("cover_letter.pdf");
+    pdf.save(
+      data?.templates?.firstName +
+        "_" +
+        data?.templates?.lastName +
+        "_cover_letter.pdf"
+    );
   };
 
   const handleCopy = () => {

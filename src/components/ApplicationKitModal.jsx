@@ -153,7 +153,8 @@ function ApplicationKitModal({ isOpen, onClose }) {
       setResumeData(sampleData?.resumeData);
     }
   }, [data]);
-  // console.log(JSON.parse(resumeData), "resume data");
+  console.log(resumeData, "resume data");
+
   useEffect(() => {
     // Update preview whenever resumeData changes
     // if (mainPreviewContainerRef.current && resumeData) {
@@ -199,60 +200,6 @@ function ApplicationKitModal({ isOpen, onClose }) {
       console.error("Error generating DOCX:", error);
       throw error;
     }
-  };
-
-  // const blob = new Blob([arrayBuffer], { type: "image/png" }); // Adjust MIME type accordingly
-  //     // Create Object URL
-  //     const imageUrl = URL.createObjectURL(blob);
-  //     setImageSrc(imageUrl);
-
-  const handleDownloadDocx = async () => {
-    try {
-      const docxBlob = await generateDocx();
-      saveAs(docxBlob, "resume.docx");
-    } catch (error) {
-      console.error("Error downloading DOCX:", error);
-    }
-  };
-
-  const handleDownloadHtmlPdf = async () => {
-    if (!templateRef.current) return;
-
-    // Get element dimensions
-    const element = templateRef.current;
-    const canvas = await html2canvas(element, {
-      scale: 2, // Improves quality
-      useCORS: true, // Fixes cross-origin issues for images
-      scrollX: 0,
-      scrollY: 0,
-      windowWidth: element.scrollWidth,
-      windowHeight: element.scrollHeight,
-    });
-
-    const imgData = canvas.toDataURL("image/png");
-    const pdf = new jsPDF("p", "mm", "a4");
-
-    // Convert to A4 dimensions
-    const imgWidth = 210; // A4 width in mm
-    const imgHeight = (canvas.height * imgWidth) / canvas.width;
-    const pageHeight = 297 - 20; // A4 page height minus margins
-    let yPos = 10;
-
-    if (imgHeight <= pageHeight) {
-      pdf.addImage(imgData, "PNG", 10, yPos, imgWidth - 20, imgHeight);
-    } else {
-      let remainingHeight = imgHeight;
-      while (remainingHeight > 0) {
-        pdf.addImage(imgData, "PNG", 10, yPos, imgWidth - 20, pageHeight);
-        remainingHeight -= pageHeight;
-        if (remainingHeight > 0) {
-          pdf.addPage();
-          yPos = 10;
-        }
-      }
-    }
-
-    pdf.save("template.pdf");
   };
 
   const renderDocxPreview = async (containerRef, docxBlob) => {
@@ -315,82 +262,6 @@ function ApplicationKitModal({ isOpen, onClose }) {
     } catch (error) {
       console.error("Error previewing document:", error);
     }
-  };
-
-  const handleDownloadDocxAsPdf = async () => {
-    try {
-      // Step 1: Generate DOCX file
-      const docxBlob = await generateDocx();
-      const arrayBuffer = await docxBlob.arrayBuffer();
-
-      // Step 2: Create a hidden container for rendering DOCX
-      const previewContainer = document.createElement("div");
-      previewContainer.style.width = "800px"; // Ensure proper rendering
-      previewContainer.style.visibility = "hidden"; // Hide from user view
-      previewContainer.style.position = "absolute";
-      document.body.appendChild(previewContainer);
-
-      // Step 3: Render DOCX file into the hidden container
-      await docxPreview.renderAsync(arrayBuffer, previewContainer, null, {
-        className: "custom-docx-preview",
-        inWrapper: false,
-        ignoreWidth: true,
-        ignoreHeight: true,
-        useBase64URL: true,
-        renderHeaders: true,
-        renderFooters: true,
-        pageShadow: false,
-      });
-
-      // Wait for rendering to complete
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      // Step 4: Convert DOCX render to an image using html2canvas
-      const canvas = await html2canvas(previewContainer, {
-        scale: 3, // High-quality scaling
-        useCORS: true,
-        scrollX: 0,
-        scrollY: 0,
-        logging: false,
-      });
-
-      // Remove preview container after capture
-      document.body.removeChild(previewContainer);
-
-      // Step 5: Convert captured image to PDF
-      const imgData = canvas.toDataURL("image/png");
-      const pdf = new jsPDF("p", "mm", "a4");
-
-      const imgWidth = 210;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      const pageHeight = 297 - 20;
-      let yPos = 10;
-
-      if (imgHeight <= pageHeight) {
-        pdf.addImage(imgData, "PNG", 10, yPos, imgWidth - 20, imgHeight);
-      } else {
-        let remainingHeight = imgHeight;
-        while (remainingHeight > 0) {
-          pdf.addImage(imgData, "PNG", 10, yPos, imgWidth - 20, pageHeight);
-          remainingHeight -= pageHeight;
-          if (remainingHeight > 0) {
-            pdf.addPage();
-            yPos = 10;
-          }
-        }
-      }
-
-      // Step 6: Save PDF file
-      pdf.save("resume.pdf");
-    } catch (error) {
-      console.error("Error converting DOCX to PDF:", error);
-    }
-  };
-
-  const handleSaveResume = (updatedData) => {
-    setResumeData(updatedData);
-    setEditMode(false);
-    setShowPreview(false);
   };
 
   // Loading skeleton component
@@ -502,25 +373,13 @@ function ApplicationKitModal({ isOpen, onClose }) {
       // Add image with proper scaling
       pdf.addImage(img, "PNG", 0, 0, newImgWidth, newImgHeight);
 
-      pdf.save("Resume.pdf");
-    };
-  };
-
-  const openImageInNewTab = () => {
-    if (!imageSrc) return;
-
-    // Open image in a new tab
-    const newTab = window.open();
-    if (newTab) {
-      newTab.document.write(
-        `<html><head><title>Generated CV Preview</title></head>
-            <body style="margin:0; display:flex; justify-content:center; align-items:center; height:100vh; background:#f5f5f5;">
-                <img src="${imageSrc}" alt="Generated CV Preview" style="max-width:100%; max-height:100vh; border: 5px solid #ddd; border-radius:10px; box-shadow:0px 4px 10px rgba(0,0,0,0.2);">
-            </body></html>`
+      pdf.save(
+        data?.templates?.firstName +
+          " " +
+          data?.templates?.lastName +
+          "_Resume.pdf"
       );
-    } else {
-      alert("Popup blocked! Please allow pop-ups for this site.");
-    }
+    };
   };
 
   const handlePreviewInNewTab = () => {
@@ -542,7 +401,7 @@ function ApplicationKitModal({ isOpen, onClose }) {
       newTab.document.write(`
         <html>
           <head>
-            <title>Resume Preview</title>
+            <title>${resumeData?.firstName + " " + resumeData?.lastName}</title>
             <style>
               body {
                 margin: 0;

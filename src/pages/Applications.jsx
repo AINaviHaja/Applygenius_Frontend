@@ -218,7 +218,9 @@ function Applications() {
         newTab.document.write(`
           <html>
             <head>
-              <title>Resume Preview</title>
+              <title>${
+                resumeData?.firstName + " " + resumeData?.lastName
+              }</title>
               <style>
                 body {
                   margin: 0;
