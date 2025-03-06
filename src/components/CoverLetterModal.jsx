@@ -40,6 +40,7 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
         const data = await response?.[0]?.coverLetter;
         setCoverLetter(Array.isArray(data) ? data : [data]);
         setHasChanges(true);
+        setTextInput("");
         message.success("Cover letter regenerated successfully");
       } catch (error) {
         console.error("Error regenerating cover letter:", error);
@@ -212,12 +213,46 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
                     onChange={(e) => setTextInput(e.target.value)}
                     placeholder="What would you like to change?"
                     className="w-full p-3 border rounded-lg h-9"
+                    // disabled={!textInput}
                   />
                   <button
                     onClick={handleRegenerate}
-                    className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm"
+                    disabled={regenerateDisable}
+                    className={`px-4 py-2 rounded-lg text-sm flex items-center justify-center gap-2 
+              ${
+                regenerateDisable
+                  ? "bg-gray-400 cursor-not-allowed"
+                  : "bg-purple-600 text-white"
+              }`}
                   >
-                    Regenerate
+                    {regenerateDisable ? (
+                      <>
+                        <svg
+                          className="animate-spin h-4 w-4 text-white"
+                          viewBox="0 0 50 50"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <circle
+                            cx="25"
+                            cy="25"
+                            r="20"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                            fill="none"
+                            className="opacity-25"
+                          />
+                          <path
+                            fill="currentColor"
+                            d="M25 5a20 20 0 0 1 20 20h-4a16 16 0 0 0-16-16V5z"
+                            className="opacity-75"
+                          />
+                        </svg>
+                        Processing...
+                      </>
+                    ) : (
+                      "Regenerate"
+                    )}
                   </button>
                 </div>
 

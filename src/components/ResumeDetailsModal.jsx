@@ -786,8 +786,17 @@ function ResumeDetailsModal({ onClose }) {
                           <label className="block text-sm text-gray-500 mb-1">
                             Start Date
                           </label>
+
                           <DatePicker
-                            selected={job.from ? new Date(job.from) : null}
+                            selected={
+                              job.from
+                                ? new Date(
+                                    isNaN(new Date(job.from).getTime())
+                                      ? "01/" + job.from
+                                      : job.from
+                                  )
+                                : null
+                            }
                             onChange={(date) =>
                               handleArrayChange(
                                 "experience",
@@ -806,13 +815,15 @@ function ResumeDetailsModal({ onClose }) {
                             End Date
                           </label>
                           <div className="flex items-center">
-                            {console.log(job?.to, "job to")}
                             <DatePicker
                               selected={
                                 job?.to &&
-                                job?.to !== "Present" &&
-                                job?.to !== "Till date"
-                                  ? new Date(job?.to)
+                                !["Present", "Till date"].includes(job.to)
+                                  ? new Date(
+                                      isNaN(new Date(job.to).getTime())
+                                        ? "01/" + job.to
+                                        : job.to
+                                    )
                                   : null
                               }
                               onChange={(date) =>
@@ -1050,7 +1061,13 @@ function ResumeDetailsModal({ onClose }) {
                           </label>
                           <DatePicker
                             selected={
-                              education.from ? new Date(education.from) : null
+                              education?.from
+                                ? new Date(
+                                    isNaN(new Date(education.from).getTime())
+                                      ? "01/" + education.from
+                                      : education.from
+                                  )
+                                : null
                             }
                             onChange={(date) =>
                               handleArrayChange(
@@ -1087,9 +1104,12 @@ function ResumeDetailsModal({ onClose }) {
                             <DatePicker
                               selected={
                                 education?.to &&
-                                education?.to !== "Present" &&
-                                education?.to !== "Till date"
-                                  ? new Date(education?.to)
+                                !["Present", "Till date"].includes(education.to)
+                                  ? new Date(
+                                      isNaN(new Date(education.to).getTime())
+                                        ? "01/" + education.to
+                                        : education.to
+                                    )
                                   : null
                               }
                               onChange={(date) =>
@@ -1460,7 +1480,13 @@ function ResumeDetailsModal({ onClose }) {
                                   <DatePicker
                                     selected={
                                       item?.startDate
-                                        ? new Date(item?.startDate)
+                                        ? new Date(
+                                            isNaN(
+                                              new Date(item.startDate).getTime()
+                                            )
+                                              ? "01/" + item.startDate
+                                              : item.startDate
+                                          )
                                         : null
                                     }
                                     onChange={(date) =>
@@ -1486,9 +1512,16 @@ function ResumeDetailsModal({ onClose }) {
                                     <DatePicker
                                       selected={
                                         item?.endDate &&
-                                        item?.endDate !== "Present" &&
-                                        item?.endDate !== "Till date"
-                                          ? new Date(item?.endDate)
+                                        !["Present", "Till date"].includes(
+                                          item.endDate
+                                        )
+                                          ? new Date(
+                                              isNaN(
+                                                new Date(item.endDate).getTime()
+                                              )
+                                                ? "01/" + item.endDate
+                                                : item.endDate
+                                            )
                                           : null
                                       }
                                       onChange={(date) =>
