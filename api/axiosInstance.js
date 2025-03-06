@@ -8,7 +8,7 @@ const api = axios.create({
 
 // Function to handle both GET (query params) and POST (body) requests
 export const getAxios = async (endpoint, method, data, isMultipart = false) => {
-  console.log(data, 'data');
+  // console.log(data, 'data');
   try {
     const token = Cookies.get("token");
     const headers = {

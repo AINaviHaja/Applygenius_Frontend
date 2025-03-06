@@ -300,7 +300,7 @@ function Settings() {
     // if (Object.keys(userProfileInfo)?.length == 0) {
     getAxios("getprfile", "post", { userid: userid }, false)
       .then((res) => {
-        console.log(res?.[0], "get user profile");
+        // console.log(res?.[0], "get user profile");
         Cookies.set("role", res?.[0]?.role);
         dispatch(setUserProfileInfo(res?.[0]));
       })
@@ -310,7 +310,7 @@ function Settings() {
     // }
   }, []);
 
-  console.log(userProfileInfo, "userProfileInfo");
+  // console.log(userProfileInfo, "userProfileInfo");
   const [formData, setFormData] = useState({
     jobTitle: userProfileInfo?.profile?.jobTitle,
     linkedIn: userProfileInfo?.profile?.linkedinProfile,
@@ -353,7 +353,7 @@ function Settings() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("Form submitted:", formData);
+    // console.log("Form submitted:", formData);
   };
 
   return (

@@ -22,15 +22,15 @@ export default function CoverLetter() {
       unit: "mm",
       format: "a4",
     });
-    console.log(
-      data?.templates?.phoneNumber,
-      data?.templates?.email,
-      "divviya"
-    );
+    // console.log(
+    //   data?.templates?.phoneNumber,
+    //   data?.templates?.email,
+    //   "divviya"
+    // );
     const name = data?.templates?.firstName + " " + data?.templates?.lastName;
     const phoneNumber = data?.templates?.phoneNumber || "";
     const email = data?.templates?.email || "";
-    console.log(phoneNumber, email, "pdf");
+    // console.log(phoneNumber, email, "pdf");
     // Set page width
     const pageWidth = pdf.internal.pageSize.getWidth();
     let yPosition = 30; // Start position for text
@@ -93,7 +93,7 @@ export default function CoverLetter() {
   const handleEdit = () => {
     setShowCoverLetter(true);
   };
-  console.log(data, "set cv data");
+  // console.log(data, "set cv data");
   const selectedCV = {
     coverLetter: data?.coverLetter,
     firstName: data?.templates?.firstName,
@@ -102,7 +102,7 @@ export default function CoverLetter() {
     email: data?.templates?.email,
     application_kit_id: data?.application_kit_id,
   };
-  console.log(selectedCV, "check selected cv");
+  // console.log(selectedCV, "check selected cv");
   return (
     <div>
       <div

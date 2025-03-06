@@ -131,7 +131,7 @@
 import React from "react";
 
 const HtmlPreview = (resumeData) => {
-  console.log(resumeData, "check resume data preview");
+  // console.log(resumeData, "check resume data preview");
   return fetch("/templates/htmltemplate.html")
     .then((response) => response.text()) // Fetch HTML Template
     .then((html) => {

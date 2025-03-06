@@ -167,7 +167,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
       setIsLoading(true);
       getAxios("profile-store", "post", formData, true)
         .then(async (res) => {
-          console.log(res?.[0]?.profile, "check res");
+          // console.log(res?.[0]?.profile, "check res");
           dispatch(setProfileInfo(res?.[0]?.profile));
           setIsLoading(false);
           onNext();
@@ -175,7 +175,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
         .catch((err) => {
           setIsLoading(false);
         });
-      console.log(isModal, onNext, "profile store");
+      // console.log(isModal, onNext, "profile store");
       // if (isModal && onNext) {
       //   console.log("if called");
       //   onNext();
@@ -189,7 +189,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
       !linkedinUrlError
     ) {
       // Process LinkedIn URL
-      console.log("LinkedIn URL:", linkedinUrl);
+      // console.log("LinkedIn URL:", linkedinUrl);
       if (isModal && onNext) {
         onNext();
       } else {

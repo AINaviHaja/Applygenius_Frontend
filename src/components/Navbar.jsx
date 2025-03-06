@@ -52,7 +52,7 @@ function Navbar() {
       ? JSON.parse(Cookies.get("userdetails"))
       : "";
 
-  console.log(userdetails, "get user details");
+  // console.log(userdetails, "get user details");
   return (
     <nav className="bg-white shadow-sm sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

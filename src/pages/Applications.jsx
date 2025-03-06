@@ -141,7 +141,7 @@ function Applications() {
     </div>
   );
 
-  console.log(isNewUser, "is new user");
+  // console.log(isNewUser, "is new user");
   // Render onboarding modals for new users
   const renderOnboardingModal = () => {
     if (!isNewUser || onboardingComplete) return null;
@@ -174,17 +174,17 @@ function Applications() {
         return;
       }
       const resumeData = response?.[0];
-      console.log(resumeData, "check resume data");
+      // console.log(resumeData, "check resume data");
 
       let processedHtml = await HtmlPreview(resumeData);
 
-      console.log(processedHtml, "check processed html");
+      // console.log(processedHtml, "check processed html");
       if (!processedHtml) {
         message.warning("Failed to generate resume preview!");
         return;
       }
 
-      console.log(processedHtml, "Processed HTML");
+      // console.log(processedHtml, "Processed HTML");
 
       // 🔹 Step 3: Convert Processed HTML to Image
       const tempDiv = document.createElement("div");
@@ -281,15 +281,15 @@ function Applications() {
             <button
               // onClick={() => dispatch(setShowModal(true))}
               onClick={() => {
-                console.log(
-                  getRole,
-                  "free",
-                  jobData?.length <= 1,
-                  jobData?.length >= 3,
-                  getRole === "free",
-                  jobData?.length >= 3,
-                  "check condition"
-                );
+                // console.log(
+                //   getRole,
+                //   "free",
+                //   jobData?.length <= 1,
+                //   jobData?.length >= 3,
+                //   getRole === "free",
+                //   jobData?.length >= 3,
+                //   "check condition"
+                // );
                 if (getRole === "free" && jobData?.length < 3) {
                   dispatch(setShowModal(true)); // Show application kit modal
                 } else {

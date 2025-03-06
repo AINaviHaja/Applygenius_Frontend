@@ -114,7 +114,7 @@ function SignUp_Kit() {
   const handleNext = () => {
     if (uploadMethod === "resume" && file) {
       // Process file upload
-      console.log("Uploading file:", file);
+      // console.log("Uploading file:", file);
       navigate("/job-profile"); // Navigate to next step
     } else if (
       uploadMethod === "linkedin" &&
@@ -122,7 +122,7 @@ function SignUp_Kit() {
       !linkedinUrlError
     ) {
       // Process LinkedIn URL
-      console.log("LinkedIn URL:", linkedinUrl);
+      // console.log("LinkedIn URL:", linkedinUrl);
       navigate("/job-profile"); // Navigate to next step
     }
   };

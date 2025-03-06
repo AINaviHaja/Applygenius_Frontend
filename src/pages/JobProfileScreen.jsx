@@ -10,7 +10,7 @@ import { message } from "antd";
 function JobProfileScreen({ isModal = false, onNext = null }) {
   const navigate = useNavigate();
   const { profileInfo } = useSelector((state) => state.resume);
-  console.log(profileInfo, "profile info");
+  // console.log(profileInfo, "profile info");
   const [formData, setFormData] = useState({
     fullName: profileInfo?.firstName + " " + profileInfo?.lastName, // Pre-filled from resume/LinkedIn
     jobTitle: profileInfo?.jobTitle,
@@ -83,7 +83,7 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
     setShowCurrencyDropdown(false);
   };
 
-  console.log(formData.jobType, "check job types");
+  // console.log(formData.jobType, "check job types");
   const handleSubmit = () => {
     const postData = {
       userid: userid,
@@ -101,11 +101,11 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
     };
     getAxios("updateprofile", "patch", postData, false)
       .then((res) => {
-        console.log(res);
+        // console.log(res);
         onNext();
       })
       .catch((e) => {
-        console.log(e);
+        // console.log(e);
         message.error("Error on updating job profile");
       });
 

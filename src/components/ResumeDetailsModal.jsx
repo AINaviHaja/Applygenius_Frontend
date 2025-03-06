@@ -308,7 +308,7 @@ function ResumeDetailsModal({ onClose }) {
         message.success("Cv data saved successfully");
       })
       .catch((e) => {
-        console.log(e);
+        // console.log(e);
         message.error("Error while saving");
       });
   };
