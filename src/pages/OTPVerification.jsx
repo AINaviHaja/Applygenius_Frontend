@@ -90,21 +90,21 @@ function OTPVerification() {
               Cookies.set("userid", userid, { expires: 7 });
               localStorage.setItem("existinguser", existinguser);
               dispatch(setIsNewUser(!existinguser));
-              getAxios("getprfile", "post", { userid: userid }, false)
-                .then((res) => {
-                  console.log(res, "get profile details");
-                  Cookies.set("role", res?.[0]?.role);
-                  // Cookies.set("userdetails", JSON.stringify(res?.[0]));
-                })
-                .catch((e) => {
-                  console.log(e);
-                });
+              // getAxios("getprfile", "post", { userid: userid }, false)
+              //   .then((res) => {
+              //     // console.log(res, "get profile details");
+              //     Cookies.set("role", res?.[0]?.role);
+              //     // Cookies.set("userdetails", JSON.stringify(res?.[0]));
+              //   })
+              //   .catch((e) => {
+              //     console.log(e);
+              //   });
               // Navigate to applications page
               navigate("/applications");
             }
           })
           .catch((e) => {
-            console.log(e);
+            // console.log(e);
             setIsLoading(false);
             setError(e?.response?.data?.message);
           });

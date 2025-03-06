@@ -399,15 +399,23 @@ function UploadScreen({ isModal = false, onNext = null }) {
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-6 py-5 text-center shadow-xl transition-all sm:w-full sm:max-w-md">
+              <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-6 py-8 text-center shadow-xl transition-all sm:w-full sm:max-w-md sm:min-h-[250px] sm:max-h-[500px]">
                 <div className="flex flex-col items-center">
-                  <div className="animate-spin h-10 w-10 border-t-4 border-gray-500 border-solid rounded-full mb-4"></div>
-                  <h3 className="text-xl font-semibold text-gray-900">
-                    Analyzing Resume
+                  <div
+                    className="animate-spin h-10 w-10 border-t-4 border-solid rounded-full mb-4"
+                    style={{ borderTopColor: "#00C851" }} // ✅ Custom Green Color
+                  ></div>
+
+                  <h3
+                    className="text-xl font-semibold"
+                    style={{ color: "#0c98ee" }}
+                  >
+                    Processing Your Application...
                   </h3>
                   <p className="mt-2 text-gray-500 text-sm">
-                    We are analyzing your resume. This will help generate
-                    tailored resumes for each job application.
+                    Our AI is crafting the perfect job application for you.{" "}
+                    <br />
+                    Hang tight, this takes about <b>30 seconds!</b>
                   </p>
                 </div>
               </Dialog.Panel>

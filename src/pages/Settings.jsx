@@ -296,19 +296,19 @@ function Settings() {
   const userid = Cookies.get("userid");
   const dispatch = useDispatch();
 
-  useEffect(() => {
-    // if (Object.keys(userProfileInfo)?.length == 0) {
-    getAxios("getprfile", "post", { userid: userid }, false)
-      .then((res) => {
-        // console.log(res?.[0], "get user profile");
-        Cookies.set("role", res?.[0]?.role);
-        dispatch(setUserProfileInfo(res?.[0]));
-      })
-      .catch((e) => {
-        console.log(e);
-      });
-    // }
-  }, []);
+  // useEffect(() => {
+  //   // if (Object.keys(userProfileInfo)?.length == 0) {
+  //   getAxios("getprfile", "post", { userid: userid }, false)
+  //     .then((res) => {
+  //       // console.log(res?.[0], "get user profile");
+  //       Cookies.set("role", res?.[0]?.role);
+  //       dispatch(setUserProfileInfo(res?.[0]));
+  //     })
+  //     .catch((e) => {
+  //       console.log(e);
+  //     });
+  //   // }
+  // }, []);
 
   // console.log(userProfileInfo, "userProfileInfo");
   const [formData, setFormData] = useState({
@@ -333,9 +333,9 @@ function Settings() {
       phone: userProfileInfo?.profile?.phoneNumber,
       location: userProfileInfo?.location?.location,
       fullName:
-        userProfileInfo?.profile?.firstName ||
-        "" + " " + userProfileInfo?.profile?.lastName ||
-        "",
+        (userProfileInfo?.profile?.firstName || "") +
+        " " +
+        (userProfileInfo?.profile?.lastName || ""),
       minSalary: userProfileInfo?.profile?.minSalary || "",
       experience: userProfileInfo?.profile?.experienceLevel,
       jobType: userProfileInfo?.profile?.jobType,

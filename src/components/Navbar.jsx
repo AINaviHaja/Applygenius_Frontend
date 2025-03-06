@@ -1,7 +1,7 @@
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
-import { logout } from "../store/slices/authSlice";
+import { logout, setUserProfileInfo } from "../store/slices/authSlice";
 import { Menu, Transition } from "@headlessui/react";
 import {
   BellIcon,
@@ -15,12 +15,13 @@ import {
   DocumentDuplicateIcon,
 } from "@heroicons/react/24/outline";
 import Cookies from "js-cookie";
+import { getAxios } from "../../api/axiosInstance";
 
 function Navbar() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const user = useSelector((state) => state.auth.user);
+  const { userProfileInfo } = useSelector((state) => state.auth);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navigation = [
@@ -51,8 +52,21 @@ function Navbar() {
     Cookies.get("userdetails") != undefined
       ? JSON.parse(Cookies.get("userdetails"))
       : "";
+  const userid = Cookies.get("userid");
+  useEffect(() => {
+    if (Object.keys(userProfileInfo)?.length == 0) {
+      getAxios("getprfile", "post", { userid: userid }, false)
+        .then((res) => {
+          Cookies.set("role", res?.[0]?.role);
+          dispatch(setUserProfileInfo(res?.[0]));
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+    }
+  }, []);
 
-  // console.log(userdetails, "get user details");
+  console.log(userProfileInfo, "get user details");
   return (
     <nav className="bg-white shadow-sm sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -84,7 +98,10 @@ function Navbar() {
               <Menu.Button className="flex items-center">
                 <div className="h-8 w-8 rounded-full bg-indigo-50 flex items-center justify-center">
                   <span className="text-sm font-medium text-indigo-600">
-                    {"A"}
+                    {console.log(userdetails, "check user details")}
+                    {userProfileInfo?.profile?.firstName
+                      ?.charAt(0)
+                      ?.toUpperCase() || ""}
                   </span>
                 </div>
               </Menu.Button>
@@ -101,9 +118,9 @@ function Navbar() {
                 <Menu.Items className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none">
                   <div className="p-4 border-b">
                     <p className="text-sm font-semibold text-gray-900">
-                      {userdetails?.profile?.firstName ||
-                        "" + " " + userdetails?.profile?.lastName ||
-                        ""}
+                      {(userProfileInfo?.profile?.firstName || "") +
+                        " " +
+                        (userProfileInfo?.profile?.lastName || "")}
                     </p>
                     {/* <p className="text-xs text-gray-500 flex items-center">
                       <span className="h-2 w-2 bg-green-500 rounded-full mr-2"></span>

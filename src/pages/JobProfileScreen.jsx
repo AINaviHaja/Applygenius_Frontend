@@ -12,11 +12,17 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
   const { profileInfo } = useSelector((state) => state.resume);
   // console.log(profileInfo, "profile info");
   const [formData, setFormData] = useState({
-    fullName: profileInfo?.firstName + " " + profileInfo?.lastName, // Pre-filled from resume/LinkedIn
-    jobTitle: profileInfo?.jobTitle,
-    phoneNumber: profileInfo?.phoneNumber,
-    linkedinUrl: profileInfo?.linkedinProfile,
-    location: profileInfo?.location?.country,
+    fullName:
+      profileInfo?.firstName ||
+      profileInfo?.firstname ||
+      "" + " " + profileInfo?.lastName ||
+      profileInfo?.lastname ||
+      "", // Pre-filled from resume/LinkedIn
+    jobTitle: profileInfo?.jobTitle || profileInfo?.jobtitle || "",
+    phoneNumber: profileInfo?.phoneNumber || profileInfo?.phonenumber || "",
+    linkedinUrl:
+      profileInfo?.linkedinProfile || profileInfo?.linkedinprofile || "",
+    location: profileInfo?.location?.country || "",
     experienceLevel: "Entry Level",
     minSalary: 5000,
     jobTypes: {
