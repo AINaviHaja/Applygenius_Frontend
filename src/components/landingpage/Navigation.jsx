@@ -1,6 +1,5 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Target } from "lucide-react";
 import { useSelector } from "react-redux";
 import Cookies from "js-cookie";
 
@@ -9,7 +8,16 @@ export function Navigation() {
   const navigate = useNavigate();
   const { isAuthenticated } = useSelector((state) => state.auth);
   const token = Cookies.get("token");
-  const isHomePage = location.pathname === "/";
+  const [hasScrolled, setHasScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setHasScrolled(window.scrollY > 10);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const handleClick = () => {
     if (isAuthenticated || token) {
@@ -20,41 +28,47 @@ export function Navigation() {
   };
 
   return (
-    <nav className="fixed w-full bg-white/80 backdrop-blur-sm z-50 border-b">
+    <nav
+      className={`fixed w-full z-50 transition-all duration-300 ${
+        hasScrolled ? "bg-white/95 backdrop-blur-sm shadow-md" : "bg-transparent"
+      }`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
           <Link to="/" className="flex items-center">
-            <Target className="h-8 w-8 text-blue-600" />
-            <span className="ml-2 text-xl font-bold text-gray-900">
-              ApplyGenius<span className="text-blue-600">.ai</span>
+            {/* Custom Target Icon */}
+            <svg
+              className="h-12 w-12"
+              viewBox="0 0 100 100"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              {/* Outer Pink Circle */}
+              <circle cx="50" cy="50" r="45" fill="none" stroke="#E442FC" strokeWidth="6" />
+              {/* Middle Blue Circle */}
+              <circle cx="50" cy="50" r="30" fill="none" stroke="#0C98EE" strokeWidth="6" />
+              {/* Inner Green Circle */}
+              <circle cx="50" cy="50" r="15" fill="none" stroke="#19DA08" strokeWidth="6" />
+            </svg>
+
+            <span
+              className={`ml-2 text-2xl font-extrabold ${
+                hasScrolled ? "text-gray-900" : "text-white"
+              }`}
+            >
+              ApplyGenius
+              <span className="text-[#E543FC]">.ai</span>
             </span>
           </Link>
           <div className="hidden md:flex items-center space-x-8">
-            {isHomePage ? (
-              <>
-                <a
-                  href="#how-it-works"
-                  className="text-gray-600 hover:text-gray-900"
-                >
-                  How It Works
-                </a>
-                <a
-                  href="#pricing"
-                  className="text-gray-600 hover:text-gray-900"
-                >
-                  Pricing
-                </a>
-              </>
-            ) : (
-              <Link to="/" className="text-gray-600 hover:text-gray-900">
-                Home
-              </Link>
-            )}
             <button
               onClick={handleClick}
-              className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition"
+              className={`px-6 py-2 rounded-lg transition-all duration-300 ${
+                hasScrolled
+                  ? "bg-blue-600 text-white hover:bg-blue-700"
+                  : "bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm"
+              }`}
             >
-              {isAuthenticated || token ? "Dashboard" : "Click to Login"}
+              {isAuthenticated || token ? "Dashboard" : "Login"}
             </button>
           </div>
         </div>
