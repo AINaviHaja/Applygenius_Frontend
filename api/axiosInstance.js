@@ -1,4 +1,5 @@
 import axios from 'axios';
+import Cookies from "js-cookie";
 
 // Create an Axios instance
 const api = axios.create({
@@ -9,10 +10,11 @@ const api = axios.create({
 export const getAxios = async (endpoint, method, data, isMultipart = false) => {
   console.log(data, 'data');
   try {
-    const headers = isMultipart
-      ? { 'Content-Type': 'multipart/form-data' }
-      : { 'Content-Type': 'application/json' };
-
+    const token = Cookies.get("token");
+    const headers = {
+      "Content-Type": isMultipart ? "multipart/form-data" : "application/json",
+      ...(token && { Authorization: `Bearer ${token}` }), // Add token if available
+    };
     // Handle GET requests properly (convert data to query parameters)
     const config = {
       method,

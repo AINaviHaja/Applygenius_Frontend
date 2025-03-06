@@ -1,15 +1,37 @@
-import React, { useState, useRef } from 'react';
-import { FileIcon, LinkedinIcon, Trash2Icon, ArrowRightIcon } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useRef, Fragment } from "react";
+import {
+  FileIcon,
+  LinkedinIcon,
+  Trash2Icon,
+  ArrowRightIcon,
+} from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import * as Mammoth from "mammoth";
+import { getAxios } from "../../api/axiosInstance";
+import { Dialog, Transition } from "@headlessui/react";
+import {
+  setInitCvFileType,
+  setInitextractedCVText,
+  setInitFile,
+  setInitResumeType,
+  setProfileInfo,
+} from "../store/slices/resumeSlice";
+import { useDispatch, useSelector } from "react-redux";
+import Cookies from "js-cookie";
+import { message } from "antd";
 
 function UploadScreen({ isModal = false, onNext = null }) {
-  const [uploadMethod, setUploadMethod] = useState('resume'); // Default to resume selected
-  const [file, setFile] = useState(null);
-  const [linkedinUrl, setLinkedinUrl] = useState('');
-  const [linkedinUrlError, setLinkedinUrlError] = useState('');
+  // const [uploadMethod, setUploadMethod] = useState("resume"); // Default to resume selected
+  const [linkedinUrl, setLinkedinUrl] = useState("");
+  const [linkedinUrlError, setLinkedinUrlError] = useState("");
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef(null);
   const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(false);
+  const dispatch = useDispatch();
+  const { initCvFileType, initextractedCVText, initFile, initResumeType } =
+    useSelector((state) => state.resume);
+  const userid = Cookies.get("userid");
 
   // Handle file selection
   const handleFileChange = (e) => {
@@ -21,21 +43,49 @@ function UploadScreen({ isModal = false, onNext = null }) {
 
   // Validate file type and size
   const validateAndSetFile = (selectedFile) => {
-    const validTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+    const validTypes = [
+      "application/pdf",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ];
     const maxSize = 2 * 1024 * 1024; // 2MB
 
     if (!validTypes.includes(selectedFile.type)) {
-      alert('Please upload a PDF or DOCX file only.');
+      message.warning("Please upload a PDF or DOCX file only.");
       return;
     }
 
     if (selectedFile.size > maxSize) {
-      alert('File size must be less than 2MB.');
+      message.warning("File size must be less than 2MB.");
       return;
     }
+    if (
+      selectedFile.type ===
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    ) {
+      dispatch(setInitCvFileType("docx"));
+      // Read file as ArrayBuffer
+      const reader = new FileReader();
+      reader.readAsArrayBuffer(selectedFile);
 
-    setFile(selectedFile);
-    setUploadMethod('resume');
+      reader.onload = (event) => {
+        const arrayBuffer = event.target.result;
+
+        // Extract text using Mammoth.js
+        Mammoth.extractRawText({ arrayBuffer })
+          .then((result) => {
+            dispatch(setInitextractedCVText(result.value));
+          })
+          .catch((error) => {
+            console.error("Error extracting text:", error);
+          });
+      };
+    } else {
+      dispatch(setInitCvFileType("pdf"));
+      dispatch(setInitextractedCVText(""));
+    }
+    dispatch(setInitFile(selectedFile));
+    // setUploadMethod("resume");
+    dispatch(setInitResumeType("resume"));
   };
 
   // Handle drag events
@@ -51,7 +101,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
   const handleDrop = (e) => {
     e.preventDefault();
     setIsDragging(false);
-    
+
     const droppedFile = e.dataTransfer.files[0];
     if (droppedFile) {
       validateAndSetFile(droppedFile);
@@ -62,29 +112,32 @@ function UploadScreen({ isModal = false, onNext = null }) {
   const handleLinkedinChange = (e) => {
     const url = e.target.value;
     setLinkedinUrl(url);
-    
+
     if (url && !isValidLinkedinUrl(url)) {
-      setLinkedinUrlError('Please enter a valid LinkedIn URL');
+      setLinkedinUrlError("Please enter a valid LinkedIn URL");
     } else {
-      setLinkedinUrlError('');
+      setLinkedinUrlError("");
     }
   };
 
   // Validate LinkedIn URL
   const isValidLinkedinUrl = (url) => {
-    const linkedinRegex = /^(https?:\/\/)?(www\.)?linkedin\.com\/in\/[\w-]+\/?$/;
+    const linkedinRegex =
+      /^(https?:\/\/)?(www\.)?linkedin\.com\/in\/[\w-]+\/?$/;
     return linkedinRegex.test(url);
   };
 
   // Handle LinkedIn button click
   const handleLinkedinClick = () => {
-    setUploadMethod('linkedin');
+    // setUploadMethod("linkedin");
+    dispatch(setInitResumeType("linkedin"));
   };
 
   // Handle Resume upload button click
   const handleResumeClick = () => {
-    setUploadMethod('resume');
-    if (!file) {
+    // setUploadMethod("resume");
+    dispatch(setInitResumeType("resume"));
+    if (!initFile) {
       fileInputRef.current?.click();
     }
   };
@@ -92,26 +145,55 @@ function UploadScreen({ isModal = false, onNext = null }) {
   // Handle file deletion
   const handleDeleteFile = (e) => {
     e.stopPropagation(); // Prevent triggering the parent div's click event
-    setFile(null);
+    dispatch(setInitFile(null));
   };
 
   // Handle Next button click
   const handleNext = () => {
-    if (uploadMethod === 'resume' && file) {
+    if (initResumeType === "resume" && initFile) {
       // Process file upload
-      console.log('Uploading file:', file);
-      if (isModal && onNext) {
-        onNext();
-      } else {
-        navigate('/job-profile'); // Navigate to next step
-      }
-    } else if (uploadMethod === 'linkedin' && linkedinUrl && !linkedinUrlError) {
+      const formData = new FormData();
+      const checkResumeType = initCvFileType == "pdf" ? "file" : "text";
+      // const checkJDType =
+      //   jobDescriptionType == 'upload' && jdFileType == 'pdf' ? 'file' : 'text';
+      const type = initCvFileType == "pdf" ? 2 : 1;
+
+      formData.append(
+        "cv",
+        initCvFileType == "pdf" ? initFile : initextractedCVText
+      );
+      formData.append("type", type);
+      formData.append("userid", userid);
+      setIsLoading(true);
+      getAxios("profile-store", "post", formData, true)
+        .then(async (res) => {
+          console.log(res?.[0]?.profile, "check res");
+          dispatch(setProfileInfo(res?.[0]?.profile));
+          setIsLoading(false);
+          onNext();
+        })
+        .catch((err) => {
+          setIsLoading(false);
+        });
+      console.log(isModal, onNext, "profile store");
+      // if (isModal && onNext) {
+      //   console.log("if called");
+      //   onNext();
+      // } else {
+      //   console.log("else called");
+      //   navigate("/job-profile"); // Navigate to next step
+      // }
+    } else if (
+      initResumeType === "linkedin" &&
+      linkedinUrl &&
+      !linkedinUrlError
+    ) {
       // Process LinkedIn URL
-      console.log('LinkedIn URL:', linkedinUrl);
+      console.log("LinkedIn URL:", linkedinUrl);
       if (isModal && onNext) {
         onNext();
       } else {
-        navigate('/job-profile'); // Navigate to next step
+        navigate("/job-profile"); // Navigate to next step
       }
     }
   };
@@ -122,13 +204,13 @@ function UploadScreen({ isModal = false, onNext = null }) {
   };
 
   // Check if Next button should be enabled
-  const isNextEnabled = 
-    (uploadMethod === 'resume' && file) || 
-    (uploadMethod === 'linkedin' && linkedinUrl && !linkedinUrlError);
+  const isNextEnabled =
+    (initResumeType === "resume" && initFile) ||
+    (initResumeType === "linkedin" && linkedinUrl && !linkedinUrlError);
 
   // Get file extension
   const getFileExtension = (filename) => {
-    return filename.split('.').pop().toUpperCase();
+    return filename.split(".").pop().toUpperCase();
   };
 
   const modalContent = (
@@ -137,7 +219,8 @@ function UploadScreen({ isModal = false, onNext = null }) {
         Load your data to kick things off
       </h1>
       <p className="text-gray-600 text-center mt-2 mb-8">
-        Choose the latest and most accurate source to auto-fill your information.
+        Choose the latest and most accurate source to auto-fill your
+        information.
       </p>
 
       {/* Progress Steps */}
@@ -146,45 +229,67 @@ function UploadScreen({ isModal = false, onNext = null }) {
           <div className="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center font-semibold">
             1
           </div>
-          <div className="text-sm font-medium text-gray-900 mt-2">Import data</div>
+          <div className="text-sm font-medium text-gray-900 mt-2">
+            Import data
+          </div>
         </div>
         <div className="w-24 h-[1px] bg-gray-300 mx-2"></div>
         <div className="flex flex-col items-center">
           <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center font-semibold">
             2
           </div>
-          <div className="text-sm font-medium text-gray-500 mt-2">Job Profile</div>
+          <div className="text-sm font-medium text-gray-500 mt-2">
+            Job Profile
+          </div>
         </div>
         <div className="w-24 h-[1px] bg-gray-300 mx-2"></div>
         <div className="flex flex-col items-center">
           <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center font-semibold">
             3
           </div>
-          <div className="text-sm font-medium text-gray-500 mt-2">Application Kit</div>
+          <div className="text-sm font-medium text-gray-500 mt-2">
+            Application Kit
+          </div>
         </div>
       </div>
 
       {/* Upload Options */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
         {/* Resume Upload Button */}
-        <div 
+        <div
           className={`
             border rounded-lg overflow-hidden cursor-pointer transition-all
-            ${uploadMethod === 'resume' 
-              ? 'border-blue-500 ring-2 ring-blue-200' 
-              : 'border-gray-200 hover:border-gray-300'}
-            ${isDragging ? 'border-blue-500 bg-blue-50' : ''}
+            ${
+              initResumeType === "resume"
+                ? "border-blue-500 ring-2 ring-blue-200"
+                : "border-gray-200 hover:border-gray-300"
+            }
+            ${isDragging ? "border-blue-500 bg-blue-50" : ""}
           `}
           onClick={handleResumeClick}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
         >
-          <div className={`p-6 flex flex-col items-center justify-center ${uploadMethod === 'resume' ? 'bg-blue-500 text-white' : 'bg-white text-gray-700'}`}>
+          <div
+            className={`p-6 flex flex-col items-center justify-center ${
+              initResumeType === "resume"
+                ? "bg-blue-500 text-white"
+                : "bg-white text-gray-700"
+            }`}
+          >
             <FileIcon size={36} />
             <div className="mt-3 text-center">
               <p className="font-semibold">Upload Your Resume</p>
-              <p className={`text-sm ${uploadMethod === 'resume' ? 'text-blue-100' : 'text-gray-500'}`}>(PDF or DOCX, Max 2MB)</p>
+              <p
+                className={`text-sm ${
+                  initResumeType === "resume"
+                    ? "text-blue-100"
+                    : "text-gray-500"
+                }`}
+              >
+                (PDF or DOCX, Max 2MB)
+              </p>
             </div>
           </div>
           <input
@@ -197,17 +302,24 @@ function UploadScreen({ isModal = false, onNext = null }) {
         </div>
 
         {/* LinkedIn Button */}
-        <div 
+        <div
           className={`
             border rounded-lg overflow-hidden cursor-pointer transition-all
-            ${uploadMethod === 'linkedin' 
-              ? 'border-blue-500 ring-2 ring-blue-200 bg-blue-500 text-white' 
-              : 'border-gray-200 hover:border-gray-300 bg-white'}
+            ${
+              initResumeType === "linkedin"
+                ? "border-blue-500 ring-2 ring-blue-200 bg-blue-500 text-white"
+                : "border-gray-200 hover:border-gray-300 bg-white"
+            }
           `}
           onClick={handleLinkedinClick}
         >
           <div className="p-6 flex flex-col items-center justify-center">
-            <LinkedinIcon size={36} className={uploadMethod === 'linkedin' ? 'text-white' : 'text-[#0077b5]'} />
+            <LinkedinIcon
+              size={36}
+              className={
+                initResumeType === "linkedin" ? "text-white" : "text-[#0077b5]"
+              }
+            />
             <div className="mt-3 text-center">
               <p className="font-semibold">Connect LinkedIn</p>
             </div>
@@ -216,7 +328,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
       </div>
 
       {/* LinkedIn URL Input */}
-      {uploadMethod === 'linkedin' && (
+      {initResumeType === "linkedin" && (
         <div className="mb-6">
           <input
             type="text"
@@ -224,7 +336,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
             onChange={handleLinkedinChange}
             placeholder="Enter your LinkedIn profile URL"
             className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-              linkedinUrlError ? 'border-red-500' : 'border-gray-300'
+              linkedinUrlError ? "border-red-500" : "border-gray-300"
             }`}
           />
           {linkedinUrlError && (
@@ -234,7 +346,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
       )}
 
       {/* Uploaded File Display */}
-      {file && (
+      {initFile && (
         <div className="mb-6">
           <h3 className="text-lg font-semibold mb-3">Uploaded File</h3>
           <div className="border border-gray-200 rounded-lg p-4 bg-gray-50 flex items-center justify-between">
@@ -243,11 +355,13 @@ function UploadScreen({ isModal = false, onNext = null }) {
                 <FileIcon className="h-6 w-6 text-green-600" />
               </div>
               <div className="ml-3">
-                <p className="font-medium text-gray-900">{file.name}</p>
-                <p className="text-sm text-gray-500">{getFileExtension(file.name)}</p>
+                <p className="font-medium text-gray-900">{initFile.name}</p>
+                <p className="text-sm text-gray-500">
+                  {getFileExtension(initFile.name)}
+                </p>
               </div>
             </div>
-            <button 
+            <button
               onClick={handleDeleteFile}
               className="text-red-500 hover:text-red-700"
             >
@@ -256,13 +370,56 @@ function UploadScreen({ isModal = false, onNext = null }) {
           </div>
         </div>
       )}
+      <Transition.Root show={isLoading} as={Fragment} onClose={() => {}}>
+        <Dialog
+          as="div"
+          className="relative z-50"
+          // onClose={() => setAnalyzingOpen(false)}
+        >
+          <Transition.Child
+            as={Fragment}
+            enter="ease-out duration-300"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-200"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+          </Transition.Child>
 
+          <div className="fixed inset-0 z-10 overflow-y-auto flex items-center justify-center">
+            <Transition.Child
+              as={Fragment}
+              enter="ease-out duration-300"
+              enterFrom="opacity-0 scale-95"
+              enterTo="opacity-100 scale-100"
+              leave="ease-in duration-200"
+              leaveFrom="opacity-100 scale-100"
+              leaveTo="opacity-0 scale-95"
+            >
+              <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-6 py-5 text-center shadow-xl transition-all sm:w-full sm:max-w-md">
+                <div className="flex flex-col items-center">
+                  <div className="animate-spin h-10 w-10 border-t-4 border-gray-500 border-solid rounded-full mb-4"></div>
+                  <h3 className="text-xl font-semibold text-gray-900">
+                    Analyzing Resume
+                  </h3>
+                  <p className="mt-2 text-gray-500 text-sm">
+                    We are analyzing your resume. This will help generate
+                    tailored resumes for each job application.
+                  </p>
+                </div>
+              </Dialog.Panel>
+            </Transition.Child>
+          </div>
+        </Dialog>
+      </Transition.Root>
       {/* Action Buttons */}
       <div className="flex justify-between mt-8">
         <button
           onClick={isModal ? null : handleClose}
           className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition-colors"
-          style={{ visibility: isModal ? 'hidden' : 'visible' }}
+          style={{ visibility: isModal ? "hidden" : "visible" }}
         >
           Close
         </button>
@@ -271,9 +428,11 @@ function UploadScreen({ isModal = false, onNext = null }) {
           disabled={!isNextEnabled}
           className={`
             px-6 py-2 rounded-lg font-medium flex items-center
-            ${isNextEnabled 
-              ? 'bg-blue-500 text-white hover:bg-blue-600' 
-              : 'bg-gray-200 text-gray-400 cursor-not-allowed'}
+            ${
+              isNextEnabled
+                ? "bg-blue-500 text-white hover:bg-blue-600"
+                : "bg-gray-200 text-gray-400 cursor-not-allowed"
+            }
           `}
         >
           Next

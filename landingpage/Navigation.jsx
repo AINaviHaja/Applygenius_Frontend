@@ -1,12 +1,22 @@
-import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Target } from 'lucide-react';
+import React from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Target } from "lucide-react";
+import { useSelector } from "react-redux";
+import Cookies from "js-cookie";
 
 export function Navigation() {
   const location = useLocation();
-  const isHomePage = location.pathname === '/';
+  const navigate = useNavigate();
+  const { isAuthenticated } = useSelector((state) => state.auth);
+  const token = Cookies.get("token");
+  const isHomePage = location.pathname === "/";
+
   const handleClick = () => {
-    window.open('https://cvpro.ytlabs.click', '_blank', 'noopener,noreferrer');
+    if (isAuthenticated || token) {
+      navigate("/applications");
+    } else {
+      navigate("/login");
+    }
   };
 
   return (
@@ -44,7 +54,7 @@ export function Navigation() {
               onClick={handleClick}
               className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition"
             >
-              Click to Login
+              {isAuthenticated || token ? "Dashboard" : "Click to Login"}
             </button>
           </div>
         </div>

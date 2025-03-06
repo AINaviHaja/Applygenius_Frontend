@@ -1,14 +1,21 @@
-import { Fragment, useRef, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { Dialog, Transition } from '@headlessui/react';
-import { XMarkIcon, DocumentArrowUpIcon } from '@heroicons/react/24/outline';
-import { setShowUploadModal, parseResume, setShowFullScreenModal } from '../store/slices/resumeSlice';
+import { Fragment, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Dialog, Transition } from "@headlessui/react";
+import { XMarkIcon, DocumentArrowUpIcon } from "@heroicons/react/24/outline";
+import {
+  setShowUploadModal,
+  parseResume,
+  setShowFullScreenModal,
+} from "../store/slices/resumeSlice";
+import { message } from "antd";
 
 function NewResumeModal() {
   const dispatch = useDispatch();
-  const { showUploadModal, isLoading, error } = useSelector((state) => state.resume);
+  const { showUploadModal, isLoading, error } = useSelector(
+    (state) => state.resume
+  );
   const [isDragging, setIsDragging] = useState(false);
-  const [jobTitle, setJobTitle] = useState('');
+  const [jobTitle, setJobTitle] = useState("");
   const [file, setFile] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const fileInputRef = useRef(null);
@@ -16,16 +23,19 @@ function NewResumeModal() {
   const handleClose = () => {
     dispatch(setShowUploadModal(false));
     setFile(null);
-    setJobTitle('');
+    setJobTitle("");
   };
 
   const validateFile = (file) => {
-    const validTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+    const validTypes = [
+      "application/pdf",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ];
     if (!validTypes.includes(file.type)) {
-      return 'Please upload a PDF or DOCX file';
+      return "Please upload a PDF or DOCX file";
     }
     if (file.size > 5 * 1024 * 1024) {
-      return 'File size should be less than 5MB';
+      return "File size should be less than 5MB";
     }
     return null;
   };
@@ -33,7 +43,7 @@ function NewResumeModal() {
   const handleFileSelection = (selectedFile) => {
     const error = validateFile(selectedFile);
     if (error) {
-      alert(error);
+      message.error(error);
       return;
     }
     setFile(selectedFile);
@@ -55,17 +65,17 @@ function NewResumeModal() {
 
   const handleSubmit = () => {
     if (!file) {
-      alert('Please upload a resume.');
+      message.warning("Please upload a resume.");
       return;
     }
     if (!jobTitle.trim()) {
-      alert('Please enter a job title.');
+      message.warning("Please enter a job title.");
       return;
     }
 
     const formData = new FormData();
-    formData.append('resume', file);
-    formData.append('jobTitle', jobTitle);
+    formData.append("resume", file);
+    formData.append("jobTitle", jobTitle);
 
     setIsSubmitting(true);
     dispatch(setShowFullScreenModal(true));
@@ -99,14 +109,21 @@ function NewResumeModal() {
               leaveTo="opacity-0 scale-95"
             >
               <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all">
-                <Dialog.Title as="h3" className="text-lg font-semibold leading-6 text-gray-900">
+                <Dialog.Title
+                  as="h3"
+                  className="text-lg font-semibold leading-6 text-gray-900"
+                >
                   Upload Resume
                 </Dialog.Title>
 
                 <div className="mt-4">
                   <div
                     className={`border-2 border-dashed rounded-lg p-6 cursor-pointer text-center transition-colors
-                      ${isDragging ? 'border-indigo-500 bg-indigo-50' : 'border-gray-300 hover:border-indigo-500'}`}
+                      ${
+                        isDragging
+                          ? "border-indigo-500 bg-indigo-50"
+                          : "border-gray-300 hover:border-indigo-500"
+                      }`}
                     onDragOver={(e) => {
                       e.preventDefault();
                       setIsDragging(true);
@@ -115,17 +132,23 @@ function NewResumeModal() {
                     onDrop={handleDrop}
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    <input type="file" ref={fileInputRef} onChange={handleFileInput} accept=".pdf,.docx" className="hidden" />
+                    <input
+                      type="file"
+                      ref={fileInputRef}
+                      onChange={handleFileInput}
+                      accept=".pdf,.docx"
+                      className="hidden"
+                    />
                     <DocumentArrowUpIcon className="mx-auto h-12 w-12 text-gray-400" />
                     {file ? (
-                      <p className="mt-2 text-sm text-green-600">
-                        {file.name}
-                      </p>
+                      <p className="mt-2 text-sm text-green-600">{file.name}</p>
                     ) : (
                       <p className="mt-2 text-sm text-gray-500">
                         Drag & drop your resume here or click to upload
                         <br />
-                        <span className="text-xs">(PDF or DOCX files only)</span>
+                        <span className="text-xs">
+                          (PDF or DOCX files only)
+                        </span>
                       </p>
                     )}
                   </div>
@@ -143,8 +166,9 @@ function NewResumeModal() {
                     />
                   </div>
 
-                  {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-                  
+                  {error && (
+                    <p className="mt-2 text-sm text-red-600">{error}</p>
+                  )}
                 </div>
 
                 <div className="mt-6 flex justify-end space-x-3">

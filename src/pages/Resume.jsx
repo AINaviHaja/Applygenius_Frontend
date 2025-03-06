@@ -9,7 +9,11 @@ import {
   DocumentDuplicateIcon,
 } from "@heroicons/react/24/outline";
 import { Dialog, Transition } from "@headlessui/react";
-import { setShowUploadModal, setShowFullScreenModal, updateExtractedDetails } from "../store/slices/resumeSlice";
+import {
+  setShowUploadModal,
+  setShowFullScreenModal,
+  updateExtractedDetails,
+} from "../store/slices/resumeSlice";
 import NewResumeModal from "../components/NewResumeModal";
 import ResumeDetailsModal from "../components/ResumeDetailsModal";
 
@@ -265,7 +269,7 @@ function Resume() {
   const handleEditResume = (resume) => {
     setSelectedResume(resume);
     dispatch(setShowFullScreenModal(true));
-    dispatch(updateExtractedDetails(resume))
+    dispatch(updateExtractedDetails(resume));
   };
 
   const toggleMenu = (id) => {

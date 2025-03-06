@@ -1,152 +1,265 @@
-import { Fragment, useState } from 'react';
-import { Dialog, Transition } from '@headlessui/react';
+import { Fragment, useState } from "react";
+import { Dialog, Transition } from "@headlessui/react";
 import {
   DocumentArrowDownIcon,
   ClipboardIcon,
-  ArrowPathIcon,
-  InformationCircleIcon,
   XMarkIcon,
-} from '@heroicons/react/24/outline';
-import { jsPDF } from 'jspdf';
-import html2canvas from 'html2canvas';
+} from "@heroicons/react/24/outline";
+import { jsPDF } from "jspdf";
+import html2canvas from "html2canvas";
+import { getAxios } from "../../api/axiosInstance";
+import { setData } from "../store/slices/applicationKitSlice";
+import { useDispatch } from "react-redux";
+import { message } from "antd";
 
-const CoverLetterModal = ({ isOpen, onClose, selectedCV }) => {
-  const [coverLetter, setCoverLetter] = useState(selectedCV?.coverLetter || '');
+const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
+  const [coverLetter, setCoverLetter] = useState(
+    Array.isArray(selectedCV?.coverLetter) ? selectedCV.coverLetter : []
+  );
+  console.log(coverLetter, selectedCV, "check cover letter");
+  const [textInput, setTextInput] = useState("");
+  const [hasChanges, setHasChanges] = useState(false);
+  const [regenerateDisable, setRegenerateDisable] = useState(false);
+  const dispatch = useDispatch();
 
-  // Function to download cover letter as a PDF
-  const handleDownloadPDF = async () => {
-    const element = document.getElementById('cover-letter-content');
-    const canvas = await html2canvas(element);
-    const imgData = canvas.toDataURL('image/png');
-
-    const pdf = new jsPDF('p', 'mm', 'a4');
-    const imgWidth = 190;
-    const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-    pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
-    pdf.save('cover_letter.pdf');
+  const handleOptionClick = (option) => {
+    setTextInput(option);
   };
 
-  // Function to copy cover letter text to clipboard
+  const handleRegenerate = async () => {
+    setRegenerateDisable(true);
+    if (textInput.trim()) {
+      try {
+        const postdata = {
+          coverLetter: coverLetter,
+          improvementRequest: textInput,
+        };
+        const response = await getAxios("coverletter", "post", postdata, false);
+        console.log(response, "response data");
+        setRegenerateDisable(false);
+        const data = await response?.[0]?.coverLetter;
+        setCoverLetter(Array.isArray(data) ? data : [data]);
+        setHasChanges(true);
+        message.success("Cover letter regenerated successfully");
+      } catch (error) {
+        console.error("Error regenerating cover letter:", error);
+        message.error("Error regenerating cover letter");
+      }
+    }
+  };
+  console.log(selectedCV, "selected cv data");
+  const handleSave = async () => {
+    try {
+      const postData = {
+        appkitid: selectedCV?.application_kit_id,
+        coverLetter: coverLetter,
+      };
+      await getAxios("patchCL", "patch", postData, false);
+      setTextInput("");
+      onClose();
+      dispatch(
+        setData({
+          coverLetter: coverLetter,
+          templates: res?.[0],
+          followUp: "",
+          application_kit_id: selectedCV?.application_kit_id,
+        })
+      );
+      message.success("Cover letter saved successfully!");
+      setHasChanges(false);
+    } catch (error) {
+      console.error("Error saving cover letter:", error);
+    }
+  };
+
+  const downloaddata = edit ? coverLetter : selectedCV?.coverLetter;
+
   const handleCopyText = () => {
-    const text = selectedCV?.coverLetter
-      ?.map((p) => p.replace(/<[^>]+>/g, ''))
-      .join('\n\n'); // Remove HTML tags
+    const text = downloaddata.join("\n\n");
     navigator.clipboard.writeText(text);
-    alert('Cover letter copied to clipboard!');
+    message.success("Cover letter copied to clipboard!");
+  };
+
+  console.log(selectedCV?.email, selectedCV?.phoneNumber, "check cv mail");
+  const handleDownloadPDF = () => {
+    const doc = new jsPDF("p", "mm", "a4"); // A4 size in portrait mode
+
+    const marginLeft = 10;
+    const marginTop = 20;
+    const maxWidth = 190; // Maximum text width
+    const lineHeight = 8; // Line spacing
+    let cursorY = marginTop; // Initial cursor position
+
+    // Title
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(18);
+    doc.text(
+      selectedCV?.firstName + " " + selectedCV?.lastName,
+      marginLeft,
+      cursorY
+    );
+    cursorY += 10; // Move cursor down
+
+    // Contact Info
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(12);
+    doc.text(
+      `${selectedCV?.phoneNumber || ""}  •   ${selectedCV?.email || ""}`,
+      marginLeft,
+      cursorY
+    );
+    cursorY += 10;
+
+    // Horizontal line separator
+    doc.setDrawColor(150, 150, 150);
+    doc.line(marginLeft, cursorY, 200, cursorY);
+    cursorY += 10;
+
+    // Add Cover Letter Content
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(12);
+
+    downloaddata?.forEach((paragraph, index) => {
+      let splitText = doc.splitTextToSize(
+        paragraph.replace(/<\/?[^>]+(>|$)/g, ""),
+        maxWidth
+      );
+
+      if (cursorY + splitText.length * lineHeight > 280) {
+        doc.addPage(); // Add new page if text exceeds page height
+        cursorY = marginTop; // Reset cursor for new page
+      }
+
+      doc.text(splitText, marginLeft, cursorY);
+      cursorY += splitText.length * lineHeight;
+    });
+
+    doc.save("cover_letter.pdf");
   };
 
   return (
     <Transition.Root show={isOpen} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={onClose}>
-        {/* Overlay */}
-        <Transition.Child
-          as="div"
-          enter="ease-out duration-300"
-          enterFrom="opacity-0"
-          enterTo="opacity-100"
-          leave="ease-in duration-200"
-          leaveFrom="opacity-100"
-          leaveTo="opacity-0"
-        >
-          <div className="fixed inset-0 bg-gray-900 bg-opacity-50 transition-opacity" />
-        </Transition.Child>
-
+        <div className="fixed inset-0 bg-gray-900 bg-opacity-50" />
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <Transition.Child
-            as={Fragment}
-            enter="ease-out duration-300"
-            enterFrom="opacity-0 scale-95"
-            enterTo="opacity-100 scale-100"
-            leave="ease-in duration-200"
-            leaveFrom="opacity-100 scale-100"
-            leaveTo="opacity-0 scale-95"
-          >
-            <Dialog.Panel className="relative bg-white w-full max-w-3xl h-[90vh] rounded-lg shadow-xl overflow-hidden">
-              {/* Header */}
-              <div className="flex justify-between items-center bg-gray-100 p-4 border-b">
-                <div className="flex space-x-3">
-                  <button
-                    onClick={handleDownloadPDF}
-                    className="flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700"
-                  >
-                    <DocumentArrowDownIcon className="h-5 w-5 mr-2" />
-                    Download PDF
-                  </button>
-                  <button
-                    onClick={handleCopyText}
-                    className="flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700"
-                  >
-                    <ClipboardIcon className="h-5 w-5 mr-2" />
-                    Copy
-                  </button>
-                </div>
-                {/* <button className="text-gray-500 hover:text-gray-700">
-                  <InformationCircleIcon className="h-5 w-5" />
-                </button> */}
+          <Dialog.Panel className="relative bg-white w-full max-w-4xl h-[90vh] rounded-lg shadow-xl flex flex-col">
+            {/* Header */}
+            <div className="flex justify-between items-center bg-gray-100 p-4 border-b">
+              <div className="flex space-x-3">
+                <button
+                  onClick={handleDownloadPDF}
+                  className="px-4 py-2 bg-indigo-600 text-white rounded-lg"
+                >
+                  Download PDF
+                </button>
+                <button
+                  onClick={handleCopyText}
+                  className="px-4 py-2 bg-purple-600 text-white rounded-lg"
+                >
+                  Copy
+                </button>
               </div>
-
-              {/* Cover Letter Content */}
-              <div
-                className="p-6 overflow-y-auto max-h-[65vh]"
-                id="cover-letter-content"
+              <button
+                onClick={onClose}
+                className="p-2 rounded-full hover:bg-gray-200"
               >
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                  {selectedCV?.firstName + ' ' + selectedCV?.lastName}
-                </h2>
-                <p className="text-gray-600 flex items-center space-x-2">
-                  📞 {selectedCV?.phoneNumber} • 📧 {selectedCV?.email}
-                </p>
-                <hr className="my-4" />
-                {selectedCV?.coverLetter?.map((paragraph, index) => (
+                <XMarkIcon className="h-6 w-6 text-gray-700" />
+              </button>
+            </div>
+
+            {/* Content (Takes most of the space) */}
+            <div
+              className="flex-1 p-6 overflow-hidden"
+              id="cover-letter-content"
+            >
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                {selectedCV?.firstName + " " + selectedCV?.lastName}
+              </h2>
+              <p className="text-gray-600">
+                📞 {selectedCV?.phoneNumber} • 📧 {selectedCV?.email}
+              </p>
+              <hr className="my-4" />
+
+              {/* Text Area (Increased height & scrollable) */}
+              {!edit &&
+                selectedCV?.coverLetter?.map((paragraph, index) => (
                   <p
                     key={index}
                     dangerouslySetInnerHTML={{ __html: paragraph }}
                     className="mb-3"
                   />
                 ))}
-              </div>
-
-              {/* Editing Options */}
-              {/* <div className="p-4 border-t bg-gray-50">
-                <input
-                  type="text"
-                  placeholder="What would you like to change?"
-                  className="w-full p-3 border rounded-lg text-sm focus:ring-indigo-500 focus:border-indigo-500"
+              {edit && (
+                <textarea
+                  className="w-full h-[50vh] max-h-[50vh] p-3 resize-none outline-none focus:ring-0 overflow-y-auto"
+                  value={coverLetter.join("\n")}
+                  disabled={!edit}
+                  onChange={(e) => {
+                    setCoverLetter(e.target.value.split("\n"));
+                    setHasChanges(true);
+                  }}
                 />
+              )}
+            </div>
+
+            {/* Footer (Editing Controls) */}
+            {edit && (
+              <div className="p-4 border-t bg-gray-50">
+                <div className="flex justify-between gap-2">
+                  <input
+                    type="text"
+                    value={textInput}
+                    onChange={(e) => setTextInput(e.target.value)}
+                    placeholder="What would you like to change?"
+                    className="w-full p-3 border rounded-lg h-9"
+                  />
+                  <button
+                    onClick={handleRegenerate}
+                    className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm"
+                  >
+                    Regenerate
+                  </button>
+                </div>
+
                 <div className="flex space-x-2 mt-3">
-                  <button className="px-3 py-1 bg-gray-200 rounded-full text-sm hover:bg-gray-300">
+                  <button
+                    onClick={() => handleOptionClick("Make more formal")}
+                    className="px-3 py-1 bg-gray-200 rounded-full text-sm"
+                  >
                     Make more formal
                   </button>
-                  <button className="px-3 py-1 bg-gray-200 rounded-full text-sm hover:bg-gray-300">
+                  {/* <button
+                    onClick={() => handleOptionClick("Translate to Spanish")}
+                    className="px-3 py-1 bg-gray-200 rounded-full text-sm"
+                  >
                     Translate to Spanish
-                  </button>
-                  <button className="px-3 py-1 bg-gray-200 rounded-full text-sm hover:bg-gray-300">
+                  </button> */}
+                  <button
+                    onClick={() => handleOptionClick("Make more catchy")}
+                    className="px-3 py-1 bg-gray-200 rounded-full text-sm"
+                  >
                     Make more catchy
                   </button>
-                  <button className="px-3 py-1 bg-gray-200 rounded-full text-sm hover:bg-gray-300">
+                  <button
+                    onClick={() => handleOptionClick("Make it shorter")}
+                    className="px-3 py-1 bg-gray-200 rounded-full text-sm"
+                  >
                     Make it shorter
                   </button>
                 </div>
-              </div> */}
-
-              {/* Regenerate Button */}
-              {/* <div className="p-4 bg-white flex justify-end">
-                <button className="flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700">
-                  <ArrowPathIcon className="h-5 w-5 mr-2" />
-                  Regenerate
-                </button>
-              </div> */}
-
-              {/* Close Button */}
-              <button
-                onClick={onClose}
-                className="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
-              >
-                <XMarkIcon className="h-6 w-6" />
-              </button>
-            </Dialog.Panel>
-          </Transition.Child>
+                <div className="flex justify-end space-x-4 mt-4">
+                  {hasChanges && (
+                    <button
+                      onClick={handleSave}
+                      className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm"
+                    >
+                      Save
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </Dialog.Panel>
         </div>
       </Dialog>
     </Transition.Root>

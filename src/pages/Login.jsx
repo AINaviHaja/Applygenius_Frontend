@@ -1,11 +1,12 @@
-import { useState } from 'react';
-import { useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
-import { Target } from 'lucide-react';
-import { getAxios } from '../../api/axiosInstance';
+import { useState } from "react";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { Target } from "lucide-react";
+import { getAxios } from "../../api/axiosInstance";
+import { message } from "antd";
 
 function Login() {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -17,16 +18,17 @@ function Login() {
     const data = {
       email: email,
     };
-    getAxios('user-getcode', 'post', data, false)
+    getAxios("user-getcode", "post", data, false)
       .then(async (res) => {
         // Simulate loading for better UX
         // Navigate to OTP verification screen with email as state
-        navigate('/verify-otp', { state: { email } });
+        navigate("/verify-otp", { state: { email } });
 
         setIsLoading(false);
       })
       .catch((e) => {
         setIsLoading(false);
+        message.error("Error on sent verification code to email");
       });
   };
 
@@ -153,15 +155,15 @@ function Login() {
               type="submit"
               disabled={isLoading}
               className={`group relative w-full flex justify-center py-2.5 sm:py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
-                isLoading ? 'opacity-70 cursor-not-allowed' : ''
+                isLoading ? "opacity-70 cursor-not-allowed" : ""
               }`}
             >
-              {isLoading ? 'Processing...' : 'Get My Code'}
+              {isLoading ? "Processing..." : "Get My Code"}
             </button>
           </div>
 
           <p className="text-xs text-center text-gray-500">
-            By signing up, you agree to{' '}
+            By signing up, you agree to{" "}
             <a
               href="#"
               className="font-medium text-blue-600 hover:text-blue-500"

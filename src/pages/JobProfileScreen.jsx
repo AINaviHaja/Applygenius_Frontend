@@ -1,147 +1,185 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowRightIcon, ChevronDownIcon } from 'lucide-react';
-import PhoneNumberInput from '../components/PhoneNumberInput';
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowRightIcon, ChevronDownIcon } from "lucide-react";
+import PhoneNumberInput from "../components/PhoneNumberInput";
+import { useSelector } from "react-redux";
+import { getAxios } from "../../api/axiosInstance";
+import Cookies from "js-cookie";
+import { message } from "antd";
 
 function JobProfileScreen({ isModal = false, onNext = null }) {
   const navigate = useNavigate();
+  const { profileInfo } = useSelector((state) => state.resume);
+  console.log(profileInfo, "profile info");
   const [formData, setFormData] = useState({
-    fullName: 'Gokul Kannan', // Pre-filled from resume/LinkedIn
-    jobTitle: 'Software Engineer',
-    phoneNumber: '',
-    linkedinUrl: 'https://linkedin.com/in/gokulkannan',
-    location: '',
-    experienceLevel: '',
-    minSalary: '',
-    currency: 'USD',
+    fullName: profileInfo?.firstName + " " + profileInfo?.lastName, // Pre-filled from resume/LinkedIn
+    jobTitle: profileInfo?.jobTitle,
+    phoneNumber: profileInfo?.phoneNumber,
+    linkedinUrl: profileInfo?.linkedinProfile,
+    location:
+      profileInfo?.location?.city + "," + profileInfo?.location?.country,
+    experienceLevel: "Entry Level",
+    minSalary: 5000,
+    currency: "USD",
     jobTypes: {
-      'full-time': false,
-      'part-time': false
-    }
+      fulltime: true,
+      parttime: false,
+    },
   });
-  
+
   const [showLocationDropdown, setShowLocationDropdown] = useState(false);
   const [showExperienceDropdown, setShowExperienceDropdown] = useState(false);
   const [showCurrencyDropdown, setShowCurrencyDropdown] = useState(false);
-  const [locationSearch, setLocationSearch] = useState('');
-  
+  const [locationSearch, setLocationSearch] = useState("");
+  const userid = Cookies.get("userid");
+
   // Sample location data
-  const locations = [
-    'New York, USA',
-    'San Francisco, USA',
-    'London, UK',
-    'Berlin, Germany',
-    'Toronto, Canada',
-    'Sydney, Australia',
-    'Singapore',
-    'Tokyo, Japan',
-    'Remote'
-  ];
-  
+  const locations = ["London, UK", "India", "Remote"];
+
   // Sample experience levels
   const experienceLevels = [
-    'Entry Level',
-    'Junior (1-3 years)',
-    'Mid-Level (3-5 years)',
-    'Senior (5-8 years)',
-    'Lead (8+ years)',
-    'Executive'
+    "Entry Level",
+    "Junior (1-3 years)",
+    "Mid-Level (3-5 years)",
+    "Senior (5-8 years)",
+    "Lead (8+ years)",
+    "Executive",
   ];
-  
+
   // Sample currencies
-  const currencies = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'JPY', 'SGD', 'INR'];
-  
+  const currencies = ["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "SGD", "INR"];
+
   // Filter locations based on search
-  const filteredLocations = locations.filter(location => 
+  const filteredLocations = locations.filter((location) =>
     location.toLowerCase().includes(locationSearch.toLowerCase())
   );
-  
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
-  
+
   const handlePhoneNumberChange = (value) => {
-    setFormData(prev => ({ ...prev, phoneNumber: value }));
+    setFormData((prev) => ({ ...prev, phoneNumber: value }));
   };
-  
+
   const handleJobTypeChange = (e) => {
     const { name, checked } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       jobTypes: {
         ...prev.jobTypes,
-        [name]: checked
-      }
+        [name]: checked,
+      },
     }));
   };
-  
+
   const handleLocationSelect = (location) => {
-    setFormData(prev => ({ ...prev, location }));
+    setFormData((prev) => ({ ...prev, location }));
     setShowLocationDropdown(false);
   };
-  
+
   const handleExperienceSelect = (experienceLevel) => {
-    setFormData(prev => ({ ...prev, experienceLevel }));
+    setFormData((prev) => ({ ...prev, experienceLevel }));
     setShowExperienceDropdown(false);
   };
-  
+
   const handleCurrencySelect = (currency) => {
-    setFormData(prev => ({ ...prev, currency }));
+    setFormData((prev) => ({ ...prev, currency }));
     setShowCurrencyDropdown(false);
   };
-  
+
   const handleSubmit = () => {
-    console.log('Form submitted:', formData);
-    
-    if (isModal && onNext) {
-      onNext();
-    } else {
-      navigate('/create-application-kit', { 
-        state: { 
-          resumeData: {
-            name: formData.fullName,
-            title: formData.jobTitle,
-            fileName: 'resume.pdf'
-          }
-        } 
-      }); // Navigate to next step
-    }
+    const postData = {
+      userid: userid,
+      profile: {
+        fullName: formData?.fullName?.split(" ")?.[0],
+        lastName: formData?.fullName?.split(" ")?.[1],
+        jobTitle: formData?.jobTitle,
+        phoneNumber: formData?.phoneNumber,
+        linkedinProfile: formData?.linkedinUrl,
+        location: {
+          address:
+            "Plot No-1, Ambaal Colony, R.M.S Colony Extension, Karumandpama",
+          city: "Trichy",
+          country: "",
+          postcode: "1",
+        },
+        experienceLevel: formData?.experienceLevel,
+        minSalary: formData?.minSalary,
+        currency: formData?.currency,
+        jobType: formData?.jobTypes?.fulltime ? "Full Time" : "Part Time",
+      },
+    };
+    console.log(postData, "check post data");
+    getAxios("updateprofile", "patch", postData, false)
+      .then((res) => {
+        console.log(res);
+        onNext();
+      })
+      .catch((e) => {
+        console.log(e);
+        message.error("Error on updating job profile");
+      });
+
+    // if (isModal && onNext) {
+    //   onNext();
+    // } else {
+    //   navigate("/create-application-kit", {
+    //     state: {
+    //       resumeData: {
+    //         name: formData.fullName,
+    //         title: formData.jobTitle,
+    //         fileName: "resume.pdf",
+    //       },
+    //     },
+    //   }); // Navigate to next step
+    // }
   };
-  
+
   // Check if form is valid
-  const isFormValid = 
-    formData.fullName.trim() !== '' &&
-    formData.jobTitle.trim() !== '' &&
-    formData.phoneNumber.trim() !== '' &&
-    formData.location.trim() !== '' &&
-    formData.experienceLevel.trim() !== '';
-  
+  const isFormValid =
+    formData?.fullName?.trim() !== "" &&
+    formData?.jobTitle?.trim() !== "" &&
+    formData?.phoneNumber?.trim() !== "" &&
+    formData?.location?.trim() !== "" &&
+    formData?.experienceLevel?.trim() !== "";
+
   // Close dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (!event.target.closest('.location-dropdown') && !event.target.closest('.location-input')) {
+      if (
+        !event.target.closest(".location-dropdown") &&
+        !event.target.closest(".location-input")
+      ) {
         setShowLocationDropdown(false);
       }
-      if (!event.target.closest('.experience-dropdown') && !event.target.closest('.experience-input')) {
+      if (
+        !event.target.closest(".experience-dropdown") &&
+        !event.target.closest(".experience-input")
+      ) {
         setShowExperienceDropdown(false);
       }
-      if (!event.target.closest('.currency-dropdown') && !event.target.closest('.currency-input')) {
+      if (
+        !event.target.closest(".currency-dropdown") &&
+        !event.target.closest(".currency-input")
+      ) {
         setShowCurrencyDropdown(false);
       }
     };
-    
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-  
+
   const modalContent = (
     <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-8 z-10 max-h-[90vh] overflow-y-auto scrollbar-hide">
       <h1 className="text-2xl font-bold text-gray-900 text-center">
         Confirm Your Job Profile
       </h1>
       <p className="text-gray-600 text-center mt-2 mb-8">
-        We've pre-filled your details from your resume. Make any updates before we generate your job application kit.
+        We've pre-filled your details from your resume. Make any updates before
+        we generate your job application kit.
       </p>
 
       {/* Progress Steps */}
@@ -150,21 +188,27 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
           <div className="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center font-semibold">
             ✓
           </div>
-          <div className="text-sm font-medium text-gray-900 mt-2">Import data</div>
+          <div className="text-sm font-medium text-gray-900 mt-2">
+            Import data
+          </div>
         </div>
         <div className="w-24 h-[1px] bg-gray-300 mx-2"></div>
         <div className="flex flex-col items-center">
           <div className="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center font-semibold">
             2
           </div>
-          <div className="text-sm font-medium text-gray-900 mt-2">Job Profile</div>
+          <div className="text-sm font-medium text-gray-900 mt-2">
+            Job Profile
+          </div>
         </div>
         <div className="w-24 h-[1px] bg-gray-300 mx-2"></div>
         <div className="flex flex-col items-center">
           <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center font-semibold">
             3
           </div>
-          <div className="text-sm font-medium text-gray-500 mt-2">Application Kit</div>
+          <div className="text-sm font-medium text-gray-500 mt-2">
+            Application Kit
+          </div>
         </div>
       </div>
 
@@ -172,7 +216,10 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
       <div className="space-y-6">
         {/* Full Name */}
         <div>
-          <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 mb-1">
+          <label
+            htmlFor="fullName"
+            className="block text-sm font-medium text-gray-700 mb-1"
+          >
             Full Name
           </label>
           <input
@@ -188,7 +235,10 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
 
         {/* Job Title */}
         <div>
-          <label htmlFor="jobTitle" className="block text-sm font-medium text-gray-700 mb-1">
+          <label
+            htmlFor="jobTitle"
+            className="block text-sm font-medium text-gray-700 mb-1"
+          >
             Job Title You're Looking For
           </label>
           <input
@@ -204,7 +254,10 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
 
         {/* Phone Number */}
         <div>
-          <label htmlFor="phoneNumber" className="block text-sm font-medium text-gray-700 mb-1">
+          <label
+            htmlFor="phoneNumber"
+            className="block text-sm font-medium text-gray-700 mb-1"
+          >
             Phone Number
           </label>
           <input
@@ -220,7 +273,10 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
 
         {/* LinkedIn URL */}
         <div>
-          <label htmlFor="linkedinUrl" className="block text-sm font-medium text-gray-700 mb-1">
+          <label
+            htmlFor="linkedinUrl"
+            className="block text-sm font-medium text-gray-700 mb-1"
+          >
             LinkedIn URL
           </label>
           <input
@@ -236,19 +292,24 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
 
         {/* Location/City */}
         <div className="relative">
-          <label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-1">
+          <label
+            htmlFor="location"
+            className="block text-sm font-medium text-gray-700 mb-1"
+          >
             Location/City
           </label>
-          <div 
+          <div
             className="location-input w-full p-3 border border-gray-300 rounded-lg flex justify-between items-center cursor-pointer"
             onClick={() => setShowLocationDropdown(true)}
           >
-            <span className={formData.location ? 'text-gray-900' : 'text-gray-400'}>
-              {formData.location || 'City, Country (e.g., London, UK)'}
+            <span
+              className={formData.location ? "text-gray-900" : "text-gray-400"}
+            >
+              {formData.location || "City, Country (e.g., London, UK)"}
             </span>
             <ChevronDownIcon className="h-5 w-5 text-gray-400" />
           </div>
-          
+
           {showLocationDropdown && (
             <div className="location-dropdown absolute z-10 mt-1 w-full bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
               <div className="p-2 sticky top-0 bg-white border-b">
@@ -281,19 +342,26 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
 
         {/* Experience Level */}
         <div className="relative">
-          <label htmlFor="experienceLevel" className="block text-sm font-medium text-gray-700 mb-1">
+          <label
+            htmlFor="experienceLevel"
+            className="block text-sm font-medium text-gray-700 mb-1"
+          >
             Experience Level
           </label>
-          <div 
+          <div
             className="experience-input w-full p-3 border border-gray-300 rounded-lg flex justify-between items-center cursor-pointer"
             onClick={() => setShowExperienceDropdown(true)}
           >
-            <span className={formData.experienceLevel ? 'text-gray-900' : 'text-gray-400'}>
-              {formData.experienceLevel || 'Select your experience level'}
+            <span
+              className={
+                formData.experienceLevel ? "text-gray-900" : "text-gray-400"
+              }
+            >
+              {formData.experienceLevel || "Select your experience level"}
             </span>
             <ChevronDownIcon className="h-5 w-5 text-gray-400" />
           </div>
-          
+
           {showExperienceDropdown && (
             <div className="experience-dropdown absolute z-10 mt-1 w-full bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
               {experienceLevels.map((level) => (
@@ -311,19 +379,22 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
 
         {/* Minimum Salary */}
         <div>
-          <label htmlFor="minSalary" className="block text-sm font-medium text-gray-700 mb-1">
+          <label
+            htmlFor="minSalary"
+            className="block text-sm font-medium text-gray-700 mb-1"
+          >
             Minimum Salary (Optional)
           </label>
           <div className="flex">
             <div className="relative currency-input">
-              <div 
+              <div
                 className="p-3 border border-gray-300 rounded-l-lg flex items-center justify-between cursor-pointer w-24"
                 onClick={() => setShowCurrencyDropdown(true)}
               >
                 <span>{formData.currency}</span>
                 <ChevronDownIcon className="h-5 w-5 text-gray-400" />
               </div>
-              
+
               {showCurrencyDropdown && (
                 <div className="currency-dropdown absolute z-10 mt-1 w-24 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
                   {currencies.map((currency) => (
@@ -359,26 +430,32 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
             <div className="flex items-center">
               <input
                 type="checkbox"
-                id="full-time"
-                name="full-time"
-                checked={formData.jobTypes['full-time']}
+                id="fulltime"
+                name="fulltime"
+                checked={formData.jobTypes["fulltime"]}
                 onChange={handleJobTypeChange}
                 className="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
               />
-              <label htmlFor="full-time" className="ml-2 block text-sm text-gray-700">
+              <label
+                htmlFor="fulltime"
+                className="ml-2 block text-sm text-gray-700"
+              >
                 Full-time
               </label>
             </div>
             <div className="flex items-center">
               <input
                 type="checkbox"
-                id="part-time"
-                name="part-time"
-                checked={formData.jobTypes['part-time']}
+                id="parttime"
+                name="parttime"
+                checked={formData.jobTypes["parttime"]}
                 onChange={handleJobTypeChange}
                 className="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
               />
-              <label htmlFor="part-time" className="ml-2 block text-sm text-gray-700">
+              <label
+                htmlFor="parttime"
+                className="ml-2 block text-sm text-gray-700"
+              >
                 Part-time
               </label>
             </div>
@@ -393,9 +470,11 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
           disabled={!isFormValid}
           className={`
             px-6 py-2 rounded-lg font-medium flex items-center
-            ${isFormValid 
-              ? 'bg-blue-500 text-white hover:bg-blue-600' 
-              : 'bg-gray-200 text-gray-400 cursor-not-allowed'}
+            ${
+              isFormValid
+                ? "bg-blue-500 text-white hover:bg-blue-600"
+                : "bg-gray-200 text-gray-400 cursor-not-allowed"
+            }
           `}
         >
           Confirm & Continue

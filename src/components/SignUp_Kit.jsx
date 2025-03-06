@@ -9,6 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { Dialog, Transition } from "@headlessui/react";
 import { useDispatch, useSelector } from "react-redux";
 import { setShowSignUpKit } from "../store/slices/resumeSlice";
+import { message } from "antd";
 
 function SignUp_Kit() {
   const [uploadMethod, setUploadMethod] = useState("resume"); // Default to resume selected
@@ -38,12 +39,12 @@ function SignUp_Kit() {
     const maxSize = 2 * 1024 * 1024; // 2MB
 
     if (!validTypes.includes(selectedFile.type)) {
-      alert("Please upload a PDF or DOCX file only.");
+      mess("Please upload a PDF or DOCX file only.");
       return;
     }
 
     if (selectedFile.size > maxSize) {
-      alert("File size must be less than 2MB.");
+      message.warning("File size must be less than 2MB.");
       return;
     }
 

@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   Check,
@@ -11,14 +12,24 @@ import {
   Award,
   Star,
   Lock,
-} from 'lucide-react';
-import { Navigation } from '../components/Navigation';
-import { Footer } from '../components/Footer';
+} from "lucide-react";
+import { Navigation } from "./Navigation";
+import { Footer } from "./Footer";
+import { useSelector } from "react-redux";
+import Cookies from "js-cookie";
 
 export function HomePage() {
+  const navigate = useNavigate();
+  const { isAuthenticated } = useSelector((state) => state.auth);
+  const token = Cookies.get("token");
   const handleClick = () => {
-    window.open('https://cvpro.ytlabs.click', '_blank', 'noopener,noreferrer');
+    if (isAuthenticated || token) {
+      navigate("/applications");
+    } else {
+      navigate("/login");
+    }
   };
+
   return (
     <div className="min-h-screen bg-white">
       <Navigation />
@@ -42,7 +53,7 @@ export function HomePage() {
                 onClick={handleClick}
                 className="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition flex items-center text-lg font-semibold"
               >
-                Clik to Login
+                {isAuthenticated || token ? "Dashboard" : "Click to Login"}
                 <ArrowRight className="ml-2 h-5 w-5" />
               </button>
               <button className="bg-white border-2 border-gray-200 text-gray-700 px-8 py-3 rounded-lg hover:bg-gray-50 transition text-lg font-semibold">
@@ -73,19 +84,19 @@ export function HomePage() {
             {[
               {
                 icon: <Upload className="h-8 w-8 text-blue-600" />,
-                title: 'Upload Your CV',
+                title: "Upload Your CV",
                 description:
-                  'Start by uploading your current CV in any format.',
+                  "Start by uploading your current CV in any format.",
               },
               {
                 icon: <FileText className="h-8 w-8 text-blue-600" />,
-                title: 'Paste Job Description',
+                title: "Paste Job Description",
                 description: "Add the job description you're targeting.",
               },
               {
                 icon: <Zap className="h-8 w-8 text-blue-600" />,
-                title: 'Get Optimized CV',
-                description: 'Receive your ATS-optimized CV instantly.',
+                title: "Get Optimized CV",
+                description: "Receive your ATS-optimized CV instantly.",
               },
             ].map((step, index) => (
               <div key={index} className="relative">
@@ -124,25 +135,25 @@ export function HomePage() {
             {[
               {
                 icon: <Target className="h-8 w-8 text-blue-600" />,
-                title: 'AI Precision',
+                title: "AI Precision",
                 description:
-                  'Perfect alignment with job requirements using advanced AI.',
+                  "Perfect alignment with job requirements using advanced AI.",
               },
               {
                 icon: <Clock className="h-8 w-8 text-blue-600" />,
-                title: 'Save Time',
-                description: 'Get a tailored CV in seconds, not hours.',
+                title: "Save Time",
+                description: "Get a tailored CV in seconds, not hours.",
               },
               {
                 icon: <Shield className="h-8 w-8 text-blue-600" />,
-                title: 'ATS-Optimized',
-                description: 'Beat automated recruitment systems consistently.',
+                title: "ATS-Optimized",
+                description: "Beat automated recruitment systems consistently.",
               },
               {
                 icon: <Award className="h-8 w-8 text-blue-600" />,
-                title: 'For Professionals',
+                title: "For Professionals",
                 description:
-                  'Specifically designed for experienced career moves.',
+                  "Specifically designed for experienced career moves.",
               },
             ].map((feature, index) => (
               <div
@@ -176,31 +187,31 @@ export function HomePage() {
           <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
               {
-                name: 'Sarah Johnson',
-                role: 'Senior Product Manager',
-                company: 'Tech Giant',
+                name: "Sarah Johnson",
+                role: "Senior Product Manager",
+                company: "Tech Giant",
                 image:
-                  'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&h=200&q=80',
+                  "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&h=200&q=80",
                 quote:
-                  'ApplyGenius.ai helped me land interviews at top tech companies. The AI tailoring is incredible!',
+                  "ApplyGenius.ai helped me land interviews at top tech companies. The AI tailoring is incredible!",
               },
               {
-                name: 'Michael Chen',
-                role: 'Marketing Director',
-                company: 'Global Brand',
+                name: "Michael Chen",
+                role: "Marketing Director",
+                company: "Global Brand",
                 image:
-                  'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&h=200&q=80',
+                  "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&h=200&q=80",
                 quote:
-                  'Got 3x more interview callbacks after using ApplyGenius.ai. Worth every penny!',
+                  "Got 3x more interview callbacks after using ApplyGenius.ai. Worth every penny!",
               },
               {
-                name: 'Emma Thompson',
-                role: 'Finance Manager',
-                company: 'Investment Firm',
+                name: "Emma Thompson",
+                role: "Finance Manager",
+                company: "Investment Firm",
                 image:
-                  'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=200&h=200&q=80',
+                  "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=200&h=200&q=80",
                 quote:
-                  'The ATS optimization feature is a game-changer. Highly recommended for professionals.',
+                  "The ATS optimization feature is a game-changer. Highly recommended for professionals.",
               },
             ].map((testimonial, index) => (
               <div
@@ -252,48 +263,48 @@ export function HomePage() {
           <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
               {
-                name: 'Free Trial',
-                price: '0',
-                period: '',
+                name: "Free Trial",
+                price: "0",
+                period: "",
                 features: [
-                  '3 CV Tailorings',
-                  'Basic ATS Optimization',
-                  'Standard Support',
-                  '24h Response Time',
+                  "3 CV Tailorings",
+                  "Basic ATS Optimization",
+                  "Standard Support",
+                  "24h Response Time",
                 ],
               },
               {
-                name: 'Professional',
-                price: '29',
-                period: '/month',
+                name: "Professional",
+                price: "29",
+                period: "/month",
                 popular: true,
                 features: [
-                  'Unlimited CV Tailorings',
-                  'Advanced ATS Optimization',
-                  'Priority Support',
-                  'Instant Response Time',
-                  'Interview Tips',
-                  'Career Coaching',
+                  "Unlimited CV Tailorings",
+                  "Advanced ATS Optimization",
+                  "Priority Support",
+                  "Instant Response Time",
+                  "Interview Tips",
+                  "Career Coaching",
                 ],
               },
               {
-                name: 'Enterprise',
-                price: '99',
-                period: '/month',
+                name: "Enterprise",
+                price: "99",
+                period: "/month",
                 features: [
-                  'Everything in Professional',
-                  'Custom Branding',
-                  'Team Management',
-                  'API Access',
-                  'Dedicated Account Manager',
-                  'Custom Integration',
+                  "Everything in Professional",
+                  "Custom Branding",
+                  "Team Management",
+                  "API Access",
+                  "Dedicated Account Manager",
+                  "Custom Integration",
                 ],
               },
             ].map((plan, index) => (
               <div
                 key={index}
                 className={`relative bg-white p-8 rounded-xl shadow-sm hover:shadow-md transition ${
-                  plan.popular ? 'border-2 border-blue-600' : ''
+                  plan.popular ? "border-2 border-blue-600" : ""
                 }`}
               >
                 {plan.popular && (
@@ -323,13 +334,14 @@ export function HomePage() {
                   ))}
                 </ul>
                 <button
+                  onClick={handleClick}
                   className={`mt-8 w-full px-4 py-2 rounded-lg transition ${
                     plan.popular
-                      ? 'bg-blue-600 text-white hover:bg-blue-700'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      ? "bg-blue-600 text-white hover:bg-blue-700"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
                 >
-                  {plan.price === '0' ? 'Start Free Trial' : 'Subscribe Now'}
+                  {plan.price === "0" ? "Start Free Trial" : "Subscribe Now"}
                 </button>
               </div>
             ))}
@@ -344,18 +356,18 @@ export function HomePage() {
             {[
               {
                 icon: <Shield className="h-8 w-8 text-blue-600" />,
-                title: 'Secure Payments',
+                title: "Secure Payments",
                 description: "Protected by Stripe's enterprise-grade security",
               },
               {
                 icon: <Lock className="h-8 w-8 text-blue-600" />,
-                title: 'Privacy First',
-                description: 'Your data is never shared or sold',
+                title: "Privacy First",
+                description: "Your data is never shared or sold",
               },
               {
                 icon: <Award className="h-8 w-8 text-blue-600" />,
-                title: 'Industry Compliant',
-                description: 'Follows global hiring best practices',
+                title: "Industry Compliant",
+                description: "Follows global hiring best practices",
               },
             ].map((item, index) => (
               <div key={index} className="flex items-center space-x-4">

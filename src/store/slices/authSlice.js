@@ -1,4 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
+import Cookies from 'js-cookie'
 
 const initialState = {
   user: null,
@@ -34,16 +35,19 @@ const authSlice = createSlice({
       state.isAuthenticated = false;
       state.isNewUser = true;
       state.onboardingComplete = false;
+      localStorage.clear();
+      Cookies.remove("token");
+      Cookies.remove("userid");
     },
   },
 });
 
-export const { 
-  setUser, 
-  setLoading, 
-  setError, 
-  logout, 
-  setIsNewUser, 
-  setOnboardingComplete 
+export const {
+  setUser,
+  setLoading,
+  setError,
+  logout,
+  setIsNewUser,
+  setOnboardingComplete
 } = authSlice.actions;
 export default authSlice.reducer;

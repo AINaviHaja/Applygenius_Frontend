@@ -1,15 +1,15 @@
-import { useState, Fragment, useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { Dialog, Transition } from '@headlessui/react';
+import { useState, Fragment, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Dialog, Transition } from "@headlessui/react";
 import {
   PlusIcon,
   EyeIcon,
   XMarkIcon,
   DocumentIcon,
   DocumentTextIcon,
-} from '@heroicons/react/24/outline';
-import ResumeUploadModal from '../components/ResumeUploadModal';
-import ApplicationKitModal from '../components/ApplicationKitModal';
+} from "@heroicons/react/24/outline";
+import ResumeUploadModal from "../components/ResumeUploadModal";
+import ApplicationKitModal from "../components/ApplicationKitModal";
 import {
   setShowModal,
   setData,
@@ -18,14 +18,18 @@ import {
   setJobError,
   setLoading,
   setError,
-} from '../store/slices/applicationKitSlice';
-import { setIsNewUser, setOnboardingComplete } from '../store/slices/authSlice';
-import CoverLetterModal from '../components/CoverLetterModal';
-import { getAxios } from '../../api/axiosInstance';
-import axios from 'axios';
-import UploadScreen from './UploadScreen';
-import JobProfileScreen from './JobProfileScreen';
-import CreateApplicationKit from './CreateApplicationKit';
+} from "../store/slices/applicationKitSlice";
+import { setIsNewUser, setOnboardingComplete } from "../store/slices/authSlice";
+import CoverLetterModal from "../components/CoverLetterModal";
+import { getAxios } from "../../api/axiosInstance";
+import axios from "axios";
+import UploadScreen from "./UploadScreen";
+import JobProfileScreen from "./JobProfileScreen";
+import CreateApplicationKit from "./CreateApplicationKit";
+import Cookies from "js-cookie";
+import HtmlPreview from "../components/htmlPreview";
+import html2canvas from "html2canvas";
+import { message } from "antd";
 
 function Applications() {
   const [viewModalOpen, setViewModalOpen] = useState(false);
@@ -38,6 +42,9 @@ function Applications() {
     (state) => state.applicationKit
   );
   const { isNewUser, onboardingComplete } = useSelector((state) => state.auth);
+  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
+  const userid = Cookies.get("userid");
+  const getRole = Cookies.get("role");
 
   // Show onboarding flow for new users
   useEffect(() => {
@@ -50,11 +57,11 @@ function Applications() {
     dispatch(setJobData([])); // Clear previous data before new request
     dispatch(setJobLoading(true)); // Set loading true
     let data = JSON.stringify({
-      userid: '67b5ae0d42ec76f960c9dc27',
+      userid: userid,
     });
 
     // Call API with GET method using query parameters
-    getAxios('get-appkit', 'post', data, false)
+    getAxios("get-appkit", "post", data, false)
       .then((res) => {
         if (res?.length > 0 && Object.keys(res[0]).length > 0) {
           dispatch(setJobData(res));
@@ -66,7 +73,8 @@ function Applications() {
       })
       .catch((e) => {
         dispatch(setJobLoading(false));
-        dispatch(setJobError(e?.message || 'Something went wrong'));
+        dispatch(setJobError(e?.message || "Something went wrong"));
+        message.error("Error on getting application kit data");
       });
   };
 
@@ -82,7 +90,7 @@ function Applications() {
       application_kit_id: application._id,
     };
     setOpenView(true);
-    getAxios('cvdata', 'post', data, false)
+    getAxios("cvdata", "post", data, false)
       .then((res) => {
         // dispatch(setLoading(false));
         // dispatch(setError(null));
@@ -97,8 +105,9 @@ function Applications() {
       })
       .catch((e) => {
         dispatch(setLoading(false));
-        dispatch(setError(e?.message || 'Something went wrong'));
+        dispatch(setError(e?.message || "Something went wrong"));
         dispatch(setData(null));
+        message.error("Error on getting application kit data");
       });
     // Update the Redux store with the application data
   };
@@ -115,6 +124,7 @@ function Applications() {
   const handleCompleteOnboarding = () => {
     dispatch(setOnboardingComplete(true));
     setOnboardingStep(0);
+    setOpenView(true);
   };
 
   const LoadingSkeleton = () => (
@@ -126,31 +136,7 @@ function Applications() {
     </div>
   );
 
-  const handleCopyFollowUp = (application) => {
-    if (!application?.followUp || application?.followUp.length === 0) {
-      alert('No follow-up data available.');
-      return;
-    }
-
-    // Format follow-up data properly
-    const textToCopy = application.followUp
-      .map(
-        (item) => `Subject: ${item.subject}\n\n${item.body.join('\n')}` // Merge body text with line breaks
-      )
-      .join('\n\n---\n\n'); // Add separator between multiple follow-ups if they exist
-
-    // Copy to clipboard
-    navigator.clipboard
-      .writeText(textToCopy)
-      .then(() => {
-        alert('Follow-up text copied to clipboard! ✅');
-      })
-      .catch((err) => {
-        console.error('Failed to copy text: ', err);
-        alert('Failed to copy text! ❌');
-      });
-  };
-
+  console.log(isNewUser, "is new user");
   // Render onboarding modals for new users
   const renderOnboardingModal = () => {
     if (!isNewUser || onboardingComplete) return null;
@@ -176,34 +162,34 @@ function Applications() {
     try {
       // 🔹 Step 1: Fetch Resume Data
       const data = { application_kit_id: application._id };
-      const response = await getAxios('cvdata', 'post', data, false);
+      const response = await getAxios("cvdata", "post", data, false);
 
       if (!response || response.length === 0) {
-        alert('No resume data found!');
+        message.warning("No resume data found!");
         return;
       }
 
-      console.log(response, 'check response');
+      console.log(response, "check response");
       const resumeData = response[0];
-      console.log(resumeData, 'check resume data');
+      console.log(resumeData, "check resume data");
 
       // 🔹 Step 2: Fetch and Process HTML Template
       let processedHtml = await HtmlPreview(resumeData);
       if (!processedHtml) {
-        alert('Failed to generate resume preview!');
+        message.warning("Failed to generate resume preview!");
         return;
       }
 
-      console.log(processedHtml, 'Processed HTML');
+      console.log(processedHtml, "Processed HTML");
 
       // 🔹 Step 3: Convert Processed HTML to Image
-      const tempDiv = document.createElement('div');
+      const tempDiv = document.createElement("div");
       tempDiv.innerHTML = processedHtml;
 
       // ✅ Apply styles to ensure full capture
-      tempDiv.style.position = 'absolute';
-      tempDiv.style.left = '-9999px'; // Hide from viewport
-      tempDiv.style.width = 'fit-content'; // Ensure full width capture
+      tempDiv.style.position = "absolute";
+      tempDiv.style.left = "-9999px"; // Hide from viewport
+      tempDiv.style.width = "fit-content"; // Ensure full width capture
       // tempDiv.style.padding = "20px"; // Add padding to prevent cutting off
 
       document.body.appendChild(tempDiv);
@@ -218,12 +204,12 @@ function Applications() {
       });
 
       document.body.removeChild(tempDiv);
-      const imageUrl = canvas.toDataURL('image/png');
+      const imageUrl = canvas.toDataURL("image/png");
 
       // 🔹 Step 4: Open Image in New Tab
-      const newTab = window.open('', '_blank');
+      const newTab = window.open("", "_blank");
       if (!newTab) {
-        alert('Popup blocked! Please allow pop-ups.');
+        alert("Popup blocked! Please allow pop-ups.");
         return;
       }
 
@@ -266,8 +252,8 @@ function Applications() {
         `);
       }, 500);
     } catch (error) {
-      console.error('Error loading resume:', error);
-      alert('Failed to load resume.');
+      console.error("Error loading resume:", error);
+      message.error("Failed to load resume.");
     }
   };
 
@@ -288,7 +274,22 @@ function Applications() {
           {jobData?.length !== 0 && (
             <button
               // onClick={() => dispatch(setShowModal(true))}
-              onClick={() => dispatch(setIsNewUser(true))}
+              onClick={() => {
+                console.log(
+                  getRole,
+                  "free",
+                  jobData?.length <= 1,
+                  jobData?.length >= 3,
+                  getRole === "free",
+                  jobData?.length >= 3,
+                  "check condition"
+                );
+                if (getRole === "free" && jobData?.length < 3) {
+                  dispatch(setShowModal(true)); // Show application kit modal
+                } else {
+                  setUpgradeModalOpen(true); // Show Upgrade Modal
+                }
+              }}
               className="flex items-center bg-indigo-600 text-white px-4 sm:px-5 py-2 sm:py-3 rounded-lg font-medium text-sm hover:bg-indigo-700 shadow-md w-full sm:w-auto"
             >
               <PlusIcon className="h-5 w-5 mr-2" />
@@ -356,7 +357,7 @@ function Applications() {
                       className="hover:bg-gray-50 transition-all"
                     >
                       <td className="px-6 py-4 text-indigo-600 font-medium">
-                        {'Interested'}
+                        {"Interested"}
                       </td>
                       <td className="px-6 py-4 text-gray-900 font-semibold">
                         {application.appliedjobtitle}
@@ -397,7 +398,10 @@ function Applications() {
       </div>
 
       {/* Render onboarding modals for new users */}
-      {renderOnboardingModal()}
+      {isNewUser &&
+        jobData?.length == 0 &&
+        !jobIsLoading &&
+        renderOnboardingModal()}
 
       {/* Cover Letter Modal */}
       <CoverLetterModal
@@ -417,6 +421,44 @@ function Applications() {
         isOpen={openView}
         onClose={() => setOpenView(false)}
       />
+
+      {/* Upgrade Modal */}
+      <Transition.Root show={upgradeModalOpen} as={Fragment}>
+        <Dialog
+          as="div"
+          className="relative z-50"
+          onClose={() => setUpgradeModalOpen(false)}
+        >
+          <div className="fixed inset-0 bg-gray-900 bg-opacity-50" />
+          <div className="fixed inset-0 flex items-center justify-center p-4">
+            <Dialog.Panel className="bg-white w-full max-w-md p-6 rounded-lg shadow-xl">
+              <h2 className="text-xl font-bold text-gray-900">
+                Upgrade Required
+              </h2>
+              <p className="text-gray-600 mt-2">
+                You have reached the **limit of 3 application kits** as a free
+                user. Upgrade to **create unlimited application kits** and
+                unlock premium features!
+              </p>
+
+              <div className="flex justify-end mt-4 space-x-2">
+                <button
+                  onClick={() => setUpgradeModalOpen(false)}
+                  className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg"
+                >
+                  Close
+                </button>
+                {/* <button
+                  onClick={() => alert("Redirecting to upgrade page...")} // Replace with actual upgrade action
+                  className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+                >
+                  Upgrade Now
+                </button> */}
+              </div>
+            </Dialog.Panel>
+          </div>
+        </Dialog>
+      </Transition.Root>
     </div>
   );
 }

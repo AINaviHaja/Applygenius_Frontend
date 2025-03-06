@@ -21,6 +21,11 @@ const initialState = {
   error: null,
   showUploadModal: false,
   showFullScreenModal: false,
+  profileInfo: "",
+  initCvFileType: "",
+  initextractedCVText: "",
+  initFile: "",
+  initResumeType: ""
 };
 
 const resumeSlice = createSlice({
@@ -42,6 +47,21 @@ const resumeSlice = createSlice({
     updateExtractedDetails: (state, action) => {
       state.extractedDetails = action.payload;
     },
+    setProfileInfo: (state, action) => {
+      state.profileInfo = action.payload;
+    },
+    setInitCvFileType: (state, action) => {
+      state.initCvFileType = action.payload;
+    },
+    setInitextractedCVText: (state, action) => {
+      state.initextractedCVText = action.payload;
+    },
+    setInitFile: (state, action) => {
+      state.initFile = action.payload;
+    },
+    setInitResumeType: (state, action) => {
+      state.initResumeType = action.payload;
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -63,11 +83,16 @@ const resumeSlice = createSlice({
   },
 });
 
-export const { 
-  setShowUploadModal, 
+export const {
+  setShowUploadModal,
   setShowFullScreenModal,
   resetState,
-  updateExtractedDetails
+  setProfileInfo,
+  updateExtractedDetails,
+  setInitCvFileType,
+  setInitextractedCVText,
+  setInitFile,
+  setInitResumeType
 } = resumeSlice.actions;
 
 export default resumeSlice.reducer;
