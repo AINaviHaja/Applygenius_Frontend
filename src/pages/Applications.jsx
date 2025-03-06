@@ -168,13 +168,12 @@ function Applications() {
         message.warning("No resume data found!");
         return;
       }
-
-      console.log(response, "check response");
-      const resumeData = response[0];
+      const resumeData = response?.[0];
       console.log(resumeData, "check resume data");
 
-      // 🔹 Step 2: Fetch and Process HTML Template
       let processedHtml = await HtmlPreview(resumeData);
+
+      console.log(processedHtml, "check processed html");
       if (!processedHtml) {
         message.warning("Failed to generate resume preview!");
         return;

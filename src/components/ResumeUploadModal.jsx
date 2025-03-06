@@ -401,6 +401,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                             : "bg-gray-200"
                         }`}
                         onClick={() => handleResumeType("linkedin")}
+                        disabled={true}
                       >
                         LinkedIn URL
                       </button>
@@ -488,16 +489,6 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       </button>
                       <button
                         className={`px-4 py-2 text-sm rounded-md border-2 ${
-                          jobDescriptionType === "linkedin"
-                            ? "text-indigo-500 border-indigo-500"
-                            : "bg-gray-200"
-                        }`}
-                        onClick={() => handleJobDescriptionType("linkedin")}
-                      >
-                        Job URL
-                      </button>
-                      <button
-                        className={`px-4 py-2 text-sm rounded-md border-2 ${
                           jobDescriptionType === "upload"
                             ? "text-indigo-500 border-indigo-500"
                             : "bg-gray-200"
@@ -505,6 +496,17 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         onClick={() => handleJobDescriptionType("upload")}
                       >
                         Upload File
+                      </button>
+                      <button
+                        className={`px-4 py-2 text-sm rounded-md border-2 ${
+                          jobDescriptionType === "linkedin"
+                            ? "text-indigo-500 border-indigo-500"
+                            : "bg-gray-200"
+                        }`}
+                        disabled={true}
+                        onClick={() => handleJobDescriptionType("linkedin")}
+                      >
+                        Job URL
                       </button>
                     </div>
 

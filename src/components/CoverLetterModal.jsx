@@ -49,6 +49,7 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
       } catch (error) {
         console.error("Error regenerating cover letter:", error);
         message.error("Error regenerating cover letter");
+        setRegenerateDisable(false);
       }
     }
   };
@@ -265,6 +266,7 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
 
                 <div className="flex space-x-2 mt-3">
                   <button
+                    disabled={regenerateDisable}
                     onClick={() => handleOptionClick("Make more formal")}
                     className="px-3 py-1 bg-gray-200 rounded-full text-sm"
                   >
@@ -277,12 +279,14 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
                     Translate to Spanish
                   </button> */}
                   <button
+                    disabled={regenerateDisable}
                     onClick={() => handleOptionClick("Make more catchy")}
                     className="px-3 py-1 bg-gray-200 rounded-full text-sm"
                   >
                     Make more catchy
                   </button>
                   <button
+                    disabled={regenerateDisable}
                     onClick={() => handleOptionClick("Make it shorter")}
                     className="px-3 py-1 bg-gray-200 rounded-full text-sm"
                   >

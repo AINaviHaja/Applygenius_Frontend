@@ -103,6 +103,26 @@
       .bullet-list li {
         margin-bottom: 5px; /* Space between bullet points */
       }
+      .education-item {
+        display: flex;
+        justify-content: space-between; /* Pushes content to opposite sides */
+        align-items: center; /* Aligns items vertically */
+        padding: 5px 0;
+      }
+
+      .education-details {
+        flex-grow: 1;
+        display: flex;
+        justify-content: space-between; /* Keeps text on the left, dates on the right */
+        align-items: center;
+      }
+
+      .education-dates {
+        white-space: nowrap; /* Prevents wrapping */
+        text-align: right; /* Aligns text to the right */
+        min-width: 120px; /* Ensures consistent width */
+        color: #555; /* Makes it slightly subtle */
+      }
     </style>
   </head>
   <body>

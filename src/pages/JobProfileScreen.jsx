@@ -16,11 +16,9 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
     jobTitle: profileInfo?.jobTitle,
     phoneNumber: profileInfo?.phoneNumber,
     linkedinUrl: profileInfo?.linkedinProfile,
-    location:
-      profileInfo?.location?.city + "," + profileInfo?.location?.country,
+    location: profileInfo?.location?.country,
     experienceLevel: "Entry Level",
     minSalary: 5000,
-    currency: "USD",
     jobTypes: {
       fulltime: true,
       parttime: false,
@@ -64,13 +62,9 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
   };
 
   const handleJobTypeChange = (e) => {
-    const { name, checked } = e.target;
     setFormData((prev) => ({
       ...prev,
-      jobTypes: {
-        ...prev.jobTypes,
-        [name]: checked,
-      },
+      jobType: e.target.value, // Directly store "Full-time" or "Part-time"
     }));
   };
 
@@ -89,6 +83,7 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
     setShowCurrencyDropdown(false);
   };
 
+  console.log(formData.jobType, "check job types");
   const handleSubmit = () => {
     const postData = {
       userid: userid,
@@ -98,20 +93,12 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
         jobTitle: formData?.jobTitle,
         phoneNumber: formData?.phoneNumber,
         linkedinProfile: formData?.linkedinUrl,
-        location: {
-          address:
-            "Plot No-1, Ambaal Colony, R.M.S Colony Extension, Karumandpama",
-          city: "Trichy",
-          country: "",
-          postcode: "1",
-        },
+        location: formData?.location,
         experienceLevel: formData?.experienceLevel,
         minSalary: formData?.minSalary,
-        currency: formData?.currency,
-        jobType: formData?.jobTypes?.fulltime ? "Full Time" : "Part Time",
+        jobType: formData.jobType,
       },
     };
-    console.log(postData, "check post data");
     getAxios("updateprofile", "patch", postData, false)
       .then((res) => {
         console.log(res);
@@ -296,9 +283,18 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
             htmlFor="location"
             className="block text-sm font-medium text-gray-700 mb-1"
           >
-            Location/City
+            Location
           </label>
-          <div
+          <input
+            type="text"
+            id="location"
+            name="location"
+            value={formData.location}
+            onChange={handleInputChange}
+            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            placeholder="Enter your city, country (e.g., London, UK)"
+          />
+          {/* <div
             className="location-input w-full p-3 border border-gray-300 rounded-lg flex justify-between items-center cursor-pointer"
             onClick={() => setShowLocationDropdown(true)}
           >
@@ -308,9 +304,9 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
               {formData.location || "City, Country (e.g., London, UK)"}
             </span>
             <ChevronDownIcon className="h-5 w-5 text-gray-400" />
-          </div>
+          </div> */}
 
-          {showLocationDropdown && (
+          {/* {showLocationDropdown && (
             <div className="location-dropdown absolute z-10 mt-1 w-full bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
               <div className="p-2 sticky top-0 bg-white border-b">
                 <input
@@ -337,7 +333,7 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
                 )}
               </div>
             </div>
-          )}
+          )} */}
         </div>
 
         {/* Experience Level */}
@@ -387,15 +383,15 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
           </label>
           <div className="flex">
             <div className="relative currency-input">
-              <div
+              {/* <div
                 className="p-3 border border-gray-300 rounded-l-lg flex items-center justify-between cursor-pointer w-24"
                 onClick={() => setShowCurrencyDropdown(true)}
               >
                 <span>{formData.currency}</span>
                 <ChevronDownIcon className="h-5 w-5 text-gray-400" />
-              </div>
+              </div> */}
 
-              {showCurrencyDropdown && (
+              {/* {showCurrencyDropdown && (
                 <div className="currency-dropdown absolute z-10 mt-1 w-24 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
                   {currencies.map((currency) => (
                     <div
@@ -407,7 +403,7 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
                     </div>
                   ))}
                 </div>
-              )}
+              )} */}
             </div>
             <input
               type="text"
@@ -429,10 +425,11 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
           <div className="flex flex-wrap gap-4">
             <div className="flex items-center">
               <input
-                type="checkbox"
+                type="radio"
                 id="fulltime"
-                name="fulltime"
-                checked={formData.jobTypes["fulltime"]}
+                name="jobType"
+                value="Full-time"
+                checked={formData.jobType === "Full-time"}
                 onChange={handleJobTypeChange}
                 className="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
               />
@@ -445,10 +442,11 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
             </div>
             <div className="flex items-center">
               <input
-                type="checkbox"
+                type="radio"
                 id="parttime"
-                name="parttime"
-                checked={formData.jobTypes["parttime"]}
+                name="jobType"
+                value="Part-time"
+                checked={formData.jobType === "Part-time"}
                 onChange={handleJobTypeChange}
                 className="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
               />
@@ -467,15 +465,17 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
       <div className="flex justify-end mt-8  bottom-0 pt-4 bg-white">
         <button
           onClick={handleSubmit}
-          disabled={!isFormValid}
-          className={`
-            px-6 py-2 rounded-lg font-medium flex items-center
-            ${
-              isFormValid
-                ? "bg-blue-500 text-white hover:bg-blue-600"
-                : "bg-gray-200 text-gray-400 cursor-not-allowed"
-            }
-          `}
+          // disabled={!isFormValid}
+          // className={`
+          //   px-6 py-2 rounded-lg font-medium flex items-center
+          //   ${
+          //     isFormValid
+          //       ?
+          //       "bg-blue-500 text-white hover:bg-blue-600"
+          //       : "bg-gray-200 text-gray-400 cursor-not-allowed"
+          //   }
+          // `}
+          className="px-6 py-2 rounded-lg font-medium flex items-center bg-blue-500 text-white hover:bg-blue-600"
         >
           Confirm & Continue
           <ArrowRightIcon className="ml-2 h-4 w-4" />

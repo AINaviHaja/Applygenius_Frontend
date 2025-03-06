@@ -311,6 +311,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
                 : "border-gray-200 hover:border-gray-300 bg-white"
             }
           `}
+          disabled={true}
           onClick={handleLinkedinClick}
         >
           <div className="p-6 flex flex-col items-center justify-center">

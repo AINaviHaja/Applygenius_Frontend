@@ -891,7 +891,7 @@ function ResumeDetailsModal({ onClose }) {
                         </button>
                       </div>
 
-                      {(job?.keyAchievements || []).map(
+                      {/* {(job?.keyAchievements || []).map(
                         (achievement, achIndex) => (
                           <div
                             key={`achievement-${index}-${achIndex}`}
@@ -956,10 +956,34 @@ function ResumeDetailsModal({ onClose }) {
                             </button>
                           </div>
                         )
-                      )}
+                      )} */}
+                      <textarea
+                        value={(job?.keyAchievements || []).join("\n")} // Display achievements as text
+                        onChange={(e) => {
+                          setResumeData((prev) => {
+                            // ✅ Convert textarea input into an array (split by new lines)
+                            const updatedExperience = prev.experience.map(
+                              (exp, expIndex) =>
+                                expIndex === index
+                                  ? {
+                                      ...exp,
+                                      keyAchievements:
+                                        e.target.value.split("\n"), // Convert text to array
+                                    }
+                                  : exp
+                            );
 
+                            return {
+                              ...prev,
+                              experience: updatedExperience,
+                            };
+                          });
+                        }}
+                        placeholder="Enter achievements, each on a new line"
+                        className="mt-2 w-full p-3 border rounded-md h-32 focus:ring-indigo-500 focus:border-indigo-500"
+                      />
                       {/* Button to add a new Key Achievement */}
-                      <button
+                      {/* <button
                         type="button"
                         onClick={() => {
                           setResumeData((prev) => {
@@ -984,7 +1008,7 @@ function ResumeDetailsModal({ onClose }) {
                       >
                         <PlusIcon className="h-4 w-4 inline mr-1" />
                         Add Achievement
-                      </button>
+                      </button> */}
                     </div>
                   ))}
                 </div>

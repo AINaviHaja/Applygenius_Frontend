@@ -115,14 +115,14 @@ function Login() {
               autoComplete="email"
               required
               className="appearance-none relative block w-full px-3 py-2.5 sm:py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 text-sm"
-              placeholder="Enter your best email to get started"
+              placeholder="Enter your email to get started"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
 
           {/* Google reCAPTCHA */}
-          <div className="flex items-center">
+          {/* <div className="flex items-center">
             <div className="g-recaptcha-mock border border-gray-200 rounded-md p-2 sm:p-3 flex items-center w-full">
               <div className="flex items-center">
                 <div className="w-5 h-5 sm:w-6 sm:h-6 border border-gray-300 rounded mr-2 sm:mr-3 flex-shrink-0 flex items-center justify-center">
@@ -148,7 +148,7 @@ function Login() {
                 <span className="text-xs text-gray-500">Privacy - Terms</span>
               </div>
             </div>
-          </div>
+          </div> */}
 
           <div>
             <button

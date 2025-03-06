@@ -131,11 +131,11 @@
 import React from "react";
 
 const HtmlPreview = (resumeData) => {
-  console.log(resumeData?.customSections, "check resume data");
+  console.log(resumeData, "check resume data preview");
   return fetch("/templates/htmltemplate.html")
     .then((response) => response.text()) // Fetch HTML Template
     .then((html) => {
-      console.log(html, "HTML Template Loaded");
+      // console.log(html, "HTML Template Loaded");
 
       // ✅ EXPERIENCE SECTION
       const experienceHtml = resumeData?.experience?.length
@@ -148,8 +148,8 @@ const HtmlPreview = (resumeData) => {
                 exp?.companyName || "N/A"
               }</strong>
           <span class="experience-dates">${exp?.from || ""}  ${
-                " to " + exp?.to || "Present"
-              }</span>
+                exp?.from && exp?.to && " to "
+              } ${exp?.to || "Present"}</span>
         </h3>
         <p>${exp?.description || ""}</p>
         <ul>
@@ -179,8 +179,8 @@ const HtmlPreview = (resumeData) => {
                 edu?.institution || "N/A"
               }</p>
               <span class="experience-dates">${edu?.from || ""} ${
-                " to " + edu?.to || "Present"
-              }</span>
+                edu?.from && edu?.to && " to "
+              } ${edu?.to}</span>
         </div>
     `
             )
@@ -193,7 +193,9 @@ const HtmlPreview = (resumeData) => {
             ${resumeData.skills
               .map(
                 (skill) =>
-                  `<div class="skills-column">${skill?.name || ""}</div>`
+                  `<div class="skills-column">${
+                    skill?.name == undefined ? skill : skill?.name || ""
+                  }</div>`
               )
               .join("")}
           </div>`
@@ -211,11 +213,14 @@ const HtmlPreview = (resumeData) => {
         )
         .replace(
           /{{location}}/g,
-          `<span class="icon">📍</span>${
-            resumeData?.location?.city + "," ||
-            "" + " " + resumeData?.location?.country ||
-            ""
-          }`
+          resumeData?.location?.city &&
+            resumeData?.location?.country &&
+            `<span class="icon">📍</span>${
+              (resumeData?.location?.city + " " + resumeData?.location?.city &&
+                resumeData?.location?.country &&
+                "," + " " + resumeData?.location?.country) ||
+              ""
+            }`
         )
         .replace(
           /{{phoneNumber}}/g,
