@@ -178,7 +178,9 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
 
             {/* Content (Takes most of the space) */}
             <div
-              className="flex-1 p-6 overflow-hidden"
+              className={
+                edit ? "flex-1 p-6 overflow-hidden" : "flex-1 p-6 overflow-auto"
+              }
               id="cover-letter-content"
             >
               <h2 className="text-2xl font-bold text-gray-900 mb-2">
