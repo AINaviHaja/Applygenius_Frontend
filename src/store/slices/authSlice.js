@@ -32,7 +32,10 @@ const authSlice = createSlice({
       state.onboardingComplete = action.payload;
     },
     setUserProfileInfo: (state, action) => {
-      state.setUserProfileInfo = action.payload
+      state.userProfileInfo = action.payload
+    },
+    setIsAuthenticated: (state, action) => {
+      state.isAuthenticated = action.payload
     },
     logout: (state) => {
       state.user = null;
@@ -53,6 +56,7 @@ export const {
   logout,
   setIsNewUser,
   setOnboardingComplete,
-  setUserProfileInfo
+  setUserProfileInfo,
+  setIsAuthenticated
 } = authSlice.actions;
 export default authSlice.reducer;

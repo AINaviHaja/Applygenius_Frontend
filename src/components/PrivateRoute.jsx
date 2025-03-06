@@ -7,15 +7,15 @@ const PrivateRoute = ({ children }) => {
   const token = Cookies.get("token");
   const location = useLocation();
 
-  // If user is authenticated and tries to access login/verify-otp, redirect to applications
-  if (
-    (isAuthenticated || token) &&
-    (location.pathname === "/login" || location.pathname === "/verify-otp")
-    // ||
-    // location.pathname === "/applications"
-  ) {
-    return <Navigate to="/applications" replace />;
-  }
+  // // If user is authenticated and tries to access login/verify-otp, redirect to applications
+  // if (
+  //   (isAuthenticated || token) &&
+  //   (location.pathname === "/login" || location.pathname === "/verify-otp")
+  //   // ||
+  //   // location.pathname === "/applications"
+  // ) {
+  //   return <Navigate to="/applications" replace />;
+  // }
 
   // For other routes, check authentication
   return isAuthenticated || token ? children : <Navigate to="/" replace />;

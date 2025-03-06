@@ -181,6 +181,7 @@ const HtmlPreview = (resumeData) => {
               <span class="experience-dates">${edu?.from || ""} ${
                 edu?.from && edu?.to && " to "
               } ${edu?.to}</span>
+              <p>${edu?.description || ""}</p>
         </div>
     `
             )

@@ -1,7 +1,11 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { setUser, setIsNewUser } from "../store/slices/authSlice";
+import {
+  setUser,
+  setIsNewUser,
+  setIsAuthenticated,
+} from "../store/slices/authSlice";
 import { getAxios } from "../../api/axiosInstance";
 import Cookies from "js-cookie";
 import { message } from "antd";
@@ -14,9 +18,16 @@ function OTPVerification() {
   const location = useLocation();
   const dispatch = useDispatch();
   const inputRef = useRef(null);
+  const token = Cookies.get("token");
 
   // Get email from location state
   const email = location.state?.email || "";
+
+  useEffect(() => {
+    if (token) {
+      navigate("/applications", { replace: true });
+    }
+  }, [token, navigate]);
 
   useEffect(() => {
     // Focus the input field when component mounts
@@ -74,6 +85,7 @@ function OTPVerification() {
             if (res && res.length > 0) {
               const { email, userid, token, existinguser } = res[0];
               // Save token and userid in sessionStorage
+              // dispatch(setIsAuthenticated(true));
               Cookies.set("token", token, { expires: 7 }); // Expires in 7 days
               Cookies.set("userid", userid, { expires: 7 });
               localStorage.setItem("existinguser", existinguser);
@@ -82,7 +94,7 @@ function OTPVerification() {
                 .then((res) => {
                   console.log(res, "get profile details");
                   Cookies.set("role", res?.[0]?.role);
-                  Cookies.set("userdetails", JSON.stringify(res?.[0]));
+                  // Cookies.set("userdetails", JSON.stringify(res?.[0]));
                 })
                 .catch((e) => {
                   console.log(e);

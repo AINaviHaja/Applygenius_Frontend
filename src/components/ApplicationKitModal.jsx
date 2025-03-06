@@ -266,7 +266,7 @@ function ApplicationKitModal({ isOpen, onClose }) {
 
   // Loading skeleton component
   const LoadingSkeleton = () => (
-    <div className="animate-pulse space-y-4">
+    <div className="space-y-4">
       <div className="h-4 bg-gray-200 rounded w-3/4"></div>
       <div className="h-4 bg-gray-200 rounded w-full"></div>
       <div className="h-4 bg-gray-200 rounded w-5/6"></div>
@@ -371,7 +371,17 @@ function ApplicationKitModal({ isOpen, onClose }) {
       const pdf = new jsPDF("p", "mm", [newImgWidth, newImgHeight]);
 
       // Add image with proper scaling
-      pdf.addImage(img, "PNG", 0, 0, newImgWidth, newImgHeight);
+      // pdf.addImage(img, "PNG", 0, 0, newImgWidth, newImgHeight);
+      pdf.addImage(
+        img,
+        "JPEG",
+        0,
+        0,
+        newImgWidth,
+        newImgHeight,
+        undefined,
+        "FAST"
+      );
 
       pdf.save(
         data?.templates?.firstName +

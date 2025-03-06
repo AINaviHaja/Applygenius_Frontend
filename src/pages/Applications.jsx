@@ -19,7 +19,11 @@ import {
   setLoading,
   setError,
 } from "../store/slices/applicationKitSlice";
-import { setIsNewUser, setOnboardingComplete } from "../store/slices/authSlice";
+import {
+  setIsNewUser,
+  setOnboardingComplete,
+  setUserProfileInfo,
+} from "../store/slices/authSlice";
 import CoverLetterModal from "../components/CoverLetterModal";
 import { getAxios } from "../../api/axiosInstance";
 import axios from "axios";
@@ -41,6 +45,7 @@ function Applications() {
   const { showModal, jobData, jobIsLoading, jobError } = useSelector(
     (state) => state.applicationKit
   );
+  const { userProfileInfo } = useSelector((state) => state.auth);
   const { isNewUser, onboardingComplete } = useSelector((state) => state.auth);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const userid = Cookies.get("userid");
@@ -128,7 +133,7 @@ function Applications() {
   };
 
   const LoadingSkeleton = () => (
-    <div className="animate-pulse bg-white shadow-lg rounded-lg p-6">
+    <div className="bg-white shadow-lg rounded-lg p-6">
       <div className="h-6 bg-gray-300 rounded w-1/3 mb-4"></div>
       <div className="h-4 bg-gray-200 rounded w-2/3 mb-2"></div>
       <div className="h-4 bg-gray-200 rounded w-1/2 mb-2"></div>

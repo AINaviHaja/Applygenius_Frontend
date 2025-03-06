@@ -284,22 +284,64 @@
 
 // export default Settings;
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Switch } from "@headlessui/react";
+import { useDispatch, useSelector } from "react-redux";
+import { getAxios } from "../../api/axiosInstance";
+import Cookies from "js-cookie";
+import { setUserProfileInfo } from "../store/slices/authSlice";
 
 function Settings() {
+  const { userProfileInfo } = useSelector((state) => state.auth);
+  const userid = Cookies.get("userid");
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    // if (Object.keys(userProfileInfo)?.length == 0) {
+    getAxios("getprfile", "post", { userid: userid }, false)
+      .then((res) => {
+        console.log(res?.[0], "get user profile");
+        Cookies.set("role", res?.[0]?.role);
+        dispatch(setUserProfileInfo(res?.[0]));
+      })
+      .catch((e) => {
+        console.log(e);
+      });
+    // }
+  }, []);
+
+  console.log(userProfileInfo, "userProfileInfo");
   const [formData, setFormData] = useState({
-    jobTitle: "Technical Project Delivery Manager / Sr. ",
-    linkedIn: "https://linkedin.com",
-    phone: "+91 9940884424",
-    location: "Chennai",
-    fullName: "Aravindan Murugaiyan",
-    minSalary: "50000",
+    jobTitle: userProfileInfo?.profile?.jobTitle,
+    linkedIn: userProfileInfo?.profile?.linkedinProfile,
+    phone: userProfileInfo?.profile?.phoneNumber,
+    location: userProfileInfo?.location?.location,
+    fullName:
+      userProfileInfo?.profile?.firstName ||
+      "" + " " + userProfileInfo?.profile?.lastName ||
+      "",
+    minSalary: userProfileInfo?.profile?.minSalary || "",
     experience: "Entry",
-    jobType: "Full Time",
+    jobType: "",
     remote: true,
   });
 
+  useEffect(() => {
+    setFormData({
+      jobTitle: userProfileInfo?.profile?.jobTitle,
+      linkedIn: userProfileInfo?.profile?.linkedinProfile,
+      phone: userProfileInfo?.profile?.phoneNumber,
+      location: userProfileInfo?.location?.location,
+      fullName:
+        userProfileInfo?.profile?.firstName ||
+        "" + " " + userProfileInfo?.profile?.lastName ||
+        "",
+      minSalary: userProfileInfo?.profile?.minSalary || "",
+      experience: userProfileInfo?.profile?.experienceLevel,
+      jobType: userProfileInfo?.profile?.jobType,
+      remote: true,
+    });
+  }, [userProfileInfo]);
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -332,6 +374,7 @@ function Settings() {
           ].map((field) => (
             <div key={field.name}>
               <input
+                disabled
                 type="text"
                 name={field.name}
                 value={formData[field.name]}
@@ -345,6 +388,7 @@ function Settings() {
           {/* Minimum Salary Field */}
           <div className="relative">
             <input
+              disabled
               type="number"
               name="minSalary"
               value={formData.minSalary}
@@ -360,6 +404,7 @@ function Settings() {
           {/* Experience Level Dropdown */}
           <div>
             <select
+              disabled
               name="experience"
               value={formData.experience}
               onChange={handleInputChange}
@@ -374,6 +419,7 @@ function Settings() {
           {/* Job Type Dropdown */}
           <div>
             <select
+              disabled
               name="jobType"
               value={formData.jobType}
               onChange={handleInputChange}
@@ -386,7 +432,7 @@ function Settings() {
           </div>
 
           {/* Remote Toggle Switch */}
-          <div className="flex items-center space-x-3">
+          {/* <div className="flex items-center space-x-3">
             <Switch
               checked={formData.remote}
               onChange={handleToggleRemote}
@@ -401,17 +447,17 @@ function Settings() {
               />
             </Switch>
             <span className="text-gray-700 text-lg">Remote</span>
-          </div>
+          </div> */}
 
           {/* Save Changes Button */}
-          <div className="flex justify-end">
+          {/* <div className="flex justify-end">
             <button
               type="submit"
               className="px-6 py-3 text-white bg-gradient-to-r from-purple-600 to-indigo-500 rounded-full shadow-md hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-purple-500"
             >
               Save Changes
             </button>
-          </div>
+          </div> */}
         </form>
       </div>
     </div>

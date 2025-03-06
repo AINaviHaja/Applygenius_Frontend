@@ -422,7 +422,8 @@ function ResumeDetailsModal({ onClose }) {
 
     const pdf = new jsPDF("p", "mm", [imgWidth, imgHeight]); // Custom page size based on content
 
-    pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
+    // pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
+    pdf.addImage(imgData, "JPEG", 0, 0, imgWidth, imgHeight, undefined, "FAST");
 
     pdf.save(
       resumeData?.firstName + " " + resumeData?.lastName + "_Resume.pdf"
