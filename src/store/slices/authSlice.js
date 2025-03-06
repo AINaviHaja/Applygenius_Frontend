@@ -8,6 +8,7 @@ const initialState = {
   error: null,
   isNewUser: true, // Added to track if user is new or existing
   onboardingComplete: false, // Added to track if onboarding is complete
+  userProfileInfo: ""
 };
 
 const authSlice = createSlice({
@@ -30,6 +31,9 @@ const authSlice = createSlice({
     setOnboardingComplete: (state, action) => {
       state.onboardingComplete = action.payload;
     },
+    setUserProfileInfo: (state, action) => {
+      state.setUserProfileInfo = action.payload
+    },
     logout: (state) => {
       state.user = null;
       state.isAuthenticated = false;
@@ -48,6 +52,7 @@ export const {
   setError,
   logout,
   setIsNewUser,
-  setOnboardingComplete
+  setOnboardingComplete,
+  setUserProfileInfo
 } = authSlice.actions;
 export default authSlice.reducer;

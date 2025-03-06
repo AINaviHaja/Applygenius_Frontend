@@ -1,16 +1,25 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Target } from "lucide-react";
 import { getAxios } from "../../api/axiosInstance";
 import { message } from "antd";
+import Cookies from "js-cookie";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
+  const token = Cookies.get("token");
 
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (token) {
+      navigate("/applications", { replace: true });
+    }
+  }, [token, navigate]);
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!email.trim()) return;

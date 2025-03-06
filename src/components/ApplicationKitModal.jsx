@@ -844,18 +844,24 @@ function ApplicationKitModal({ isOpen, onClose }) {
                             {!getImage && imageSrc ? (
                               <div
                                 style={{
-                                  width: "100%",
+                                  // width: "100%",
                                   // aspectRatio: "400/620",
                                   height: "70%",
                                   paddingLeft: "20px",
                                   paddingRight: "20px",
                                   paddingTop: "10px",
+                                  display: "flex", // ✅ Uses flexbox for centering
+                                  justifyContent: "center", // ✅ Centers horizontally
+                                  alignItems: "center", // ✅ Centers vertically
                                 }}
                               >
                                 <img
+                                  style={{
+                                    width: "80%",
+                                  }}
                                   src={imageSrc}
                                   alt="Generated CV Preview"
-                                  className="w-full h-full cursor-pointer hover:scale-105 transition rounded-md border shadow-xl"
+                                  className="cursor-pointer rounded-md border shadow-xl"
                                 />
                               </div>
                             ) : (

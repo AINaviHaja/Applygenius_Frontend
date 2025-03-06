@@ -213,14 +213,17 @@ const HtmlPreview = (resumeData) => {
         )
         .replace(
           /{{location}}/g,
-          resumeData?.location?.city &&
-            resumeData?.location?.country &&
-            `<span class="icon">📍</span>${
-              (resumeData?.location?.city + " " + resumeData?.location?.city &&
-                resumeData?.location?.country &&
-                "," + " " + resumeData?.location?.country) ||
-              ""
-            }`
+          resumeData?.location?.city && resumeData?.location?.country
+            ? `<span class="icon">📍</span>${
+                resumeData?.location?.city + "," + resumeData?.location?.country
+              }`
+            : resumeData?.location?.city || resumeData?.location?.country
+            ? `<span class="icon">📍</span>${
+                resumeData?.location?.city ||
+                "" + " " + resumeData?.location?.country ||
+                ""
+              }`
+            : ""
         )
         .replace(
           /{{phoneNumber}}/g,
