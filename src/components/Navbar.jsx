@@ -14,6 +14,7 @@ import {
   ArrowRightOnRectangleIcon,
   DocumentDuplicateIcon,
 } from "@heroicons/react/24/outline";
+import Cookies from "js-cookie";
 
 function Navbar() {
   const dispatch = useDispatch();
@@ -28,12 +29,30 @@ function Navbar() {
       name: "Application Kit",
       href: "/applications",
       icon: DocumentDuplicateIcon,
+      disabled: false,
     },
     { name: "Resume", href: "/resume", icon: DocumentTextIcon, disabled: true },
     { name: "Jobs", href: "/jobs", icon: BriefcaseIcon, disabled: true },
-    { name: "Settings", href: "/settings", icon: Cog6ToothIcon },
+    {
+      name: "Settings",
+      href: "/settings",
+      icon: Cog6ToothIcon,
+      disabled: false,
+    },
+    {
+      name: "Settings",
+      href: "/settings",
+      icon: Cog6ToothIcon,
+      disabled: false,
+    },
   ];
 
+  const userdetails =
+    Cookies.get("userdetails") != undefined
+      ? JSON.parse(Cookies.get("userdetails"))
+      : "";
+
+  console.log(userdetails, "get user details");
   return (
     <nav className="bg-white shadow-sm sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -82,7 +101,9 @@ function Navbar() {
                 <Menu.Items className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none">
                   <div className="p-4 border-b">
                     <p className="text-sm font-semibold text-gray-900">
-                      {user?.name || "Admin"}
+                      {userdetails?.profile?.firstName ||
+                        "" + " " + userdetails?.profile?.lastName ||
+                        ""}
                     </p>
                     {/* <p className="text-xs text-gray-500 flex items-center">
                       <span className="h-2 w-2 bg-green-500 rounded-full mr-2"></span>
@@ -138,6 +159,7 @@ function Navbar() {
               {navigation.map((item) => {
                 const Icon = item.icon;
                 const isActive = location.pathname === item.href;
+
                 return (
                   <button
                     key={item.name}
@@ -147,15 +169,15 @@ function Navbar() {
                         setIsMenuOpen(false);
                       }
                     }}
+                    disabled={true}
                     className={`group flex items-center w-full px-3 py-2 text-base font-medium rounded-md
         ${
           item.disabled
-            ? "cursor-not-allowed text-gray-400 bg-gray-100"
+            ? "cursor-not-allowed text-gray-400 bg-gray-100 pointer-events-none"
             : isActive
             ? "bg-indigo-50 text-indigo-600"
             : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
         }`}
-                    disabled={item.disabled} // ✅ Ensure it's visually disabled
                   >
                     <Icon
                       className={`mr-4 h-6 w-6 ${

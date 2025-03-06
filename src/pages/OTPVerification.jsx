@@ -82,6 +82,7 @@ function OTPVerification() {
                 .then((res) => {
                   console.log(res, "get profile details");
                   Cookies.set("role", res?.[0]?.role);
+                  Cookies.set("userdetails", JSON.stringify(res?.[0]));
                 })
                 .catch((e) => {
                   console.log(e);

@@ -88,7 +88,7 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
     const postData = {
       userid: userid,
       profile: {
-        fullName: formData?.fullName?.split(" ")?.[0],
+        firstName: formData?.fullName?.split(" ")?.[0],
         lastName: formData?.fullName?.split(" ")?.[1],
         jobTitle: formData?.jobTitle,
         phoneNumber: formData?.phoneNumber,
