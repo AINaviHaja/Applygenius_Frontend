@@ -809,7 +809,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
                     <button
                       type="button"
                       onClick={onClose}
-                      className="rounded-md p-2 text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="rounded-md p-2 text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primarybtn"
                     >
                       <span className="sr-only">Close</span>
                       <XMarkIcon className="h-6 w-6" aria-hidden="true" />
@@ -902,8 +902,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
                               </button> */}
                               <button
                                 onClick={handleEdit}
-                                className="w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white bg-indigo-500 hover:bg-indigo-600 transition duration-200"
-                                style={{ backgroundColor: "#0c98ee" }}
+                                className="w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white bg-primarybtn hover:bg-primarybtn transition duration-200"
                               >
                                 <PencilIcon className="h-5 w-5 mr-2" />
                                 Edit
@@ -956,10 +955,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
                     style={{ borderTopColor: "#00C851" }} // ✅ Custom Green Color
                   ></div>
 
-                  <h3
-                    className="text-xl font-semibold pb-4"
-                    style={{ color: "#0c98ee" }}
-                  >
+                  <h3 className="text-xl font-semibold pb-4 text-primarybtn">
                     {loadingType == "view"
                       ? "Fetching Your Application..."
                       : "Processing Your Application..."}

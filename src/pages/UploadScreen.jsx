@@ -406,10 +406,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
                     style={{ borderTopColor: "#00C851" }} // ✅ Custom Green Color
                   ></div>
 
-                  <h3
-                    className="text-xl font-semibold pb-4"
-                    style={{ color: "#0c98ee" }}
-                  >
+                  <h3 className="text-xl font-semibold pb-4 text-primarybtn">
                     Processing Your Application...
                   </h3>
                   <p className="mt-2 text-gray-500 text-sm">

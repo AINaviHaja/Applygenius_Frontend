@@ -38,9 +38,46 @@ function Sidebar({ open, setOpen }) {
               ApplyGenius.ai
             </span>
           </div> */}
-          <div className="flex items-center h-16  px-6 bg-white shadow-sm">
-            <Target className="h-8 w-8 text-blue-600 ml-2" /> ApplyGenius
-            <span className="text-blue-600">.ai</span>
+          {/* <div className="flex items-center h-16  px-6 bg-white shadow-sm">
+            <Target className="h-8 w-8 text-primarybtn ml-2" /> ApplyGenius
+            <span className="text-primarybtn">.ai</span>
+          </div> */}
+          <div className="flex items-center justify-center w-full mt-4">
+            <a className="flex items-center" href="/">
+              <svg
+                className="h-8 w-8 sm:h-5 sm:w-5"
+                viewBox="0 0 100 100"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="40"
+                  fill="none"
+                  stroke="#E442FC"
+                  strokeWidth="5"
+                ></circle>
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="25"
+                  fill="none"
+                  stroke="#0C98EE"
+                  strokeWidth="5"
+                ></circle>
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="12"
+                  fill="none"
+                  stroke="#19DA08"
+                  strokeWidth="5"
+                ></circle>
+              </svg>
+              <span className="ml-1 text-lg sm:text-md font-bold text-gray-900 text-center">
+                ApplyGenius<span className="text-[#E543FC]">.ai</span>
+              </span>
+            </a>
           </div>
 
           {/* Navigation */}
@@ -59,13 +96,13 @@ function Sidebar({ open, setOpen }) {
                     disabled={item.disabled}
                     className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-200 ${
                       isActive
-                        ? "bg-white text-indigo-600 shadow-sm"
+                        ? "bg-white text-primarybtn shadow-sm"
                         : "text-gray-600 hover:bg-white hover:text-gray-900"
                     }`}
                   >
                     <Icon
                       className={`mr-3 flex-shrink-0 h-5 w-5 ${
-                        isActive ? "text-indigo-500" : "text-gray-400"
+                        isActive ? "text-primarybtn" : "text-gray-400"
                       }`}
                     />
                     {item.name}

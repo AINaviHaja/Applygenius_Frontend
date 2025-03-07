@@ -133,9 +133,8 @@ export default function CoverLetter() {
           {copied ? "Copied!" : "Copy"}
         </button>
         <button
-          style={{ backgroundColor: "#0c98ee" }}
           onClick={handleEdit}
-          className="w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white bg-indigo-500 hover:bg-indigo-600 transition duration-200"
+          className="w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white bg-primarybtn hover:bg-primarybtn transition duration-200"
         >
           <PencilIcon className="h-5 w-5 mr-2" />
           Edit

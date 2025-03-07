@@ -280,12 +280,12 @@ const HtmlPreview = (resumeData) => {
                     .map(
                       (item) => `
                     <div class="experience-item">
-                      <h3>${item?.name || "N/A"} | ${
-                        item?.location || "N/A"
-                      }</h3>
-                      <p><strong>${item?.startDate || ""} - ${
-                        item?.endDate || ""
-                      }</strong></p>
+                      <h3><strong>${item?.name || ""} ${
+                        item?.name && item?.location && "|"
+                      } ${item?.location || ""}</strong></h3>
+                      <p><strong>${item?.startDate || ""} ${
+                        item?.startDate && item?.endDate && "-"
+                      } ${item?.endDate || ""}</strong></p>
                       <p>${item?.description || ""}</p>
                     </div>
                   `

@@ -43,9 +43,46 @@ function Login() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 bg-opacity-10 py-6 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-6 bg-white p-6 sm:p-8 md:p-10 rounded-xl shadow-lg">
+      <div className="w-full max-w-md space-y-2 bg-white p-6 sm:p-8 md:p-10 rounded-xl shadow-lg">
+        <div className="flex items-center justify-center w-full">
+          <a className="flex items-center" href="/">
+            <svg
+              className="h-8 w-8 sm:h-5 sm:w-5"
+              viewBox="0 0 100 100"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <circle
+                cx="50"
+                cy="50"
+                r="40"
+                fill="none"
+                stroke="#E442FC"
+                strokeWidth="5"
+              ></circle>
+              <circle
+                cx="50"
+                cy="50"
+                r="25"
+                fill="none"
+                stroke="#0C98EE"
+                strokeWidth="5"
+              ></circle>
+              <circle
+                cx="50"
+                cy="50"
+                r="12"
+                fill="none"
+                stroke="#19DA08"
+                strokeWidth="5"
+              ></circle>
+            </svg>
+            <span className="ml-1 text-lg sm:text-md font-bold text-gray-900 text-center">
+              ApplyGenius<span className="text-[#E543FC]">.ai</span>
+            </span>
+          </a>
+        </div>
         <div className="text-center">
-          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
+          <h2 className="text-2xl sm:text-2xl font-bold text-gray-900">
             Your <span className="text-blue-600">AI-Powered</span> Job
             Application Assistant
           </h2>

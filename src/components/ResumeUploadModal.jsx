@@ -373,7 +373,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                   <div className="text-center">
                     <Dialog.Title className="text-xl font-semibold leading-6 text-gray-900">
                       Generate a{" "}
-                      <span className="text-indigo-600">
+                      <span className="text-primarybtn">
                         New Application Kit
                       </span>
                     </Dialog.Title>
@@ -387,7 +387,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       <button
                         className={`px-4 py-2 text-sm rounded-md border-2 ${
                           resumeType === "upload"
-                            ? " text-indigo-500 border-indigo-500"
+                            ? " text-primarybtn border-primarybtn"
                             : "bg-gray-200"
                         }`}
                         onClick={() => handleResumeType("upload")}
@@ -397,7 +397,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       <button
                         className={`px-4 py-2 text-sm rounded-md border-2 ${
                           resumeType === "linkedin"
-                            ? "text-indigo-500 border-indigo-500"
+                            ? "text-primarybtn border-primarybtn"
                             : "bg-gray-200"
                         }`}
                         onClick={() => handleResumeType("linkedin")}
@@ -413,10 +413,10 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         className={`mt-3 border-2 border-dashed rounded-lg p-6 cursor-pointer text-center transition 
                         ${
                           isDraggingCV
-                            ? "border-indigo-500 bg-indigo-50"
-                            : "border-gray-300 hover:border-indigo-500"
+                            ? "border-primarybtn bg-primarybtn"
+                            : "border-gray-300 hover:border-primarybtn"
                         }
-                        ${file ? "bg-indigo-50 border-indigo-500" : ""}`}
+                        ${file ? " border-primarybtn" : ""}`}
                         onDragOver={(e) => handleDragOver(e, "cv")}
                         onDragLeave={() => handleDragLeave("cv")}
                         onDrop={(event) => handleDrop(event, "cv")}
@@ -431,11 +431,11 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         />
                         <DocumentArrowUpIcon
                           className={`mx-auto h-12 w-12 ${
-                            file ? "text-indigo-500" : "text-gray-400"
+                            file ? "text-primarybtn" : "text-gray-400"
                           }`}
                         />
                         {file ? (
-                          <p className="mt-2 text-sm text-indigo-600">
+                          <p className="mt-2 text-sm text-primarybtn">
                             {file.name}
                           </p>
                         ) : (
@@ -480,7 +480,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       <button
                         className={`px-4 py-2 text-sm rounded-md border-2 ${
                           jobDescriptionType === "text"
-                            ? "text-indigo-500 border-indigo-500"
+                            ? "text-primarybtn border-primarybtn"
                             : "bg-gray-200"
                         }`}
                         onClick={() => handleJobDescriptionType("text")}
@@ -490,7 +490,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       <button
                         className={`px-4 py-2 text-sm rounded-md border-2 ${
                           jobDescriptionType === "upload"
-                            ? "text-indigo-500 border-indigo-500"
+                            ? "text-primarybtn border-primarybtn"
                             : "bg-gray-200"
                         }`}
                         onClick={() => handleJobDescriptionType("upload")}
@@ -500,7 +500,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       <button
                         className={`px-4 py-2 text-sm rounded-md border-2 ${
                           jobDescriptionType === "linkedin"
-                            ? "text-indigo-500 border-indigo-500"
+                            ? "text-primarybtn border-primarybtn"
                             : "bg-gray-200"
                         }`}
                         disabled={true}
@@ -513,7 +513,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                     {jobDescriptionType === "text" && (
                       <textarea
                         rows={8}
-                        className="block mt-3 w-full rounded-md border focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-3"
+                        className="block mt-3 w-full rounded-md border focus:ring-primarybtn focus:border-primarybtn sm:text-sm p-3"
                         placeholder="Paste the job description here"
                         value={jobDescription}
                         onChange={(e) => setJobDescription(e.target.value)}
@@ -525,11 +525,13 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         className={`mt-3 border-2 border-dashed rounded-lg p-6 cursor-pointer text-center transition 
                         ${
                           isDraggingJD
-                            ? "border-indigo-500 bg-indigo-50"
-                            : "border-gray-300 hover:border-indigo-500"
+                            ? "border-primarybtn bg-primarybtn"
+                            : "border-gray-300 hover:border-primarybtn"
                         }
                         ${
-                          selectedJdFile ? "bg-indigo-50 border-indigo-500" : ""
+                          selectedJdFile
+                            ? "bg-primarybtn border-primarybtn"
+                            : ""
                         }`}
                         onDragOver={(e) => handleDragOver(e, "jd")}
                         onDragLeave={() => handleDragLeave("jd")}
@@ -545,11 +547,11 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         />
                         <DocumentArrowUpIcon
                           className={`mx-auto h-12 w-12 ${
-                            selectedJdFile ? "text-indigo-500" : "text-gray-400"
+                            selectedJdFile ? "text-primarybtn" : "text-gray-400"
                           }`}
                         />
                         {selectedJdFile ? (
-                          <p className="mt-2 text-sm text-indigo-600">
+                          <p className="mt-2 text-sm text-primarybtn">
                             {selectedJdFile.name}
                           </p>
                         ) : (
@@ -592,7 +594,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                     </button>
 
                     <button
-                      className="flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:bg-indigo-400"
+                      className="flex items-center rounded-lg bg-primarybtn px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primarybtn disabled:bg-primarybtn"
                       onClick={handleGenerate}
                       disabled={checkJdData || checkCvData}
                     >

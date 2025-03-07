@@ -563,7 +563,7 @@ function ResumeDetailsModal({ onClose }) {
                       onChange={(e) =>
                         handleChange("appliedJobTitle", e.target.value)
                       }
-                      className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                     />
                   </div>
                   <div>
@@ -577,7 +577,7 @@ function ResumeDetailsModal({ onClose }) {
                         handleChange("firstName", e.target.value)
                       }
                       autoFocus
-                      className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                     />
                   </div>
                 </div>
@@ -591,7 +591,7 @@ function ResumeDetailsModal({ onClose }) {
                       type="text"
                       value={resumeData?.lastName || ""}
                       onChange={(e) => handleChange("lastName", e.target.value)}
-                      className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                     />
                   </div>
                   <div>
@@ -602,7 +602,7 @@ function ResumeDetailsModal({ onClose }) {
                       type="text"
                       value={resumeData?.email || ""}
                       onChange={(e) => handleChange("email", e.target.value)}
-                      className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                     />
                   </div>
                 </div>
@@ -624,7 +624,7 @@ function ResumeDetailsModal({ onClose }) {
                       onChange={(e) =>
                         handleChange("linkedinProfile", e.target.value)
                       }
-                      className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                     />
                   </div>
                 </div>
@@ -640,7 +640,7 @@ function ResumeDetailsModal({ onClose }) {
                       onChange={(e) =>
                         handleLocationChange("address", e.target.value)
                       }
-                      className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                     />
                   </div>
                   <div>
@@ -653,7 +653,7 @@ function ResumeDetailsModal({ onClose }) {
                       onChange={(e) =>
                         handleLocationChange("city", e.target.value)
                       }
-                      className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                     />
                   </div>
                 </div>
@@ -669,7 +669,7 @@ function ResumeDetailsModal({ onClose }) {
                       onChange={(e) =>
                         handleLocationChange("country", e.target.value)
                       }
-                      className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                     />
                   </div>
                   <div>
@@ -682,7 +682,7 @@ function ResumeDetailsModal({ onClose }) {
                       onChange={(e) =>
                         handleLocationChange("postcode", e.target.value)
                       }
-                      className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                     />
                   </div>
                 </div>
@@ -712,7 +712,7 @@ function ResumeDetailsModal({ onClose }) {
                   <textarea
                     value={resumeData.summary || ""}
                     onChange={(e) => handleChange("summary", e.target.value)}
-                    className="mt-2 w-full p-3 border rounded-md h-24 focus:ring-indigo-500 focus:border-indigo-500"
+                    className="mt-2 w-full p-3 border rounded-md h-24 focus:ring-primarybtn focus:border-primarybtn"
                   />
                 </div>
                 {/* Divider */}
@@ -742,7 +742,7 @@ function ResumeDetailsModal({ onClose }) {
                       >
                         <TrashIcon className="w-5 h-5" />
                       </button>
-                      <h4 className="text-indigo-600 font-semibold text-lg">
+                      <h4 className="text-primarybtn font-semibold text-lg">
                         {job.position || "New Position"}
                       </h4>
                       <div className="grid grid-cols-2 gap-4 mt-2">
@@ -761,7 +761,7 @@ function ResumeDetailsModal({ onClose }) {
                                 e.target.value
                               )
                             }
-                            className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                            className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                           />
                         </div>
                         <div>
@@ -779,7 +779,7 @@ function ResumeDetailsModal({ onClose }) {
                                 e.target.value
                               )
                             }
-                            className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                            className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                           />
                         </div>
                       </div>
@@ -789,15 +789,19 @@ function ResumeDetailsModal({ onClose }) {
                           <label className="block text-sm text-gray-500 mb-1">
                             Start Date
                           </label>
-
                           <DatePicker
                             selected={
                               job.from
-                                ? new Date(
-                                    isNaN(new Date(job.from).getTime())
-                                      ? "01/" + job.from
-                                      : job.from
-                                  )
+                                ? (() => {
+                                    // Ensure "MM/YYYY" format is correctly parsed
+                                    const [month, year] = job.from.split("/");
+                                    const parsedDate = new Date(
+                                      `${year}-${month}-01`
+                                    ); // Convert MM/YYYY to a proper Date object
+                                    return isNaN(parsedDate.getTime())
+                                      ? null
+                                      : parsedDate;
+                                  })()
                                 : null
                             }
                             onChange={(date) =>
@@ -805,12 +809,17 @@ function ResumeDetailsModal({ onClose }) {
                                 "experience",
                                 index,
                                 "from",
-                                date ? date.toISOString().slice(0, 7) : "" // ✅ Store as YYYY-MM
+                                date
+                                  ? `${String(date.getMonth() + 1).padStart(
+                                      2,
+                                      "0"
+                                    )}/${date.getFullYear()}`
+                                  : "" // ✅ Store as MM/YYYY
                               )
                             }
-                            dateFormat="MM/yyyy" // ✅ Show only Month/Year
+                            dateFormat="MM/yyyy" // ✅ Display Month/Year only
                             showMonthYearPicker // ✅ Month & Year Picker Only
-                            className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                            className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                           />
                         </div>
                         <div>
@@ -822,11 +831,16 @@ function ResumeDetailsModal({ onClose }) {
                               selected={
                                 job?.to &&
                                 !["Present", "Till date"].includes(job.to)
-                                  ? new Date(
-                                      isNaN(new Date(job.to).getTime())
-                                        ? "01/" + job.to
-                                        : job.to
-                                    )
+                                  ? (() => {
+                                      // Ensure proper MM/YYYY parsing
+                                      const [month, year] = job.to.split("/");
+                                      const parsedDate = new Date(
+                                        `${year}-${month}-01`
+                                      ); // Convert MM/YYYY to a valid Date object
+                                      return isNaN(parsedDate.getTime())
+                                        ? null
+                                        : parsedDate;
+                                    })()
                                   : null
                               }
                               onChange={(date) =>
@@ -834,18 +848,26 @@ function ResumeDetailsModal({ onClose }) {
                                   "experience",
                                   index,
                                   "to",
-                                  date ? date.toISOString().slice(0, 7) : ""
+                                  date
+                                    ? `${String(date.getMonth() + 1).padStart(
+                                        2,
+                                        "0"
+                                      )}/${date.getFullYear()}`
+                                    : "" // ✅ Store as MM/YYYY
                                 )
                               }
-                              dateFormat="MM/yyyy"
-                              showMonthYearPicker
-                              className={`w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500 ${
-                                job.to === "Present"
+                              dateFormat="MM/yyyy" // ✅ Display Month/Year only
+                              showMonthYearPicker // ✅ Month & Year Picker Only
+                              className={`w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn ${
+                                job.to === "Present" || job.to === "Till date"
                                   ? "opacity-50 cursor-not-allowed"
                                   : ""
                               }`}
-                              disabled={job.to === "Present"}
+                              disabled={
+                                job.to === "Present" || job.to === "Till date"
+                              } // ✅ Disable for "Present" & "Till date"
                             />
+
                             <button
                               type="button"
                               className={`ml-2 px-3 py-1 text-sm rounded-md ${
@@ -981,7 +1003,7 @@ function ResumeDetailsModal({ onClose }) {
                           });
                         }}
                         placeholder="Enter achievements, each on a new line"
-                        className="mt-2 w-full p-3 border rounded-md h-32 focus:ring-indigo-500 focus:border-indigo-500"
+                        className="mt-2 w-full p-3 border rounded-md h-32 focus:ring-primarybtn focus:border-primarybtn"
                       />
                       {/* Button to add a new Key Achievement */}
                       {/* <button
@@ -1040,7 +1062,7 @@ function ResumeDetailsModal({ onClose }) {
                       >
                         <TrashIcon className="w-5 h-5" />
                       </button>
-                      <h4 className="text-indigo-600 font-semibold text-lg">
+                      <h4 className="text-primarybtn font-semibold text-lg">
                         {education.degree || "New Education"}
                       </h4>
                       <div className="grid grid-cols-2 gap-4 mt-2">
@@ -1059,7 +1081,7 @@ function ResumeDetailsModal({ onClose }) {
                                 e.target.value
                               )
                             }
-                            className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                            className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                           />
                         </div>
                         <div>
@@ -1077,7 +1099,7 @@ function ResumeDetailsModal({ onClose }) {
                                 e.target.value
                               )
                             }
-                            className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                            className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                           />
                         </div>
                       </div>
@@ -1086,14 +1108,30 @@ function ResumeDetailsModal({ onClose }) {
                           <label className="block text-sm text-gray-500 mb-1">
                             Start Date
                           </label>
+                          {console.log(
+                            education?.from,
+                            "01/" + education.from,
+                            new Date(
+                              isNaN(new Date(education.from).getTime())
+                                ? "01/" + education.from
+                                : education.from
+                            ),
+                            null,
+                            "education from"
+                          )}
                           <DatePicker
                             selected={
                               education?.from
-                                ? new Date(
-                                    isNaN(new Date(education.from).getTime())
-                                      ? "01/" + education.from
-                                      : education.from
-                                  )
+                                ? (() => {
+                                    const [month, year] =
+                                      education.from.split("/"); // Extract MM & YYYY
+                                    const parsedDate = new Date(
+                                      `${year}-${month}-01`
+                                    ); // Create a proper Date object
+                                    return isNaN(parsedDate.getTime())
+                                      ? null
+                                      : parsedDate;
+                                  })()
                                 : null
                             }
                             onChange={(date) =>
@@ -1101,13 +1139,19 @@ function ResumeDetailsModal({ onClose }) {
                                 "education",
                                 index,
                                 "from",
-                                date ? date.toISOString().slice(0, 7) : "" // ✅ Store as YYYY-MM
+                                date
+                                  ? `${String(date.getMonth() + 1).padStart(
+                                      2,
+                                      "0"
+                                    )}/${date.getFullYear()}`
+                                  : "" // ✅ Store as MM/YYYY
                               )
                             }
                             dateFormat="MM/yyyy" // ✅ Show only Month/Year
                             showMonthYearPicker // ✅ Month & Year Picker Only
-                            className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                            className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                           />
+
                           {/* <input
                             type="text"
                             placeholder="MM/YYYY"
@@ -1132,11 +1176,16 @@ function ResumeDetailsModal({ onClose }) {
                               selected={
                                 education?.to &&
                                 !["Present", "Till date"].includes(education.to)
-                                  ? new Date(
-                                      isNaN(new Date(education.to).getTime())
-                                        ? "01/" + education.to
-                                        : education.to
-                                    )
+                                  ? (() => {
+                                      const [month, year] =
+                                        education.to.split("/"); // Extract MM & YYYY
+                                      const parsedDate = new Date(
+                                        `${year}-${month}-01`
+                                      ); // Create a valid Date object
+                                      return isNaN(parsedDate.getTime())
+                                        ? null
+                                        : parsedDate;
+                                    })()
                                   : null
                               }
                               onChange={(date) =>
@@ -1144,12 +1193,17 @@ function ResumeDetailsModal({ onClose }) {
                                   "education",
                                   index,
                                   "to",
-                                  date ? date.toISOString().slice(0, 7) : ""
+                                  date
+                                    ? `${String(date.getMonth() + 1).padStart(
+                                        2,
+                                        "0"
+                                      )}/${date.getFullYear()}`
+                                    : "" // ✅ Store as MM/YYYY
                                 )
                               }
-                              dateFormat="MM/yyyy"
-                              showMonthYearPicker
-                              className={`w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500 ${
+                              dateFormat="MM/yyyy" // ✅ Display Month/Year Only
+                              showMonthYearPicker // ✅ Month & Year Picker Only
+                              className={`w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn ${
                                 education.to === "Present" ||
                                 education?.to === "Till date"
                                   ? "opacity-50 cursor-not-allowed"
@@ -1158,8 +1212,9 @@ function ResumeDetailsModal({ onClose }) {
                               disabled={
                                 education.to === "Present" ||
                                 education?.to === "Till date"
-                              }
+                              } // ✅ Disable for "Present" & "Till date"
                             />
+
                             <button
                               type="button"
                               className={`ml-2 px-3 py-1 text-sm rounded-md ${
@@ -1195,7 +1250,7 @@ function ResumeDetailsModal({ onClose }) {
                             e.target.value
                           )
                         }
-                        className="mt-2 w-full p-3 border rounded-md h-24 focus:ring-indigo-500 focus:border-indigo-500"
+                        className="mt-2 w-full p-3 border rounded-md h-24 focus:ring-primarybtn focus:border-primarybtn"
                       />
                     </div>
                   ))}
@@ -1356,7 +1411,7 @@ function ResumeDetailsModal({ onClose }) {
                                   e.target.value
                                 )
                               }
-                              className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                              className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                             />
                           </div>
 
@@ -1423,7 +1478,7 @@ function ResumeDetailsModal({ onClose }) {
                             onChange={(e) =>
                               handleEditSectionTitle(section.id, e.target.value)
                             }
-                            className="w-full px-3 py-2 border rounded-md text-lg font-semibold focus:ring-indigo-500 focus:border-indigo-500"
+                            className="w-full px-3 py-2 border rounded-md text-lg font-semibold focus:ring-primarybtn focus:border-primarybtn"
                           />
                           <button
                             type="button"
@@ -1444,7 +1499,7 @@ function ResumeDetailsModal({ onClose }) {
                               className="mt-4 p-4 bg-white border rounded-md"
                             >
                               <div className="flex items-center justify-between">
-                                <h4 className="text-indigo-600 font-semibold text-lg">
+                                <h4 className="text-primarybtn font-semibold text-lg">
                                   {item.name || "New Item"}
                                 </h4>
                                 <button
@@ -1478,7 +1533,7 @@ function ResumeDetailsModal({ onClose }) {
                                         e.target.value
                                       )
                                     }
-                                    className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                                    className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                                   />
                                 </div>
                                 <div>
@@ -1497,7 +1552,7 @@ function ResumeDetailsModal({ onClose }) {
                                         e.target.value
                                       )
                                     }
-                                    className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                                    className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                                   />
                                 </div>
                                 <div>
@@ -1507,13 +1562,16 @@ function ResumeDetailsModal({ onClose }) {
                                   <DatePicker
                                     selected={
                                       item?.startDate
-                                        ? new Date(
-                                            isNaN(
-                                              new Date(item.startDate).getTime()
-                                            )
-                                              ? "01/" + item.startDate
-                                              : item.startDate
-                                          )
+                                        ? (() => {
+                                            const [month, year] =
+                                              item.startDate.split("/"); // Extract MM & YYYY
+                                            const parsedDate = new Date(
+                                              `${year}-${month}-01`
+                                            ); // Convert MM/YYYY to a valid Date object
+                                            return isNaN(parsedDate.getTime())
+                                              ? null
+                                              : parsedDate;
+                                          })()
                                         : null
                                     }
                                     onChange={(date) =>
@@ -1522,13 +1580,18 @@ function ResumeDetailsModal({ onClose }) {
                                         itemIndex,
                                         "startDate",
                                         date
-                                          ? date.toISOString().slice(0, 7)
-                                          : ""
+                                          ? `${String(
+                                              date.getMonth() + 1
+                                            ).padStart(
+                                              2,
+                                              "0"
+                                            )}/${date.getFullYear()}`
+                                          : "" // ✅ Store as MM/YYYY
                                       )
                                     }
                                     dateFormat="MM/yyyy" // ✅ Show only Month/Year
                                     showMonthYearPicker // ✅ Month & Year Picker Only
-                                    className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                                    className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                                   />
                                 </div>
                                 <div>
@@ -1542,13 +1605,16 @@ function ResumeDetailsModal({ onClose }) {
                                         !["Present", "Till date"].includes(
                                           item.endDate
                                         )
-                                          ? new Date(
-                                              isNaN(
-                                                new Date(item.endDate).getTime()
-                                              )
-                                                ? "01/" + item.endDate
-                                                : item.endDate
-                                            )
+                                          ? (() => {
+                                              const [month, year] =
+                                                item.endDate.split("/"); // Extract MM & YYYY
+                                              const parsedDate = new Date(
+                                                `${year}-${month}-01`
+                                              ); // Convert MM/YYYY to a valid Date object
+                                              return isNaN(parsedDate.getTime())
+                                                ? null
+                                                : parsedDate;
+                                            })()
                                           : null
                                       }
                                       onChange={(date) =>
@@ -1557,13 +1623,18 @@ function ResumeDetailsModal({ onClose }) {
                                           itemIndex,
                                           "endDate",
                                           date
-                                            ? date.toISOString().slice(0, 7)
-                                            : ""
+                                            ? `${String(
+                                                date.getMonth() + 1
+                                              ).padStart(
+                                                2,
+                                                "0"
+                                              )}/${date.getFullYear()}`
+                                            : "" // ✅ Store as MM/YYYY
                                         )
                                       }
-                                      dateFormat="MM/yyyy"
-                                      showMonthYearPicker
-                                      className={`w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500 ${
+                                      dateFormat="MM/yyyy" // ✅ Show only Month/Year
+                                      showMonthYearPicker // ✅ Month & Year Picker Only
+                                      className={`w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn ${
                                         item?.endDate === "Present" ||
                                         item?.endDate === "Till date"
                                           ? "opacity-50 cursor-not-allowed"
@@ -1572,8 +1643,9 @@ function ResumeDetailsModal({ onClose }) {
                                       disabled={
                                         item?.endDate === "Present" ||
                                         item?.endDate === "Till date"
-                                      }
+                                      } // ✅ Disable for "Present" & "Till date"
                                     />
+
                                     <button
                                       type="button"
                                       className={`ml-2 px-3 py-1 text-sm rounded-md ${
@@ -1637,7 +1709,7 @@ function ResumeDetailsModal({ onClose }) {
                                     e.target.value
                                   )
                                 }
-                                className="mt-2 w-full p-3 border rounded-md h-24 focus:ring-indigo-500 focus:border-indigo-500"
+                                className="mt-2 w-full p-3 border rounded-md h-24 focus:ring-primarybtn focus:border-primarybtn"
                               />
                             </div>
                           ))}
@@ -1672,8 +1744,7 @@ function ResumeDetailsModal({ onClose }) {
                   <button
                     type="button"
                     onClick={handleDownloadPDF}
-                    className="flex items-center px-4 py-1 text-white bg-purple-600 rounded-full hover:bg-purple-700"
-                    style={{ backgroundColor: "#0c98ee" }}
+                    className="flex items-center px-4 py-1 text-white bg-primarybtn rounded-full hover:bg-primarybtn"
                   >
                     <ArrowDownTrayIcon className="w-4 h-4 text-white" />
                     <span className="text-sm ml-2">PDF</span>

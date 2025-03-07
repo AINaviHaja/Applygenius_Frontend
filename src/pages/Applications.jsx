@@ -298,8 +298,7 @@ function Applications() {
                   setUpgradeModalOpen(true); // Show Upgrade Modal
                 }
               }}
-              className="flex items-center bg-indigo-600 text-white px-4 sm:px-5 py-2 sm:py-3 rounded-lg font-medium text-sm hover:bg-indigo-700 shadow-md w-full sm:w-auto"
-              style={{ backgroundColor: "#0c98ee" }}
+              className="flex items-center bg-primarybtn text-white px-4 sm:px-5 py-2 sm:py-3 rounded-lg font-medium text-sm hover:bg-primarybtn shadow-md w-full sm:w-auto"
             >
               <PlusIcon className="h-5 w-5 mr-2" />
               New Application Kit
@@ -331,7 +330,7 @@ function Applications() {
             {/* Create Button */}
             <button
               onClick={() => dispatch(setShowModal(true))}
-              className="mt-6 px-6 py-3 flex items-center bg-indigo-600 text-white rounded-full text-lg font-medium shadow-lg hover:bg-indigo-700 transition-all"
+              className="mt-6 px-6 py-3 flex items-center bg-primarybtn text-white rounded-full text-lg font-medium shadow-lg hover:bg-primarybtn transition-all"
             >
               Create Application Kit
               <span className="ml-2">→</span>
@@ -365,7 +364,7 @@ function Applications() {
                       key={application?.id}
                       className="hover:bg-gray-50 transition-all"
                     >
-                      <td className="px-6 py-4 text-indigo-600 font-medium">
+                      <td className="px-6 py-4 text-primarybtn font-medium">
                         {"Interested"}
                       </td>
                       <td className="px-6 py-4 text-gray-900 font-semibold">
@@ -391,8 +390,7 @@ function Applications() {
                       <td className="px-6 py-4">
                         <button
                           onClick={() => handleViewApplication(application)}
-                          className="flex items-center bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 shadow-md"
-                          style={{ backgroundColor: "#0c98ee" }}
+                          className="flex items-center bg-primarybtn text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primarybtn shadow-md"
                         >
                           <EyeIcon className="h-4 w-4 mr-2" />
                           View
