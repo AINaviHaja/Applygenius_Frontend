@@ -129,7 +129,7 @@ function OTPVerification() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 py-6 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-6 bg-white p-6 sm:p-8 md:p-10 rounded-xl shadow-sm">
-        <div className="flex items-center justify-center w-full">
+        {/* <div className="flex items-center justify-center w-full">
           <a className="flex items-center" href="/">
             <svg
               className="h-8 w-8 sm:h-5 sm:w-5"
@@ -165,7 +165,7 @@ function OTPVerification() {
               ApplyGenius<span className="text-[#E543FC]">.ai</span>
             </span>
           </a>
-        </div>
+        </div> */}
         <div className="text-center">
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
             Sign <span className="text-blue-600">in</span>

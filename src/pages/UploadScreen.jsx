@@ -254,7 +254,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
       </div>
 
       {/* Upload Options */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-1 gap-6 mb-6">
         {/* Resume Upload Button */}
         <div
           className={`
@@ -302,7 +302,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
         </div>
 
         {/* LinkedIn Button */}
-        <div
+        {/* <div
           className={`
             border rounded-lg overflow-hidden cursor-pointer transition-all
             ${
@@ -325,7 +325,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
               <p className="font-semibold">Connect LinkedIn</p>
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
 
       {/* LinkedIn URL Input */}

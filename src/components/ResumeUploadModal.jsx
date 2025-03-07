@@ -394,7 +394,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       >
                         Upload Resume
                       </button>
-                      <button
+                      {/* <button
                         className={`px-4 py-2 text-sm rounded-md border-2 ${
                           resumeType === "linkedin"
                             ? "text-primarybtn border-primarybtn"
@@ -404,7 +404,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         disabled={true}
                       >
                         LinkedIn URL
-                      </button>
+                      </button> */}
                     </div>
 
                     {resumeType === "upload" && (
@@ -465,7 +465,6 @@ function ResumeUploadModal({ isOpen, onClose }) {
                           value={linkedinURL}
                           onChange={(e) => setLinkedinURL(e.target.value)}
                         />
-                        {}
                       </>
                     )}
                   </div>
@@ -497,7 +496,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       >
                         Upload File
                       </button>
-                      <button
+                      {/* <button
                         className={`px-4 py-2 text-sm rounded-md border-2 ${
                           jobDescriptionType === "linkedin"
                             ? "text-primarybtn border-primarybtn"
@@ -507,7 +506,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         onClick={() => handleJobDescriptionType("linkedin")}
                       >
                         Job URL
-                      </button>
+                      </button> */}
                     </div>
 
                     {jobDescriptionType === "text" && (

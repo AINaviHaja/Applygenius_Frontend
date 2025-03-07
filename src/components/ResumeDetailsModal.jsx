@@ -695,7 +695,7 @@ function ResumeDetailsModal({ onClose }) {
                       Professional Summary
                     </h3>
                     <button
-                      className="flex items-center gap-2 px-2 py-1 mt-2 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-300"
+                      className="flex items-center gap-2 px-2 py-1 mt-2  rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons "
                       onClick={generateAISummary} // 🔥 Call API on click
                       disabled={loadingSummary} // Disable button while loading
                     >
@@ -900,7 +900,7 @@ function ResumeDetailsModal({ onClose }) {
                               job?.keyAchievements
                             )
                           }
-                          className="flex items-center gap-2 px-2 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-300 mt-2"
+                          className="flex items-center gap-2 px-2 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons mt-2"
                           disabled={loadingIndex === index}
                         >
                           {loadingIndex === index ? (

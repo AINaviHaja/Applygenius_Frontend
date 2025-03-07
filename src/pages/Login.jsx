@@ -5,6 +5,8 @@ import { Target } from "lucide-react";
 import { getAxios } from "../../api/axiosInstance";
 import { message } from "antd";
 import Cookies from "js-cookie";
+import { setIsNewUser, setUser } from "../store/slices/authSlice";
+import { Eye, EyeOff } from "lucide-react"; // Import icons
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -12,7 +14,10 @@ function Login() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
+  const [password, setPassword] = useState("");
   const token = Cookies.get("token");
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
 
   // Redirect if already authenticated
   useEffect(() => {
@@ -20,31 +25,87 @@ function Login() {
       navigate("/applications", { replace: true });
     }
   }, [token, navigate]);
+
+  const handlePasswordChange = (e) => {
+    const newPassword = e.target.value;
+    setPassword(newPassword);
+
+    // Check if password is at least 6 characters
+    if (newPassword.length < 6) {
+      setError("Password must be at least 6 characters long");
+    } else {
+      setError("");
+    }
+  };
+
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+  //   if (!email.trim()) return;
+
+  //   const data = {
+  //     email: email,
+  //   };
+  //   getAxios("user-getcode", "post", data, false)
+  //     .then(async (res) => {
+  //       // Simulate loading for better UX
+  //       // Navigate to OTP verification screen with email as state
+  //       navigate("/verify-otp", { state: { email } });
+
+  //       setIsLoading(false);
+  //     })
+  //     .catch((e) => {
+  //       setIsLoading(false);
+  //       message.error("Error on sent verification code to email");
+  //     });
+  // };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!email.trim()) return;
+    if (!email.trim() || !password.trim()) {
+      message.error("Both username and password are required");
+      return;
+    }
 
-    const data = {
-      email: email,
-    };
-    getAxios("user-getcode", "post", data, false)
+    setIsLoading(true);
+
+    const data = { email: email, code: password };
+
+    getAxios("signup", "post", data, false)
       .then(async (res) => {
-        // Simulate loading for better UX
-        // Navigate to OTP verification screen with email as state
-        navigate("/verify-otp", { state: { email } });
-
-        setIsLoading(false);
+        dispatch(setUser({ email }));
+        if (res && res.length > 0) {
+          const { email, userid, token, existinguser } = res[0];
+          // Save token and userid in sessionStorage
+          // dispatch(setIsAuthenticated(true));
+          Cookies.set("token", token, { expires: 7 }); // Expires in 7 days
+          Cookies.set("userid", userid, { expires: 7 });
+          localStorage.setItem("existinguser", existinguser);
+          dispatch(setIsNewUser(!existinguser));
+          // getAxios("getprfile", "post", { userid: userid }, false)
+          //   .then((res) => {
+          //     // console.log(res, "get profile details");
+          //     Cookies.set("role", res?.[0]?.role);
+          //     // Cookies.set("userdetails", JSON.stringify(res?.[0]));
+          //   })
+          //   .catch((e) => {
+          //     console.log(e);
+          //   });
+          // Navigate to applications page
+          navigate("/applications");
+        }
       })
       .catch((e) => {
+        message.error("Invalid username or password");
+      })
+      .finally(() => {
         setIsLoading(false);
-        message.error("Error on sent verification code to email");
       });
   };
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 bg-opacity-10 py-6 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-2 bg-white p-6 sm:p-8 md:p-10 rounded-xl shadow-lg">
-        <div className="flex items-center justify-center w-full">
+      <div className="w-full max-w-md space-y-6 bg-white p-6 sm:p-8 md:p-10 rounded-xl shadow-lg">
+        {/* <div className="flex items-center justify-center w-full">
           <a className="flex items-center" href="/">
             <svg
               className="h-8 w-8 sm:h-5 sm:w-5"
@@ -80,7 +141,7 @@ function Login() {
               ApplyGenius<span className="text-[#E543FC]">.ai</span>
             </span>
           </a>
-        </div>
+        </div> */}
         <div className="text-center">
           <h2 className="text-2xl sm:text-2xl font-bold text-gray-900">
             Your <span className="text-blue-600">AI-Powered</span> Job
@@ -91,8 +152,7 @@ function Login() {
           </p>
         </div>
 
-        <div className="mt-6 sm:mt-8 space-y-4">
-          {/* Social Login Buttons */}
+        {/* <div className="mt-6 sm:mt-8 space-y-4">
           <button
             type="button"
             className="w-full flex justify-center items-center px-4 py-2.5 sm:py-3 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
@@ -147,7 +207,7 @@ function Login() {
           <div className="relative flex justify-center text-sm">
             <span className="px-2 bg-white text-gray-500">OR</span>
           </div>
-        </div>
+        </div>  */}
 
         <form className="mt-6 space-y-4 sm:space-y-6" onSubmit={handleSubmit}>
           <div>
@@ -166,7 +226,40 @@ function Login() {
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
+          {/* Password Field */}
+          <div className="relative">
+            <label htmlFor="password" className="sr-only">
+              Password
+            </label>
+            <input
+              id="password"
+              name="password"
+              type={showPassword ? "text" : "password"} // Toggle visibility
+              autoComplete="current-password"
+              required
+              minLength={6} // Enforce minimum length
+              className="appearance-none relative block w-full px-3 py-2.5 sm:py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 text-sm pr-10"
+              placeholder="Enter your password"
+              value={password}
+              onChange={handlePasswordChange}
+            />
 
+            {/* Eye Icon Button */}
+            <button
+              type="button"
+              className="absolute inset-y-0 right-3 flex items-center"
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              {showPassword ? (
+                <EyeOff className="h-5 w-5 text-gray-500 hover:text-gray-700" />
+              ) : (
+                <Eye className="h-5 w-5 text-gray-500 hover:text-gray-700" />
+              )}
+            </button>
+
+            {/* Error Message for Weak Password */}
+            {error && <p className="text-red-500 text-sm mt-1">{error}</p>}
+          </div>
           {/* Google reCAPTCHA */}
           {/* <div className="flex items-center">
             <div className="g-recaptcha-mock border border-gray-200 rounded-md p-2 sm:p-3 flex items-center w-full">
@@ -199,12 +292,18 @@ function Login() {
           <div>
             <button
               type="submit"
-              disabled={isLoading}
+              // disabled={isLoading}
+              // className={`group relative w-full flex justify-center py-2.5 sm:py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
+              //   isLoading ? "opacity-70 cursor-not-allowed" : ""
+              // }`}
+              disabled={isLoading || !email || !password}
               className={`group relative w-full flex justify-center py-2.5 sm:py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
-                isLoading ? "opacity-70 cursor-not-allowed" : ""
+                isLoading || !email || !password
+                  ? "opacity-70 cursor-not-allowed"
+                  : ""
               }`}
             >
-              {isLoading ? "Processing..." : "Get My Code"}
+              {isLoading ? "Logging in..." : "Login"}
             </button>
           </div>
 

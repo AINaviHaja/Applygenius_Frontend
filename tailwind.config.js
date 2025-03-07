@@ -9,6 +9,7 @@ export default {
       colors: {
         primarybtn: '#0C98EE',
         secondary: '#E442FC',
+        aibuttons: "#E543FC",
         primary: {
           blue: '#0C98EE',
           purple: '#E442FC',
