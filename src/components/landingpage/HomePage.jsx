@@ -18,12 +18,108 @@ import {
 import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
 
+const StatusCard = () => {
+  const [steps, setSteps] = useState([
+    { text: "Analyzing Resume", status: "active", visible: false },
+    { text: "Matching Jobs", status: "pending", visible: false },
+    { text: "Optimizing Content", status: "pending", visible: false },
+    { text: "Generating Application Kit", status: "pending", visible: false },
+  ]);
+
+  useEffect(() => {
+    let currentStep = 1; // Start from step 2 because step 1 is always visible
+    let timer;
+
+    const updateSteps = () => {
+      if (currentStep < steps.length) {
+        setSteps((prevSteps) =>
+          prevSteps.map((step, index) => ({
+            ...step,
+            visible: index <= currentStep, // Keep previous steps visible
+            status:
+              index < currentStep
+                ? "completed"
+                : index === currentStep
+                ? "active"
+                : "pending",
+          }))
+        );
+        currentStep++; // Move to the next step
+      } else {
+        // Restart sequence after delay
+        setTimeout(() => {
+          currentStep = 1; // Restart from Step 2 (Step 1 remains visible)
+          setSteps((prevSteps) =>
+            prevSteps.map((step, index) => ({
+              ...step,
+              visible: index === 0, // Only Step 1 visible initially
+              status: index === 0 ? "active" : "pending",
+            }))
+          );
+          timer = setTimeout(updateSteps, 1000);
+        }, 3000); // Wait before restarting
+        return;
+      }
+      timer = setTimeout(updateSteps, 1500);
+    };
+
+    timer = setTimeout(updateSteps, 1000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <div className="bg-white/10 backdrop-blur-md rounded-xl p-6 shadow-lg border border-white/20">
+      <div className="space-y-4">
+        {steps.map((step, index) => (
+          <div
+            key={index}
+            className={`transform transition-all duration-500 ${
+              step.visible
+                ? "translate-x-0 opacity-100"
+                : "translate-x-10 opacity-0"
+            }`}
+          >
+            <div className="flex items-center space-x-3">
+              <div
+                className={`flex-shrink-0 h-4 w-4 flex items-center justify-center rounded-full
+                ${
+                  step.status === "completed"
+                    ? "bg-green-500"
+                    : step.status === "active"
+                    ? "bg-blue-500"
+                    : "bg-gray-300"
+                }`}
+              >
+                {step.status === "completed" ? (
+                  <Check className="h-3 w-3 text-white" />
+                ) : step.status === "active" ? (
+                  <div className="h-2 w-2 bg-white rounded-full" />
+                ) : null}
+              </div>
+              <span
+                className={`text-sm font-medium ${
+                  step.status === "completed"
+                    ? "text-green-100"
+                    : step.status === "active"
+                    ? "text-white"
+                    : "text-gray-300"
+                }`}
+              >
+                {step.text}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 export function HomePage() {
   const navigate = useNavigate();
   const { isAuthenticated } = useSelector((state) => state.auth);
   const token = Cookies.get("token");
   const [scrollY, setScrollY] = useState(0);
-  const [statusIndex, setStatusIndex] = useState(0);
   const [isVisible, setIsVisible] = useState({
     howItWorks: false,
     testimonials: false,
@@ -31,18 +127,10 @@ export function HomePage() {
     pricing: false,
   });
 
-  const statusMessages = [
-    "Analyzing Resume ✅",
-    "Matching Jobs ✅",
-    "Optimizing Content ✅",
-    "Generating Application Kit ✅",
-  ];
-
   useEffect(() => {
     const handleScroll = () => {
       setScrollY(window.scrollY);
 
-      // Check if sections are in viewport
       ["howItWorks", "testimonials", "features", "pricing"].forEach(
         (sectionId) => {
           const element = document.getElementById(sectionId);
@@ -58,15 +146,7 @@ export function HomePage() {
     };
 
     window.addEventListener("scroll", handleScroll);
-
-    const statusInterval = setInterval(() => {
-      setStatusIndex((prev) => (prev + 1) % statusMessages.length);
-    }, 2000);
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      clearInterval(statusInterval);
-    };
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const handleClick = () => {
@@ -82,7 +162,7 @@ export function HomePage() {
       <Navigation />
 
       {/* Hero Section */}
-      <section className="hero-gradient relative min-h-[80vh] flex items-center pt-16">
+      <section className="hero-gradient relative min-h-[90vh] flex items-center pt-16">
         <div className="absolute inset-0 parallax">
           <div
             className="absolute inset-0 opacity-20"
@@ -95,43 +175,44 @@ export function HomePage() {
           />
         </div>
 
-        {/* Floating Status Box */}
-        <div className="status-box absolute top-1/4 right-1/4 p-4 rounded-xl text-white hidden md:block">
-          <p className="fade-in-up">{statusMessages[statusIndex]}</p>
-        </div>
-
-        {/* Main Content */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-left md:text-left">
-            <h1 className="text-3xl sm:text-5xl font-bold text-white tracking-tight leading-tight fade-in-up">
+        {/* Main Content Container */}
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col lg:flex-row items-center justify-between">
+          {/* Left Content */}
+          <div className="w-full lg:w-7/12 text-left space-y-6">
+            <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight fade-in-up">
               Smarter CVs, Faster Job Offers
               <span className="block mt-2 bg-clip-text text-transparent bg-gradient-to-r from-white to-blue-200">
                 AI-Powered Tailoring for Mid-Career Professionals
               </span>
             </h1>
             <p
-              className="mt-4 text-lg text-blue-100 max-w-3xl fade-in-up"
+              className="text-base md:text-lg text-blue-100 max-w-2xl fade-in-up"
               style={{ animationDelay: "0.2s" }}
             >
               Get 3 CV Tailorings for Free. Let AI customize your resume to
               match any job description in seconds.
             </p>
             <div
-              className="mt-8 flex flex-col sm:flex-row gap-4 fade-in-up w-full sm:w-auto"
+              className="flex flex-col sm:flex-row gap-4 fade-in-up"
               style={{ animationDelay: "0.4s" }}
             >
               <button
                 onClick={handleClick}
-                className="cta-button bg-white text-blue-600 px-6 py-3 rounded-lg hover:bg-opacity-90 transition flex items-center justify-center text-lg font-semibold w-full sm:w-auto"
+                className="cta-button bg-white text-blue-600 px-6 py-2 rounded-lg hover:bg-opacity-90 transition flex items-center justify-center text-lg font-semibold mb-3"
               >
                 {isAuthenticated || token ? "Dashboard" : "Sign up for free"}
                 <ArrowRight className="ml-2 h-5 w-5" />
               </button>
             </div>
           </div>
+
+          {/* Right Content - Status Card */}
+          <div className="hidden lg:block w-4/12 mt-8 lg:mt-0">
+            <StatusCard />
+          </div>
         </div>
 
-        {/* Decorative Elements */}
+        {/* Wave SVG */}
         <svg
           className="absolute left-0 right-0 bottom-0 w-full"
           viewBox="0 0 1440 100"
@@ -145,54 +226,56 @@ export function HomePage() {
         </svg>
       </section>
 
-      {/* How It Works Section - No floating animation */}
+      {/* How It Works Section */}
       <section
         id="howItWorks"
-        className={`py-20 bg-white transition-all duration-500 transform ${
+        className={`py-16 md:py-20 bg-white transition-all duration-500 transform ${
           isVisible.howItWorks
             ? "translate-y-0 opacity-100"
             : "translate-y-10 opacity-0"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h2 className="text-3xl font-bold text-gray-900">How It Works</h2>
-            <p className="mt-4 text-xl text-gray-600">
+            <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
+              How It Works
+            </h2>
+            <p className="mt-4 text-lg md:text-xl text-gray-600">
               Three simple steps to your perfectly tailored CV
             </p>
           </div>
-          <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="mt-12 md:mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
               {
-                icon: <Upload className="h-12 w-12 text-blue-600" />,
+                icon: <Upload className="h-8 w-8 text-blue-600" />,
                 title: "Upload Your CV",
                 description: "Start by uploading your CV.",
               },
               {
-                icon: <FileText className="h-12 w-12 text-blue-600" />,
+                icon: <FileText className="h-8 w-8 text-blue-600" />,
                 title: "Paste Job Description",
                 description: "Add the job description you're targeting.",
               },
               {
-                icon: <Zap className="h-12 w-12 text-blue-600" />,
+                icon: <Zap className="h-8 w-8 text-blue-600" />,
                 title: "Get Optimized CV",
                 description: "Receive your ATS-optimized CV instantly.",
               },
             ].map((step, index) => (
               <div
                 key={index}
-                className="relative bg-white p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+                className="relative bg-white p-6 md:p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
               >
                 <div className="flex justify-center">{step.icon}</div>
-                <h3 className="mt-4 text-xl font-semibold text-gray-900 text-center">
+                <h3 className="mt-4 text-lg md:text-xl font-semibold text-gray-900 text-center">
                   {step.title}
                 </h3>
-                <p className="mt-2 text-gray-600 text-center">
+                <p className="mt-2 text-sm md:text-base text-gray-600 text-center">
                   {step.description}
                 </p>
                 {index < 2 && (
                   <div className="hidden md:block absolute top-1/2 -right-4 transform -translate-y-1/2">
-                    <ArrowRight className="h-8 w-8 text-gray-300" />
+                    <ArrowRight className="h-6 w-6 text-gray-300" />
                   </div>
                 )}
               </div>
@@ -270,7 +353,7 @@ export function HomePage() {
             : "translate-y-10 opacity-0"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <h2 className="text-3xl font-bold text-gray-900">
               Success Stories
