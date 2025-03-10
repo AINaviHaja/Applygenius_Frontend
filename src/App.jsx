@@ -16,18 +16,20 @@ import { HomePage } from "./components/landingpage/HomePage";
 import UploadScreen from "./pages/UploadScreen";
 import JobProfileScreen from "./pages/JobProfileScreen";
 import CreateApplicationKit from "./pages/CreateApplicationKit";
+import { PrivacyPolicy } from "./components/landingpage/PrivacyPolicy";
+import { TermsOfService } from "./components/landingpage/TermsOfService";
+import { Blog } from "./components/landingpage/Blog";
+import { ContactUs } from "./components/landingpage/ContactUs";
+import { HelpCenter } from "./components/landingpage/HelpCenter";
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const Layout = ({ children }) => (
     <div className="min-h-screen flex">
-      {/* Sidebar for desktop */}
       <div className="hidden md:block">
         <Sidebar open={true} setOpen={setSidebarOpen} />
       </div>
-
-      {/* Main Content */}
       <div className="flex-1 flex flex-col h-screen overflow-y-auto">
         <Navbar setOpen={setSidebarOpen} />
         <main className="flex-1 bg-gray-50">
@@ -42,22 +44,13 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
-      <Route
-        path="/login"
-        element={
-          // <PrivateRoute>
-          <Login />
-          // </PrivateRoute>
-        }
-      />
-      <Route
-        path="/verify-otp"
-        element={
-          // <PrivateRoute>
-          <OTPVerification />
-          // </PrivateRoute>
-        }
-      />
+      <Route path="/privacy" element={<PrivacyPolicy />} />
+      <Route path="/terms" element={<TermsOfService />} />
+      <Route path="/blog" element={<Blog />} />
+      <Route path="/contact" element={<ContactUs />} />
+      <Route path="/help" element={<HelpCenter />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/verify-otp" element={<OTPVerification />} />
       <Route path="/upload" element={<UploadScreen />} />
       <Route path="/job-profile" element={<JobProfileScreen />} />
       <Route
@@ -134,7 +127,6 @@ function App() {
           </PrivateRoute>
         }
       />
-      {/* Catch all route - redirect to applications if authenticated, otherwise to home */}
       <Route
         path="*"
         element={

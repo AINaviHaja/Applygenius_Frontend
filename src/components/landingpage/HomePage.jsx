@@ -27,7 +27,7 @@ const StatusCard = () => {
   ]);
 
   useEffect(() => {
-    let currentStep = 1; // Start from step 2 because step 1 is always visible
+    let currentStep = 1;
     let timer;
 
     const updateSteps = () => {
@@ -35,7 +35,7 @@ const StatusCard = () => {
         setSteps((prevSteps) =>
           prevSteps.map((step, index) => ({
             ...step,
-            visible: index <= currentStep, // Keep previous steps visible
+            visible: index <= currentStep,
             status:
               index < currentStep
                 ? "completed"
@@ -44,20 +44,19 @@ const StatusCard = () => {
                 : "pending",
           }))
         );
-        currentStep++; // Move to the next step
+        currentStep++;
       } else {
-        // Restart sequence after delay
         setTimeout(() => {
-          currentStep = 1; // Restart from Step 2 (Step 1 remains visible)
+          currentStep = 1;
           setSteps((prevSteps) =>
             prevSteps.map((step, index) => ({
               ...step,
-              visible: index === 0, // Only Step 1 visible initially
+              visible: index === 0,
               status: index === 0 ? "active" : "pending",
             }))
           );
           timer = setTimeout(updateSteps, 1000);
-        }, 3000); // Wait before restarting
+        }, 3000);
         return;
       }
       timer = setTimeout(updateSteps, 1500);
@@ -114,6 +113,64 @@ const StatusCard = () => {
     </div>
   );
 };
+
+const testimonialCard = (testimonial, index) => (
+  <div
+    key={index}
+    className={`testimonial-card bg-white p-8 rounded-xl shadow-lg transition-all duration-300 ${
+      testimonial.featured
+        ? "testimonial-gradient-border bg-gradient-to-r from-[#0C98EE] to-[#E442FC]"
+        : ""
+    }`}
+  >
+    <div className="flex flex-col items-center mb-6">
+      <img
+        src={testimonial.image}
+        alt={testimonial.name}
+        className="w-14 h-14 rounded-full object-cover mb-4"
+      />
+      <div className="text-center">
+        <h3
+          className={`font-semibold text-lg ${
+            testimonial.featured ? "text-white" : "text-gray-900"
+          }`}
+        >
+          {testimonial.name}
+        </h3>
+        <p
+          className={`text-sm ${
+            testimonial.featured ? "text-white" : "text-gray-500"
+          }`}
+        >
+          {testimonial.role}
+        </p>
+        <p
+          className={`text-sm ${
+            testimonial.featured ? "text-white" : "text-gray-500"
+          }`}
+        >
+          {testimonial.company}
+        </p>
+      </div>
+    </div>
+    <p
+      className={`text-lg italic ${
+        testimonial.featured ? "text-white" : "text-gray-700"
+      } text-center`}
+      dangerouslySetInnerHTML={{ __html: `"${testimonial.quote}"` }}
+    />
+    <div className="mt-6 flex justify-center">
+      {[...Array(5)].map((_, i) => (
+        <Star
+          key={i}
+          className={`h-5 w-5 ${
+            testimonial.featured ? "text-white" : "text-yellow-400"
+          } fill-current`}
+        />
+      ))}
+    </div>
+  </div>
+);
 
 export function HomePage() {
   const navigate = useNavigate();
@@ -189,7 +246,7 @@ export function HomePage() {
               className="text-base md:text-lg text-blue-100 max-w-2xl fade-in-up"
               style={{ animationDelay: "0.2s" }}
             >
-              Get 3 CV Tailorings for Free. Let AI customize your resume to
+              Get 3 Free Tailored CVs Per Month. Let AI customize your resume to
               match any job description in seconds.
             </p>
             <div
@@ -365,19 +422,19 @@ export function HomePage() {
           <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
               {
-                name: "David Chen",
+                name: "Rajesh Sharma",
                 role: "Senior Software Engineer",
-                company: "Google",
+                company: "TCS",
                 image:
                   "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&h=200&q=80",
                 quote:
-                  "ApplyGenius helped me <span class='highlight'>land my dream job at Google in just 2 weeks</span>! The AI-powered optimization made my resume stand out.",
+                  "ApplyGenius helped me land a great job at <span class='highlight'> TCS </span> in just 2 weeks! The <span class='highlight'> AI-powered optimization </span> made my resume stand out.",
                 featured: true,
               },
               {
-                name: "Emily Rodriguez",
+                name: "Priya Nair",
                 role: "Product Marketing Manager",
-                company: "Salesforce",
+                company: "Infosys",
                 image:
                   "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&h=200&q=80",
                 quote:
@@ -385,19 +442,19 @@ export function HomePage() {
                 featured: false,
               },
               {
-                name: "James Wilson",
+                name: "Amit Verma",
                 role: "Data Scientist",
                 company: "Amazon",
                 image:
                   "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&h=200&q=80",
                 quote:
-                  "The AI tailoring is incredible. <span class='highlight'>Landed a $150k/year position</span> after just 3 applications.",
+                  "The <span class='highlight'> AI </span> resume tailoring is amazing. I secured a <span class='highlight'> ₹25 LPA </span> package after just 3 job applications!",
                 featured: false,
               },
               {
-                name: "Sarah Kim",
+                name: "Sneha Reddy",
                 role: "UX Design Lead",
-                company: "Apple",
+                company: "Wipro",
                 image:
                   "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&h=200&q=80",
                 quote:
@@ -405,9 +462,9 @@ export function HomePage() {
                 featured: false,
               },
               {
-                name: "Michael Patel",
+                name: "Ananya Iyer",
                 role: "Finance Director",
-                company: "Morgan Stanley",
+                company: "ICICI Bank",
                 image:
                   "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&h=200&q=80",
                 quote:
@@ -415,7 +472,7 @@ export function HomePage() {
                 featured: false,
               },
               {
-                name: "Lisa Thompson",
+                name: "Rohit Mehta",
                 role: "Project Manager",
                 company: "Microsoft",
                 image:
@@ -424,43 +481,7 @@ export function HomePage() {
                   "ApplyGenius helped me <span class='highlight'>transition industries seamlessly</span>. Now working my dream role!",
                 featured: true,
               },
-            ].map((testimonial, index) => (
-              <div
-                key={index}
-                className={`testimonial-card bg-white p-8 rounded-xl shadow-lg transition-all duration-300 ${
-                  testimonial.featured ? "testimonial-gradient-border" : ""
-                }`}
-              >
-                <div className="flex flex-col items-center mb-6">
-                  <img
-                    src={testimonial.image}
-                    alt={testimonial.name}
-                    className="w-14 h-14 rounded-full object-cover mb-4"
-                  />
-                  <div className="text-center">
-                    <h3 className="font-semibold text-gray-900 text-lg">
-                      {testimonial.name}
-                    </h3>
-                    <p className="text-sm text-gray-500">{testimonial.role}</p>
-                    <p className="text-sm text-gray-500">
-                      {testimonial.company}
-                    </p>
-                  </div>
-                </div>
-                <p
-                  className="text-lg italic text-gray-700 text-center"
-                  dangerouslySetInnerHTML={{ __html: `"${testimonial.quote}"` }}
-                />
-                <div className="mt-6 flex justify-center">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className="h-5 w-5 text-yellow-400 fill-current"
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
+            ].map((testimonial, index) => testimonialCard(testimonial, index))}
           </div>
         </div>
       </section>
@@ -498,7 +519,7 @@ export function HomePage() {
               },
               {
                 name: "Professional",
-                price: "29",
+                price: "19",
                 period: "/month",
                 popular: true,
                 features: [
