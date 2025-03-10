@@ -376,7 +376,7 @@ function Applications() {
                           onClick={() => handleOpenResume(application)}
                           className="px-4 py-2  text-gray-700 rounded-2xl border text-sm font-medium hover:bg-gray-200"
                         >
-                          Open Resume
+                          Open
                         </button>
                       </td>
                       <td className="px-6 py-4">
