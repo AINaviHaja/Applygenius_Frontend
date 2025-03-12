@@ -23,12 +23,12 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
     linkedinUrl:
       profileInfo?.linkedinProfile || profileInfo?.linkedinprofile || "",
     location: profileInfo?.location?.country || "",
-    experienceLevel: "Entry Level",
-    minSalary: 5000,
-    jobTypes: {
-      fulltime: true,
-      parttime: false,
-    },
+    // experienceLevel: "Entry Level",
+    // minSalary: 5000,
+    // jobTypes: {
+    //   fulltime: true,
+    //   parttime: false,
+    // },
   });
 
   const [showLocationDropdown, setShowLocationDropdown] = useState(false);
@@ -100,9 +100,9 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
         phoneNumber: formData?.phoneNumber,
         linkedinProfile: formData?.linkedinUrl,
         location: formData?.location,
-        experienceLevel: formData?.experienceLevel,
-        minSalary: formData?.minSalary,
-        jobType: formData.jobType,
+        // experienceLevel: formData?.experienceLevel,
+        // minSalary: formData?.minSalary,
+        // jobType: formData.jobType,
       },
     };
     getAxios("updateprofile", "patch", postData, false)
@@ -133,10 +133,10 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
   // Check if form is valid
   const isFormValid =
     formData?.fullName?.trim() !== "" &&
-    formData?.jobTitle?.trim() !== "" &&
-    formData?.phoneNumber?.trim() !== "" &&
-    formData?.location?.trim() !== "" &&
-    formData?.experienceLevel?.trim() !== "";
+    // formData?.jobTitle?.trim() !== "" &&
+    formData?.phoneNumber?.trim() !== "";
+  // formData?.location?.trim() !== "" &&
+  // formData?.experienceLevel?.trim() !== "";
 
   // Close dropdowns when clicking outside
   useEffect(() => {
@@ -168,11 +168,11 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
   const modalContent = (
     <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-8 z-10 max-h-[90vh] overflow-y-auto scrollbar-hide">
       <h1 className="text-2xl font-bold text-gray-900 text-center">
-        Confirm Your Job Profile
+        Review & Confirm Your Profile
       </h1>
       <p className="text-gray-600 text-center mt-2 mb-8">
-        We've pre-filled your details from your resume. Make any updates before
-        we generate your job application kit.
+        Almost there! Review your details before we generate your application
+        kit.
       </p>
 
       {/* Progress Steps */}
@@ -214,6 +214,7 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
             className="block text-sm font-medium text-gray-700 mb-1"
           >
             Full Name
+            <span style={{ color: "red" }}>*</span>
           </label>
           <input
             type="text"
@@ -222,7 +223,8 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
             value={formData.fullName}
             onChange={handleInputChange}
             className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            placeholder="Your full name"
+            placeholder="Enter your full name as it should appear on applications.
+"
           />
         </div>
 
@@ -241,7 +243,8 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
             value={formData.jobTitle}
             onChange={handleInputChange}
             className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            placeholder="Enter your preferred job title (e.g., UI/UX Designer, Software Engineer)"
+            placeholder="Enter the job title you’re applying for (e.g., Head of AI).
+"
           />
         </div>
 
@@ -252,6 +255,7 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
             className="block text-sm font-medium text-gray-700 mb-1"
           >
             Phone Number
+            <span style={{ color: "red" }}>*</span>
           </label>
           <input
             type="tel"
@@ -260,7 +264,8 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
             value={formData.phoneNumber}
             onChange={handleInputChange}
             className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            placeholder="Enter your mobile number"
+            placeholder="Enter your mobile number so recruiters can contact you. Include country code (e.g. +91)
+"
           />
         </div>
 
@@ -279,7 +284,8 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
             value={formData.linkedinUrl}
             onChange={handleInputChange}
             className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            placeholder="https://linkedin.com/in/yourprofile"
+            placeholder="Paste your LinkedIn profile link (optional but recommended).
+"
           />
         </div>
 
@@ -298,7 +304,8 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
             value={formData.location}
             onChange={handleInputChange}
             className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            placeholder="Enter your city, country (e.g., London, UK)"
+            placeholder="Enter your city and country (e.g., London, UK) for job relevance.
+"
           />
           {/* <div
             className="location-input w-full p-3 border border-gray-300 rounded-lg flex justify-between items-center cursor-pointer"
@@ -343,7 +350,7 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
         </div>
 
         {/* Experience Level */}
-        <div className="relative">
+        {/* <div className="relative">
           <label
             htmlFor="experienceLevel"
             className="block text-sm font-medium text-gray-700 mb-1"
@@ -377,10 +384,10 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
               ))}
             </div>
           )}
-        </div>
+        </div> */}
 
         {/* Minimum Salary */}
-        <div>
+        {/* <div>
           <label
             htmlFor="minSalary"
             className="block text-sm font-medium text-gray-700 mb-1"
@@ -389,28 +396,7 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
           </label>
           <div className="flex">
             <div className="relative currency-input">
-              {/* <div
-                className="p-3 border border-gray-300 rounded-l-lg flex items-center justify-between cursor-pointer w-24"
-                onClick={() => setShowCurrencyDropdown(true)}
-              >
-                <span>{formData.currency}</span>
-                <ChevronDownIcon className="h-5 w-5 text-gray-400" />
-              </div> */}
-
-              {/* {showCurrencyDropdown && (
-                <div className="currency-dropdown absolute z-10 mt-1 w-24 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
-                  {currencies.map((currency) => (
-                    <div
-                      key={currency}
-                      className="p-3 hover:bg-gray-100 cursor-pointer"
-                      onClick={() => handleCurrencySelect(currency)}
-                    >
-                      {currency}
-                    </div>
-                  ))}
-                </div>
-              )} */}
-            </div>
+              </div>
             <input
               type="text"
               id="minSalary"
@@ -421,10 +407,10 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
               placeholder="Enter expected salary (Select currency first)"
             />
           </div>
-        </div>
+        </div> */}
 
         {/* Job Type */}
-        <div>
+        {/* <div>
           <label className="block text-sm font-medium text-gray-700 mb-3">
             Job Type
           </label>
@@ -464,24 +450,23 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
               </label>
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
 
       {/* Action Buttons */}
       <div className="flex justify-end mt-8  bottom-0 pt-4 bg-white">
         <button
           onClick={handleSubmit}
-          // disabled={!isFormValid}
-          // className={`
-          //   px-6 py-2 rounded-lg font-medium flex items-center
-          //   ${
-          //     isFormValid
-          //       ?
-          //       "bg-blue-500 text-white hover:bg-blue-600"
-          //       : "bg-gray-200 text-gray-400 cursor-not-allowed"
-          //   }
-          // `}
-          className="px-6 py-2 rounded-lg font-medium flex items-center bg-blue-500 text-white hover:bg-blue-600"
+          disabled={!isFormValid}
+          className={`
+            px-6 py-2 rounded-lg font-medium flex items-center
+            ${
+              isFormValid
+                ? "bg-blue-500 text-white hover:bg-blue-600"
+                : "bg-gray-200 text-gray-400 cursor-not-allowed"
+            }
+          `}
+          // className="px-6 py-2 rounded-lg font-medium flex items-center bg-blue-500 text-white hover:bg-blue-600"
         >
           Confirm & Continue
           <ArrowRightIcon className="ml-2 h-4 w-4" />

@@ -216,11 +216,10 @@ function UploadScreen({ isModal = false, onNext = null }) {
   const modalContent = (
     <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-8 z-10 max-h-[90vh] overflow-y-auto scrollbar-hide">
       <h1 className="text-2xl font-bold text-gray-900 text-center">
-        Load your data to kick things off
+        Upload your current resume to get started
       </h1>
       <p className="text-gray-600 text-center mt-2 mb-8">
-        Choose the latest and most accurate source to auto-fill your
-        information.
+        Let AI analyze your resume and auto-fill your details in seconds.
       </p>
 
       {/* Progress Steps */}
@@ -230,7 +229,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
             1
           </div>
           <div className="text-sm font-medium text-gray-900 mt-2">
-            Import data
+            Current Resume
           </div>
         </div>
         <div className="w-24 h-[1px] bg-gray-300 mx-2"></div>
@@ -239,7 +238,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
             2
           </div>
           <div className="text-sm font-medium text-gray-500 mt-2">
-            Job Profile
+            Your Profile
           </div>
         </div>
         <div className="w-24 h-[1px] bg-gray-300 mx-2"></div>
@@ -248,7 +247,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
             3
           </div>
           <div className="text-sm font-medium text-gray-500 mt-2">
-            Application Kit
+            Your Tailored Application
           </div>
         </div>
       </div>
@@ -280,7 +279,10 @@ function UploadScreen({ isModal = false, onNext = null }) {
           >
             <FileIcon size={36} />
             <div className="mt-3 text-center">
-              <p className="font-semibold">Upload Your Resume</p>
+              <p className="font-semibold">
+                Drag & Drop or Click to Upload Your Resume (Supports PDF or
+                DOCX, Max 2MB)
+              </p>
               <p
                 className={`text-sm ${
                   initResumeType === "resume"

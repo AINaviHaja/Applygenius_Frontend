@@ -804,7 +804,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
                       as="h2"
                       className="text-2xl font-semibold text-gray-900"
                     >
-                      Application Kit
+                      Finalize Your Job Application
                     </Dialog.Title>
                     <button
                       type="button"
@@ -958,7 +958,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
                   <h3 className="text-xl font-semibold pb-4 text-primarybtn">
                     {loadingType == "view"
                       ? "Fetching Your Application..."
-                      : "Processing Your Application..."}
+                      : "Our Resume Expert AI is at work…"}
                   </h3>
                   {loadingType == "view" ? (
                     <p className="mt-2 text-gray-500 text-sm">

@@ -21,6 +21,9 @@ import { TermsOfService } from "./components/landingpage/TermsOfService";
 import { Blog } from "./components/landingpage/Blog";
 import { ContactUs } from "./components/landingpage/ContactUs";
 import { HelpCenter } from "./components/landingpage/HelpCenter";
+import Signup from "./pages/SignUp";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -49,8 +52,12 @@ function App() {
       <Route path="/blog" element={<Blog />} />
       <Route path="/contact" element={<ContactUs />} />
       <Route path="/help" element={<HelpCenter />} />
-      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
       <Route path="/verify-otp" element={<OTPVerification />} />
+      <Route path="/signin" element={<Login />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+
       <Route path="/upload" element={<UploadScreen />} />
       <Route path="/job-profile" element={<JobProfileScreen />} />
       <Route

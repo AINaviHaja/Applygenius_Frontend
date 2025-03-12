@@ -179,7 +179,7 @@ function CreateApplicationKit({ isModal = false, onComplete = null }) {
   const modalContent = (
     <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-8 z-10 max-h-[90vh] overflow-y-auto scrollbar-hide">
       <h1 className="text-2xl font-bold text-gray-900 text-center">
-        Create a New Application Kit
+        Let’s Tailor Your Application for the Perfect Job!
       </h1>
 
       {/* Progress Steps */}
@@ -237,19 +237,21 @@ function CreateApplicationKit({ isModal = false, onComplete = null }) {
           htmlFor="jobDescription"
           className="block text-sm font-medium text-gray-700 mb-2"
         >
-          Job description for personalizing your application kit
+          Enter the job description so we can customize your application kit for
+          a better match
         </label>
         <textarea
           id="jobDescription"
           rows={8}
           className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
-          placeholder="Paste the job description here..."
+          placeholder="Paste the job description or key job requirements here...
+"
           value={jobDescription}
           onChange={(e) => setJobDescription(e.target.value)}
         />
         <p className="mt-2 text-xs text-gray-500">
-          The more detailed the job description, the better we can tailor your
-          application.
+          A detailed job description helps our AI fine-tune your application for
+          better results
         </p>
       </div>
 

@@ -524,9 +524,9 @@ function ResumeDetailsModal({ onClose }) {
                 </div>
               </div>
 
-              <p className="text-center text-sm font-semibold text-black-500">
+              {/* <p className="text-center text-sm font-semibold text-black-500">
                 US English
-              </p>
+              </p> */}
 
               <div className="mt-3 mb-3 bg-white p-3 rounded-lg shadow-sm">
                 <div className="flex items-center justify-between">

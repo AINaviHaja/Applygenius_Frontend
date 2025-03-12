@@ -19,6 +19,9 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
+  const signUpEmail = location.state?.email || "";
+  const signUpPassword = location.state.password || "";
+
   // Redirect if already authenticated
   useEffect(() => {
     if (token) {
@@ -26,80 +29,130 @@ function Login() {
     }
   }, [token, navigate]);
 
+  useEffect(() => {
+    setEmail(signUpEmail || "");
+    setPassword(signUpPassword || "");
+  }, []);
+
+  useEffect(() => {
+    // Google Analytics
+    const gtagScript = document.createElement("script");
+    gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-H4986YQJDV";
+    gtagScript.async = true;
+    document.head.appendChild(gtagScript);
+
+    const gtagInlineScript = document.createElement("script");
+    gtagInlineScript.innerHTML = `
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-H4986YQJDV');
+    `;
+    document.head.appendChild(gtagInlineScript);
+
+    // Microsoft Clarity
+    const clarityScript = document.createElement("script");
+    clarityScript.innerHTML = `
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)}
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "qmjwwxg4td");
+    `;
+    document.head.appendChild(clarityScript);
+  }, []);
+
   const handlePasswordChange = (e) => {
     const newPassword = e.target.value;
     setPassword(newPassword);
 
     // Check if password is at least 6 characters
-    if (newPassword.length < 6) {
-      setError("Password must be at least 6 characters long");
-    } else {
-      setError("");
-    }
+    // if (newPassword.length < 6) {
+    //   setError("Password must be at least 6 characters long");
+    // } else {
+    //   setError("");
+    // }
   };
 
   // const handleSubmit = async (e) => {
   //   e.preventDefault();
-  //   if (!email.trim()) return;
+  //   if (!email.trim() || !password.trim()) {
+  //     message.error("Both username and password are required");
+  //     return;
+  //   }
 
-  //   const data = {
-  //     email: email,
-  //   };
-  //   getAxios("user-getcode", "post", data, false)
+  //   setIsLoading(true);
+
+  //   const data = { email: email, code: password };
+
+  //   getAxios("signup", "post", data, false)
   //     .then(async (res) => {
-  //       // Simulate loading for better UX
-  //       // Navigate to OTP verification screen with email as state
-  //       navigate("/verify-otp", { state: { email } });
-
-  //       setIsLoading(false);
+  //       dispatch(setUser({ email }));
+  //       if (res && res.length > 0) {
+  //         const { email, userid, token, existinguser } = res[0];
+  //         // Save token and userid in sessionStorage
+  //         // dispatch(setIsAuthenticated(true));
+  //         Cookies.set("token", token, { expires: 7 }); // Expires in 7 days
+  //         Cookies.set("userid", userid, { expires: 7 });
+  //         localStorage.setItem("existinguser", existinguser);
+  //         dispatch(setIsNewUser(!existinguser));
+  //         // getAxios("getprfile", "post", { userid: userid }, false)
+  //         //   .then((res) => {
+  //         //     // console.log(res, "get profile details");
+  //         //     Cookies.set("role", res?.[0]?.role);
+  //         //     // Cookies.set("userdetails", JSON.stringify(res?.[0]));
+  //         //   })
+  //         //   .catch((e) => {
+  //         //     console.log(e);
+  //         //   });
+  //         // Navigate to applications page
+  //         navigate("/applications");
+  //       }
   //     })
   //     .catch((e) => {
+  //       message.error("Invalid username or password");
+  //     })
+  //     .finally(() => {
   //       setIsLoading(false);
-  //       message.error("Error on sent verification code to email");
   //     });
   // };
 
   const handleSubmit = async (e) => {
+    setError("");
     e.preventDefault();
     if (!email.trim() || !password.trim()) {
-      message.error("Both username and password are required");
+      message.error("Both email and password are required");
       return;
     }
 
     setIsLoading(true);
 
-    const data = { email: email, code: password };
+    const data = { email: email, password: password };
 
-    getAxios("signup", "post", data, false)
-      .then(async (res) => {
-        dispatch(setUser({ email }));
+    getAxios("SignIn", "post", data, false)
+      .then((res) => {
         if (res && res.length > 0) {
           const { email, userid, token, existinguser } = res[0];
-          // Save token and userid in sessionStorage
-          // dispatch(setIsAuthenticated(true));
-          Cookies.set("token", token, { expires: 7 }); // Expires in 7 days
+
+          Cookies.set("token", token, { expires: 7 });
           Cookies.set("userid", userid, { expires: 7 });
-          localStorage.setItem("existinguser", existinguser);
+
+          dispatch(setUser({ email }));
           dispatch(setIsNewUser(!existinguser));
-          // getAxios("getprfile", "post", { userid: userid }, false)
-          //   .then((res) => {
-          //     // console.log(res, "get profile details");
-          //     Cookies.set("role", res?.[0]?.role);
-          //     // Cookies.set("userdetails", JSON.stringify(res?.[0]));
-          //   })
-          //   .catch((e) => {
-          //     console.log(e);
-          //   });
-          // Navigate to applications page
+
           navigate("/applications");
         }
       })
-      .catch((e) => {
-        message.error("Invalid username or password");
+      .catch((error) => {
+        console.log(error?.response?.data?.Message, "error");
+        message.error(
+          error?.response?.data?.Message || "Username or password is incorrect"
+        );
+        setError(
+          error?.response?.data?.Message || "Username or password is incorrect"
+        );
       })
-      .finally(() => {
-        setIsLoading(false);
-      });
+      .finally(() => setIsLoading(false));
   };
 
   return (
@@ -256,10 +309,15 @@ function Login() {
                 <Eye className="h-5 w-5 text-gray-500 hover:text-gray-700" />
               )}
             </button>
-
-            {/* Error Message for Weak Password */}
-            {error && <p className="text-red-500 text-sm mt-1">{error}</p>}
           </div>
+          <div className="flex justify-between text-sm">
+            {/* Error Message for Weak Password */}
+            {error && <p className="text-red-500">{error}</p>}
+            <a href="/forgot-password" className="text-blue-600">
+              Forgot Password
+            </a>
+          </div>
+
           {/* Google reCAPTCHA */}
           {/* <div className="flex items-center">
             <div className="g-recaptcha-mock border border-gray-200 rounded-md p-2 sm:p-3 flex items-center w-full">
@@ -303,26 +361,20 @@ function Login() {
                   : ""
               }`}
             >
-              {isLoading ? "Logging in..." : "Login"}
+              {isLoading ? "Logging in..." : "Sign In"}
             </button>
           </div>
 
-          <p className="text-xs text-center text-gray-500">
-            By signing up, you agree to{" "}
-            <a
-              href="#"
-              className="font-medium text-blue-600 hover:text-blue-500"
-            >
-              Terms of Services
+          <p className="text-sm text-center">
+            Don't have an account?{" "}
+            <a href="/signup" className="text-blue-600">
+              Sign Up
             </a>
           </p>
         </form>
       </div>
 
       {/* First time here text - moved outside the box */}
-      <p className="mt-4 sm:mt-6 text-center text-sm text-gray-600">
-        First time here? Your account is created instantly when you sign up.
-      </p>
     </div>
   );
 }

@@ -14,6 +14,7 @@ function OTPVerification() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [countdown, setCountdown] = useState(30);
+  const [isLoadingResend, setIsLoadingResend] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
@@ -22,6 +23,8 @@ function OTPVerification() {
 
   // Get email from location state
   const email = location.state?.email || "";
+  const password = location.state.password || "";
+  const conformpassword = location.state.conformpassword;
 
   useEffect(() => {
     if (token) {
@@ -52,11 +55,70 @@ function OTPVerification() {
   const handleOtpChange = (e) => {
     const value = e.target.value;
     // Only allow numbers and limit to 6 digits
-    if (/^\d*$/.test(value) && value.length <= 6) {
-      setOtp(value);
-      setError("");
-    }
+    // if (/^\d*$/.test(value) && value.length <= 6) {
+    setOtp(value);
+    setError("");
+    // }
   };
+
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+
+  //   if (otp.length !== 6) {
+  //     setError("Please enter a valid 6-digit OTP");
+  //     return;
+  //   }
+
+  //   setIsLoading(true);
+
+  //   // Simulate OTP verification and user check
+  //   setTimeout(() => {
+  //     // For demo purposes, any 6-digit OTP is valid
+  //     if (otp.length === 6) {
+  //       // Set user as authenticated
+  //       dispatch(setUser({ email }));
+  //       const data = {
+  //         email: email,
+  //         code: otp,
+  //       };
+  //       // Set user as authenticated
+  //       getAxios("verify-otp", "post", data, false)
+  //         .then(async (res) => {
+  //           dispatch(setUser({ email }));
+  //           if (res && res.length > 0) {
+  //             const { email, userid, token, existinguser } = res[0];
+  //             // Save token and userid in sessionStorage
+  //             // dispatch(setIsAuthenticated(true));
+  //             Cookies.set("token", token, { expires: 7 }); // Expires in 7 days
+  //             Cookies.set("userid", userid, { expires: 7 });
+  //             localStorage.setItem("existinguser", existinguser);
+  //             dispatch(setIsNewUser(!existinguser));
+  //             // getAxios("getprfile", "post", { userid: userid }, false)
+  //             //   .then((res) => {
+  //             //     // console.log(res, "get profile details");
+  //             //     Cookies.set("role", res?.[0]?.role);
+  //             //     // Cookies.set("userdetails", JSON.stringify(res?.[0]));
+  //             //   })
+  //             //   .catch((e) => {
+  //             //     console.log(e);
+  //             //   });
+  //             // Navigate to applications page
+  //             navigate("/applications");
+  //           }
+  //         })
+  //         .catch((e) => {
+  //           // console.log(e);
+  //           setIsLoading(false);
+  //           setError(e?.response?.data?.message);
+  //         });
+
+  //       // Simulate checking if user is new or existing
+  //       // For demo: if OTP starts with 1, treat as existing user
+  //     } else {
+  //       setError("Invalid OTP. Please try again.");
+  //     }
+  //   }, 1500);
+  // };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -68,62 +130,63 @@ function OTPVerification() {
 
     setIsLoading(true);
 
-    // Simulate OTP verification and user check
-    setTimeout(() => {
-      // For demo purposes, any 6-digit OTP is valid
-      if (otp.length === 6) {
-        // Set user as authenticated
-        dispatch(setUser({ email }));
-        const data = {
-          email: email,
-          code: otp,
-        };
-        // Set user as authenticated
-        getAxios("verify-otp", "post", data, false)
-          .then(async (res) => {
-            dispatch(setUser({ email }));
-            if (res && res.length > 0) {
-              const { email, userid, token, existinguser } = res[0];
-              // Save token and userid in sessionStorage
-              // dispatch(setIsAuthenticated(true));
-              Cookies.set("token", token, { expires: 7 }); // Expires in 7 days
-              Cookies.set("userid", userid, { expires: 7 });
-              localStorage.setItem("existinguser", existinguser);
-              dispatch(setIsNewUser(!existinguser));
-              // getAxios("getprfile", "post", { userid: userid }, false)
-              //   .then((res) => {
-              //     // console.log(res, "get profile details");
-              //     Cookies.set("role", res?.[0]?.role);
-              //     // Cookies.set("userdetails", JSON.stringify(res?.[0]));
-              //   })
-              //   .catch((e) => {
-              //     console.log(e);
-              //   });
-              // Navigate to applications page
-              navigate("/applications");
-            }
-          })
-          .catch((e) => {
-            // console.log(e);
-            setIsLoading(false);
-            setError(e?.response?.data?.message);
-          });
+    const data = { email, OTP: otp };
 
-        // Simulate checking if user is new or existing
-        // For demo: if OTP starts with 1, treat as existing user
-      } else {
-        setError("Invalid OTP. Please try again.");
-      }
-    }, 1500);
+    getAxios("VerifyOTP", "post", data, false)
+      .then((res) => {
+        console.log(res, "verify otp response");
+        // if (res && res.length > 0) {
+        // const { email, userid, token, existinguser } = res[0];
+
+        // Cookies.set("token", token, { expires: 7 });
+        // Cookies.set("userid", userid, { expires: 7 });
+
+        // dispatch(setUser({ email }));
+        // dispatch(setIsNewUser(!existinguser));
+
+        navigate("/signin", {
+          state: { email, password },
+        });
+        // }
+      })
+      .catch((error) => {
+        message.error(
+          error?.response?.data?.message ||
+            error?.response?.data?.Message ||
+            "Check the otp is valid or not"
+        );
+        setError(
+          error?.response?.data?.message ||
+            error?.response?.data?.Message ||
+            "Check the otp is valid or not"
+        );
+      })
+      .finally(() => setIsLoading(false));
   };
 
   const handleResendOTP = () => {
-    setCountdown(30);
-    // Simulate OTP resend
-    setTimeout(() => {
-      // Show success message or notification
-      alert("A new OTP has been sent to your email");
-    }, 1000);
+    setIsLoadingResend(true);
+    const data = { email, password, conformpassword };
+
+    getAxios("Create-account", "post", data, false)
+      .then((res) => {
+        setIsLoadingResend(false);
+        message.success("OTP sent to email");
+      })
+      .catch((error) => {
+        setIsLoadingResend(false);
+        message.error(
+          error?.response?.data?.message ||
+            error?.response?.data?.Message ||
+            "Check the entered OTP"
+        );
+        setError(
+          error?.response?.data?.message ||
+            error?.response?.data?.Message ||
+            "Check the entered OTP"
+        );
+      });
+    // .finally(() => setIsLoading(false));
   };
 
   return (
@@ -166,10 +229,50 @@ function OTPVerification() {
             </span>
           </a>
         </div> */}
+        <div className="flex items-center justify-center w-full">
+          <a className="flex items-center" href="/">
+            <svg
+              className="h-8 w-8 sm:h-5 sm:w-5"
+              viewBox="0 0 100 100"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <circle
+                cx="50"
+                cy="50"
+                r="40"
+                fill="none"
+                stroke="#E442FC"
+                strokeWidth="5"
+              ></circle>
+              <circle
+                cx="50"
+                cy="50"
+                r="25"
+                fill="none"
+                stroke="#0C98EE"
+                strokeWidth="5"
+              ></circle>
+              <circle
+                cx="50"
+                cy="50"
+                r="12"
+                fill="none"
+                stroke="#19DA08"
+                strokeWidth="5"
+              ></circle>
+            </svg>
+            <span className="ml-1 text-lg sm:text-md font-bold text-gray-900 text-center">
+              ApplyGenius<span className="text-[#E543FC]">.ai</span>
+            </span>
+          </a>
+        </div>
         <div className="text-center">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
-            Sign <span className="text-blue-600">in</span>
-          </h1>
+          <h2 className="text-2xl sm:text-2xl font-bold text-gray-900">
+            Your <span className="text-blue-600">AI-Powered</span> Job
+            Application Assistant
+          </h2>
+        </div>
+        <div className="text-center">
           <p className="mt-2 text-sm text-gray-600">
             Enter the Code we sent to {email || "your email"}
           </p>
@@ -191,16 +294,25 @@ function OTPVerification() {
               autoComplete="one-time-code"
               required
               className="appearance-none relative block w-full h-12 sm:h-10 px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 text-lg sm:text-base text-center tracking-widest"
-              placeholder="123456"
+              placeholder="abcDE1"
               value={otp}
               onChange={handleOtpChange}
-              inputMode="numeric"
-              pattern="[0-9]*"
+              // inputMode="numeric"
+              // pattern="[0-9]*"
             />
           </div>
 
-          {error && <p className="text-red-500 text-sm text-center">{error}</p>}
-
+          <div className="flex justify-between text-sm">
+            {/* Error Message for Weak Password */}
+            {error && <p className="text-red-500">{error}</p>}
+            <a
+              disabled={isLoadingResend}
+              className="text-blue-600 cursor-pointer"
+              onClick={handleResendOTP}
+            >
+              Resend OTP
+            </a>
+          </div>
           <div>
             <button
               type="submit"

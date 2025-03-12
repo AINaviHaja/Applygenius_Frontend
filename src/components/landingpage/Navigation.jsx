@@ -14,7 +14,7 @@ export function Navigation() {
     if (isAuthenticated || token) {
       navigate("/applications");
     } else {
-      navigate("/login");
+      navigate("/signin");
     }
   };
 
@@ -67,7 +67,7 @@ export function Navigation() {
               onClick={handleClick}
               className="px-6 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all duration-300"
             >
-              {isAuthenticated || token ? "Dashboard" : "Login"}
+              {isAuthenticated || token ? "Dashboard" : "Sign In"}
             </button>
           </div>
         </div>

@@ -210,7 +210,7 @@ export function HomePage() {
     if (isAuthenticated || token) {
       navigate("/applications");
     } else {
-      navigate("/login");
+      navigate("/signup");
     }
   };
 
@@ -426,7 +426,7 @@ export function HomePage() {
                 role: "Senior Software Engineer",
                 company: "TCS",
                 image:
-                  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&h=200&q=80",
+                  "https://mighty.tools/mockmind-api/content/cartoon/10.jpg",
                 quote:
                   "ApplyGenius helped me land a great job at <span class='highlight'> TCS </span> in just 2 weeks! The <span class='highlight'> AI-powered optimization </span> made my resume stand out.",
                 featured: true,
@@ -436,7 +436,7 @@ export function HomePage() {
                 role: "Product Marketing Manager",
                 company: "Infosys",
                 image:
-                  "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&h=200&q=80",
+                  "https://mighty.tools/mockmind-api/content/cartoon/7.jpg",
                 quote:
                   "Using ApplyGenius was <span class='highlight'>life-changing</span>. Went from zero callbacks to <span class='highlight'>5 interview offers in one week</span>!",
                 featured: false,
@@ -446,7 +446,7 @@ export function HomePage() {
                 role: "Data Scientist",
                 company: "Amazon",
                 image:
-                  "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&h=200&q=80",
+                  "https://mighty.tools/mockmind-api/content/cartoon/14.jpg",
                 quote:
                   "The <span class='highlight'> AI </span> resume tailoring is amazing. I secured a <span class='highlight'> ₹25 LPA </span> package after just 3 job applications!",
                 featured: false,
@@ -456,7 +456,7 @@ export function HomePage() {
                 role: "UX Design Lead",
                 company: "Wipro",
                 image:
-                  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&h=200&q=80",
+                  "https://mighty.tools/mockmind-api/content/cartoon/4.jpg",
                 quote:
                   "From endless rejections to <span class='highlight'>multiple offers in 10 days</span>. The ATS optimization really works!",
                 featured: false,
@@ -466,7 +466,7 @@ export function HomePage() {
                 role: "Finance Director",
                 company: "ICICI Bank",
                 image:
-                  "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&h=200&q=80",
+                  "https://mighty.tools/mockmind-api/content/cartoon/8.jpg",
                 quote:
                   "<span class='highlight'>Doubled my salary</span> with the perfectly tailored resume. Worth every penny!",
                 featured: false,
@@ -476,7 +476,7 @@ export function HomePage() {
                 role: "Project Manager",
                 company: "Microsoft",
                 image:
-                  "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=200&h=200&q=80",
+                  "https://mighty.tools/mockmind-api/content/cartoon/9.jpg",
                 quote:
                   "ApplyGenius helped me <span class='highlight'>transition industries seamlessly</span>. Now working my dream role!",
                 featured: true,
