@@ -20,7 +20,7 @@ function Login() {
   const [error, setError] = useState("");
 
   const signUpEmail = location.state?.email || "";
-  const signUpPassword = location.state.password || "";
+  const signUpPassword = location.state?.password || "";
 
   // Redirect if already authenticated
   useEffect(() => {
