@@ -23,10 +23,12 @@ const PhoneNumberInput = ({ value, onChange }) => {
       setError("");
     }
   };
-
+  console.log(value, "phone number value");
   return (
     <div>
-      <label className="text-sm text-gray-500">Phone Number</label>
+      <label className="text-sm text-gray-500">
+        Primary Contact Number (for recruiters)
+      </label>
       <input
         type="text"
         value={value}

@@ -27,7 +27,8 @@ function CreateApplicationKit({ isModal = false, onComplete = null }) {
   const { initCvFileType, initextractedCVText, initFile, initResumeType } =
     useSelector((state) => state.resume);
   const userid = Cookies.get("userid");
-
+  const { userProfileInfo } = useSelector((state) => state.auth);
+  console.log(userProfileInfo, "check application kit");
   // This would typically come from the previous screen or context
   const resumeData = initFile || {
     name: "John Doe",

@@ -2,27 +2,31 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRightIcon, ChevronDownIcon } from "lucide-react";
 import PhoneNumberInput from "../components/PhoneNumberInput";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { getAxios } from "../../api/axiosInstance";
 import Cookies from "js-cookie";
 import { message } from "antd";
+import { setProfileInfo } from "../store/slices/resumeSlice";
 
 function JobProfileScreen({ isModal = false, onNext = null }) {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const { profileInfo } = useSelector((state) => state.resume);
+
   // console.log(profileInfo, "profile info");
   const [formData, setFormData] = useState({
     fullName:
-      profileInfo?.firstName ||
-      profileInfo?.firstname ||
-      "" + " " + profileInfo?.lastName ||
-      profileInfo?.lastname ||
-      "", // Pre-filled from resume/LinkedIn
+      (profileInfo?.firstName || profileInfo?.firstname || "") +
+      " " +
+      (profileInfo?.lastName || profileInfo?.lastname || ""), // Pre-filled from resume/LinkedIn
     jobTitle: profileInfo?.jobTitle || profileInfo?.jobtitle || "",
     phoneNumber: profileInfo?.phoneNumber || profileInfo?.phonenumber || "",
     linkedinUrl:
       profileInfo?.linkedinProfile || profileInfo?.linkedinprofile || "",
-    location: profileInfo?.location?.country || "",
+    location:
+      profileInfo?.location?.city && profileInfo?.location?.country
+        ? `${profileInfo.location.city}, ${profileInfo.location.country}`
+        : profileInfo?.location?.city || profileInfo?.location?.country || "",
     // experienceLevel: "Entry Level",
     // minSalary: 5000,
     // jobTypes: {
@@ -107,6 +111,8 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
     };
     getAxios("updateprofile", "patch", postData, false)
       .then((res) => {
+        console.log(res?.[0], "updated profile data");
+        dispatch(setProfileInfo(res?.[0]));
         // console.log(res);
         onNext();
       })

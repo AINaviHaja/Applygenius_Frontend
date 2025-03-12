@@ -15,6 +15,7 @@ export default function CoverLetter() {
   const [copied, setCopied] = useState(false);
   const coverLetterRef = useRef(null);
   const [showCoverLetter, setShowCoverLetter] = useState(false);
+  const { userProfileInfo } = useSelector((state) => state.auth);
 
   const handleDownloadPdf = async () => {
     const pdf = new jsPDF({
@@ -27,9 +28,18 @@ export default function CoverLetter() {
     //   data?.templates?.email,
     //   "divviya"
     // );
-    const name = data?.templates?.firstName + " " + data?.templates?.lastName;
-    const phoneNumber = data?.templates?.phoneNumber || "";
+    const name =
+      (data?.templates?.firstName ||
+        userProfileInfo?.profile?.firstName ||
+        "") +
+      " " +
+      (data?.templates?.lastName || userProfileInfo?.profile?.lastName || "");
+    const phoneNumber =
+      data?.templates?.phoneNumber ||
+      userProfileInfo?.profile?.phoneNumber ||
+      "";
     const email = data?.templates?.email || "";
+    const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
     // console.log(phoneNumber, email, "pdf");
     // Set page width
     const pageWidth = pdf.internal.pageSize.getWidth();
@@ -74,10 +84,16 @@ export default function CoverLetter() {
     });
 
     pdf.save(
-      data?.templates?.firstName +
+      (data?.templates?.firstName ||
+        userProfileInfo?.profile?.firstName ||
+        "") +
         "_" +
-        data?.templates?.lastName +
-        "_cover_letter.pdf"
+        (data?.templates?.lastName ||
+          userProfileInfo?.profile?.lastName ||
+          "") +
+        "_cover_letter_" +
+        timestamp +
+        ".pdf"
     );
   };
 
@@ -96,9 +112,14 @@ export default function CoverLetter() {
   // console.log(data, "set cv data");
   const selectedCV = {
     coverLetter: data?.coverLetter,
-    firstName: data?.templates?.firstName,
-    lastName: data?.templates?.lastName,
-    phoneNumber: data?.templates?.phoneNumber,
+    firstName:
+      data?.templates?.firstName || userProfileInfo?.profile?.firstName || "",
+    lastName:
+      data?.templates?.lastName || userProfileInfo?.profile?.lastName || "",
+    phoneNumber:
+      data?.templates?.phoneNumber ||
+      userProfileInfo?.profile?.phoneNumber ||
+      "",
     email: data?.templates?.email,
     application_kit_id: data?.application_kit_id,
   };
@@ -119,15 +140,8 @@ export default function CoverLetter() {
       </div>
       <div className="space-y-3">
         <button
-          onClick={handleDownloadPdf}
-          className="w-full flex items-center justify-center px-4 py-2 border border-gray-300 rounded-full text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 transition"
-        >
-          <ArrowDownTrayIcon className="h-5 w-5 mr-2" />
-          Download PDF
-        </button>
-        <button
           onClick={handleCopy}
-          className="w-full flex items-center justify-center px-4 py-2 border border-gray-300 rounded-full text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 transition"
+          className="w-full flex items-center justify-center px-4 py-2 border border-gray-500 rounded-full text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 transition"
         >
           <DocumentDuplicateIcon className="h-5 w-5 mr-2" />
           {copied ? "Copied!" : "Copy"}
@@ -137,9 +151,17 @@ export default function CoverLetter() {
           className="w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white bg-primarybtn hover:bg-primarybtn transition duration-200"
         >
           <PencilIcon className="h-5 w-5 mr-2" />
-          Edit
+          Edit Coverletter
+        </button>
+        <button
+          onClick={handleDownloadPdf}
+          className="w-full flex items-center justify-center px-4 py-2 border border-gray-500 rounded-full text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 transition"
+        >
+          <ArrowDownTrayIcon className="h-5 w-5 mr-2" />
+          Download PDF
         </button>
       </div>
+
       <CoverLetterModal
         isOpen={showCoverLetter}
         onClose={() => setShowCoverLetter(false)}

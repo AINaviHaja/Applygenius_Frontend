@@ -130,7 +130,8 @@
 
 import React from "react";
 
-const HtmlPreview = (resumeData) => {
+const HtmlPreview = (resumeData, userProfileInfo) => {
+  console.log(userProfileInfo, "check template profile info data");
   // console.log(resumeData, "check resume data preview");
   return fetch("/templates/htmltemplate.html")
     .then((response) => response.text()) // Fetch HTML Template
@@ -204,34 +205,61 @@ const HtmlPreview = (resumeData) => {
           </div>`
         : "<p>No skills listed.</p>";
 
+      console.log(
+        resumeData?.firstName || userProfileInfo?.profile?.firstName || "",
+        "first name"
+      );
+      console.log(
+        resumeData?.lastName || userProfileInfo?.profile?.lastName || "",
+        "last name"
+      );
       // ✅ Replace Placeholders in HTML Template
       let processedHtml = html
-        .replace(/{{firstName}}/g, resumeData?.firstName || "")
-        .replace(/{{lastName}}/g, resumeData?.lastName || "")
+        .replace(
+          /{{firstName}}/g,
+          resumeData?.firstName || userProfileInfo?.profile?.firstName || ""
+        )
+        .replace(
+          /{{lastName}}/g,
+          resumeData?.lastName || userProfileInfo?.profile?.lastName || ""
+        )
         .replace(
           /{{jobTitle}}/g,
-          (resumeData?.appliedJobTitle &&
-            `<span class="icon">💼</span>${resumeData?.appliedJobTitle}`) ||
+          (resumeData?.appliedJobTitle && `${resumeData?.appliedJobTitle}`) ||
             ""
         )
         .replace(
           /{{location}}/g,
-          resumeData?.location?.city && resumeData?.location?.country
+          (resumeData?.profile?.location?.city ||
+            userProfileInfo?.profile?.location?.city) &&
+            (resumeData?.profile?.location?.country ||
+              userProfileInfo?.profile?.location?.country)
             ? `<span class="icon">📍</span>${
-                resumeData?.location?.city + "," + resumeData?.location?.country
+                (resumeData?.profile?.location?.city ||
+                  userProfileInfo?.profile?.location?.city) +
+                "," +
+                (resumeData?.profile?.location?.country ||
+                  userProfileInfo?.profile?.location?.country)
               }`
-            : resumeData?.location?.city || resumeData?.location?.country
+            : resumeData?.profile?.location?.city ||
+              userProfileInfo?.profile?.location?.city ||
+              resumeData?.profile?.location?.country ||
+              userProfileInfo?.profile?.location?.country
             ? `<span class="icon">📍</span>${
-                resumeData?.location?.city ||
-                "" + " " + resumeData?.location?.country ||
+                resumeData?.profile?.location?.city ||
+                userProfileInfo?.profile?.location?.city ||
+                "" + " " + resumeData?.profile?.location?.country ||
+                userProfileInfo?.profile?.location?.country ||
                 ""
               }`
             : ""
         )
         .replace(
           /{{phoneNumber}}/g,
-          (resumeData?.phoneNumber &&
-            `<span class="icon">📞</span> ${resumeData?.phoneNumber}`) ||
+          ((resumeData?.phoneNumber || userProfileInfo?.profile?.phoneNumber) &&
+            `<span class="icon">📞</span> ${
+              resumeData?.phoneNumber || userProfileInfo?.profile?.phoneNumber
+            }`) ||
             ""
         )
         .replace(
@@ -242,8 +270,13 @@ const HtmlPreview = (resumeData) => {
         )
         .replace(
           /{{linkedin}}/g,
-          (resumeData?.linkedinProfile &&
-            `<span class="icon">🔗</span>${resumeData?.linkedinProfile}</a>`) ||
+          resumeData?.linkedinProfile ||
+            (userProfileInfo?.profile?.linkedinProfile &&
+              `<span class="icon">🔗</span>${
+                resumeData?.linkedinProfile ||
+                userProfileInfo?.profile?.linkedinProfile ||
+                ""
+              }</a>`) ||
             ""
         )
         .replace(/{{summary}}/g, resumeData?.summary || "")

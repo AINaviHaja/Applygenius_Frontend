@@ -17,20 +17,20 @@ function Sidebar({ open, setOpen }) {
   const dispatch = useDispatch();
 
   const navigation = [
-    { name: "Dashboard", href: "/", icon: HomeIcon, disabled: true },
+    // { name: "Dashboard", href: "/", icon: HomeIcon, disabled: true },
     {
       name: "Application Kit",
       href: "/applications",
       icon: DocumentDuplicateIcon,
     },
-    { name: "Resume", href: "/resume", icon: DocumentTextIcon, disabled: true },
-    { name: "Jobs", href: "/jobs", icon: BriefcaseIcon, disabled: true },
+    // { name: "Resume", href: "/resume", icon: DocumentTextIcon, disabled: true },
+    // { name: "Jobs", href: "/jobs", icon: BriefcaseIcon, disabled: true },
     { name: "Settings", href: "/settings", icon: Cog6ToothIcon },
   ];
 
   return (
     <div className={`h-screen  ${open ? "block" : "hidden"} md:block `}>
-      <div className="h-full w-52 bg-gray-50 border-r border-gray-200 overflow-hidden">
+      <div className="h-full w-52 bg-white overflow-hidden">
         <div className="flex flex-col h-full">
           {/* Logo */}
           {/* <div className="flex items-center h-16  px-6 bg-white shadow-sm">
@@ -96,13 +96,13 @@ function Sidebar({ open, setOpen }) {
                     disabled={item.disabled}
                     className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-200 ${
                       isActive
-                        ? "bg-white text-primarybtn shadow-sm"
+                        ? "bg-primarybtn text-white shadow-sm"
                         : "text-gray-600 hover:bg-white hover:text-gray-900"
                     }`}
                   >
                     <Icon
                       className={`mr-3 flex-shrink-0 h-5 w-5 ${
-                        isActive ? "text-primarybtn" : "text-gray-400"
+                        isActive ? "text-white" : "text-gray-400"
                       }`}
                     />
                     {item.name}
@@ -113,7 +113,7 @@ function Sidebar({ open, setOpen }) {
           </div>
 
           {/* User section */}
-          <div className="flex-shrink-0 bg-white border-t border-gray-200 p-2">
+          <div className="flex-shrink-0 bg-white p-2">
             <button
               onClick={() => {
                 dispatch(logout());

@@ -35,10 +35,6 @@ function Settings() {
       userProfileInfo?.profile?.firstName ||
       "" + " " + userProfileInfo?.profile?.lastName ||
       "",
-    minSalary: userProfileInfo?.profile?.minSalary || "",
-    experience: "Entry",
-    jobType: "",
-    remote: true,
   });
 
   useEffect(() => {
@@ -51,10 +47,6 @@ function Settings() {
         (userProfileInfo?.profile?.firstName || "") +
         " " +
         (userProfileInfo?.profile?.lastName || ""),
-      minSalary: userProfileInfo?.profile?.minSalary || "",
-      experience: userProfileInfo?.profile?.experienceLevel,
-      jobType: userProfileInfo?.profile?.jobType,
-      remote: true,
     });
   }, [userProfileInfo]);
   const handleInputChange = (e) => {
@@ -73,7 +65,7 @@ function Settings() {
 
   return (
     <div className="bg-gray-100">
-      <ResumeList />
+      {/* <ResumeList /> */}
 
       <div className="flex justify-start items-start min-h-screen  bg-gray-100 px-4 py-4">
         <div className="w-full bg-white shadow-lg rounded-xl p-8">
@@ -84,11 +76,28 @@ function Settings() {
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Input Field Component */}
             {[
-              { name: "jobTitle", placeholder: "Job Title" },
-              { name: "linkedIn", placeholder: "LinkedIn URL" },
-              { name: "phone", placeholder: "Phone Number" },
-              { name: "location", placeholder: "Location/City" },
-              { name: "fullName", placeholder: "Full Name" },
+              {
+                name: "jobTitle",
+                placeholder:
+                  "Enter the role you are applying for (e.g., Head of AI)",
+              },
+              {
+                name: "linkedIn",
+                placeholder:
+                  "Paste your LinkedIn profile link (optional but recommended)",
+              },
+              {
+                name: "phone",
+                placeholder: "Enter your mobile number (for recruiter calls)",
+              },
+              {
+                name: "location",
+                placeholder: "Enter your city and country (e.g., London, UK)",
+              },
+              {
+                name: "fullName",
+                placeholder: "Enter your full name as shown on applications",
+              },
             ].map((field) => (
               <div key={field.name}>
                 <input
@@ -104,7 +113,7 @@ function Settings() {
             ))}
 
             {/* Minimum Salary Field */}
-            <div className="relative">
+            {/* <div className="relative">
               <input
                 disabled
                 type="number"
@@ -117,10 +126,10 @@ function Settings() {
               <span className="absolute right-4 top-3 text-gray-600 font-semibold">
                 $
               </span>
-            </div>
+            </div> */}
 
             {/* Experience Level Dropdown */}
-            <div>
+            {/* <div>
               <select
                 disabled
                 name="experience"
@@ -132,10 +141,10 @@ function Settings() {
                 <option value="Mid">Mid</option>
                 <option value="Senior">Senior</option>
               </select>
-            </div>
+            </div> */}
 
             {/* Job Type Dropdown */}
-            <div>
+            {/* <div>
               <select
                 disabled
                 name="jobType"
@@ -147,10 +156,10 @@ function Settings() {
                 <option value="Part Time">Part Time</option>
                 <option value="Contract">Contract</option>
               </select>
-            </div>
+            </div> */}
 
             {/* Remote Toggle Switch */}
-            <div className="flex items-center space-x-3">
+            {/* <div className="flex items-center space-x-3">
               <Switch
                 checked={formData.remote}
                 onChange={handleToggleRemote}
@@ -165,7 +174,7 @@ function Settings() {
                 />
               </Switch>
               <span className="text-gray-700 text-lg">Remote</span>
-            </div>
+            </div> */}
 
             {/* Save Changes Button */}
             <div className="flex justify-end">

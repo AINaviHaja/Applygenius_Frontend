@@ -20,13 +20,14 @@ import jsPDF from "jspdf";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import HtmlPreview from "./htmlPreview";
-import { message } from "antd";
+import { message, Tooltip } from "antd";
 
 function ResumeDetailsModal({ onClose }) {
   const dispatch = useDispatch();
   const { showFullScreenModal, jobTitle, extractedDetails } = useSelector(
     (state) => state.resume
   );
+  const { userProfileInfo } = useSelector((state) => state.auth);
 
   const initialData = {
     firstName: "",
@@ -110,12 +111,27 @@ function ResumeDetailsModal({ onClose }) {
     if (!baseTemplate) return;
 
     const fetchTemplate = async () => {
-      let processedHtml = await HtmlPreview(resumeData);
+      let processedHtml = await HtmlPreview(resumeData, userProfileInfo);
       setTemplate(processedHtml);
     };
 
     fetchTemplate(); // Call the async function inside useEffect
   }, [baseTemplate, resumeData]);
+
+  console.log(userProfileInfo, "check user profile info");
+  console.log(extractedDetails, "check user extracted details");
+  console.log(
+    userProfileInfo?.profile,
+    extractedDetails?.location?.address,
+    extractedDetails?.location?.city ||
+      userProfileInfo?.profile?.location?.city ||
+      "",
+    extractedDetails?.location?.country ||
+      userProfileInfo?.profile?.location?.country ||
+      "",
+    extractedDetails?.location?.postcode,
+    "phone number"
+  );
 
   useEffect(() => {
     if (extractedDetails) {
@@ -123,10 +139,31 @@ function ResumeDetailsModal({ onClose }) {
         setResumeData({
           ...extractedDetails,
           currentposition: extractedDetails?.jobTitle,
-          firstName: extractedDetails?.firstName,
-          lastName: extractedDetails?.lastName,
-          phonenumber: extractedDetails?.phoneNumber,
+          firstName:
+            extractedDetails?.firstName ||
+            userProfileInfo?.profile?.firstName ||
+            "",
+          lastName:
+            extractedDetails?.lastName ||
+            userProfileInfo?.profile?.lastName ||
+            "",
+          phoneNumber:
+            extractedDetails?.phoneNumber ||
+            userProfileInfo?.profile?.phoneNumber ||
+            "",
           customSections: extractedDetails?.customSections ?? [],
+          location: {
+            address: extractedDetails?.location?.address,
+            city:
+              extractedDetails?.location?.city ||
+              userProfileInfo?.profile?.location?.city ||
+              "",
+            country:
+              extractedDetails?.location?.country ||
+              userProfileInfo?.profile?.location?.country ||
+              "",
+            postcode: extractedDetails?.location?.postcode,
+          },
         });
       }, 50);
     }
@@ -398,6 +435,7 @@ function ResumeDetailsModal({ onClose }) {
   // };
 
   const handleDownloadPDF = async () => {
+    const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
     if (!templateRef.current) return;
 
     const content = templateRef.current;
@@ -426,7 +464,12 @@ function ResumeDetailsModal({ onClose }) {
     pdf.addImage(imgData, "JPEG", 0, 0, imgWidth, imgHeight, undefined, "FAST");
 
     pdf.save(
-      resumeData?.firstName + " " + resumeData?.lastName + "_Resume.pdf"
+      resumeData?.firstName +
+        " " +
+        resumeData?.lastName +
+        "_Resume_" +
+        timestamp +
+        ".pdf"
     );
   };
 
@@ -530,9 +573,11 @@ function ResumeDetailsModal({ onClose }) {
 
               <div className="mt-3 mb-3 bg-white p-3 rounded-lg shadow-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-gray-700">
-                    100% Resume Score
-                  </span>
+                  <Tooltip title="Your resume meets ATS and recruiter standards">
+                    <span className="text-sm font-semibold text-gray-700">
+                      100% Resume Score
+                    </span>
+                  </Tooltip>
                   {/* <button
                     type="button"
                     className="text-gray-500 hover:text-gray-700 text-sm"
@@ -606,7 +651,10 @@ function ResumeDetailsModal({ onClose }) {
                     />
                   </div>
                 </div>
-
+                {console.log(
+                  resumeData?.phoneNumber,
+                  "resume data phone number"
+                )}
                 <div className="grid grid-cols-2 gap-4 mt-2">
                   <div>
                     <PhoneNumberInput
@@ -616,7 +664,7 @@ function ResumeDetailsModal({ onClose }) {
                   </div>
                   <div>
                     <label className="block text-sm text-gray-500 mb-1">
-                      LinkedIn URL
+                      Your linkedin profile (optional, but recommended)
                     </label>
                     <input
                       type="text"
@@ -657,7 +705,10 @@ function ResumeDetailsModal({ onClose }) {
                     />
                   </div>
                 </div>
-
+                {console.log(
+                  resumeData?.location,
+                  "resumeData?.location?.country"
+                )}
                 <div className="grid grid-cols-2 gap-4 mt-2">
                   <div>
                     <label className="block text-sm text-gray-500 mb-1">
@@ -1740,7 +1791,7 @@ function ResumeDetailsModal({ onClose }) {
                     <span className="text-sm ml-2">Select Template</span>
                   </button> */}
                 </div>
-                <div className="flex space-x-2">
+                {/* <div className="flex space-x-2">
                   <button
                     type="button"
                     onClick={handleDownloadPDF}
@@ -1749,7 +1800,7 @@ function ResumeDetailsModal({ onClose }) {
                     <ArrowDownTrayIcon className="w-4 h-4 text-white" />
                     <span className="text-sm ml-2">PDF</span>
                   </button>
-                </div>
+                </div> */}
               </div>
               {/* Scrollable Template Content */}
               <div className="flex-1 overflow-y-auto p-6">
@@ -1767,10 +1818,18 @@ function ResumeDetailsModal({ onClose }) {
           <div className="fixed bottom-0 right-0 w-[47%] p-4 flex justify-end pr-12 ">
             <button
               type="button"
+              onClick={handleDownloadPDF}
+              className="flex items-center px-4 py-1 text-white bg-primarybtn rounded-md hover:bg-primarybtn mr-4"
+            >
+              <ArrowDownTrayIcon className="w-4 h-4 text-white" />
+              <span className="text-sm ml-2">Download PDF</span>
+            </button>
+            <button
+              type="button"
               onClick={handleSave}
               className="px-6 py-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 flex items-center"
             >
-              Save & Exit
+              Save & Finish Editing
               <span className="ml-2">↪</span> {/* Icon for better UX */}
             </button>
           </div>

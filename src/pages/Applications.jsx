@@ -47,8 +47,9 @@ function Applications() {
   const { showModal, jobData, jobIsLoading, jobError } = useSelector(
     (state) => state.applicationKit
   );
-  const { userProfileInfo } = useSelector((state) => state.auth);
-  const { isNewUser, onboardingComplete } = useSelector((state) => state.auth);
+  const { isNewUser, onboardingComplete, userProfileInfo } = useSelector(
+    (state) => state.auth
+  );
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const userid = Cookies.get("userid");
   const getRole = Cookies.get("role");
@@ -178,7 +179,7 @@ function Applications() {
       const resumeData = response?.[0];
       // console.log(resumeData, "check resume data");
 
-      let processedHtml = await HtmlPreview(resumeData);
+      let processedHtml = await HtmlPreview(resumeData, userProfileInfo);
 
       // console.log(processedHtml, "check processed html");
       if (!processedHtml) {

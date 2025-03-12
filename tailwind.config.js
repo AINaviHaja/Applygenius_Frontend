@@ -22,6 +22,8 @@ export default {
         fadeInRight: 'fadeInRight 0.6s ease-out forwards',
         gradientMove: 'gradientMove 15s ease infinite',
         flipCard: 'flipCard 0.6s ease-out forwards',
+        blink: "blink 1.2s ease-in-out infinite",
+        floatsparkle: "float 1.5s ease-in-out infinite",
       },
       keyframes: {
         float: {
@@ -60,6 +62,16 @@ export default {
         flipCard: {
           '0%': { transform: 'rotateY(0deg)' },
           '100%': { transform: 'rotateY(180deg)' },
+        },
+        blink: {
+          "0%": { opacity: "1" },
+          "50%": { opacity: "0.3" },
+          "100%": { opacity: "1" },
+        },
+        floatsparkle: {
+          "0%": { transform: "translateY(0px)" },
+          "50%": { transform: "translateY(-5px)" },
+          "100%": { transform: "translateY(0px)" },
         },
       },
       backgroundImage: {

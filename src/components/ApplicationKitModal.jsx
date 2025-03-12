@@ -24,12 +24,14 @@ import CoverLetter from "./ApplicationKitCoverLetter";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import HtmlPreview from "./htmlPreview";
+import { SparklesIcon } from "@heroicons/react/24/solid";
 
 function ApplicationKitModal({ isOpen, onClose, loadingType }) {
   const { isLoading, data, error } = useSelector(
     (state) => state.applicationKit
   );
   const { showFullScreenModal } = useSelector((state) => state.resume);
+  const { userProfileInfo } = useSelector((state) => state.auth);
   const [showPreview, setShowPreview] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [resumeData, setResumeData] = useState(null);
@@ -229,8 +231,9 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
   };
 
   const handleHtmlPreview = async () => {
+    console.log(userProfileInfo, "html preview");
     setGetImage(true);
-    let processedHtml = await HtmlPreview(resumeData);
+    let processedHtml = await HtmlPreview(resumeData, userProfileInfo);
     setHtmlPreview(processedHtml);
   };
 
@@ -340,6 +343,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
   };
 
   const handleDownloadImageAsPDF = () => {
+    const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
     if (!imageSrc) {
       console.error("No image found to download!");
       return;
@@ -384,10 +388,14 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
       );
 
       pdf.save(
-        data?.templates?.firstName +
-          " " +
-          data?.templates?.lastName +
-          "_Resume.pdf"
+        (data?.templates?.firstName ||
+          userProfileInfo?.profile?.firstName + " ") +
+          (data?.templates?.lastName ||
+            userProfileInfo?.profile?.lastName ||
+            "") +
+          "_Resume_" +
+          timestamp +
+          ".pdf"
       );
     };
   };
@@ -880,19 +888,27 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
                             <div className="space-y-3 mt-5">
                               <button
                                 onClick={handlePreviewInNewTab}
-                                className="w-full flex items-center justify-center px-4 py-2 rounded-full border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 transition"
+                                className="w-full flex items-center justify-center px-4 py-2 rounded-full border border-gray-500 text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 transition"
                               >
                                 <EyeIcon className="h-5 w-5 mr-2" />
-                                Open
+                                Preview Resume
                               </button>
                               <button
                                 // onClick={openImageInNewTab}
                                 onClick={handleDownloadImageAsPDF}
-                                className="w-full flex items-center justify-center px-4 py-2 rounded-full border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 transition"
+                                className="w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white bg-primarybtn hover:bg-primarybtn transition duration-200"
                               >
                                 <ArrowDownTrayIcon className="h-5 w-5 mr-2" />
                                 Download PDF
                               </button>
+                              <button
+                                onClick={handleEdit}
+                                className="w-full flex items-center justify-center px-4 py-2 rounded-full border border-gray-500 text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 transition"
+                              >
+                                <PencilIcon className="h-5 w-5 mr-2" />
+                                Edit Application
+                              </button>
+
                               {/* <button
                                 onClick={handleDownloadDocx}
                                className="w-full flex items-center justify-center px-4 py-2 rounded-full border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 transition"
@@ -900,13 +916,6 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
                                 <ArrowDownTrayIcon className="h-5 w-5 mr-2" />
                                 Download DOCX
                               </button> */}
-                              <button
-                                onClick={handleEdit}
-                                className="w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white bg-primarybtn hover:bg-primarybtn transition duration-200"
-                              >
-                                <PencilIcon className="h-5 w-5 mr-2" />
-                                Edit
-                              </button>
                             </div>
                           </div>
                         )}
@@ -950,12 +959,11 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
             >
               <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-6 py-8 text-center shadow-xl transition-all sm:w-full sm:max-w-md sm:min-h-[250px] sm:max-h-[500px]">
                 <div className="flex flex-col items-center">
-                  <div
-                    className="animate-spin h-10 w-10 border-t-4 border-solid rounded-full mb-4"
-                    style={{ borderTopColor: "#00C851" }} // ✅ Custom Green Color
-                  ></div>
+                  <div className="relative flex items-center justify-center mb-4">
+                    <SparklesIcon className="w-10 h-10 text-primarybtn animate-blink" />
+                  </div>
 
-                  <h3 className="text-xl font-semibold pb-4 text-primarybtn">
+                  <h3 className="text-xl font-semibold pb-4 text-black">
                     {loadingType == "view"
                       ? "Fetching Your Application..."
                       : "Our Resume Expert AI is at work…"}

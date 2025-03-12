@@ -19,6 +19,7 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import Cookies from "js-cookie";
 import { message } from "antd";
+import { SparklesIcon } from "@heroicons/react/24/solid";
 
 function UploadScreen({ isModal = false, onNext = null }) {
   // const [uploadMethod, setUploadMethod] = useState("resume"); // Default to resume selected
@@ -403,15 +404,14 @@ function UploadScreen({ isModal = false, onNext = null }) {
             >
               <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-6 py-8 text-center shadow-xl transition-all sm:w-full sm:max-w-md sm:min-h-[250px] sm:max-h-[500px]">
                 <div className="flex flex-col items-center">
-                  <div
-                    className="animate-spin h-10 w-10 border-t-4 border-solid rounded-full mb-4"
-                    style={{ borderTopColor: "#00C851" }} // ✅ Custom Green Color
-                  ></div>
+                  <div className="relative flex items-center justify-center mb-4">
+                    <SparklesIcon className="w-10 h-10 text-primarybtn animate-blink" />
+                  </div>
 
                   <h3 className="text-xl font-semibold pb-4 text-primarybtn">
                     Processing Your Application...
                   </h3>
-                  <p className="mt-2 text-gray-500 text-sm">
+                  <p className="mt-2 text-black text-sm">
                     Our AI is crafting the perfect job application for you.{" "}
                     <br />
                     Hang tight, this takes about <b>30 seconds!</b>

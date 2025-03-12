@@ -75,7 +75,7 @@ function Navbar() {
 
           <div className="flex items-center">
             {/* Search */}
-            <div className="hidden md:block">
+            {/* <div className="hidden md:block">
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" />
@@ -86,12 +86,12 @@ function Navbar() {
                   className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
                 />
               </div>
-            </div>
+            </div> */}
 
             {/* Notifications */}
-            <button className="ml-4 p-2 text-gray-400 hover:text-gray-500">
+            {/* <button className="ml-4 p-2 text-gray-400 hover:text-gray-500">
               <BellIcon className="h-6 w-6" />
-            </button>
+            </button> */}
 
             {/* Profile dropdown */}
             <Menu as="div" className="ml-3 relative">
@@ -101,7 +101,11 @@ function Navbar() {
                     {console.log(userdetails, "check user details")}
                     {userProfileInfo?.profile?.firstName
                       ?.charAt(0)
-                      ?.toUpperCase() || ""}
+                      ?.toUpperCase() ||
+                      userProfileInfo?.profile?.lastName
+                        ?.charAt(0)
+                        ?.toUpperCase() ||
+                      ""}
                   </span>
                 </div>
               </Menu.Button>
