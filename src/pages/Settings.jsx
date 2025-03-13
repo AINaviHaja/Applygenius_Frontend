@@ -64,7 +64,7 @@ function Settings() {
   };
 
   return (
-    <div className="bg-gray-100">
+    <div className="py-10 bg-gray-100 min-h-screen mx-auto px-4 sm:px-6 lg:px-8">
       {/* <ResumeList /> */}
 
       <div className="flex justify-start items-start min-h-screen  bg-gray-100 px-4 py-4">
@@ -177,14 +177,14 @@ function Settings() {
             </div> */}
 
             {/* Save Changes Button */}
-            <div className="flex justify-end">
+            {/* <div className="flex justify-end">
               <button
                 type="submit"
                 className="px-6 py-3 text-white bg-gradient-to-r from-purple-600 to-indigo-500 rounded-full shadow-md hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-purple-500"
               >
                 Save Changes
               </button>
-            </div>
+            </div> */}
           </form>
         </div>
       </div>
