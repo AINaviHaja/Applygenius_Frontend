@@ -120,6 +120,24 @@ function OTPVerification() {
   //   }, 1500);
   // };
 
+  const handleLogin = async (data) => {
+    try {
+      const response = await getAxios("SignIn", "post", data, false);
+      if (response && response.length > 0) {
+        const { email, userid, token, existinguser } = response[0];
+        Cookies.set("token", token, { expires: 7 });
+        Cookies.set("userid", userid, { expires: 7 });
+        dispatch(setUser({ email }));
+        navigate("/applications");
+      }
+    } catch (error) {
+      const errorMessage =
+        error?.response?.data?.Message || "Invalid credentials";
+      message.error(errorMessage);
+      setError(errorMessage);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -144,10 +162,12 @@ function OTPVerification() {
         // dispatch(setUser({ email }));
         // dispatch(setIsNewUser(!existinguser));
 
-        navigate("/signin", {
-          state: { email, password },
-        });
+        // navigate("/signin", {
+        //   state: { email, password },
+        // });
         // }
+        const data = { email, password };
+        handleLogin(data);
       })
       .catch((error) => {
         message.error(

@@ -4,6 +4,9 @@ import { Eye, EyeOff } from "lucide-react";
 import { message } from "antd";
 import { getAxios } from "../../api/axiosInstance";
 import zxcvbn from "zxcvbn";
+import { setUser } from "../store/slices/authSlice";
+import Cookies from "js-cookie";
+import { useDispatch } from "react-redux";
 
 function ResetPassword() {
   const [otp, setOtp] = useState("");
@@ -17,6 +20,7 @@ function ResetPassword() {
   const navigate = useNavigate();
   const location = useLocation();
   const email = location.state?.email;
+  const dispatch = useDispatch();
 
   const getPasswordStrength = (password) => {
     const result = zxcvbn(password);
@@ -60,6 +64,24 @@ function ResetPassword() {
     }
   };
 
+  const handleLogin = async (data) => {
+    try {
+      const response = await getAxios("SignIn", "post", data, false);
+      if (response && response.length > 0) {
+        const { email, userid, token, existinguser } = response[0];
+        Cookies.set("token", token, { expires: 7 });
+        Cookies.set("userid", userid, { expires: 7 });
+        dispatch(setUser({ email }));
+        navigate("/applications");
+      }
+    } catch (error) {
+      const errorMessage =
+        error?.response?.data?.Message || "Invalid credentials";
+      message.error(errorMessage);
+      setError(errorMessage);
+    }
+  };
+
   const handleResetPassword = async (e) => {
     e.preventDefault();
     setError("");
@@ -92,9 +114,13 @@ function ResetPassword() {
     };
 
     try {
-      await getAxios("resetpassword", "post", data, false);
-      message.success("Password reset successfully");
-      navigate("/signin");
+      await getAxios("resetpassword", "post", data, false).then(async (res) => {
+        message.success("Password reset successfully");
+        const logindata = { email, password: newPassword };
+        await handleLogin(logindata);
+      });
+
+      // navigate("/signin");
     } catch (error) {
       const errorMessage =
         error?.response?.data?.Message ||
