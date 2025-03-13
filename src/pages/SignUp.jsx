@@ -44,13 +44,13 @@ function SignUp() {
       return;
     }
 
-    if (password !== confirmPassword) {
-      setError("Passwords do not match");
-      return;
-    }
+    // if (password !== confirmPassword) {
+    //   setError("Passwords do not match");
+    //   return;
+    // }
 
     setIsLoading(true);
-    const data = { email, password, conformpassword: confirmPassword };
+    const data = { email, password };
 
     try {
       await getAxios("Create-account", "post", data, false);
@@ -197,7 +197,7 @@ function SignUp() {
               </div>
             )}
 
-            <div className="relative">
+            {/* <div className="relative">
               <label htmlFor="confirmPassword" className="sr-only">
                 Confirm Password
               </label>
@@ -223,7 +223,7 @@ function SignUp() {
                   <Eye className="h-5 w-5 text-gray-400" />
                 )}
               </button>
-            </div>
+            </div> */}
           </div>
 
           {error && <p className="text-sm text-red-600 text-center">{error}</p>}

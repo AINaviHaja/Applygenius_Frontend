@@ -10,7 +10,6 @@ import Settings from "./pages/Settings";
 import AddCV from "./pages/AddCV";
 import ButtonDemoPage from "./pages/ButtonDemoPage";
 import PrivateRoute from "./components/PrivateRoute";
-import Navbar from "./components/Navbar";
 import Sidebar from "./components/Sidebar";
 import { HomePage } from "./components/landingpage/HomePage";
 import UploadScreen from "./pages/UploadScreen";
@@ -34,11 +33,21 @@ function App() {
         <Sidebar open={true} setOpen={setSidebarOpen} />
       </div>
       <div className="flex-1 flex flex-col h-screen overflow-y-auto">
-        <Navbar setOpen={setSidebarOpen} />
         <main className="flex-1 bg-gray-50">
-          <div className="w-full mx-auto ">{children}</div>
+          <div className="w-full mx-auto">{children}</div>
         </main>
       </div>
+      {sidebarOpen && (
+        <div className="md:hidden fixed inset-0 z-40">
+          <div
+            className="fixed inset-0 bg-gray-600 bg-opacity-75"
+            onClick={() => setSidebarOpen(false)}
+          />
+          <div className="fixed inset-y-0 left-0 flex max-w-xs w-full">
+            <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} />
+          </div>
+        </div>
+      )}
     </div>
   );
 

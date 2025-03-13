@@ -1,47 +1,49 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import { useDispatch } from "react-redux";
-import { logout } from "../store/slices/authSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { logout, setUserProfileInfo } from "../store/slices/authSlice";
 import {
-  HomeIcon,
-  DocumentTextIcon,
-  BriefcaseIcon,
+  DocumentDuplicateIcon,
   Cog6ToothIcon,
   ArrowLeftOnRectangleIcon,
-  DocumentDuplicateIcon,
 } from "@heroicons/react/24/outline";
-import { Target } from "lucide-react";
+import { getAxios } from "../../api/axiosInstance";
+import Cookies from "js-cookie";
+import { useEffect } from "react";
 
 function Sidebar({ open, setOpen }) {
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
+  const { userProfileInfo } = useSelector((state) => state.auth);
 
   const navigation = [
-    // { name: "Dashboard", href: "/", icon: HomeIcon, disabled: true },
     {
       name: "Application Kit",
       href: "/applications",
       icon: DocumentDuplicateIcon,
     },
-    // { name: "Resume", href: "/resume", icon: DocumentTextIcon, disabled: true },
-    // { name: "Jobs", href: "/jobs", icon: BriefcaseIcon, disabled: true },
     { name: "Settings", href: "/settings", icon: Cog6ToothIcon },
   ];
 
+  const userid = Cookies.get("userid");
+  useEffect(() => {
+    if (Object.keys(userProfileInfo)?.length == 0) {
+      getAxios("getprfile", "post", { userid: userid }, false)
+        .then((res) => {
+          Cookies.set("role", res?.[0]?.role);
+          dispatch(setUserProfileInfo(res?.[0]));
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+    }
+  }, []);
+
   return (
-    <div className={`h-screen  ${open ? "block" : "hidden"} md:block `}>
+    <div className={`h-screen ${open ? "block" : "hidden"} md:block`}>
       <div className="h-full w-52 bg-white overflow-hidden">
         <div className="flex flex-col h-full">
           {/* Logo */}
-          {/* <div className="flex items-center h-16  px-6 bg-white shadow-sm">
-            <span className="text-2xl font-bold text-indigo-600">
-              ApplyGenius.ai
-            </span>
-          </div> */}
-          {/* <div className="flex items-center h-16  px-6 bg-white shadow-sm">
-            <Target className="h-8 w-8 text-primarybtn ml-2" /> ApplyGenius
-            <span className="text-primarybtn">.ai</span>
-          </div> */}
           <div className="flex items-center justify-center w-full mt-4">
             <a className="flex items-center" href="/">
               <svg
@@ -56,7 +58,7 @@ function Sidebar({ open, setOpen }) {
                   fill="none"
                   stroke="#E442FC"
                   strokeWidth="5"
-                ></circle>
+                />
                 <circle
                   cx="50"
                   cy="50"
@@ -64,7 +66,7 @@ function Sidebar({ open, setOpen }) {
                   fill="none"
                   stroke="#0C98EE"
                   strokeWidth="5"
-                ></circle>
+                />
                 <circle
                   cx="50"
                   cy="50"
@@ -72,16 +74,16 @@ function Sidebar({ open, setOpen }) {
                   fill="none"
                   stroke="#19DA08"
                   strokeWidth="5"
-                ></circle>
+                />
               </svg>
-              <span className="ml-1 text-lg sm:text-md font-bold text-gray-900 text-center">
+              <span className="ml-1 text-lg sm:text-md font-bold text-gray-900">
                 ApplyGenius<span className="text-[#E543FC]">.ai</span>
               </span>
             </a>
           </div>
 
           {/* Navigation */}
-          <div className="flex-1 flex flex-col pt-5 pb-4">
+          <div className="flex-1 flex flex-col pt-8">
             <nav className="flex-1 px-3 space-y-1">
               {navigation.map((item) => {
                 const Icon = item.icon;
@@ -93,11 +95,10 @@ function Sidebar({ open, setOpen }) {
                       navigate(item.href);
                       setOpen(false);
                     }}
-                    disabled={item.disabled}
                     className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-200 ${
                       isActive
-                        ? "bg-primarybtn text-white shadow-sm"
-                        : "text-gray-600 hover:bg-white hover:text-gray-900"
+                        ? "bg-primarybtn text-white"
+                        : "text-gray-600 hover:bg-gray-50"
                     }`}
                   >
                     <Icon
@@ -112,14 +113,14 @@ function Sidebar({ open, setOpen }) {
             </nav>
           </div>
 
-          {/* User section */}
-          <div className="flex-shrink-0 bg-white p-2">
+          {/* Sign Out Button */}
+          <div className="p-4">
             <button
               onClick={() => {
                 dispatch(logout());
                 navigate("/");
               }}
-              className="flex items-center w-full px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900"
+              className="flex items-center w-full px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50"
             >
               <ArrowLeftOnRectangleIcon className="h-5 w-5 mr-2 text-gray-400" />
               Sign Out

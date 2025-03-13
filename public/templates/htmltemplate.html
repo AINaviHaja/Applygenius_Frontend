@@ -96,13 +96,23 @@
         padding: 5px 0;
       }
       .bullet-list {
-        /* padding-top: 10px; */
-        list-style-type: disc; /* Ensure default bullet points */
-        padding-left: 20px; /* Indent for readability */
+        list-style: none; /* Remove default bullets */
+        padding-left: 20px; /* Maintain indentation */
       }
 
       .bullet-list li {
+        position: relative;
+        padding-left: 20px; /* Space for the custom bullet */
         margin-bottom: 5px; /* Space between bullet points */
+      }
+
+      .bullet-list li::before {
+        content: "●"; /* Unicode bullet symbol */
+        color: black; /* Change this to your desired bullet color */
+        font-size: 14px; /* Adjust bullet size */
+        position: absolute;
+        left: 0;
+        top: 0;
       }
       .education-item {
         display: flex;

@@ -266,6 +266,19 @@ function Applications() {
     }
   };
 
+  const getStatusBadgeClass = (status) => {
+    switch (status) {
+      case "Interested":
+        return "bg-green-50 text-txtgreen";
+      case "Applied":
+        return "bg-blue-50 text-primarybtn";
+      case "Follow-up Needed":
+        return "bg-yellow-50 text-yellow-600";
+      default:
+        return "bg-gray-50 text-gray-600";
+    }
+  };
+
   return (
     <div className="py-10 bg-gray-100 min-h-screen">
       <div className="mx-auto px-4 sm:px-6 lg:px-8">
@@ -299,7 +312,7 @@ function Applications() {
                   setUpgradeModalOpen(true); // Show Upgrade Modal
                 }
               }}
-              className="flex items-center bg-primarybtn text-white px-4 sm:px-5 py-2 sm:py-3 rounded-lg font-medium text-sm hover:bg-primarybtn shadow-md w-full sm:w-auto"
+              className="flex items-center px-4 py-2 bg-primarybtn text-white text-sm rounded-full hover:bg-primarybtn/90 transition-colors whitespace-nowrap"
             >
               <PlusIcon className="h-5 w-5 mr-2" />
               New Application Kit
@@ -340,44 +353,50 @@ function Applications() {
         ) : (
           <div className="bg-white shadow-lg rounded-lg overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="divide-gray-200 text-gray-500 text-sm">
-                  <tr>
-                    <th className="px-6 py-4 text-left font-semibold">
+              <table className="min-w-full">
+                <thead>
+                  <tr className="border-b border-gray-200">
+                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
                       Status
                     </th>
-                    <th className="px-6 py-4 text-left font-semibold">Job</th>
-
-                    <th className="px-6 py-4 text-left font-semibold">
+                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
+                      Job
+                    </th>
+                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
                       Resume
                     </th>
-                    <th className="px-6 py-4 text-left font-semibold">
+                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
                       Cover Letter
                     </th>
-                    <th className="px-6 py-4 text-left font-semibold">
+                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
                       Application Kit
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {jobData?.map((application, index) => (
-                    <tr
-                      key={application?.id}
-                      className="hover:bg-gray-50 transition-all"
-                    >
-                      <td className="px-6 py-4   ">
-                        <button className="bg-gray-100 py-1 px-1 rounded-md text-txtgreen text-sm font-medium">
-                          {"Interested"}
-                        </button>
+                    <tr key={index} className="hover:bg-gray-50">
+                      <td className="px-6 py-4">
+                        <span
+                          className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusBadgeClass(
+                            "Interested"
+                          )}`}
+                        >
+                          Interested
+                        </span>
                       </td>
-                      <td className="px-6 py-4 text-gray-900 font-semibold">
-                        {application.appliedjobtitle}
+                      <td className="px-6 py-4">
+                        <div className="text-sm font-semibold text-gray-900">
+                          {application.appliedjobtitle}
+                        </div>
+                        {/* <div className="text-sm text-gray-500">
+                          {app.company}
+                        </div> */}
                       </td>
-
-                      <td className="px-6 py-4 text-gray-700">
+                      <td className="px-6 py-4">
                         <button
+                          className="px-4 py-1.5 text-sm text-gray-700 border rounded-full hover:bg-gray-50"
                           onClick={() => handleOpenResume(application)}
-                          className="px-4 py-2  text-gray-700 rounded-2xl border text-sm font-medium hover:bg-gray-200"
                         >
                           Preview
                         </button>
@@ -385,15 +404,16 @@ function Applications() {
                       <td className="px-6 py-4">
                         <button
                           onClick={() => handleOpenCoverLetter(application)}
-                          className="px-4 py-2  text-gray-700 rounded-2xl border text-sm font-medium hover:bg-gray-200"
+                          className="px-4 py-1.5 text-sm text-gray-700 border rounded-full hover:bg-gray-50"
                         >
                           Open
                         </button>
                       </td>
+
                       <td className="px-6 py-4">
                         <button
                           onClick={() => handleViewApplication(application)}
-                          className="flex items-center bg-primarybtn text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primarybtn shadow-md"
+                          className="flex items-center px-4 py-1.5 text-sm bg-primarybtn text-white rounded-full hover:bg-primarybtn/90"
                         >
                           <EyeIcon className="h-4 w-4 mr-2" />
                           View

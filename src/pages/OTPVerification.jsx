@@ -266,12 +266,12 @@ function OTPVerification() {
             </span>
           </a>
         </div>
-        <div className="text-center">
+        {/* <div className="text-center">
           <h2 className="text-2xl sm:text-2xl font-bold text-gray-900">
             Your <span className="text-blue-600">AI-Powered</span> Job
             Application Assistant
           </h2>
-        </div>
+        </div> */}
         <div className="text-center">
           <p className="mt-2 text-sm text-gray-600">
             Enter the Code we sent to {email || "your email"}
@@ -301,31 +301,38 @@ function OTPVerification() {
               // pattern="[0-9]*"
             />
           </div>
-
-          <div className="flex justify-between text-sm">
-            {/* Error Message for Weak Password */}
-            {error && <p className="text-red-500">{error}</p>}
-            <a
-              disabled={isLoadingResend}
-              className="text-blue-600 cursor-pointer"
-              onClick={handleResendOTP}
-            >
-              Resend OTP
-            </a>
-          </div>
+          {error && <p className="text-red-500 flex-1">{error}</p>}
           <div>
             <button
               type="submit"
               disabled={isLoading || otp.length !== 6}
-              className={`group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
+              className={`w-full flex justify-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-[#0C98EE] hover:bg-[#0C98EE]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0C98EE] ${
                 isLoading || otp.length !== 6
-                  ? "opacity-70 cursor-not-allowed"
+                  ? "opacity-75 cursor-not-allowed"
                   : ""
               }`}
+              // className={`group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
+              //   isLoading || otp.length !== 6
+              //     ? "opacity-70 cursor-not-allowed"
+              //     : ""
+              // }`}
             >
-              {isLoading ? "Verifying..." : "Sign in"}
+              {isLoading ? "Verifying..." : "Submit"}
             </button>
           </div>
+          <p className="text-sm text-center text-gray-600">
+            Didn't receive?{" "}
+            <button
+              type="button"
+              disabled={isLoadingResend}
+              onClick={handleResendOTP}
+              className={`font-medium text-[#0C98EE] hover:text-[#0C98EE]/80 ${
+                isLoadingResend ? "opacity-75 cursor-not-allowed" : ""
+              }`}
+            >
+              {isLoadingResend ? "Sending..." : "Resend OTP"}
+            </button>
+          </p>
         </form>
 
         {/* <div className="text-center">
@@ -347,9 +354,9 @@ function OTPVerification() {
       </div>
 
       {/* First time here text - moved outside the box */}
-      <p className="mt-4 sm:mt-6 text-center text-sm text-gray-600">
+      {/* <p className="mt-4 sm:mt-6 text-center text-sm text-gray-600">
         First time here? Your account is created instantly when you sign up.
-      </p>
+      </p> */}
     </div>
   );
 }

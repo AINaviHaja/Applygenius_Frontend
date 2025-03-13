@@ -156,11 +156,11 @@ function ResumeDetailsModal({ onClose }) {
             address: extractedDetails?.location?.address,
             city:
               extractedDetails?.location?.city ||
-              userProfileInfo?.profile?.location?.city ||
+              userProfileInfo?.profile?.location?.split(",")?.[0] ||
               "",
             country:
               extractedDetails?.location?.country ||
-              userProfileInfo?.profile?.location?.country ||
+              userProfileInfo?.profile?.location?.split(",")?.[1] ||
               "",
             postcode: extractedDetails?.location?.postcode,
           },
@@ -169,6 +169,7 @@ function ResumeDetailsModal({ onClose }) {
     }
   }, [extractedDetails]);
 
+  console.log(userProfileInfo?.profile?.location?.country, "check country");
   const handleAddSkill = () => {
     setResumeData((prev) => ({
       ...prev,
@@ -525,7 +526,7 @@ function ResumeDetailsModal({ onClose }) {
       message.error("Error generating achievements");
     }
   };
-
+  console.log(resumeData, "resume Data");
   return (
     <Transition.Root show={showFullScreenModal} as={Fragment} unmount={false}>
       <Dialog
