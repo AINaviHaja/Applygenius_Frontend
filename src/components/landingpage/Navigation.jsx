@@ -67,7 +67,8 @@ export function Navigation() {
               onClick={handleClick}
               className="px-6 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all duration-300"
             >
-              {isAuthenticated || token ? "Dashboard" : "Sign In"}
+              {/* {isAuthenticated || token ? "Dashboard" : "Sign In"} */}
+              {"Sign In"}
             </button>
           </div>
         </div>

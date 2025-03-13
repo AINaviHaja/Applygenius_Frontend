@@ -1,22 +1,84 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
 import { message } from "antd";
 import { getAxios } from "../../api/axiosInstance";
+import zxcvbn from "zxcvbn";
 
-const ResetPassword = () => {
+function ResetPassword() {
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [error, setError] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
-  const email = location.state?.email || "";
+  const email = location.state?.email;
+
+  const getPasswordStrength = (password) => {
+    const result = zxcvbn(password);
+    return result.score;
+  };
+
+  const getPasswordStrengthColor = (strength) => {
+    const colors = ["#ff4d4f", "#ffa940", "#fadb14", "#73d13d", "#52c41a"];
+    return colors[strength];
+  };
+
+  const validatePassword = (password) => {
+    const strength = getPasswordStrength(password);
+    if (strength < 2) {
+      return "Password is too weak. Include uppercase, lowercase, numbers, and special characters.";
+    }
+    return "";
+  };
+
+  const handleResendOTP = async () => {
+    if (!email) {
+      setError(
+        "Email not found. Please try the forgot password process again."
+      );
+      return;
+    }
+
+    setIsResending(true);
+    setError("");
+
+    try {
+      await getAxios("Forgotpassword", "post", { email }, false);
+      message.success("New OTP sent to your email");
+    } catch (error) {
+      const errorMessage =
+        error?.response?.data?.Message || "Failed to resend OTP";
+      message.error(errorMessage);
+      setError(errorMessage);
+    } finally {
+      setIsResending(false);
+    }
+  };
 
   const handleResetPassword = async (e) => {
     e.preventDefault();
+    setError("");
+
+    if (!email) {
+      setError(
+        "Email not found. Please try the forgot password process again."
+      );
+      return;
+    }
+
+    const passwordError = validatePassword(newPassword);
+    if (passwordError) {
+      setError(passwordError);
+      return;
+    }
 
     if (newPassword !== confirmPassword) {
-      message.error("Passwords do not match");
+      setError("Passwords do not match");
       return;
     }
 
@@ -29,57 +91,201 @@ const ResetPassword = () => {
       conformpassword: confirmPassword,
     };
 
-    getAxios("resetpassword", "post", data, false)
-      .then(() => {
-        message.success("Password reset successfully");
-        navigate("/signin");
-      })
-      .catch(() => {
-        message.error("Invalid OTP or password reset failed");
-      })
-      .finally(() => setIsLoading(false));
+    try {
+      await getAxios("resetpassword", "post", data, false);
+      message.success("Password reset successfully");
+      navigate("/signin");
+    } catch (error) {
+      const errorMessage =
+        error?.response?.data?.Message ||
+        "Invalid OTP or password reset failed";
+      message.error(errorMessage);
+      setError(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
+  const passwordStrength = newPassword ? getPasswordStrength(newPassword) : -1;
+
   return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="w-full max-w-md p-6 space-y-6 bg-white shadow-md rounded-md">
-        <h2 className="text-xl font-bold text-center">Reset Password</h2>
-        <form onSubmit={handleResetPassword}>
-          <input
-            type="text"
-            placeholder="Enter OTP"
-            className="w-full p-2 border rounded-md"
-            required
-            value={otp}
-            onChange={(e) => setOtp(e.target.value)}
-          />
-          <input
-            type="password"
-            placeholder="New Password"
-            className="w-full p-2 border rounded-md mt-3"
-            required
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-          />
-          <input
-            type="password"
-            placeholder="Confirm New Password"
-            className="w-full p-2 border rounded-md mt-3"
-            required
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-          />
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 py-6 px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-md space-y-6 bg-white p-6 sm:p-8 md:p-10 rounded-xl shadow-lg">
+        {/* Logo */}
+        <div className="flex items-center justify-center">
+          <a href="/" className="flex items-center">
+            <svg
+              className="h-8 w-8"
+              viewBox="0 0 100 100"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <circle
+                cx="50"
+                cy="50"
+                r="40"
+                fill="none"
+                stroke="#E442FC"
+                strokeWidth="5"
+              />
+              <circle
+                cx="50"
+                cy="50"
+                r="25"
+                fill="none"
+                stroke="#0C98EE"
+                strokeWidth="5"
+              />
+              <circle
+                cx="50"
+                cy="50"
+                r="12"
+                fill="none"
+                stroke="#19DA08"
+                strokeWidth="5"
+              />
+            </svg>
+            <span className="ml-2 text-2xl font-bold text-gray-900">
+              ApplyGenius<span className="text-[#E442FC]">.ai</span>
+            </span>
+          </a>
+        </div>
+
+        {/* Header */}
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-gray-900">Reset Password</h2>
+          <p className="mt-2 text-sm text-gray-600">
+            Enter the OTP sent to your email and create a new password
+          </p>
+        </div>
+
+        {/* Form */}
+        <form onSubmit={handleResetPassword} className="mt-8 space-y-6">
+          <div className="space-y-4">
+            <div>
+              <label htmlFor="otp" className="sr-only">
+                OTP
+              </label>
+              <input
+                id="otp"
+                name="otp"
+                type="text"
+                required
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+                className="appearance-none relative block w-full px-3 py-2.5 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-[#0C98EE] focus:border-[#0C98EE] sm:text-sm"
+                placeholder="Enter OTP"
+              />
+            </div>
+
+            <div className="relative">
+              <label htmlFor="newPassword" className="sr-only">
+                New Password
+              </label>
+              <input
+                id="newPassword"
+                name="newPassword"
+                type={showNewPassword ? "text" : "password"}
+                required
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="appearance-none relative block w-full px-3 py-2.5 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-[#0C98EE] focus:border-[#0C98EE] sm:text-sm pr-10"
+                placeholder="Create new password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNewPassword(!showNewPassword)}
+                className="absolute inset-y-0 right-0 pr-3 flex items-center"
+              >
+                {showNewPassword ? (
+                  <EyeOff className="h-5 w-5 text-gray-400" />
+                ) : (
+                  <Eye className="h-5 w-5 text-gray-400" />
+                )}
+              </button>
+            </div>
+
+            {newPassword && (
+              <div className="space-y-2">
+                <div className="flex gap-1">
+                  {[0, 1, 2, 3, 4].map((index) => (
+                    <div
+                      key={index}
+                      className="h-1 flex-1 rounded-full transition-all duration-300"
+                      style={{
+                        backgroundColor:
+                          index <= passwordStrength
+                            ? getPasswordStrengthColor(passwordStrength)
+                            : "#e4e4e7",
+                      }}
+                    />
+                  ))}
+                </div>
+                <p className="text-xs text-gray-500">
+                  {passwordStrength >= 0 &&
+                    ["Very weak", "Weak", "Fair", "Strong", "Very strong"][
+                      passwordStrength
+                    ]}
+                </p>
+              </div>
+            )}
+
+            <div className="relative">
+              <label htmlFor="confirmPassword" className="sr-only">
+                Confirm New Password
+              </label>
+              <input
+                id="confirmPassword"
+                name="confirmPassword"
+                type={showConfirmPassword ? "text" : "password"}
+                required
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="appearance-none relative block w-full px-3 py-2.5 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-[#0C98EE] focus:border-[#0C98EE] sm:text-sm pr-10"
+                placeholder="Confirm new password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                className="absolute inset-y-0 right-0 pr-3 flex items-center"
+              >
+                {showConfirmPassword ? (
+                  <EyeOff className="h-5 w-5 text-gray-400" />
+                ) : (
+                  <Eye className="h-5 w-5 text-gray-400" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          {error && <p className="text-sm text-red-600 text-center">{error}</p>}
+
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-blue-500 text-white py-2 rounded-md mt-3"
+            className={`w-full flex justify-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-[#0C98EE] hover:bg-[#0C98EE]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0C98EE] ${
+              isLoading ? "opacity-75 cursor-not-allowed" : ""
+            }`}
           >
-            {isLoading ? "Resetting..." : "Reset Password"}
+            {isLoading ? "Resetting password..." : "Reset password"}
           </button>
+
+          <p className="text-sm text-center text-gray-600">
+            Didn't receive?{" "}
+            <button
+              type="button"
+              onClick={handleResendOTP}
+              disabled={isResending}
+              className={`font-medium text-[#0C98EE] hover:text-[#0C98EE]/80 ${
+                isResending ? "opacity-75 cursor-not-allowed" : ""
+              }`}
+            >
+              {isResending ? "Sending..." : "Resend OTP"}
+            </button>
+          </p>
         </form>
       </div>
     </div>
   );
-};
+}
 
 export default ResetPassword;

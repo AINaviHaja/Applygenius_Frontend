@@ -366,7 +366,7 @@ function Applications() {
                       className="hover:bg-gray-50 transition-all"
                     >
                       <td className="px-6 py-4   ">
-                        <button className="bg-gray-100 py-1 px-1 rounded-md text-green font-medium">
+                        <button className="bg-gray-100 py-1 px-1 rounded-md text-txtgreen text-sm font-medium">
                           {"Interested"}
                         </button>
                       </td>
@@ -407,7 +407,7 @@ function Applications() {
           </div>
         )}
       </div>
-
+      {console.log(userProfileInfo, "user profile info")}
       {/* Render onboarding modals for new users */}
       {isNewUser &&
         jobData?.length == 0 &&

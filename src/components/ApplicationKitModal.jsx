@@ -349,44 +349,47 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
       return;
     }
 
-    const pdfWidth = 210; // A4 width in mm
-    const pdfHeight = 297; // A4 height in mm
-
-    // Create a new image object
     const img = new Image();
     img.src = imageSrc;
 
     img.onload = () => {
-      // Get original image dimensions
       const imgWidth = img.width;
       const imgHeight = img.height;
-
-      // Calculate aspect ratio to prevent compression
       const aspectRatio = imgWidth / imgHeight;
-      let newImgWidth = pdfWidth; // Default full width
-      let newImgHeight = pdfWidth / aspectRatio; // Adjust height based on width
 
-      // If the height exceeds A4, scale down width to fit properly
-      if (newImgHeight > pdfHeight) {
-        newImgHeight = pdfHeight;
-        newImgWidth = pdfHeight * aspectRatio;
+      // Scale image to fit A4 width (210mm)
+      const scaledWidth = 210; // A4 width in mm
+      const scaledHeight = scaledWidth / aspectRatio;
+
+      // Calculate number of pages needed
+      const pdfPageHeight = 297; // A4 height in mm
+      const pagesNeeded = Math.ceil(scaledHeight / pdfPageHeight);
+
+      // Create a new PDF with A4 dimensions
+      const pdf = new jsPDF("p", "mm", "a4");
+
+      for (let page = 0; page < pagesNeeded; page++) {
+        if (page > 0) {
+          pdf.addPage(); // Add new page after the first
+        }
+
+        // Vertical position shifts image upward for each page
+        const yPosition = -(page * pdfPageHeight);
+
+        // Add image segment to the current page
+        pdf.addImage(
+          img,
+          "JPEG",
+          0, // x-coordinate (left aligned)
+          yPosition,
+          scaledWidth,
+          scaledHeight,
+          undefined,
+          "FAST"
+        );
       }
 
-      const pdf = new jsPDF("p", "mm", [newImgWidth, newImgHeight]);
-
-      // Add image with proper scaling
-      // pdf.addImage(img, "PNG", 0, 0, newImgWidth, newImgHeight);
-      pdf.addImage(
-        img,
-        "JPEG",
-        0,
-        0,
-        newImgWidth,
-        newImgHeight,
-        undefined,
-        "FAST"
-      );
-
+      // Generate the filename and save the PDF
       pdf.save(
         (data?.templates?.firstName ||
           userProfileInfo?.profile?.firstName + " ") +

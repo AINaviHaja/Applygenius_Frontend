@@ -25,21 +25,21 @@ function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navigation = [
-    { name: "Dashboard", href: "/", icon: HomeIcon, disabled: true },
+    // { name: "Dashboard", href: "/", icon: HomeIcon, disabled: true },
     {
       name: "Application Kit",
       href: "/applications",
       icon: DocumentDuplicateIcon,
       disabled: false,
     },
-    { name: "Resume", href: "/resume", icon: DocumentTextIcon, disabled: true },
-    { name: "Jobs", href: "/jobs", icon: BriefcaseIcon, disabled: true },
-    {
-      name: "Settings",
-      href: "/settings",
-      icon: Cog6ToothIcon,
-      disabled: false,
-    },
+    // { name: "Resume", href: "/resume", icon: DocumentTextIcon, disabled: true },
+    // { name: "Jobs", href: "/jobs", icon: BriefcaseIcon, disabled: true },
+    // {
+    //   name: "Settings",
+    //   href: "/settings",
+    //   icon: Cog6ToothIcon,
+    //   disabled: false,
+    // },
     {
       name: "Settings",
       href: "/settings",
@@ -70,29 +70,10 @@ function Navbar() {
   return (
     <nav className="bg-white shadow-sm sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
-          <div className="flex items-center">{/* Navigation Menu */}</div>
+        <div className="flex justify-end h-16 bg-gray-51">
+          {/* <div className="flex items-center">Navigation Menu </div> */}
 
-          <div className="flex items-center">
-            {/* Search */}
-            {/* <div className="hidden md:block">
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" />
-                </div>
-                <input
-                  type="search"
-                  placeholder="Search..."
-                  className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
-                />
-              </div>
-            </div> */}
-
-            {/* Notifications */}
-            {/* <button className="ml-4 p-2 text-gray-400 hover:text-gray-500">
-              <BellIcon className="h-6 w-6" />
-            </button> */}
-
+          <div className="flex items-center justify-end">
             {/* Profile dropdown */}
             <Menu as="div" className="ml-3 relative">
               <Menu.Button className="flex items-center">
@@ -185,18 +166,18 @@ function Navbar() {
                   <button
                     key={item.name}
                     onClick={() => {
-                      if (!item.disabled) {
-                        navigate(item.href);
-                        setIsMenuOpen(false);
-                      }
+                      // if (!item.disabled) {
+                      navigate(item.href);
+                      setIsMenuOpen(false);
+                      // }
                     }}
-                    disabled={true}
+                    disabled={item.disabled}
                     className={`group flex items-center w-full px-3 py-2 text-base font-medium rounded-md
         ${
           item.disabled
             ? "cursor-not-allowed text-gray-400 bg-gray-100 pointer-events-none"
             : isActive
-            ? "bg-indigo-50 text-indigo-600"
+            ? "bg-primarybtn text-white"
             : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
         }`}
                   >
@@ -205,7 +186,7 @@ function Navbar() {
                         item.disabled
                           ? "text-gray-300"
                           : isActive
-                          ? "text-indigo-500"
+                          ? "text-white"
                           : "text-gray-400"
                       }`}
                     />

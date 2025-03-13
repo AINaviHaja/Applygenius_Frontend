@@ -191,7 +191,7 @@ function CreateApplicationKit({ isModal = false, onComplete = null }) {
               ✓
             </div>
             <div className="text-sm font-medium text-gray-900 mt-2">
-              Import data
+              Current Resume
             </div>
           </div>
           <div className="w-24 h-[1px] bg-gray-300 mx-2"></div>
@@ -200,7 +200,7 @@ function CreateApplicationKit({ isModal = false, onComplete = null }) {
               ✓
             </div>
             <div className="text-sm font-medium text-gray-900 mt-2">
-              Job Profile
+              Your Profile
             </div>
           </div>
           <div className="w-24 h-[1px] bg-gray-300 mx-2"></div>
@@ -209,7 +209,7 @@ function CreateApplicationKit({ isModal = false, onComplete = null }) {
               3
             </div>
             <div className="text-sm font-medium text-gray-900 mt-2">
-              Application Kit
+              Your Tailored Application
             </div>
           </div>
         </div>

@@ -93,6 +93,18 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
     setShowCurrencyDropdown(false);
   };
 
+  const checkdata = {
+    firstName: formData?.fullName?.split(" ")?.[0],
+    lastName: formData?.fullName?.split(" ")?.[1],
+    jobTitle: formData?.jobTitle,
+    phoneNumber: formData?.phoneNumber,
+    linkedinProfile: formData?.linkedinUrl,
+    location: formData?.location,
+    // experienceLevel: formData?.experienceLevel,
+    // minSalary: formData?.minSalary,
+    // jobType: formData.jobType,
+  };
+  console.log(checkdata, "check data");
   // console.log(formData.jobType, "check job types");
   const handleSubmit = () => {
     const postData = {
@@ -188,7 +200,7 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
             ✓
           </div>
           <div className="text-sm font-medium text-gray-900 mt-2">
-            Import data
+            Current Resume
           </div>
         </div>
         <div className="w-24 h-[1px] bg-gray-300 mx-2"></div>
@@ -197,7 +209,7 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
             2
           </div>
           <div className="text-sm font-medium text-gray-900 mt-2">
-            Job Profile
+            Your Profile
           </div>
         </div>
         <div className="w-24 h-[1px] bg-gray-300 mx-2"></div>
@@ -206,7 +218,7 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
             3
           </div>
           <div className="text-sm font-medium text-gray-500 mt-2">
-            Application Kit
+            Your Tailored Application
           </div>
         </div>
       </div>
@@ -229,8 +241,8 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
             value={formData.fullName}
             onChange={handleInputChange}
             className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            placeholder="Enter your full name as it should appear on applications.
-"
+            placeholder="Enter your full name as it should appear on applications."
+            title="Enter your full name as it should appear on applications."
           />
         </div>
 
@@ -249,8 +261,8 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
             value={formData.jobTitle}
             onChange={handleInputChange}
             className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            placeholder="Enter the job title you’re applying for (e.g., Head of AI).
-"
+            placeholder="Enter the job title you’re applying for (e.g., Head of AI)."
+            title="Enter the job title you’re applying for (e.g., Head of AI)."
           />
         </div>
 
@@ -270,8 +282,8 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
             value={formData.phoneNumber}
             onChange={handleInputChange}
             className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            placeholder="Enter your mobile number so recruiters can contact you. Include country code (e.g. +91)
-"
+            placeholder="Enter your mobile number so recruiters can contact you. Include country code (e.g. +44)"
+            title="Enter your mobile number so recruiters can contact you. Include country code (e.g. +44)"
           />
         </div>
 
@@ -290,8 +302,8 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
             value={formData.linkedinUrl}
             onChange={handleInputChange}
             className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            placeholder="Paste your LinkedIn profile link (optional but recommended).
-"
+            placeholder="Paste your LinkedIn profile link (optional but recommended)."
+            title="Paste your LinkedIn profile link (optional but recommended)."
           />
         </div>
 
@@ -310,8 +322,8 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
             value={formData.location}
             onChange={handleInputChange}
             className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            placeholder="Enter your city and country (e.g., London, UK) for job relevance.
-"
+            placeholder="Enter your city and country (e.g., London, UK) for job relevance."
+            title="Enter your city and country (e.g., London, UK) for job relevance."
           />
           {/* <div
             className="location-input w-full p-3 border border-gray-300 rounded-lg flex justify-between items-center cursor-pointer"

@@ -207,11 +207,11 @@ export function HomePage() {
   }, []);
 
   const handleClick = () => {
-    if (isAuthenticated || token) {
-      navigate("/applications");
-    } else {
-      navigate("/signup");
-    }
+    // if (isAuthenticated || token) {
+    //   navigate("/applications");
+    // } else {
+    navigate("/signup");
+    // }
   };
 
   return (
@@ -257,7 +257,8 @@ export function HomePage() {
                 onClick={handleClick}
                 className="cta-button bg-white text-blue-600 px-6 py-2 rounded-lg hover:bg-opacity-90 transition flex items-center justify-center text-lg font-semibold mb-3"
               >
-                {isAuthenticated || token ? "Dashboard" : "Sign up for free"}
+                {/* {isAuthenticated || token ? "Dashboard" : "Sign up for free"} */}
+                {"Sign up for free"}
                 <ArrowRight className="ml-2 h-5 w-5" />
               </button>
             </div>

@@ -8,6 +8,7 @@ export default {
     extend: {
       colors: {
         primarybtn: '#0C98EE',
+        txtgreen: "#00C851",
         secondary: '#E442FC',
         aibuttons: "#E543FC",
         primary: {
