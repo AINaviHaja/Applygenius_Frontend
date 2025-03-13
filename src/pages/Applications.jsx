@@ -341,7 +341,7 @@ function Applications() {
           <div className="bg-white shadow-lg rounded-lg overflow-hidden">
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-indigo-50 text-gray-700 text-sm">
+                <thead className="divide-gray-200 text-gray-500 text-sm">
                   <tr>
                     <th className="px-6 py-4 text-left font-semibold">
                       Status
@@ -365,8 +365,10 @@ function Applications() {
                       key={application?.id}
                       className="hover:bg-gray-50 transition-all"
                     >
-                      <td className="px-6 py-4 text-primarybtn font-medium">
-                        {"Interested"}
+                      <td className="px-6 py-4   ">
+                        <button className="bg-gray-100 py-1 px-1 rounded-md text-green font-medium">
+                          {"Interested"}
+                        </button>
                       </td>
                       <td className="px-6 py-4 text-gray-900 font-semibold">
                         {application.appliedjobtitle}
