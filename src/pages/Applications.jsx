@@ -273,10 +273,10 @@ function Applications() {
         <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
           <div className="text-center sm:text-left">
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
-              Job Hub
+              Your Job Applications
             </h1>
             <p className="text-gray-500 text-sm">
-              Track and manage all your job applications effortlessly.
+              Track, manage, and refine your job applications effortlessly.
             </p>
           </div>
 
@@ -379,7 +379,7 @@ function Applications() {
                           onClick={() => handleOpenResume(application)}
                           className="px-4 py-2  text-gray-700 rounded-2xl border text-sm font-medium hover:bg-gray-200"
                         >
-                          Open
+                          Preview
                         </button>
                       </td>
                       <td className="px-6 py-4">
