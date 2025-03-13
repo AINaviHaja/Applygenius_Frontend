@@ -315,7 +315,7 @@ function Applications() {
               className="flex items-center px-4 py-2 bg-primarybtn text-white text-sm rounded-full hover:bg-primarybtn/90 transition-colors whitespace-nowrap"
             >
               <PlusIcon className="h-5 w-5 mr-2" />
-              New Application Kit
+              Create New Job Application
             </button>
           )}
         </div>
