@@ -7,6 +7,7 @@ import { getAxios } from "../../api/axiosInstance";
 import Cookies from "js-cookie";
 import { message } from "antd";
 import { setProfileInfo } from "../store/slices/resumeSlice";
+import { setUserProfileInfo } from "../store/slices/authSlice";
 
 function JobProfileScreen({ isModal = false, onNext = null }) {
   const navigate = useNavigate();
@@ -124,7 +125,7 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
     getAxios("updateprofile", "patch", postData, false)
       .then((res) => {
         console.log(res?.[0], "updated profile data");
-        dispatch(setProfileInfo(res?.[0]));
+        dispatch(setUserProfileInfo(res?.[0]));
         // console.log(res);
         onNext();
       })
