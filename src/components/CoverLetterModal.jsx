@@ -8,9 +8,15 @@ import {
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
 import { getAxios } from "../../api/axiosInstance";
-import { setData } from "../store/slices/applicationKitSlice";
+import {
+  setData,
+  setJobData,
+  setJobError,
+  setJobLoading,
+} from "../store/slices/applicationKitSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { message } from "antd";
+import Cookies from "js-cookie";
 
 const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
   const [coverLetter, setCoverLetter] = useState(
@@ -54,6 +60,30 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
     }
   };
 
+  const userid = Cookies.get("userid");
+
+  const refreshApplications = () => {
+    let data = {
+      userid: userid,
+    };
+
+    // Call API with GET method using query parameters
+    getAxios("get-appkit", "post", data, false)
+      .then((res1) => {
+        if (res1?.length > 0 && Object.keys(res1[0]).length > 0) {
+          dispatch(setJobData(res1));
+          dispatch(setJobLoading(false));
+        } else {
+          dispatch(setJobLoading(false));
+          // dispatch(setJobError(e?.message || "Something went wrong"));
+        }
+      })
+      .catch((err) => {
+        dispatch(setJobLoading(false));
+        dispatch(setJobError(err?.message || "Something went wrong"));
+        // message.error("Error on getting application kit data");
+      });
+  };
   const handleSave = async () => {
     try {
       const postData = {
@@ -61,8 +91,9 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
         coverLetter: coverLetter,
       };
       await getAxios("patchCL", "patch", postData, false)
-        .then((res) => {
-          handleClose();
+        .then(async (res) => {
+          await refreshApplications();
+          await handleClose();
           dispatch(
             setData({
               ...data, // Spread the current state
