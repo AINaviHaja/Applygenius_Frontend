@@ -4,6 +4,7 @@ import { persistStore, persistReducer } from "redux-persist";
 import authReducer from "./slices/authSlice";
 import applicationKitReducer from "./slices/applicationKitSlice";
 import resumeReducer from "./slices/resumeSlice";
+import landingReducer from "./slices/landingSlice"
 
 // Define persist configuration
 const persistConfig = {
@@ -18,6 +19,8 @@ const persistedApplicationKitReducer = persistReducer(
   applicationKitReducer
 );
 const persistedResumeReducer = persistReducer(persistConfig, resumeReducer);
+const persistedLandingReducer = persistReducer(persistConfig, landingReducer);
+
 
 // Create store with persisted reducers
 export const store = configureStore({
@@ -25,6 +28,7 @@ export const store = configureStore({
     auth: persistedAuthReducer,
     applicationKit: persistedApplicationKitReducer,
     resume: persistedResumeReducer,
+    landing: persistedLandingReducer
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

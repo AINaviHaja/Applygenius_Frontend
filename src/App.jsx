@@ -24,6 +24,7 @@ import Signup from "./pages/SignUp";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import appInsights from "./appInsights";
+import Navbar from "./components/Navbar";
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -40,6 +41,7 @@ function App() {
         <Sidebar open={true} setOpen={setSidebarOpen} />
       </div>
       <div className="flex-1 flex flex-col h-screen overflow-y-auto">
+        <Navbar setOpen={setSidebarOpen} />
         <main className="flex-1 bg-gray-50">
           <div className="w-full mx-auto">{children}</div>
         </main>

@@ -62,7 +62,7 @@ export function Navigation() {
               <span className="text-[#E543FC]">.ai</span>
             </span>
           </Link>
-          <div className="hidden md:flex items-center space-x-8">
+          <div className="flex items-center space-x-8">
             <button
               onClick={handleClick}
               className="px-6 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all duration-300"
