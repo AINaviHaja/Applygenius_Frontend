@@ -280,7 +280,7 @@ function Applications() {
   };
 
   return (
-    <div className="py-10 bg-gray-100 min-h-screen">
+    <div className="py-10 px-10 bg-gray-100 min-h-screen">
       <div className="mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
@@ -351,7 +351,7 @@ function Applications() {
             </button>
           </div>
         ) : (
-          <div className="bg-white shadow-lg rounded-lg overflow-hidden">
+          <div className="bg-white rounded-lg overflow-hidden">
             <div className="overflow-x-auto">
               <table className="min-w-full">
                 <thead>

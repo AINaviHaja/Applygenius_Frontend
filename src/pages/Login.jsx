@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
@@ -6,6 +6,7 @@ import { getAxios } from "../../api/axiosInstance";
 import { message } from "antd";
 import Cookies from "js-cookie";
 import { setUser } from "../store/slices/authSlice";
+import ReCAPTCHA from "react-google-recaptcha";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -13,9 +14,12 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [recaptchaToken, setRecaptchaToken] = useState(null);
+  const [isRecaptchaExecuted, setIsRecaptchaExecuted] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const token = Cookies.get("token");
+  const recaptchaRef = useRef(null); // Ref for reCAPTCHA
 
   useEffect(() => {
     if (token) {
@@ -51,14 +55,36 @@ function Login() {
     document.head.appendChild(clarityScript);
   }, []);
 
+  const handleRecaptchaChange = (token1) => {
+    setRecaptchaToken(token1);
+    console.log("reCAPTCHA Token:", token1);
+    setIsRecaptchaExecuted(false); // Reset so it doesn't keep executing
+    submitLogin(token1);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     setError("");
 
     if (!email.trim() || !password.trim()) {
       message.error("Both email and password are required");
       return;
     }
+
+    if (!recaptchaToken) {
+      if (!isRecaptchaExecuted) {
+        setIsRecaptchaExecuted(true);
+        recaptchaRef.current.execute(); // Trigger reCAPTCHA before submitting
+      }
+      return;
+    }
+
+    submitLogin(recaptchaToken);
+  };
+
+  const submitLogin = async (token) => {
+    // e.preventDefault();
 
     setIsLoading(true);
     const data = { email, password };
@@ -79,6 +105,8 @@ function Login() {
       setError(errorMessage);
     } finally {
       setIsLoading(false);
+      setRecaptchaToken(null); // Reset reCAPTCHA after submission
+      setIsRecaptchaExecuted(false); // Allow re-execution when needed
     }
   };
 
@@ -195,6 +223,13 @@ function Login() {
               </a>
             </div>
           </div>
+
+          <ReCAPTCHA
+            ref={recaptchaRef}
+            sitekey="6LeLlfMqAAAAAMjWkcaoSqbFPj1XnW2-y31KHMkI"
+            size="invisible"
+            onChange={handleRecaptchaChange}
+          />
 
           <button
             type="submit"

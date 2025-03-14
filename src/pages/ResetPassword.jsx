@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { message } from "antd";
@@ -7,6 +7,7 @@ import zxcvbn from "zxcvbn";
 import { setUser } from "../store/slices/authSlice";
 import Cookies from "js-cookie";
 import { useDispatch } from "react-redux";
+import ReCAPTCHA from "react-google-recaptcha";
 
 function ResetPassword() {
   const [otp, setOtp] = useState("");
@@ -17,10 +18,13 @@ function ResetPassword() {
   const [isLoading, setIsLoading] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [error, setError] = useState("");
+  const [recaptchaToken, setRecaptchaToken] = useState(null);
+  const [isRecaptchaExecuted, setIsRecaptchaExecuted] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const email = location.state?.email;
   const dispatch = useDispatch();
+  const recaptchaRef = useRef(null);
 
   const getPasswordStrength = (password) => {
     const result = zxcvbn(password);
@@ -64,6 +68,13 @@ function ResetPassword() {
     }
   };
 
+  const handleRecaptchaChange = (token1) => {
+    setRecaptchaToken(token1);
+    console.log("reCAPTCHA Token:", token1);
+    setIsRecaptchaExecuted(false); // Reset so it doesn't keep executing
+    handleReset(token1);
+  };
+
   const handleLogin = async (data) => {
     try {
       const response = await getAxios("SignIn", "post", data, false);
@@ -82,17 +93,7 @@ function ResetPassword() {
     }
   };
 
-  const handleResetPassword = async (e) => {
-    e.preventDefault();
-    setError("");
-
-    if (!email) {
-      setError(
-        "Email not found. Please try the forgot password process again."
-      );
-      return;
-    }
-
+  const handleReset = async () => {
     const passwordError = validatePassword(newPassword);
     if (passwordError) {
       setError(passwordError);
@@ -130,6 +131,26 @@ function ResetPassword() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (!email) {
+      setError(
+        "Email not found. Please try the forgot password process again."
+      );
+      return;
+    }
+    if (!recaptchaToken) {
+      if (!isRecaptchaExecuted) {
+        setIsRecaptchaExecuted(true);
+        recaptchaRef.current.execute(); // Trigger reCAPTCHA before submitting
+      }
+      return;
+    }
+    handleReset();
   };
 
   const passwordStrength = newPassword ? getPasswordStrength(newPassword) : -1;
@@ -284,7 +305,12 @@ function ResetPassword() {
           </div>
 
           {error && <p className="text-sm text-red-600 text-center">{error}</p>}
-
+          <ReCAPTCHA
+            ref={recaptchaRef}
+            sitekey="6LeLlfMqAAAAAMjWkcaoSqbFPj1XnW2-y31KHMkI"
+            size="invisible"
+            onChange={handleRecaptchaChange}
+          />
           <button
             type="submit"
             disabled={isLoading}

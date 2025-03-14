@@ -9,6 +9,8 @@ import {
 import { getAxios } from "../../api/axiosInstance";
 import Cookies from "js-cookie";
 import { message } from "antd";
+import ReCAPTCHA from "react-google-recaptcha";
+
 function OTPVerification() {
   const [otp, setOtp] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -19,6 +21,9 @@ function OTPVerification() {
   const location = useLocation();
   const dispatch = useDispatch();
   const inputRef = useRef(null);
+  const recaptchaRef = useRef(null); // Ref for reCAPTCHA
+  const [recaptchaToken, setRecaptchaToken] = useState(null);
+  const [isRecaptchaExecuted, setIsRecaptchaExecuted] = useState(false);
   const token = Cookies.get("token");
 
   // Get email from location state
@@ -120,6 +125,12 @@ function OTPVerification() {
   //   }, 1500);
   // };
 
+  const handleRecaptchaChange = (token) => {
+    setRecaptchaToken(token);
+    setIsRecaptchaExecuted(false);
+    submitOTP(token);
+  };
+
   const handleLogin = async (data) => {
     try {
       const response = await getAxios("SignIn", "post", data, false);
@@ -138,14 +149,7 @@ function OTPVerification() {
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (otp.length !== 6) {
-      setError("Please enter a valid 6-digit OTP");
-      return;
-    }
-
+  const submitOTP = () => {
     setIsLoading(true);
 
     const data = { email, OTP: otp };
@@ -181,7 +185,29 @@ function OTPVerification() {
             "Check the otp is valid or not"
         );
       })
-      .finally(() => setIsLoading(false));
+      .finally(() => {
+        setIsLoading(false);
+        setRecaptchaToken(null);
+        setIsRecaptchaExecuted(false);
+      });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (otp.length !== 6) {
+      setError("Please enter a valid 6-digit OTP");
+      return;
+    }
+    if (!recaptchaToken) {
+      if (!isRecaptchaExecuted) {
+        setIsRecaptchaExecuted(true);
+        recaptchaRef.current.execute(); // Execute reCAPTCHA
+      }
+      return;
+    }
+
+    submitOTP();
   };
 
   const handleResendOTP = () => {
@@ -205,8 +231,12 @@ function OTPVerification() {
             error?.response?.data?.Message ||
             "Check the entered OTP"
         );
+      })
+      .finally(() => {
+        setIsLoading(false);
+        setRecaptchaToken(null);
+        setIsRecaptchaExecuted(false);
       });
-    // .finally(() => setIsLoading(false));
   };
 
   return (
@@ -322,6 +352,15 @@ function OTPVerification() {
             />
           </div>
           {error && <p className="text-red-500 flex-1">{error}</p>}
+
+          {/* Invisible reCAPTCHA */}
+          <ReCAPTCHA
+            ref={recaptchaRef}
+            sitekey="6LeLlfMqAAAAAMjWkcaoSqbFPj1XnW2-y31KHMkI"
+            size="invisible"
+            onChange={handleRecaptchaChange}
+          />
+
           <div>
             <button
               type="submit"
