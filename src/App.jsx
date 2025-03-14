@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Login from "./pages/Login";
 import OTPVerification from "./pages/OTPVerification";
 import Dashboard from "./pages/Dashboard";
@@ -23,9 +23,16 @@ import { HelpCenter } from "./components/landingpage/HelpCenter";
 import Signup from "./pages/SignUp";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import appInsights from "./appInsights";
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const location = useLocation();
+
+  useEffect(() => {
+    appInsights.trackPageView({ name: location.pathname });
+  }, [location]);
 
   const Layout = ({ children }) => (
     <div className="min-h-screen flex">

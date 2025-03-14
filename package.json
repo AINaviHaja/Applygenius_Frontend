@@ -13,6 +13,7 @@
     "@auth0/auth0-react": "^2.2.4",
     "@headlessui/react": "^1.7.18",
     "@heroicons/react": "^2.1.1",
+    "@microsoft/applicationinsights-web": "^3.3.6",
     "@react-pdf/renderer": "^3.3.8",
     "@reduxjs/toolkit": "^2.2.1",
     "antd": "^5.24.3",
