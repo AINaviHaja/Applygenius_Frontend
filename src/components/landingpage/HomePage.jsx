@@ -538,8 +538,8 @@ export function HomePage() {
                 ],
               },
               {
-                name: planDetails?.[1]?.pricingName || "",
-                price: planDetails?.[1]?.unitAmount,
+                name: planDetails?.[1]?.pricingName || "ApplyGenius Pro",
+                price: planDetails?.[1]?.unitAmount || "9.90",
                 period: "/month",
                 popular: true,
                 features: [
@@ -552,8 +552,8 @@ export function HomePage() {
                 ],
               },
               {
-                name: planDetails?.[0]?.pricingName || "",
-                price: planDetails?.[0]?.unitAmount,
+                name: planDetails?.[0]?.pricingName || "ApplyGenius Enterprise",
+                price: planDetails?.[0]?.unitAmount || "99.0",
                 period: "/month",
                 features: [
                   "Everything in Professional",
