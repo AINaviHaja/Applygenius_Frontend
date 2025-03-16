@@ -408,7 +408,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
                     <SparklesIcon className="w-10 h-10 text-primarybtn animate-blink" />
                   </div>
 
-                  <h3 className="text-xl font-semibold pb-4 text-primarybtn">
+                  <h3 className="text-xl font-semibold pb-4 text-black">
                     Processing Your Application...
                   </h3>
                   <p className="mt-2 text-black text-sm">

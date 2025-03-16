@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import Cookies from "js-cookie";
 import {
   ArrowRight,
@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
+import { setPlanDetails } from "../../store/slices/landingSlice";
+import { getAxios } from "../../../api/axiosInstance";
 
 const StatusCard = () => {
   const [steps, setSteps] = useState([
@@ -25,6 +27,22 @@ const StatusCard = () => {
     { text: "Optimizing Content", status: "pending", visible: false },
     { text: "Generating Application Kit", status: "pending", visible: false },
   ]);
+  const { planDetails } = useSelector((state) => state.landing);
+  const dispatch = useDispatch();
+
+  console.log(planDetails, "plan details");
+
+  useEffect(() => {
+    if (Object.keys(planDetails)?.length == 0) {
+      getAxios("getsubscription", "get", false)
+        .then((res) => {
+          dispatch(setPlanDetails(res));
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+    }
+  }, []);
 
   useEffect(() => {
     let currentStep = 1;
@@ -176,6 +194,7 @@ export function HomePage() {
   const navigate = useNavigate();
   const { isAuthenticated } = useSelector((state) => state.auth);
   const token = Cookies.get("token");
+  const { planDetails } = useSelector((state) => state.landing);
   const [scrollY, setScrollY] = useState(0);
   const [isVisible, setIsVisible] = useState({
     howItWorks: false,
@@ -183,7 +202,7 @@ export function HomePage() {
     features: false,
     pricing: false,
   });
-
+  console.log(planDetails, "plan details");
   useEffect(() => {
     const handleScroll = () => {
       setScrollY(window.scrollY);
@@ -508,7 +527,7 @@ export function HomePage() {
           <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
               {
-                name: "Free Trial",
+                name: "ApplyGenius Free Trial",
                 price: "0",
                 period: "",
                 features: [
@@ -519,8 +538,8 @@ export function HomePage() {
                 ],
               },
               {
-                name: "Professional",
-                price: "19",
+                name: planDetails?.[1]?.pricingName || "",
+                price: planDetails?.[1]?.unitAmount,
                 period: "/month",
                 popular: true,
                 features: [
@@ -533,8 +552,8 @@ export function HomePage() {
                 ],
               },
               {
-                name: "Enterprise",
-                price: "99",
+                name: planDetails?.[0]?.pricingName || "",
+                price: planDetails?.[0]?.unitAmount,
                 period: "/month",
                 features: [
                   "Everything in Professional",

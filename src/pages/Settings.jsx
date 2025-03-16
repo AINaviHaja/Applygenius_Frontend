@@ -4,6 +4,7 @@ import { getAxios } from "../../api/axiosInstance";
 import Cookies from "js-cookie";
 import { setUserProfileInfo } from "../store/slices/authSlice";
 import { message } from "antd";
+import Navbar from "../components/Navbar"; // Add Navbar import
 
 function Settings() {
   const { userProfileInfo } = useSelector((state) => state.auth);
@@ -11,7 +12,6 @@ function Settings() {
   const [submitDisable, setSubmitDisable] = useState(false);
   const dispatch = useDispatch();
 
-  // Fetch user profile data if not available
   useEffect(() => {
     if (!userProfileInfo || Object.keys(userProfileInfo)?.length === 0) {
       getAxios("getprfile", "post", { userid }, false)
@@ -23,7 +23,6 @@ function Settings() {
     }
   }, [dispatch, userid, userProfileInfo]);
 
-  // State for form data
   const [formData, setFormData] = useState({
     fullName: `${userProfileInfo?.profile?.firstName || ""} ${
       userProfileInfo?.profile?.lastName || ""
@@ -31,10 +30,9 @@ function Settings() {
     jobTitle: userProfileInfo?.profile?.jobTitle || "",
     linkedIn: userProfileInfo?.profile?.linkedinProfile || "",
     phone: userProfileInfo?.profile?.phoneNumber || "",
-    location: userProfileInfo?.profile?.location || "", // Fixed location retrieval
+    location: userProfileInfo?.profile?.location || "",
   });
 
-  // Update form state when userProfileInfo changes
   useEffect(() => {
     setFormData({
       fullName: `${userProfileInfo?.profile?.firstName || ""} ${
@@ -43,17 +41,15 @@ function Settings() {
       jobTitle: userProfileInfo?.profile?.jobTitle || "",
       linkedIn: userProfileInfo?.profile?.linkedinProfile || "",
       phone: userProfileInfo?.profile?.phoneNumber || "",
-      location: userProfileInfo?.profile?.location || "", // Fixed location retrieval
+      location: userProfileInfo?.profile?.location || "",
     });
   }, [userProfileInfo]);
 
-  // Handle input changes
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Handle form submission
   const handleSubmit = (e) => {
     setSubmitDisable(true);
     e.preventDefault();
@@ -66,9 +62,6 @@ function Settings() {
         phoneNumber: formData?.phone,
         linkedinProfile: formData?.linkedIn,
         location: formData?.location,
-        // experienceLevel: formData?.experienceLevel,
-        // minSalary: formData?.minSalary,
-        // jobType: formData.jobType,
       },
     };
     getAxios("updateprofile", "patch", postData, false)
@@ -79,81 +72,80 @@ function Settings() {
         message.success("Profile data updated successfully");
       })
       .catch((e) => {
-        // console.log(e);
         setSubmitDisable(false);
         message.error("Error on updating job profile");
       });
   };
 
   return (
-    <div className="py-10 bg-gray-100 min-h-screen mx-auto px-10 sm:px-6 lg:px-8">
-      <div className="flex justify-start items-start min-h-screen bg-gray-100 px-4 py-4">
-        <div className="w-full bg-white shadow-lg rounded-xl p-8">
-          <h2 className="text-md font-semibold text-gray-800 mb-6 flex items-center">
-            <span className="mr-2">⚫</span> Profile Information
-          </h2>
+    <>
+      {/* <Navbar /> Add Navbar component */}
+      <div className="py-10 bg-gray-100 min-h-screen mx-auto px-10 sm:px-6 lg:px-8">
+        <div className="flex justify-start items-start min-h-screen bg-gray-100 px-4 py-4">
+          <div className="w-full bg-white shadow-lg rounded-xl p-8">
+            <h2 className="text-md font-semibold text-gray-800 mb-6 flex items-center">
+              <span className="mr-2">⚫</span> Profile Information
+            </h2>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Input Fields with Labels */}
-            {[
-              {
-                name: "fullName",
-                label: "Your Full Name",
-                placeholder: "Enter your full name as shown on applications",
-              },
-              {
-                name: "jobTitle",
-                label: "Target Job Title",
-                placeholder:
-                  "Enter the role you are applying for (e.g., Head of AI)",
-              },
-              {
-                name: "linkedIn",
-                label: "LinkedIn Profile",
-                placeholder:
-                  "Paste your LinkedIn profile link (optional but recommended)",
-              },
-              {
-                name: "phone",
-                label: "Primary Contact Number",
-                placeholder: "Enter your mobile number (for recruiter calls)",
-              },
-              {
-                name: "location",
-                label: "City & Country",
-                placeholder: "Enter your city and country (e.g., London, UK)",
-              },
-            ].map((field) => (
-              <div key={field.name}>
-                <label className="block text-gray-700 font-medium mb-1">
-                  {field.label}
-                </label>
-                <input
-                  // disabled
-                  type="text"
-                  name={field.name}
-                  value={formData[field.name]}
-                  onChange={handleInputChange}
-                  className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-gray-50 shadow-sm"
-                  placeholder={field.placeholder}
-                />
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {[
+                {
+                  name: "fullName",
+                  label: "Your Full Name",
+                  placeholder: "Enter your full name as shown on applications",
+                },
+                {
+                  name: "jobTitle",
+                  label: "Target Job Title",
+                  placeholder:
+                    "Enter the role you are applying for (e.g., Head of AI)",
+                },
+                {
+                  name: "linkedIn",
+                  label: "LinkedIn Profile",
+                  placeholder:
+                    "Paste your LinkedIn profile link (optional but recommended)",
+                },
+                {
+                  name: "phone",
+                  label: "Primary Contact Number",
+                  placeholder: "Enter your mobile number (for recruiter calls)",
+                },
+                {
+                  name: "location",
+                  label: "City & Country",
+                  placeholder: "Enter your city and country (e.g., London, UK)",
+                },
+              ].map((field) => (
+                <div key={field.name}>
+                  <label className="block text-gray-700 font-medium mb-1">
+                    {field.label}
+                  </label>
+                  <input
+                    type="text"
+                    name={field.name}
+                    value={formData[field.name]}
+                    onChange={handleInputChange}
+                    className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-gray-50 shadow-sm"
+                    placeholder={field.placeholder}
+                  />
+                </div>
+              ))}
+
+              <div className="flex justify-end">
+                <button
+                  disabled={submitDisable}
+                  type="submit"
+                  className="px-6 py-3 text-white bg-primarybtn rounded-full shadow-md hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                >
+                  {submitDisable ? "Storing ..." : "Save & Proceed"}
+                </button>
               </div>
-            ))}
-
-            {/* Save & Proceed Button */}
-            <div className="flex justify-end">
-              <button
-                disabled={submitDisable}
-                type="submit"
-                className="px-6 py-3 text-white bg-primarybtn rounded-full shadow-md hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-purple-500"
-              >
-                {submitDisable ? "Storing ..." : "Save & Proceed"}
-              </button>
-            </div>
-          </form>
+            </form>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 

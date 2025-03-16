@@ -35,13 +35,14 @@ import HtmlPreview from "../components/htmlPreview";
 import html2canvas from "html2canvas";
 import { message } from "antd";
 import Button from "../components/ui/Button";
+import Navbar from "../components/Navbar";
 
 function Applications() {
   const [viewModalOpen, setViewModalOpen] = useState(false);
   const [selectedCV, setSelectedCV] = useState(null);
   const [openView, setOpenView] = useState(false);
   const [showCoverLetter, setShowCoverLetter] = useState(false);
-  const [onboardingStep, setOnboardingStep] = useState(1); // 1: Upload, 2: Profile, 3: Application Kit
+  const [onboardingStep, setOnboardingStep] = useState(1);
   const dispatch = useDispatch();
   const [loadingType, setLoadingType] = useState("");
   const { showModal, jobData, jobIsLoading, jobError } = useSelector(
@@ -54,7 +55,6 @@ function Applications() {
   const userid = Cookies.get("userid");
   const getRole = Cookies.get("role");
 
-  // Show onboarding flow for new users
   useEffect(() => {
     if (isNewUser && !onboardingComplete) {
       setOnboardingStep(1);
@@ -62,13 +62,12 @@ function Applications() {
   }, [isNewUser, onboardingComplete]);
 
   const getJobApplicationData = () => {
-    dispatch(setJobData([])); // Clear previous data before new request
-    dispatch(setJobLoading(true)); // Set loading true
+    dispatch(setJobData([]));
+    dispatch(setJobLoading(true));
     let data = JSON.stringify({
       userid: userid,
     });
 
-    // Call API with GET method using query parameters
     getAxios("get-appkit", "post", data, false)
       .then((res) => {
         if (res?.length > 0 && Object.keys(res[0]).length > 0) {
@@ -76,7 +75,6 @@ function Applications() {
           dispatch(setJobLoading(false));
         } else {
           dispatch(setJobLoading(false));
-          // dispatch(setJobError(e?.message || "Something went wrong"));
         }
       })
       .catch((e) => {
@@ -100,8 +98,6 @@ function Applications() {
     setOpenView(true);
     getAxios("cvdata", "post", data, false)
       .then((res) => {
-        // dispatch(setLoading(false));
-        // dispatch(setError(null));
         dispatch(
           setData({
             coverLetter: application?.coverLetter,
@@ -117,7 +113,6 @@ function Applications() {
         dispatch(setData(null));
         message.error("Error on getting application kit data");
       });
-    // Update the Redux store with the application data
   };
 
   const handleOpenCoverLetter = (application) => {
@@ -144,8 +139,6 @@ function Applications() {
     </div>
   );
 
-  // console.log(isNewUser, "is new user");
-  // Render onboarding modals for new users
   const renderOnboardingModal = () => {
     if (!isNewUser || onboardingComplete) return null;
 
@@ -166,100 +159,253 @@ function Applications() {
     }
   };
 
+  // const handleOpenResume = async (application) => {
+  //   try {
+  //     const data = { application_kit_id: application._id };
+  //     const response = await getAxios("cvdata", "post", data, false);
+
+  //     if (!response || response.length === 0) {
+  //       message.warning("No resume data found!");
+  //       return;
+  //     }
+  //     const resumeData = response?.[0];
+
+  //     let processedHtml = await HtmlPreview(resumeData, userProfileInfo);
+
+  //     if (!processedHtml) {
+  //       message.warning("Failed to generate resume preview!");
+  //       return;
+  //     }
+
+  //     const tempDiv = document.createElement("div");
+  //     tempDiv.innerHTML = processedHtml;
+
+  //     tempDiv.style.position = "absolute";
+  //     tempDiv.style.left = "-9999px";
+  //     tempDiv.style.width = "fit-content";
+
+  //     document.body.appendChild(tempDiv);
+
+  //     const canvas = await html2canvas(tempDiv, {
+  //       scale: 3,
+  //       useCORS: true,
+  //       scrollX: 0,
+  //       scrollY: 0,
+  //       windowWidth: tempDiv.scrollWidth,
+  //       windowHeight: tempDiv.scrollHeight,
+  //     });
+
+  //     document.body.removeChild(tempDiv);
+  //     const imageUrl = canvas.toDataURL("image/png");
+
+  //     const newTab = window.open("", "_blank");
+  //     if (!newTab) {
+  //       alert("Popup blocked! Please allow pop-ups.");
+  //       return;
+  //     }
+
+  //     setTimeout(() => {
+  //       newTab.document.write(`
+  //         <html>
+  //           <head>
+  //             <title>${
+  //               resumeData?.firstName + " " + resumeData?.lastName
+  //             }</title>
+  //             <style>
+  //               body {
+  //                 margin: 0;
+  //                 display: flex;
+  //                 justify-content: center;
+  //                 align-items: center;
+  //                 background: #f5f5f5;
+  //               }
+  //               .resume-container {
+  //                 display: flex;
+  //                 justify-content: center;
+  //                 align-items: center;
+  //                 width: 50vw;
+  //                 height: auto;
+  //                 padding: 20px;
+  //                 background: white;
+  //                 border-radius: 10px;
+  //                 box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+  //               }
+  //               img {
+  //                 width: 100%;
+  //               }
+  //             </style>
+  //           </head>
+  //           <body>
+  //             <div class="resume-container">
+  //               <img src="${imageUrl}" alt="Resume Preview">
+  //             </div>
+  //           </body>
+  //         </html>
+  //       `);
+  //     }, 500);
+  //   } catch (error) {
+  //     console.error("Error loading resume:", error);
+  //     message.error("Failed to load resume.");
+  //   }
+  // };
+
   const handleOpenResume = async (application) => {
     try {
-      // 🔹 Step 1: Fetch Resume Data
+      // Step 1: Open a new blank tab immediately to prevent pop-up blocking
+      const newTab = window.open("", "_blank");
+      if (!newTab) {
+        alert("Popup blocked! Please allow pop-ups in your browser.");
+        return;
+      }
+
+      // Step 2: Load a skeleton loader in the new tab
+      newTab.document.write(`
+        <html>
+          <head>
+            <title>Loading Resume...</title>
+            <style>
+              body {
+                font-family: Arial, sans-serif;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                height: 100vh;
+                background-color: #f5f5f5;
+                margin: 0;
+              }
+              .skeleton-container {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                background: white;
+                padding: 20px;
+                border-radius: 10px;
+                box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+                width: 60vw;
+                height: 80vh;
+              }
+              .skeleton {
+                background: linear-gradient(90deg, #ececec 25%, #f8f8f8 50%, #ececec 75%);
+                background-size: 200% 100%;
+                animation: skeleton-loading 1.5s infinite;
+                border-radius: 5px;
+              }
+              @keyframes skeleton-loading {
+                0% {
+                  background-position: 100% 0;
+                }
+                100% {
+                  background-position: -100% 0;
+                }
+              }
+              .skeleton-title {
+                width: 50%;
+                height: 20px;
+                margin-bottom: 10px;
+              }
+              .skeleton-line {
+                width: 80%;
+                height: 15px;
+                margin-bottom: 10px;
+              }
+              .skeleton-image {
+                width: 100%;
+                height: 500px;
+                border-radius: 8px;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="skeleton-container">
+              <div class="skeleton skeleton-title"></div>
+              <div class="skeleton skeleton-line"></div>
+              <div class="skeleton skeleton-line"></div>
+              <div class="skeleton skeleton-image"></div>
+            </div>
+          </body>
+        </html>
+      `);
+
+      // Step 3: Fetch Resume Data
       const data = { application_kit_id: application._id };
       const response = await getAxios("cvdata", "post", data, false);
 
       if (!response || response.length === 0) {
         message.warning("No resume data found!");
+        newTab.document.write("<p>Error: No resume data available.</p>");
         return;
       }
       const resumeData = response?.[0];
-      // console.log(resumeData, "check resume data");
 
+      // Step 4: Generate HTML from Resume Data
       let processedHtml = await HtmlPreview(resumeData, userProfileInfo);
-
-      // console.log(processedHtml, "check processed html");
       if (!processedHtml) {
         message.warning("Failed to generate resume preview!");
+        newTab.document.write(
+          "<p>Error: Failed to generate resume preview.</p>"
+        );
         return;
       }
 
-      // console.log(processedHtml, "Processed HTML");
-
-      // 🔹 Step 3: Convert Processed HTML to Image
+      // Step 5: Create a hidden div and render the resume inside it
       const tempDiv = document.createElement("div");
       tempDiv.innerHTML = processedHtml;
-
-      // ✅ Apply styles to ensure full capture
       tempDiv.style.position = "absolute";
-      tempDiv.style.left = "-9999px"; // Hide from viewport
-      tempDiv.style.width = "fit-content"; // Ensure full width capture
-      // tempDiv.style.padding = "20px"; // Add padding to prevent cutting off
-
+      tempDiv.style.left = "-9999px";
       document.body.appendChild(tempDiv);
 
+      // Step 6: Convert Processed HTML to Image using html2canvas
       const canvas = await html2canvas(tempDiv, {
-        scale: 3, // ✅ Higher scale for better resolution
-        useCORS: true, // ✅ Handle cross-origin images
+        scale: 3, // Higher resolution
+        useCORS: true, // Handle cross-origin images
         scrollX: 0,
         scrollY: 0,
-        windowWidth: tempDiv.scrollWidth, // ✅ Ensure full width is captured
-        windowHeight: tempDiv.scrollHeight, // ✅ Ensure full height is captured
+        windowWidth: tempDiv.scrollWidth,
+        windowHeight: tempDiv.scrollHeight,
       });
 
       document.body.removeChild(tempDiv);
       const imageUrl = canvas.toDataURL("image/png");
 
-      // 🔹 Step 4: Open Image in New Tab
-      const newTab = window.open("", "_blank");
-      if (!newTab) {
-        alert("Popup blocked! Please allow pop-ups.");
-        return;
-      }
-
-      setTimeout(() => {
-        // Use a wider fixed width and center the image
-        newTab.document.write(`
-          <html>
-            <head>
-              <title>${
-                resumeData?.firstName + " " + resumeData?.lastName
-              }</title>
-              <style>
-                body {
-                  margin: 0;
-                  display: flex;
-                  justify-content: center;
-                  align-items: center;
-                  background: #f5f5f5;
-                }
-                .resume-container {
-                  display: flex;
-                  justify-content: center;
-                  align-items: center;
-                  width: 50vw;
-                  height: auto;
-                  padding: 20px;
-                  background: white;
-                  border-radius: 10px;
-                  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
-                }
-                img {
-                  width: 100%;
-                }
-              </style>
-            </head>
-            <body>
-              <div class="resume-container">
-                <img src="${imageUrl}" alt="Resume Preview">
-              </div>
-            </body>
-          </html>
-        `);
-      }, 500);
+      // Step 7: Load Resume Image in New Tab
+      newTab.document.open();
+      newTab.document.write(`
+        <html>
+          <head>
+            <title>Resume Preview</title>
+            <style>
+              body {
+                margin: 0;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                background: #f5f5f5;
+              }
+              .resume-container {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                width: 50vw;
+                height: auto;
+                padding: 20px;
+                background: white;
+                border-radius: 10px;
+                box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+              }
+              img {
+                width: 100%;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="resume-container">
+              <img src="${imageUrl}" alt="Resume Preview">
+            </div>
+          </body>
+        </html>
+      `);
+      newTab.document.close();
     } catch (error) {
       console.error("Error loading resume:", error);
       message.error("Failed to load resume.");
@@ -280,174 +426,149 @@ function Applications() {
   };
 
   return (
-    <div className="py-10 px-10 bg-gray-100 min-h-screen">
-      <div className="mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header Section */}
-        <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
-          <div className="text-center sm:text-left">
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
-              Your Job Applications
-            </h1>
-            <p className="text-gray-500 text-sm">
-              Track, manage, and refine your job applications effortlessly.
-            </p>
+    <>
+      <div className="pt-14 px-4 bg-gray-100 min-h-screen">
+        <div className="mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row justify-between items-center sm:items-center mb-8 gap-4">
+            <div className="text-left w-full">
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
+                Your Job Applications
+              </h1>
+              <p className="text-gray-500 text-sm">
+                Track, manage, and refine your job applications effortlessly.
+              </p>
+            </div>
+            {jobData?.length !== 0 && (
+              <div className="flex sm:justify-end justify-center">
+                <button
+                  onClick={() => {
+                    if (getRole === "free" && jobData?.length < 3) {
+                      dispatch(setShowModal(true));
+                    } else {
+                      setUpgradeModalOpen(true);
+                    }
+                  }}
+                  className="flex items-center px-6 py-3 sm:px-4 sm:py-2 bg-primarybtn text-white text-base sm:text-sm rounded-full sm:rounded-full hover:bg-primarybtn/90 transition-colors whitespace-nowrap"
+                >
+                  <PlusIcon className="h-6 w-6 sm:h-5 sm:w-5 mr-2" />
+                  Create New Job Application
+                </button>
+              </div>
+            )}
           </div>
-
-          {jobData?.length !== 0 && (
-            <button
-              // onClick={() => dispatch(setShowModal(true))}
-              onClick={() => {
-                // console.log(
-                //   getRole,
-                //   "free",
-                //   jobData?.length <= 1,
-                //   jobData?.length >= 3,
-                //   getRole === "free",
-                //   jobData?.length >= 3,
-                //   "check condition"
-                // );
-                if (getRole === "free" && jobData?.length < 3) {
-                  dispatch(setShowModal(true)); // Show application kit modal
-                } else {
-                  setUpgradeModalOpen(true); // Show Upgrade Modal
-                }
-              }}
-              className="flex items-center px-4 py-2 bg-primarybtn text-white text-sm rounded-full hover:bg-primarybtn/90 transition-colors whitespace-nowrap"
-            >
-              <PlusIcon className="h-5 w-5 mr-2" />
-              Create New Job Application
-            </button>
+          <hr className="border-t border-gray-200 my-4" />
+          {jobIsLoading ? (
+            <LoadingSkeleton />
+          ) : jobError ? (
+            <div className="text-red-600 text-center py-4">{jobError}</div>
+          ) : jobData?.length === 0 ? (
+            <div className="flex flex-col items-center justify-center min-h-[40vh] bg-gray-100">
+              <DocumentTextIcon className="w-16 h-16 text-gray-500" />
+              <h2 className="text-gray-600 text-2xl font-semibold mt-4">
+                No application kits found
+              </h2>
+              <p className="text-gray-500 text-lg italic mt-2">
+                Let's create one!
+              </p>
+              <button
+                onClick={() => dispatch(setShowModal(true))}
+                className="mt-6 px-6 py-3 flex items-center bg-primarybtn text-white rounded-full text-lg font-medium shadow-lg hover:bg-primarybtn transition-all"
+              >
+                Create Application Kit
+                <span className="ml-2">→</span>
+              </button>
+            </div>
+          ) : (
+            <div className="bg-white rounded-lg overflow-hidden mt-5">
+              <div className="overflow-x-auto">
+                <table className="min-w-full">
+                  <thead>
+                    <tr className="border-b border-gray-100">
+                      <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
+                        Status
+                      </th>
+                      <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
+                        Job
+                      </th>
+                      <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
+                        Resume
+                      </th>
+                      <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
+                        Cover Letter
+                      </th>
+                      <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
+                        Application Kit
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {jobData?.map((application, index) => (
+                      <tr key={index} className="hover:bg-gray-50">
+                        <td className="px-6 py-4">
+                          <span
+                            className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusBadgeClass(
+                              "Interested"
+                            )}`}
+                          >
+                            Interested
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="text-sm font-semibold text-gray-900">
+                            {application.appliedjobtitle}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <button
+                            className="px-4 py-1.5 text-sm text-gray-700 border rounded-full hover:bg-gray-50"
+                            onClick={() => handleOpenResume(application)}
+                          >
+                            Preview
+                          </button>
+                        </td>
+                        <td className="px-6 py-4">
+                          <button
+                            onClick={() => handleOpenCoverLetter(application)}
+                            className="px-4 py-1.5 text-sm text-gray-700 border rounded-full hover:bg-gray-50"
+                          >
+                            Open
+                          </button>
+                        </td>
+                        <td className="px-6 py-4">
+                          <button
+                            onClick={() => handleViewApplication(application)}
+                            className="flex items-center px-4 py-1.5 text-sm bg-primarybtn text-white rounded-full hover:bg-primarybtn/90"
+                          >
+                            <EyeIcon className="h-4 w-4 mr-2" />
+                            View
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           )}
         </div>
-
-        {/* Applications Table */}
-        {jobIsLoading ? (
-          <LoadingSkeleton /> // ✅ Show Skeleton when loading
-        ) : jobError ? (
-          <div className="text-red-600 text-center py-4">{jobError}</div> // ✅ Show Error if API fails
-        ) : jobData?.length === 0 ? (
-          // ✅ No Application Kits Found Screen
-          <div className="flex flex-col items-center justify-center min-h-[40vh] bg-gray-100">
-            {/* Document Icon */}
-            <DocumentTextIcon className="w-16 h-16 text-gray-500" />
-
-            {/* Main Heading */}
-            <h2 className="text-gray-600 text-2xl font-semibold mt-4">
-              No application kits found
-            </h2>
-
-            {/* Subtext with italic styling */}
-            <p className="text-gray-500 text-lg italic mt-2">
-              Let's create one!
-            </p>
-
-            {/* Create Button */}
-            <button
-              onClick={() => dispatch(setShowModal(true))}
-              className="mt-6 px-6 py-3 flex items-center bg-primarybtn text-white rounded-full text-lg font-medium shadow-lg hover:bg-primarybtn transition-all"
-            >
-              Create Application Kit
-              <span className="ml-2">→</span>
-            </button>
-          </div>
-        ) : (
-          <div className="bg-white rounded-lg overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="min-w-full">
-                <thead>
-                  <tr className="border-b border-gray-200">
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
-                      Status
-                    </th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
-                      Job
-                    </th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
-                      Resume
-                    </th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
-                      Cover Letter
-                    </th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
-                      Application Kit
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {jobData?.map((application, index) => (
-                    <tr key={index} className="hover:bg-gray-50">
-                      <td className="px-6 py-4">
-                        <span
-                          className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusBadgeClass(
-                            "Interested"
-                          )}`}
-                        >
-                          Interested
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="text-sm font-semibold text-gray-900">
-                          {application.appliedjobtitle}
-                        </div>
-                        {/* <div className="text-sm text-gray-500">
-                          {app.company}
-                        </div> */}
-                      </td>
-                      <td className="px-6 py-4">
-                        <button
-                          className="px-4 py-1.5 text-sm text-gray-700 border rounded-full hover:bg-gray-50"
-                          onClick={() => handleOpenResume(application)}
-                        >
-                          Preview
-                        </button>
-                      </td>
-                      <td className="px-6 py-4">
-                        <button
-                          onClick={() => handleOpenCoverLetter(application)}
-                          className="px-4 py-1.5 text-sm text-gray-700 border rounded-full hover:bg-gray-50"
-                        >
-                          Open
-                        </button>
-                      </td>
-
-                      <td className="px-6 py-4">
-                        <button
-                          onClick={() => handleViewApplication(application)}
-                          className="flex items-center px-4 py-1.5 text-sm bg-primarybtn text-white rounded-full hover:bg-primarybtn/90"
-                        >
-                          <EyeIcon className="h-4 w-4 mr-2" />
-                          View
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
       </div>
-      {console.log(userProfileInfo, "user profile info")}
-      {/* Render onboarding modals for new users */}
+
       {isNewUser &&
         jobData?.length == 0 &&
         !jobIsLoading &&
         renderOnboardingModal()}
 
-      {/* Cover Letter Modal */}
       <CoverLetterModal
         isOpen={showCoverLetter}
         onClose={() => setShowCoverLetter(false)}
         selectedCV={selectedCV}
       />
 
-      {/* Resume Upload Modal */}
       <ResumeUploadModal
         isOpen={showModal}
         onClose={() => dispatch(setShowModal(false))}
       />
 
-      {/* Application Kit Modal */}
       <ApplicationKitModal
         isOpen={openView}
         loadingType={loadingType}
@@ -457,7 +578,6 @@ function Applications() {
         }}
       />
 
-      {/* Upgrade Modal */}
       <Transition.Root show={upgradeModalOpen} as={Fragment}>
         <Dialog
           as="div"
@@ -483,18 +603,12 @@ function Applications() {
                 >
                   Close
                 </button>
-                {/* <button
-                  onClick={() => alert("Redirecting to upgrade page...")} // Replace with actual upgrade action
-                  className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
-                >
-                  Upgrade Now
-                </button> */}
               </div>
             </Dialog.Panel>
           </div>
         </Dialog>
       </Transition.Root>
-    </div>
+    </>
   );
 }
 

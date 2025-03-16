@@ -151,7 +151,7 @@ export default function CoverLetter() {
           className="w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white bg-primarybtn hover:bg-primarybtn transition duration-200"
         >
           <PencilIcon className="h-5 w-5 mr-2" />
-          Edit Coverletter
+          Edit Cover letter
         </button>
         <button
           onClick={handleDownloadPdf}

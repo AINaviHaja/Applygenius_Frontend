@@ -409,16 +409,85 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
       return;
     }
 
-    // Open a new blank tab first
+    // Step 1: Open a new blank tab first
     const newTab = window.open("", "_blank");
     if (!newTab) {
       alert("Popup blocked! Please allow pop-ups for this site.");
       return;
     }
 
-    // Delay execution to ensure image is ready
+    // Step 2: Show a skeleton loader while the image is loading
+    newTab.document.write(`
+      <html>
+        <head>
+          <title>Loading Resume Preview...</title>
+          <style>
+            body {
+              font-family: Arial, sans-serif;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              height: 100vh;
+              background-color: #f5f5f5;
+              margin: 0;
+            }
+            .skeleton-container {
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              background: white;
+              padding: 20px;
+              border-radius: 10px;
+              box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+              width: 60vw;
+              height: 80vh;
+            }
+            .skeleton {
+              background: linear-gradient(90deg, #ececec 25%, #f8f8f8 50%, #ececec 75%);
+              background-size: 200% 100%;
+              animation: skeleton-loading 1.5s infinite;
+              border-radius: 5px;
+            }
+            @keyframes skeleton-loading {
+              0% {
+                background-position: 100% 0;
+              }
+              100% {
+                background-position: -100% 0;
+              }
+            }
+            .skeleton-title {
+              width: 50%;
+              height: 20px;
+              margin-bottom: 10px;
+            }
+            .skeleton-line {
+              width: 80%;
+              height: 15px;
+              margin-bottom: 10px;
+            }
+            .skeleton-image {
+              width: 100%;
+              height: 500px;
+              border-radius: 8px;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="skeleton-container">
+            <div class="skeleton skeleton-title"></div>
+            <div class="skeleton skeleton-line"></div>
+            <div class="skeleton skeleton-line"></div>
+            <div class="skeleton skeleton-image"></div>
+          </div>
+        </body>
+      </html>
+    `);
+
+    // Step 3: Replace skeleton with actual image after a delay
     setTimeout(() => {
-      // Use a wider fixed width and center the image
+      newTab.document.open();
       newTab.document.write(`
         <html>
           <head>
@@ -454,7 +523,8 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
           </body>
         </html>
       `);
-    }, 500); // Ensure a short delay to avoid blank loading
+      newTab.document.close();
+    }, 1500); // Short delay to simulate loading effect
   };
 
   return (
