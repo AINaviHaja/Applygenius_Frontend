@@ -25,7 +25,7 @@ function ResumeList() {
   };
 
   return (
-    <div className="w-full mx-auto px-4 py-4 shadow-lg rounded-xl">
+    <div className="w-full mx-auto px-4 py-4 shadow-lg rounded-xl bg-white">
       <h2 className="text-lg font-semibold mb-4 flex items-center">
         <span className="mr-2">📂</span> Base Resumes
       </h2>

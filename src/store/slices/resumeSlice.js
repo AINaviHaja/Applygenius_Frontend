@@ -25,7 +25,8 @@ const initialState = {
   initCvFileType: "",
   initextractedCVText: "",
   initFile: "",
-  initResumeType: ""
+  initResumeType: "",
+  templateName: ""
 };
 
 const resumeSlice = createSlice({
@@ -61,7 +62,10 @@ const resumeSlice = createSlice({
     },
     setInitResumeType: (state, action) => {
       state.initResumeType = action.payload;
-    }
+    },
+    setTemplateName: (state, action) => {
+      state.templateName = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -92,7 +96,8 @@ export const {
   setInitCvFileType,
   setInitextractedCVText,
   setInitFile,
-  setInitResumeType
+  setInitResumeType,
+  setTemplateName
 } = resumeSlice.actions;
 
 export default resumeSlice.reducer;

@@ -5,6 +5,7 @@ import Cookies from "js-cookie";
 import { setUserProfileInfo } from "../store/slices/authSlice";
 import { message } from "antd";
 import Navbar from "../components/Navbar"; // Add Navbar import
+import ResumeList from "../components/Settings/ResumeList";
 
 function Settings() {
   const { userProfileInfo } = useSelector((state) => state.auth);
@@ -80,7 +81,9 @@ function Settings() {
   return (
     <>
       {/* <Navbar /> Add Navbar component */}
+
       <div className="py-10 bg-gray-100 min-h-screen mx-auto px-10 sm:px-6 lg:px-8">
+        <ResumeList />
         <div className="flex justify-start items-start min-h-screen bg-gray-100 px-4 py-4">
           <div className="w-full bg-white shadow-lg rounded-xl p-8">
             <h2 className="text-md font-semibold text-gray-800 mb-6 flex items-center">
