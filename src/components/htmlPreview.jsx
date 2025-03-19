@@ -230,25 +230,25 @@ const HtmlPreview = (resumeData, userProfileInfo) => {
         )
         .replace(
           /{{location}}/g,
-          (resumeData?.profile?.location?.city ||
+          (resumeData?.location?.city ||
             userProfileInfo?.profile?.location?.split(",")?.[0]) &&
-            (resumeData?.profile?.location?.country ||
+            (resumeData?.location?.country ||
               userProfileInfo?.profile?.location?.split(",")?.[1])
             ? `<span class="icon">📍</span>${
-                (resumeData?.profile?.location?.city ||
+                (resumeData?.location?.city ||
                   userProfileInfo?.profile?.location?.split(",")?.[0]) +
                 "," +
-                (resumeData?.profile?.location?.country ||
+                (resumeData?.location?.country ||
                   userProfileInfo?.profile?.location?.split(",")?.[1])
               }`
-            : resumeData?.profile?.location?.city ||
+            : resumeData?.location?.city ||
               userProfileInfo?.profile?.location?.split(",")?.[0] ||
-              resumeData?.profile?.location?.country ||
+              resumeData?.location?.country ||
               userProfileInfo?.profile?.location?.split(",")?.[1]
             ? `<span class="icon">📍</span>${
-                resumeData?.profile?.location?.city ||
+                resumeData?.location?.city ||
                 userProfileInfo?.profile?.location?.split(",")?.[0] ||
-                "" + " " + resumeData?.profile?.location?.country ||
+                "" + " " + resumeData?.location?.country ||
                 userProfileInfo?.profile?.location?.split(",")?.[1] ||
                 ""
               }`

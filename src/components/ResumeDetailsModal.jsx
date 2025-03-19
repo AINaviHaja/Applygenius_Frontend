@@ -181,8 +181,8 @@ function ResumeDetailsModal({ onClose }) {
   const handleAddEmployment = () => {
     setResumeData((prev) => ({
       ...prev,
-      employmentHistory: [
-        ...(prev.employmentHistory || []),
+      experience: [
+        ...(prev.experience || []),
         {
           jobTitle: "",
           employer: "",
@@ -196,10 +196,20 @@ function ResumeDetailsModal({ onClose }) {
 
   // Delete an employment history entry
   const handleDeleteEmployment = (index) => {
+    console.log(resumeData, "employment history 206");
     setResumeData((prev) => {
-      const updatedArray = [...prev.employmentHistory];
-      updatedArray.splice(index, 1);
-      return { ...prev, employmentHistory: updatedArray };
+      console.log(prev.experience, "employment history");
+      // Ensure employmentHistory exists and is an array before updating
+      const updatedArray = [...(prev.experience || [])];
+
+      if (updatedArray.length > 0) {
+        updatedArray.splice(index, 1); // Remove item at index
+      }
+
+      return {
+        ...prev,
+        experience: updatedArray.length ? updatedArray : [], // Ensure it's always an array
+      };
     });
   };
 
@@ -212,8 +222,8 @@ function ResumeDetailsModal({ onClose }) {
 
     setResumeData((prev) => ({
       ...prev,
-      educationHistory: [
-        ...(prev.educationHistory || []),
+      education: [
+        ...(prev.education || []),
         {
           courseName: "",
           school: "",
@@ -228,9 +238,17 @@ function ResumeDetailsModal({ onClose }) {
   // Delete an education history entry
   const handleDeleteEducation = (index) => {
     setResumeData((prev) => {
-      const updatedArray = [...prev.educationHistory];
-      updatedArray.splice(index, 1);
-      return { ...prev, educationHistory: updatedArray };
+      // Ensure educationHistory exists and is an array before updating
+      const updatedArray = [...(prev.education || [])];
+
+      if (updatedArray.length > 0) {
+        updatedArray.splice(index, 1); // Remove item at index
+      }
+
+      return {
+        ...prev,
+        education: updatedArray.length ? updatedArray : [], // Ensure it's always an array
+      };
     });
   };
 
