@@ -166,7 +166,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
       formData.append("type", type);
       formData.append("userid", userid);
       setIsLoading(true);
-      getAxios("profile-store", "post", formData, true)
+      getAxios("profile-store-v2", "post", formData, true)
         .then(async (res) => {
           // console.log(res?.[0]?.profile, "check res");
           dispatch(setProfileInfo(res?.[0]?.profile));

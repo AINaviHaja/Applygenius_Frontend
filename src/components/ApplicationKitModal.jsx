@@ -402,7 +402,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
       );
     };
   };
-
+  console.log(resumeData, "check resume data");
   const handlePreviewInNewTab = () => {
     if (!imageSrc) {
       console.error("No image available for preview!");

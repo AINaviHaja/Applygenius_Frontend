@@ -16,57 +16,88 @@ const HtmlPreview = (resumeData, userProfileInfo, templateName) => {
 
       //JOB TITLE SECTION
       const jobTitle =
-        (resumeData?.appliedJobTitle && `${resumeData?.appliedJobTitle}`) || "";
+        templateName == "Basic"
+          ? ``
+          : templateName == "Modern"
+          ? `<span lang="EN-GB">${resumeData?.appliedJobTitle}</span>`
+          : templateName == "Bold"
+          ? `<span lang="EN-US"
+          > | <Strong>${resumeData?.appliedJobTitle}</Strong>
+           </span
+        >`
+          : `${resumeData?.appliedJobTitle}` || "";
       //LOCATION SECTION
       const location =
         templateName == "Basic"
           ? ``
           : templateName == "Modern"
-          ? ``
-          : templateName == "Bold"
-          ? (resumeData?.profile?.location?.city ||
+          ? (resumeData?.location?.city ||
               userProfileInfo?.profile?.location?.split(",")?.[0]) &&
-            (resumeData?.profile?.location?.country ||
+            (resumeData?.location?.country ||
               userProfileInfo?.profile?.location?.split(",")?.[1])
-            ? `<span lang="EN-US">${
-                (resumeData?.profile?.location?.city ||
+            ? `<p class="TextLeft"><span lang="EN-US">${
+                (resumeData?.location?.city ||
                   userProfileInfo?.profile?.location?.split(",")?.[0]) +
                 "," +
-                (resumeData?.profile?.location?.country ||
+                (resumeData?.location?.country ||
                   userProfileInfo?.profile?.location?.split(",")?.[1])
-              }  </span
-        >`
-            : resumeData?.profile?.location?.city ||
+              }</span></p>`
+            : resumeData?.location?.city ||
               userProfileInfo?.profile?.location?.split(",")?.[0] ||
-              resumeData?.profile?.location?.country ||
+              resumeData?.location?.country ||
               userProfileInfo?.profile?.location?.split(",")?.[1]
-            ? `<span lang="EN-US">${
-                resumeData?.profile?.location?.city ||
+            ? `<p class="TextLeft"><span lang="EN-US">${
+                resumeData?.location?.city ||
                 userProfileInfo?.profile?.location?.split(",")?.[0] ||
-                "" + " " + resumeData?.profile?.location?.country ||
+                "" + " " + resumeData?.location?.country ||
                 userProfileInfo?.profile?.location?.split(",")?.[1] ||
                 ""
-              }</span>`
+              }</span></p>`
             : ""
-          : (resumeData?.profile?.location?.city ||
+          : templateName == "Bold"
+          ? (resumeData?.location?.city ||
               userProfileInfo?.profile?.location?.split(",")?.[0]) &&
-            (resumeData?.profile?.location?.country ||
+            (resumeData?.location?.country ||
+              userProfileInfo?.profile?.location?.split(",")?.[1])
+            ? `<p class="TextLeft"><span lang="EN-US">${
+                (resumeData?.location?.city ||
+                  userProfileInfo?.profile?.location?.split(",")?.[0]) +
+                "," +
+                (resumeData?.location?.country ||
+                  userProfileInfo?.profile?.location?.split(",")?.[1])
+              }  </span
+        ></p>`
+            : resumeData?.location?.city ||
+              userProfileInfo?.profile?.location?.split(",")?.[0] ||
+              resumeData?.location?.country ||
+              userProfileInfo?.profile?.location?.split(",")?.[1]
+            ? `<p class="TextLeft"><span lang="EN-US">${
+                resumeData?.location?.city ||
+                userProfileInfo?.profile?.location?.split(",")?.[0] ||
+                "" + " " + resumeData?.location?.country ||
+                userProfileInfo?.profile?.location?.split(",")?.[1] ||
+                ""
+              }</span></p>`
+            : ""
+          : (resumeData?.location?.city ||
+              userProfileInfo?.profile?.location?.split(",")?.[0]) &&
+            (resumeData?.location?.country ||
               userProfileInfo?.profile?.location?.split(",")?.[1])
           ? `<span lang="EN-US">${
-              (resumeData?.profile?.location?.city ||
+              (resumeData?.location?.city ||
                 userProfileInfo?.profile?.location?.split(",")?.[0]) +
               "," +
-              (resumeData?.profile?.location?.country ||
+              (resumeData?.location?.country ||
                 userProfileInfo?.profile?.location?.split(",")?.[1])
             }</span>`
-          : resumeData?.profile?.location?.city ||
+          : resumeData?.location?.city ||
             userProfileInfo?.profile?.location?.split(",")?.[0] ||
-            resumeData?.profile?.location?.country ||
+            resumeData?.location?.country ||
             userProfileInfo?.profile?.location?.split(",")?.[1]
           ? `<span lang="EN-US">${
-              resumeData?.profile?.location?.city ||
+              resumeData?.location?.city ||
               userProfileInfo?.profile?.location?.split(",")?.[0] ||
-              "" + " " + resumeData?.profile?.location?.country ||
+              "" + " " + resumeData?.location?.country ||
               userProfileInfo?.profile?.location?.split(",")?.[1] ||
               ""
             }</span>`
@@ -74,10 +105,14 @@ const HtmlPreview = (resumeData, userProfileInfo, templateName) => {
 
       //EMAIL SECTION
       const email =
-        resumeData?.email && templateName == "Basic"
+        templateName == "Basic"
           ? ``
           : templateName == "Modern"
-          ? ``
+          ? `<p class="TextLeft">
+              <span lang="EN-GB"><a href=${resumeData?.email}
+            >${resumeData?.email}</a
+          ></span>
+            </p>`
           : templateName == "Bold"
           ? `<span lang="EN-US"
           > | <a href=${resumeData?.email}
@@ -89,11 +124,12 @@ const HtmlPreview = (resumeData, userProfileInfo, templateName) => {
 
       //PHONE NUMBER SECTION
       const phoneNumber =
-        ((resumeData?.phoneNumber || userProfileInfo?.profile?.phoneNumber) &&
-        templateName == "Basic"
+        (templateName == "Basic"
           ? ``
           : templateName == "Modern"
-          ? ``
+          ? `<p class="TextLeft"><span lang="EN-GB">${
+              resumeData?.phoneNumber || userProfileInfo?.profile?.phoneNumber
+            }</span></p>`
           : templateName == "Bold"
           ? `<span lang="EN-GB"> | ${
               resumeData?.phoneNumber || userProfileInfo?.profile?.phoneNumber
@@ -104,12 +140,15 @@ const HtmlPreview = (resumeData, userProfileInfo, templateName) => {
 
       //LINKEDIN SECTION
       const linkedin =
-        (resumeData?.linkedinProfile ||
-          userProfileInfo?.profile?.linkedinProfile) &&
         templateName == "Basic"
           ? ``
           : templateName == "Modern"
-          ? ``
+          ? `<p class="TextLeft">
+              <span lang="EN-GB">${
+                resumeData?.linkedinProfile ||
+                userProfileInfo?.profile?.linkedinProfile ||
+                ""
+              }</span></p>`
           : templateName == "Bold"
           ? `<span lang="EN-GB"> | ${
               resumeData?.linkedinProfile ||
@@ -125,9 +164,81 @@ const HtmlPreview = (resumeData, userProfileInfo, templateName) => {
       // ✅ EXPERIENCE SECTION
       const experienceHtml = resumeData?.experience?.length
         ? templateName == "Basic"
-          ? ``
+          ? `<div style='border:none;border-bottom:solid #EA4E4E 6.0pt;padding:0cm 0cm 1.0pt 0cm'>
+        <h3><span lang="EN-US">Experience</span></h3>
+      </div>
+      ${resumeData.experience
+        .map(
+          (exp) => `
+          <h4><span lang=EN-US>${
+            exp.position || ""
+          }</span><span lang=EN-GB>  </span><span
+  lang=EN-US>${
+    exp?.companyName || ""
+  }</span><span lang=EN-GB> </span><span lang=EN-US>${exp?.from || ""}  ${
+            exp?.from && exp?.to && " - "
+          } ${exp?.to || "Present"}</span></h4>
+            
+            ${exp.keyAchievements
+              .map(
+                (item) => `
+                  <p class="MsoNormal">
+                    <span style="font-family:Wingdings; color:#EA4E4E;">●</span>
+                    <b>${item}</b>
+                  </p>
+                `
+              )
+              .join("")}
+          `
+        )
+        .join("")}
+    `
           : templateName == "Modern"
-          ? ``
+          ? `<td
+            width="479"
+            colspan="3"
+            valign="top"
+            style="
+              width: 359.45pt;
+              border: none;
+              border-bottom: solid #648276 1pt;
+              padding: 0cm 7.1pt 0cm 7.1pt;
+              height: 184.4pt;
+            "
+          >
+            <h2><span lang="EN-GB">Experience</span></h2>
+            ${resumeData.experience
+              .map(
+                (exp) => `
+                <div>
+                <p class="SmallText"><span lang="EN-US">${exp?.from || ""}  ${
+                  exp?.from && exp?.to && " - "
+                } ${exp?.to || "Present"}</span></p>
+            <p class="TextRight">
+              <span lang="EN-US">${exp.position || ""}</span
+              ><span lang="EN-GB">   </span
+              ><span lang="EN-US">${exp?.companyName || ""}</span>
+            </p>
+            ${
+              exp?.keyAchievements?.length
+                ? exp.keyAchievements
+                    .map(
+                      (item) => `
+                  <p class="MsoNormal" style="line-height: 107%">
+              <span style="font-size: 11pt; line-height: 107%"
+                ><span lang="EN-US" style="font-family: Wingdings; color: #000">●</span>  ${item}
+              </span>
+            </p>
+                 `
+                    )
+                    .join("")
+                : "<p>No key achievements provided.</p>"
+            }
+            <p class="MsoNormal"><span lang="EN-US">&nbsp;</span></p>
+                </div>`
+              )
+              .join("")}
+          </td>`
           : templateName == "Bold"
           ? `<div style="
     border-top: solid #262626 3pt;
@@ -141,7 +252,7 @@ const HtmlPreview = (resumeData, userProfileInfo, templateName) => {
     .map(
       (exp) => `
       <div>
-      <br/>
+      
         <p class="MsoNormal"><span lang="EN-US">${
           exp?.companyName || ""
         }</span></p>
@@ -166,7 +277,7 @@ const HtmlPreview = (resumeData, userProfileInfo, templateName) => {
                 .join("")
             : "<p>No key achievements provided.</p>"
         }
-
+<br/>
         
       </div>`
     )
@@ -203,9 +314,68 @@ const HtmlPreview = (resumeData, userProfileInfo, templateName) => {
       // ✅ EDUCATION SECTION
       const educationHtml = resumeData?.education?.length
         ? templateName == "Basic"
-          ? ``
+          ? `
+      <div style='border:none;border-bottom:solid #EA4E4E 6.0pt;padding:0cm 0cm 1.0pt 0cm'>
+        <h3><span lang="EN-US">Education</span></h3>
+      </div>
+      ${resumeData.education
+        .map(
+          (edu) => `
+          <h4>
+            <span lang="EN-US">${edu?.degree || ""}</span>
+            <span lang="EN-GB"> – </span>
+            <span lang="EN-US">${edu?.from || ""} ${
+            edu?.from && edu?.to ? " to " : ""
+          } ${edu?.to || ""}</span>
+            <span lang="EN-GB"> – </span>
+            <span lang="EN-US">${edu?.institution || ""}</span>
+          </h4>
+          <p class="MsoNormal">
+            <span lang="EN-US">${edu?.description || ""}</span>
+          </p>
+          <p class="MsoNormal"><span lang="EN-US">&nbsp;</span></p>
+        `
+        )
+        .join("")}
+    `
           : templateName == "Modern"
-          ? ``
+          ? `<td
+            width="240"
+            colspan="2"
+            valign="top"
+            style="
+              width: 180.05pt;
+              border: none;
+              border-right: solid #648276 2.25pt;
+              padding: 0cm 7.1pt 0cm 7.1pt;
+              height: 184.4pt;
+            "
+          >
+            <h1><span lang="EN-GB">Education</span></h1>
+            ${resumeData.education
+              .map(
+                (edu) => `
+                <div>
+                <p class="TextLeft">
+              <span lang="EN-GB">${edu?.institution || ""}</span>
+            </p>
+            <p class="TextLeft">
+              <span lang="EN-US">${edu?.degree || " "}</span>
+            </p>
+            <p class="TextLeft"><span lang="EN-US">${edu?.from || ""} ${
+                  edu?.from && edu?.to ? " to " : ""
+                } ${edu?.to || ""}</span></p>
+                <p class="TextLeft">
+              <span lang="EN-US">${edu?.description || ""}</span>
+            </p>
+            <p class="MsoNormal"><span lang="EN-US">&nbsp;</span></p>
+            <p class="MsoNormal"><span lang="EN-GB">&nbsp;</span></p>
+            </div>
+                `
+              )
+              .join("")}
+            
+          </td>`
           : templateName == "Bold"
           ? `<div><div
         style="
@@ -224,7 +394,9 @@ ${resumeData.education
                 <p class="MsoNormal">
         <b><span lang="EN-US">${edu?.institution || ""}</span></b
         ><span lang="EN-US"
-          ><br />
+          >
+          ${edu?.institution && "<br />"}
+          
           <b>${edu?.degree || " "}</b> ${
       (edu?.from || edu?.to) && edu?.degree && "|"
     } ${edu?.from || ""} ${edu?.from && edu?.to ? " to " : ""} ${
@@ -332,11 +504,25 @@ ${resumeData.education
       // ✅ Replace Placeholders in HTML Template
       let processedHtml = html
         .replace(/{{name}}/g, name)
-        .replace(/{{jobTitle}}/g, jobTitle)
+        .replace(
+          /{{jobTitle}}/g,
+          (resumeData?.appliedJobTitle && jobTitle) || ""
+        )
         .replace(/{{location}}/g, location)
-        .replace(/{{phoneNumber}}/g, phoneNumber)
-        .replace(/{{email}}/g, email)
-        .replace(/{{linkedin}}/g, linkedin)
+        .replace(
+          /{{phoneNumber}}/g,
+          ((resumeData?.phoneNumber || userProfileInfo?.profile?.phoneNumber) &&
+            phoneNumber) ||
+            ""
+        )
+        .replace(/{{email}}/g, (resumeData?.email && email) || "")
+        .replace(
+          /{{linkedin}}/g,
+          ((resumeData?.linkedinProfile ||
+            userProfileInfo?.profile?.linkedinProfile) &&
+            linkedin) ||
+            ""
+        )
         .replace(/{{summary}}/g, resumeData?.summary || "")
         .replace(
           /{{experience}}/g,
@@ -355,7 +541,74 @@ ${resumeData.education
           templateName == "Basic"
             ? ``
             : templateName == "Modern"
-            ? ``
+            ? resumeData?.customSections
+                ?.map(
+                  (section) => `
+                <tr style="height: 80.2pt">
+                  <td
+                    width="240"
+                    colspan="2"
+                    valign="top"
+                    style="
+                      width: 180.05pt;
+                      border: none;
+                      border-right: solid #648276 2.25pt;
+                      padding: 0cm 7.1pt 0cm 7.1pt;
+                      height: 80.2pt;
+                    "
+                  >
+                    <p class="MsoNormal"><span lang="EN-GB">&nbsp;</span></p>
+                  </td>
+                  <td
+                    width="479"
+                    colspan="3"
+                    valign="top"
+                    style="
+                      width: 359.45pt;
+                      border: none;
+                      border-bottom: solid #648276 1pt;
+                      padding: 0cm 7.1pt 0cm 7.1pt;
+                      height: 80.2pt;
+                    "
+                  >
+                    <h2><span lang="EN-GB">${
+                      section?.title || "Custom Section"
+                    }</span></h2>
+                    ${
+                      section.items?.length
+                        ? section.items
+                            .map(
+                              (item) => `
+                                <p class="TextRight">
+                                  <span lang="EN-US">
+                                    <b>${item?.name || ""}</b> ${
+                                item?.name && item?.location ? "|" : ""
+                              } ${item?.location || ""}
+                                  </span>
+                                </p>
+                                <p class="TextRight">
+                                  <span lang="EN-US">
+                                    ${item?.startDate || ""} ${
+                                item?.startDate && item?.endDate ? "-" : ""
+                              } ${item?.endDate || ""}
+                                  </span>
+                                </p>
+                                <p class="MsoNormal">
+                                  <span lang="EN-US">${
+                                    item?.description || ""
+                                  }</span>
+                                </p>
+                              `
+                            )
+                            .join("")
+                        : "<p>No items available.</p>"
+                    }
+                    <p class="MsoNormal"><span lang="EN-GB">&nbsp;</span></p>
+                  </td>
+                </tr>
+              `
+                )
+                .join("")
             : templateName == "Bold"
             ? resumeData?.customSections
                 ?.map(
@@ -432,7 +685,7 @@ ${resumeData.education
                 )
                 .join("") || ""
         ); // Inject Skills
-      console.log(processedHtml, "Generated HTML Preview");
+      // console.log(processedHtml, "Generated HTML Preview");
 
       return processedHtml;
     })

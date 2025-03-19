@@ -1,42 +1,51 @@
 import { Dialog, Transition } from "@headlessui/react";
 import { Fragment, useState } from "react";
 import { XMarkIcon, QuestionMarkCircleIcon } from "@heroicons/react/24/outline";
+import { Tooltip } from "antd";
+import { setTemplateName } from "../store/slices/resumeSlice";
 
 const templates = [
   {
     name: "Harvard",
     recommended: true,
-    image: "/images/harvard-template.png",
+    image: "/templates/template_images/Harvard.jpg",
     description:
-      "A traditional and professional design suitable for all industries.",
+      "Harvard inspired template, increases your chance of getting job by showing information densely",
+    fileName: "",
+  },
+  {
+    name: "Basic",
+    image: "/templates/template_images/Basic.png",
+    description:
+      "A bold, modern template with strong red accents, perfect for corporate and leadership roles to enhance visibility and credibility.",
+    fileName: "Basic",
   },
   {
     name: "Modern",
-    image: "/images/modern-template.png",
-    description: "A sleek and stylish layout for modern professionals.",
-  },
-  {
-    name: "Simple",
-    image: "/images/simple-template.png",
+    image: "/templates/template_images/Basic_Modern.png",
     description:
-      "Minimalistic black-and-white design for a clean and professional look.",
+      "A clean and elegant modern template with a minimalist design, perfect for professionals and managers seeking a sophisticated look.",
+    fileName: "Modern",
   },
   {
-    name: "Marco",
-    image: "/images/marco-template.png",
+    name: "Bold",
+    image: "/templates/template_images/Basic_Bold.png",
     description:
       "Bold and structured, ideal for highlighting skills and experience.",
-  },
-  {
-    name: "Fresh",
-    image: "/images/fresh-template.png",
-    description: "A fresh and contemporary design with clean typography.",
+    fileName: "Bold",
   },
 ];
 
-export default function SelectTemplate({ isOpen, onClose }) {
+export default function SelectTemplate({ isOpen, onClose, fetchTemplate }) {
   const [tooltip, setTooltip] = useState(null);
-
+  const handleTemplateClick = (template) => {
+    // console.log("Template Clicked:", template);
+    // Perform an action, such as opening a modal, navigating, etc.
+    // alert(`You clicked on ${template.name}`);
+    setTemplateName(template?.fileName);
+    fetchTemplate(template?.fileName);
+    onClose();
+  };
   return (
     <Transition.Root show={isOpen} as={Fragment}>
       <Dialog
@@ -44,9 +53,9 @@ export default function SelectTemplate({ isOpen, onClose }) {
         className="fixed inset-0 z-50 flex items-center justify-center"
         onClose={onClose}
       >
-        <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
-        <div className="fixed inset-0 z-10 overflow-y-auto">
-          <div className="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+        <div className="fixed inset-0 bg-black bg-opacity-50 transition-opacity" />
+        <div className="fixed inset-0 z-10 overflow-y-auto p-6">
+          <div className="flex min-h-full items-center justify-center text-center sm:p-0">
             <Transition.Child
               as={Fragment}
               enter="ease-out duration-300"
@@ -56,19 +65,19 @@ export default function SelectTemplate({ isOpen, onClose }) {
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="fixed inset-0 w-full min-h-screen flex flex-col bg-gray-100 overflow-y-auto px-12 py-8">
-                <div className="absolute top-4 right-4">
+              <Dialog.Panel className="fixed inset-0 w-full min-h-screen flex flex-col bg-white overflow-y-auto px-12 py-10 text-left shadow-xl transition-all sm:p-16">
+                <div className="absolute top-6 right-6">
                   <button
                     type="button"
-                    className="rounded-md bg-gray-100 p-2 text-gray-600 hover:bg-gray-200 focus:outline-none"
+                    className="rounded-md bg-white text-gray-600 hover:bg-gray-300 focus:outline-none"
                     onClick={onClose}
                   >
                     <XMarkIcon className="h-6 w-6" aria-hidden="true" />
                   </button>
                 </div>
                 <div className="text-center">
-                  <h2 className="text-3xl font-semibold">Choose a template</h2>
-                  <p className="text-gray-500 text-sm mt-2 max-w-2xl mx-auto">
+                  <h2 className="text-3xl font-bold">Choose a template</h2>
+                  <p className="text-black text-md mt-3 max-w-2xl mx-auto">
                     Our Resume templates are designed with one goal in mind: to
                     help job seekers successfully pass Applicant Tracking
                     Systems (ATS) screening and get in front of hiring managers.
@@ -76,37 +85,53 @@ export default function SelectTemplate({ isOpen, onClose }) {
                     landing an interview.
                   </p>
                 </div>
-                <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-20">
+
+                <div className="mt-10 grid grid-cols-1 md:grid-cols-4 gap-10 px-6">
                   {templates.map((template, index) => (
                     <div
                       key={index}
-                      className="flex flex-col items-center border rounded-xl shadow-md p-4 hover:shadow-lg transition relative bg-white"
+                      className="relative flex flex-col items-center rounded-lg p-6 bg-white w-full group cursor-pointer"
+                      onClick={() => handleTemplateClick(template)}
                     >
-                      <img
-                        src={template.image}
-                        alt={template.name}
-                        className="w-full h-60 object-cover rounded"
-                      />
-                      <h3 className="mt-3 text-lg font-medium">
-                        {template.name}
-                      </h3>
-                      {template.recommended && (
-                        <span className="mt-1 text-xs bg-green-200 text-green-800 px-3 py-1 rounded-full">
-                          Recommended
-                        </span>
-                      )}
-                      <button
-                        className="absolute bottom-2 left-1/2 transform -translate-x-1/2 p-1 text-gray-600 hover:text-black"
-                        onMouseEnter={() => setTooltip(template.description)}
-                        onMouseLeave={() => setTooltip(null)}
-                      >
-                        <QuestionMarkCircleIcon className="h-5 w-5" />
-                      </button>
+                      <div className="relative flex flex-col items-center rounded-lg p-6 w-full hover:bg-gray-300 group">
+                        {/* Template Image */}
+                        <img
+                          src={template.image}
+                          alt={template.name}
+                          className="w-full h-full object-cover rounded-md shadow-lg transition-none bg-white"
+                        />
+
+                        {/* Template Name with Recommended Badge */}
+                        <div className="mt-3 flex items-center gap-2">
+                          <h3 className="text-lg font-semibold">
+                            {template.name}
+                          </h3>
+                          {template.recommended && (
+                            <span className="text-xs bg-green-200 text-green-800 px-3 py-1 rounded-full font-semibold">
+                              Recommended
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Tooltip Icon */}
+                      <div className="relative mt-4">
+                        <Tooltip
+                          title={template.description}
+                          placement="top"
+                          color="#1f2937"
+                        >
+                          <button className="bg-gray-100 p-2 rounded-full hover:bg-gray-300 transition-all">
+                            <QuestionMarkCircleIcon className="h-6 w-6 text-black" />
+                          </button>
+                        </Tooltip>
+                      </div>
                     </div>
                   ))}
                 </div>
+
                 {tooltip && (
-                  <div className="absolute bottom-16 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-sm px-4 py-2 rounded-md shadow-lg">
+                  <div className="absolute bottom-16 left-1/2 transform -translate-x-1/2 bg-gray-900 text-black text-sm px-4 py-2 rounded-md shadow-lg">
                     {tooltip}
                   </div>
                 )}
