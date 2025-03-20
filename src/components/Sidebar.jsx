@@ -4,18 +4,21 @@ import { logout, setUserProfileInfo } from "../store/slices/authSlice";
 import {
   DocumentDuplicateIcon,
   Cog6ToothIcon,
-  ArrowLeftOnRectangleIcon,
+  
 } from "@heroicons/react/24/outline";
 import { getAxios } from "../../api/axiosInstance";
 import Cookies from "js-cookie";
-import { useEffect } from "react";
-import { UserCircleIcon } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowUpCircleIcon, UserCircleIcon } from "lucide-react";
+import PricingScreen from "./landingpage/PricingScreen";
+import { ArrowLeftEndOnRectangleIcon } from "@heroicons/react/24/solid";
 
 function Sidebar({ open, setOpen }) {
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
   const { userProfileInfo } = useSelector((state) => state.auth);
+  const [showPricing, setShowPricing] = useState(false);
 
   const navigation = [
     {
@@ -40,115 +43,134 @@ function Sidebar({ open, setOpen }) {
     }
   }, []);
 
-  const userInitial =
-    userProfileInfo?.profile?.firstName?.charAt(0)?.toUpperCase() ||
-    userProfileInfo?.profile?.lastName?.charAt(0)?.toUpperCase() ||
-    "U";
+  const userInitial = userProfileInfo?.profile?.firstName?.charAt(0)?.toUpperCase() || 
+                     userProfileInfo?.profile?.lastName?.charAt(0)?.toUpperCase() || 
+                     "U";
 
   const userName = `${userProfileInfo?.profile?.firstName || ""} ${
     userProfileInfo?.profile?.lastName || ""
   }`.trim();
 
   return (
-    <div className={`h-screen ${open ? "block" : "hidden"} md:block`}>
-      <div className="h-full w-52 bg-white overflow-hidden flex flex-col">
-        {/* Logo */}
-        <div className="flex items-center justify-center w-full mt-4">
-          <a className="flex items-center" href="/">
-            <svg
-              className="h-8 w-8 sm:h-5 sm:w-5"
-              viewBox="0 0 100 100"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <circle
-                cx="50"
-                cy="50"
-                r="40"
-                fill="none"
-                stroke="#E442FC"
-                strokeWidth="5"
-              />
-              <circle
-                cx="50"
-                cy="50"
-                r="25"
-                fill="none"
-                stroke="#0C98EE"
-                strokeWidth="5"
-              />
-              <circle
-                cx="50"
-                cy="50"
-                r="12"
-                fill="none"
-                stroke="#19DA08"
-                strokeWidth="5"
-              />
-            </svg>
-            <span className="ml-1 text-lg sm:text-md font-bold text-gray-900">
-              ApplyGenius<span className="text-[#E543FC]">.ai</span>
-            </span>
-          </a>
-        </div>
-
-        {/* Navigation */}
-        <div className="flex-1 flex flex-col pt-8">
-          <nav className="flex-1 px-3 space-y-1">
-            {navigation.map((item) => {
-              const Icon = item.icon;
-              const isActive = location.pathname === item.href;
-              return (
-                <button
-                  key={item.name}
-                  onClick={() => {
-                    navigate(item.href);
-                    setOpen(false);
-                  }}
-                  className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-200 ${
-                    isActive
-                      ? "bg-primarybtn text-white"
-                      : "text-gray-600 hover:bg-gray-50"
-                  }`}
-                >
-                  <Icon
-                    className={`mr-3 flex-shrink-0 h-5 w-5 ${
-                      isActive ? "text-white" : "text-gray-400"
-                    }`}
-                  />
-                  {item.name}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* User Info & Sign Out */}
-        <div className="p-4 border-t">
-          {userName && (
-            <div className="flex items-center mb-4">
-              <div className="h-8 w-8 rounded-full bg-primarybtn bg-opacity-10 flex items-center justify-center">
-                <span className="text-sm font-medium text-primarybtn">
-                  {userInitial}
-                </span>
-              </div>
-              <span className="ml-3 text-sm font-medium text-gray-900">
-                {userName}
+    <>
+      <div className={`h-screen ${open ? "block" : "hidden"} md:block`}>
+        <div className="h-full w-52 bg-white overflow-hidden flex flex-col">
+          {/* Logo */}
+          <div className="flex items-center justify-center w-full mt-4">
+            <a className="flex items-center" href="/">
+              <svg
+                className="h-8 w-8 sm:h-5 sm:w-5"
+                viewBox="0 0 100 100"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="40"
+                  fill="none"
+                  stroke="#E442FC"
+                  strokeWidth="5"
+                />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="25"
+                  fill="none"
+                  stroke="#0C98EE"
+                  strokeWidth="5"
+                />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="12"
+                  fill="none"
+                  stroke="#19DA08"
+                  strokeWidth="5"
+                />
+              </svg>
+              <span className="ml-1 text-lg sm:text-md font-bold text-gray-900">
+                ApplyGenius<span className="text-[#E543FC]">.ai</span>
               </span>
-            </div>
-          )}
-          <button
-            onClick={() => {
-              dispatch(logout());
-              navigate("/");
-            }}
-            className="flex items-center w-full px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50"
-          >
-            <ArrowLeftOnRectangleIcon className="h-5 w-5 mr-2 text-gray-400" />
-            Sign Out
-          </button>
+            </a>
+          </div>
+
+          {/* Navigation */}
+          <div className="flex-1 flex flex-col pt-8">
+            <nav className="flex-1 px-3 space-y-1">
+              {navigation.map((item) => {
+                const Icon = item.icon;
+                const isActive = location.pathname === item.href;
+                return (
+                  <button
+                    key={item.name}
+                    onClick={() => {
+                      navigate(item.href);
+                      setOpen(false);
+                    }}
+                    className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-200 ${
+                      isActive
+                        ? "bg-primarybtn text-white"
+                        : "text-gray-600 hover:bg-gray-50"
+                    }`}
+                  >
+                    <Icon
+                      className={`mr-3 flex-shrink-0 h-5 w-5 ${
+                        isActive ? "text-white" : "text-gray-400"
+                      }`}
+                    />
+                    {item.name}
+                  </button>
+                );
+              })}
+            </nav>
+
+           
+          </div>
+
+  {/* User Info & Sign Out */}
+<div className="p-4 border-t">
+  {/* User Info */}
+  {userName && (
+    <div className="flex items-center mb-4">
+      <div className="h-8 w-8 rounded-full bg-primarybtn bg-opacity-10 flex items-center justify-center">
+        <span className="text-sm font-medium text-primarybtn">
+          {userInitial}
+        </span>
+      </div>
+      <span className="ml-3 text-sm font-medium text-gray-900">
+        {userName}
+      </span>
+    </div>
+  )}
+
+  {/* Sign Out Button */}
+  <button
+    onClick={() => {
+      dispatch(logout());
+      navigate("/");
+    }}
+    className="flex items-center w-full px-4 py-2 mb-4 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 transition-colors duration-200"
+  >
+    <ArrowLeftEndOnRectangleIcon className="h-5 w-5 mr-2 text-gray-400" />
+    Sign Out
+  </button>
+
+  {/* Upgrade Button*/}
+
+    <button
+      onClick={() => setShowPricing(true)}
+    className="flex items-center w-full px-4 py-2 mb-4  rounded-full bg-[#28A745] text-white text-sm font-medium hover:bg-[#218838] transition-colors duration-200 shadow-sm"
+    >
+    <ArrowUpCircleIcon className="h-5 w-5 mr-2 text-white" /> 
+      Upgrade
+    </button>
+</div>
         </div>
       </div>
-    </div>
+
+      {/* Pricing Screen Modal */}
+      <PricingScreen isOpen={showPricing} onClose={() => setShowPricing(false)} />
+    </>
   );
 }
 

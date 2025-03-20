@@ -10,6 +10,8 @@ import {
 } from "@heroicons/react/24/outline";
 import Cookies from "js-cookie";
 import { getAxios } from "../../api/axiosInstance";
+import { ArrowUpCircleIcon } from "lucide-react";
+import PricingScreen from "./landingpage/PricingScreen";
 
 function Navbar() {
   const dispatch = useDispatch();
@@ -17,7 +19,7 @@ function Navbar() {
   const location = useLocation();
   const { userProfileInfo } = useSelector((state) => state.auth);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
+  const [showPricing, setShowPricing] = useState(false);
   const navigation = [
     {
       name: "Application Kit",
@@ -230,6 +232,18 @@ function Navbar() {
                   <ArrowRightOnRectangleIcon className="h-5 w-5 mr-2" />
                   Sign Out
                 </button>
+                
+                  {/* Upgrade Button*/}
+                
+                    <button
+                      onClick={() => setShowPricing(true)}
+                    className="flex items-center w-full px-4 py-2 mb-4  rounded-full bg-[#28A745] text-white text-sm font-medium hover:bg-[#218838] transition-colors duration-200 shadow-sm"
+                    >
+                    <ArrowUpCircleIcon className="h-5 w-5 mr-2 text-white" /> 
+                      Upgrade
+                    </button>
+                         {/* Pricing Screen Modal */}
+                  <PricingScreen isOpen={showPricing} onClose={() => setShowPricing(false)} />
               </div>
             </div>
           </Transition.Child>

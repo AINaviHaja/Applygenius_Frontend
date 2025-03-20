@@ -1,15 +1,12 @@
-import { useState, Fragment, useEffect } from "react";
-import { SparklesIcon, Trash } from "lucide-react";
-import {
-  FileOutlined,
-  LoadingOutlined,
-  UploadOutlined,
-} from "@ant-design/icons";
+import { useState, Fragment, useEffect, useRef } from "react";
+import { SparklesIcon, Trash2Icon } from "lucide-react";
+import { FileOutlined, LoadingOutlined } from "@ant-design/icons";
 import { Dialog, Transition } from "@headlessui/react";
 import { message } from "antd";
 import { getAxios } from "../../../api/axiosInstance";
 import Cookies from "js-cookie";
 import { useSelector } from "react-redux";
+import Mammoth from "mammoth";
 
 function ResumeList() {
   const [resumes, setResumes] = useState([]);
@@ -20,6 +17,10 @@ function ResumeList() {
   const [selectedFile, setSelectedFile] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [filetype, setFiletype] = useState("");
+
+  const fileInputRef = useRef(null);
 
   const userid = Cookies.get("userid");
   const { userProfileInfo } = useSelector((state) => state.auth);
@@ -39,25 +40,17 @@ function ResumeList() {
         { userid },
         false
       );
-      // if (response && Array.isArray(response)) {
-      //   setResumes(
-      //     response.map((resume) => ({
-      //       name: resume.name || "Untitled Resume",
-      //       isPrimary: resume.isPrimary || false,
-      //       id: resume.id,
-      //       createdAt: resume.createdAt,
-      //     }))
-      //   );
-      // }
-      const data = response?.[0]|| [];
-      console.log(data,"test-222")
-        setResumes(
-          data.ALL_CV.map((resume) => ({
-            name: resume.firstName + "" + resume.lastName || "Untitled Resume",
-            isPrimary: resume.isPrimary || false,
-            id: resume._id,
-          }))
-        );
+      const data = response?.[0] || [];
+      setResumes(
+        Object.keys(data.ALL_CV[0]).length > 0
+          ? data.ALL_CV.map((resume) => ({
+              name:
+                resume.firstName + "" + resume.lastName || "Untitled Resume",
+              isPrimary: resume.isPrimary || false,
+              id: resume._id,
+            }))
+          : []
+      );
     } catch (err) {
       setError("Failed to fetch resumes. Please try again later.");
       message.error("Error loading resumes");
@@ -66,7 +59,59 @@ function ResumeList() {
     }
   };
 
-  const makePrimary = async (resume) => { console.log(resume,"test2333")
+  const validateFile = (file) => {
+    const validTypes = [
+      "application/pdf",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ];
+    const maxSize = 2 * 1024 * 1024; // 2MB
+
+    if (!validTypes.includes(file.type)) {
+      message.error("Please upload only PDF or DOCX files");
+      return false;
+    }
+
+    if (file.size > maxSize) {
+      message.error("File size must be less than 2MB");
+      return false;
+    }
+    setFiletype(file.type);
+    return true;
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+
+    const file = e.dataTransfer.files[0];
+    if (file && validateFile(file)) {
+      setSelectedFile(file);
+      handleUpload(file);
+    }
+  };
+
+  const handleFileSelect = (event) => {
+    const file = event.target.files[0];
+    if (file && validateFile(file)) {
+      setSelectedFile(file);
+      handleUpload(file);
+    }
+  };
+
+  const makePrimary = async (resume) => {
     try {
       await getAxios(
         "setPrimary-v2",
@@ -77,57 +122,10 @@ function ResumeList() {
         },
         false
       );
-
-
-      // setResumes((prev) =>
-      //   prev.map((resumes, i) => ({
-      //     ...resumes,
-      //     isPrimary: i === resume.id,
-      //   }))
-      // );
       message.success("Primary resume updated successfully");
       fetchResumes();
     } catch (err) {
       message.error("Failed to update primary resume");
-    }
-  };
-
-  // const deleteResume = async (index) => {
-  //   try {
-  //     await getAxios(
-  //       "delete-resume",
-  //       "delete",
-  //       {
-  //         userid,
-  //         resumeId: resumes[index].id,
-  //       },
-  //       false
-  //     );
-
-  //     setResumes((prev) => prev.filter((_, i) => i !== index));
-  //     message.success("Resume deleted successfully");
-  //   } catch (err) {
-  //     message.error("Failed to delete resume");
-  //   }
-  // };
-
-  const handleFileSelect = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      if (file.size > 2 * 1024 * 1024) {
-        message.error("File size must be less than 2MB");
-        return;
-      }
-      if (
-        ![".pdf", ".docx"].includes(
-          file.name.substring(file.name.lastIndexOf(".")).toLowerCase()
-        )
-      ) {
-        message.error("Only PDF and DOCX files are allowed");
-        return;
-      }
-      setSelectedFile(file);
-      handleUpload(file);
     }
   };
 
@@ -136,54 +134,79 @@ function ResumeList() {
     setUploadError(null);
     setUploadProgress(0);
 
-    // const formData = new FormData();
-    // formData.append("resume", file);
-    // formData.append("userid", userid);
-// Process file upload
+    const fileType = file.type;
 
-const formData = new FormData();
-// const type = initCvFileType == "pdf" ? 2 : 1;
+    if (fileType.includes("pdf")) {
+      // 📌 If it's a PDF, upload it directly
+      const formData = new FormData();
+      formData.append("cv", file);
+      formData.append("type", 2); // PDF Type
+      formData.append("userid", userid);
+      formData.append("new", false);
 
-formData.append(
-  "cv",file
-  // initCvFileType == "pdf" ? initFile : initextractedCVText
-);
-formData.append("type", 2);
-formData.append("userid", userid);
-formData.append("new", false);
+      try {
+        await getAxios("profile-store-v2", "post", formData, true);
+        fetchResumes();
+        setUploadModalOpen(false);
+        setIsUploading(false);
+        setSelectedFile(null);
+        setFiletype("");
+        message.success("Resume uploaded successfully");
+      } catch (error) {
+        setUploadError("Failed to upload resume. Please try again.");
+        message.error("Failed to upload resume");
+        setIsUploading(false);
+      }
+    }
+    // if (fileType.includes("word") || file.name.endsWith(".docx"))
+    else {
+      // 📌 If it's a DOCX file, extract text using Mammoth
+      try {
+        const reader = new FileReader();
+        reader.readAsArrayBuffer(file);
 
-// setIsLoading(true);
-    try {
+        reader.onload = async (event) => {
+          const arrayBuffer = event.target.result;
 
-      await getAxios("profile-store-v2", "post", formData, true)
-     .then((response) => {
-      fetchResumes(); 
-      setUploadModalOpen(false);
-      setIsUploading(false);
-      setSelectedFile(null);
-      // setUploadProgress(0);
-      message.success("Resume uploaded successfully");
+          Mammoth.extractRawText({ arrayBuffer })
+            .then(async (result) => {
+              const extractedText = result.value.trim(); // Get extracted text
+
+              if (!extractedText) {
+                throw new Error("Could not extract text from the file.");
+              }
+
+              // 📌 Send extracted text instead of file
+              const data = {
+                cv: extractedText,
+                userid: userid,
+                type: 1, // DOCX Type
+                new: false,
+              };
+
+              await getAxios("profile-store-v2", "post", data, true);
+              fetchResumes();
+              setUploadModalOpen(false);
+              setIsUploading(false);
+              setSelectedFile(null);
+              setFiletype("");
+              message.success("Resume uploaded successfully");
             })
-            .catch((e) => console.log(e));
-      // clearInterval(interval);
-      // setUploadProgress(100);
-      // setTimeout(() => {
-      //   setUploadModalOpen(false);
-      //   setIsUploading(false);
-      //   setSelectedFile(null);
-      //   setUploadProgress(0);
-      // }, 500);
-    } catch (error) {
-      setUploadError("Failed to upload resume. Please try again.");
-      message.error("Failed to upload resume");
-      setIsUploading(false);
+            .catch((error) => {
+              throw error;
+            });
+        };
+      } catch (error) {
+        setUploadError("Failed to extract text. Please try again.");
+        message.error("Failed to extract text from DOCX");
+        setIsUploading(false);
+      }
     }
-  };
-
-  const retryUpload = () => {
-    if (selectedFile) {
-      handleUpload(selectedFile);
-    }
+    // else {
+    //   setUploadError("Unsupported file format. Please upload a PDF or DOCX.");
+    //   message.error("Unsupported file format");
+    //   setIsUploading(false);
+    // }
   };
 
   if (isLoading) {
@@ -215,11 +238,11 @@ formData.append("new", false);
   return (
     <div className="">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
-      <h2 className="text-md font-semibold text-gray-800 mb-2 flex items-center">
-          <FileOutlined className="mr-2 text-gray-800 text-lg" />{" "}
-          Base Resumes
+        <h2 className="text-md font-semibold text-gray-800 mb-2 flex items-center">
+          <FileOutlined className="mr-2 text-gray-800 text-lg" /> Base Resumes
         </h2>
       </div>
+
       <hr className="border-t border-gray-300 mb-6" />
       {resumes.length === 0 ? (
         <div className="text-center py-8">
@@ -229,10 +252,9 @@ formData.append("new", false);
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:gap-6">
-          {resumes.map((resume, index) => (
+          {resumes?.map((resume, index) => (
             <div
               key={index}
-              // className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 sm:p-5 bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-200 space-y-3 sm:space-y-0"
               className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 sm:p-5 bg-[#f8f8f8] rounded-xl shadow-sm"
             >
               <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-3 w-full sm:w-auto">
@@ -252,15 +274,9 @@ formData.append("new", false);
                     onClick={() => makePrimary(resume)}
                     className="text-sm font-medium text-gray-700 hover:text-primarybtn transition-colors duration-200 whitespace-nowrap"
                   >
-                    Mark Primary
+                    Make Primary
                   </button>
                 )}
-                {/* <button
-                  onClick={() => deleteResume(index)}
-                  className="inline-flex items-center justify-center p-2 text-red-500 hover:bg-red-50 rounded-full transition-colors duration-200"
-                >
-                  <Trash size={18} />
-                </button> */}
               </div>
             </div>
           ))}
@@ -276,100 +292,98 @@ formData.append("new", false);
         </button>
       </div>
 
-      {/* Upload Modal */}
       <Transition.Root show={uploadModalOpen} as={Fragment}>
         <Dialog
           as="div"
           className="relative z-50"
           onClose={() => !isUploading && setUploadModalOpen(false)}
         >
-          <Transition.Child
-            as={Fragment}
-            enter="ease-out duration-300"
-            enterFrom="opacity-0"
-            enterTo="opacity-100"
-            leave="ease-in duration-200"
-            leaveFrom="opacity-100"
-            leaveTo="opacity-0"
-          >
-            <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
-          </Transition.Child>
-
-          <div className="fixed inset-0 z-10 overflow-y-auto">
-            <div className="flex min-h-full items-center justify-center p-4">
-              <Transition.Child
-                as={Fragment}
-                enter="ease-out duration-300"
-                enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                enterTo="opacity-100 translate-y-0 sm:scale-100"
-                leave="ease-in duration-200"
-                leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-                leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-              >
-                <Dialog.Panel className="relative transform overflow-hidden rounded-2xl bg-white px-4 pb-4 pt-5 text-left shadow-xl transition-all w-full max-w-lg mx-4 sm:p-6">
-                  <div>
-                    {!isUploading &&
+          <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+          <div className="fixed inset-0 z-10 overflow-y-auto flex items-center justify-center">
+            <Transition.Child
+              as={Fragment}
+              enter="ease-out duration-300"
+              enterFrom="opacity-0 scale-95"
+              enterTo="opacity-100 scale-100"
+              leave="ease-in duration-200"
+              leaveFrom="opacity-100 scale-100"
+              leaveTo="opacity-0 scale-95"
+            >
+              <Dialog.Panel className="relative transform overflow-hidden rounded-2xl bg-white px-4 pb-4 pt-5 text-left shadow-xl transition-all w-full max-w-lg mx-4 sm:p-6">
+                <div>
+                  {!isUploading && (
                     <div className="text-center">
                       <Dialog.Title
                         as="h3"
                         className="text-xl font-semibold leading-6 text-gray-900 mb-2"
                       >
-                        Add a new base resume
+                       Upload Your Resume
                       </Dialog.Title>
                       <p className="text-sm text-gray-500 px-4">
                         When generating a new resume, you can use the primary
                         base resume or select from the list.
                       </p>
                     </div>
- }
-                    {isUploading ? (
-                     <div className="flex flex-col items-center">
-                     <div className="relative flex items-center justify-center mb-4">
-                       <SparklesIcon className="w-10 h-10 text-primarybtn animate-blink" />
-                     </div>
-   
-                     <h3 className="text-xl font-semibold pb-4 text-black">
-                       Processing Your Application...
-                     </h3>
-                     <p className="mt-2 text-black text-sm">
-                       Our AI is crafting the perfect resume for you.{" "}
-                       <br />
-                       Hang tight, this takes about <b>few seconds!</b>
-                     </p>
-                   </div>
-                    ) : (
-                      <div className="mt-8 px-4">
-                        <label className="block text-center">
-                          <span className="sr-only">Choose file</span>
-                          <input
-                            type="file"
-                            className="hidden"
-                            accept=".pdf,.docx"
-                            onChange={handleFileSelect}
-                          />
-                          {/* <div className="mt-2 flex justify-center rounded-xl border-2 border-dashed border-gray-300 px-6 py-10 hover:border-primarybtn transition-colors duration-200 cursor-pointer"> */}
-                          <div className="mt-2 flex flex-col items-center justify-center rounded-lg bg-[#0C98EE] text-white px-6 py-10">
-                       <FileOutlined  className="text-4xl mb-4" /> {/* Large upload icon */}
-                       <p className="text-lg font-semibold">Upload Your Resume</p>
-                       <p className="text-xs">PDF or DOCX up to 2MB</p>
-                       </div>
-                        </label>
+                  )}
+
+                  {isUploading ? (
+                    <div className="flex flex-col items-center">
+                      <div className="relative flex items-center justify-center mb-4">
+                        <SparklesIcon className="w-10 h-10 text-primarybtn animate-blink" />
                       </div>
-                    )}
-                  </div>
-                  {!isUploading && (
-                    <div className="mt-6 flex justify-end">
-                      <button
-                        onClick={() => setUploadModalOpen(false)}
-                        className="text-sm font-medium text-gray-500 hover:text-gray-700 transition-colors duration-200"
-                      >
-                        Close
-                      </button>
+
+                      <h3 className="text-xl font-semibold pb-4 text-black">
+                        Processing Your Application...
+                      </h3>
+                      <p className="mt-2 text-black text-sm">
+                        Our AI is crafting the perfect resume for you. <br />
+                        Hang tight, this takes about <b>few seconds!</b>
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="mt-8 px-4">
+                      <label className="block text-center">
+                        <span className="sr-only">Choose file</span>
+                        <input
+                          type="file"
+                          ref={fileInputRef}
+                          className="hidden"
+                          accept=".pdf,.docx"
+                          onChange={handleFileSelect}
+                        />
+                        <div
+                          className={`mt-2 flex flex-col items-center justify-center rounded-lg ${
+                            isDragging
+                              ? "bg-blue-50 border-blue-300"
+                              : "bg-[#0C98EE]"
+                          } text-white px-6 py-10`}
+                          onDragOver={handleDragOver}
+                          onDragLeave={handleDragLeave}
+                          onDrop={handleDrop}
+                        >
+                          <FileOutlined className="text-4xl mb-4" />
+                          <p className="text-lg font-small">
+                          Drag & Drop or Click to Upload Your Resume
+                          </p>
+                          <p className="text-xs">(Supports PDF or DOCX, Max 2MB)</p>
+                        </div>
+                      </label>
                     </div>
                   )}
-                </Dialog.Panel>
-              </Transition.Child>
-            </div>
+                </div>
+
+                {!isUploading && (
+                  <div className="mt-6 flex justify-end">
+                    <button
+                      onClick={() => setUploadModalOpen(false)}
+                      className="text-sm font-medium text-gray-500 hover:text-gray-700 transition-colors duration-200"
+                    >
+                      Close
+                    </button>
+                  </div>
+                )}
+              </Dialog.Panel>
+            </Transition.Child>
           </div>
         </Dialog>
       </Transition.Root>
