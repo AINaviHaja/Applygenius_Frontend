@@ -1,8 +1,10 @@
 import { Dialog, Transition } from "@headlessui/react";
 import { Fragment, useState } from "react";
 import { XMarkIcon, QuestionMarkCircleIcon } from "@heroicons/react/24/outline";
-import { Tooltip } from "antd";
+import { message, Tooltip } from "antd";
 import { setTemplateName } from "../store/slices/resumeSlice";
+import { useDispatch } from "react-redux";
+import { getAxios } from "../../api/axiosInstance";
 
 const templates = [
   {
@@ -36,15 +38,33 @@ const templates = [
   },
 ];
 
-export default function SelectTemplate({ isOpen, onClose, fetchTemplate }) {
+export default function SelectTemplate({
+  isOpen,
+  onClose,
+  fetchTemplate,
+  handleChange,
+  resumeData,
+}) {
+  const dispatch = useDispatch();
   const [tooltip, setTooltip] = useState(null);
-  const handleTemplateClick = (template) => {
+  const handleTemplateClick = (e, template) => {
     // console.log("Template Clicked:", template);
     // Perform an action, such as opening a modal, navigating, etc.
     // alert(`You clicked on ${template.name}`);
-    setTemplateName(template?.fileName);
-    fetchTemplate(template?.fileName);
-    onClose();
+    e.preventDefault();
+    // dispatch(setTemplateName(template?.fileName));
+    const patchdata = { ...resumeData, templatename: template?.fileName };
+    getAxios("patchcv", "patch", patchdata, false)
+      .then((res) => {
+        message.success("Template updated successfully");
+        fetchTemplate(template?.name);
+        handleChange("templatename", template?.fileName);
+        onClose();
+      })
+      .catch((e) => {
+        // console.log(e);
+        message.error("Error while saving");
+      });
   };
   return (
     <Transition.Root show={isOpen} as={Fragment}>
@@ -91,7 +111,7 @@ export default function SelectTemplate({ isOpen, onClose, fetchTemplate }) {
                     <div
                       key={index}
                       className="relative flex flex-col items-center rounded-lg p-6 bg-white w-full group cursor-pointer"
-                      onClick={() => handleTemplateClick(template)}
+                      onClick={(e) => handleTemplateClick(e, template)}
                     >
                       <div className="relative flex flex-col items-center rounded-lg p-6 w-full hover:bg-gray-300 group">
                         {/* Template Image */}

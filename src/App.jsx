@@ -25,15 +25,51 @@ import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import appInsights from "./appInsights";
 import Navbar from "./components/Navbar";
+import { useDispatch, useSelector } from "react-redux";
+import PricingScreen from "./components/PricingScreen";
+import { Success } from "./pages/Success";
+import {
+  setPaymentHistory,
+  setSubscriptionDetails,
+} from "./store/slices/subscriptionSlice";
+import Cookies from "js-cookie";
+import { getAxios } from "../api/axiosInstance";
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { showPricing, subscriptionDetails } = useSelector(
+    (state) => state.subscription
+  );
+  const { planDetails } = useSelector((state) => state.landing);
+  console.log(planDetails, "planDetails");
 
+  console.log(showPricing, "show pricing");
   const location = useLocation();
-
+  const userid = Cookies.get("userid");
+  const dispatch = useDispatch();
+  console.log(subscriptionDetails, "subscriptionDetails");
   useEffect(() => {
     appInsights.trackPageView({ name: location.pathname });
   }, [location]);
+
+  useEffect(() => {
+    if (Object.keys(subscriptionDetails)?.length == 0) {
+      getAxios("sub_user_details", "post", { userId: userid }, false)
+        .then((res) => {
+          dispatch(setSubscriptionDetails(res?.[0]));
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+    }
+    getAxios("Gethistory", "post", { userId: userid }, false)
+      .then((res) => {
+        dispatch(setPaymentHistory(res));
+      })
+      .catch((e) => {
+        console.log(e);
+      });
+  }, []);
 
   const Layout = ({ children }) => (
     <div className="min-h-screen flex">
@@ -57,6 +93,7 @@ function App() {
           </div>
         </div>
       )}
+      {showPricing && <PricingScreen />}
     </div>
   );
 
@@ -147,6 +184,14 @@ function App() {
             <Layout>
               <ButtonDemoPage />
             </Layout>
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/success"
+        element={
+          <PrivateRoute>
+            <Success />
           </PrivateRoute>
         }
       />

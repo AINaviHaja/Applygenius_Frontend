@@ -35,7 +35,7 @@ function CreateApplicationKit({ isModal = false, onComplete = null }) {
     title: "Software Engineer",
     fileName: "john_doe_resume.pdf",
   };
-  console.log(initFile?.name, "check init file");
+  // console.log(initFile?.name, "check init file");
   const handleClose = () => {
     navigate(-1); // Go back to previous page
   };

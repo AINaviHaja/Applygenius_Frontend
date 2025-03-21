@@ -100,20 +100,17 @@ function ResumeDetailsModal({ onClose }) {
   const [loadingIndex, setLoadingIndex] = useState(null);
 
   useEffect(() => {
-    fetch(`/templates/${templateName}.html`)
+    fetch(`/templates/${resumeData?.templatename || "htmltemplate"}.html`)
       .then((response) => response.text())
       .then((html) => {
         setBaseTemplate(html);
       })
       .catch((error) => console.error("Error loading template:", error));
-  }, []);
+  }, [resumeData]);
 
-  const fetchTemplate = async (templateName) => {
-    let processedHtml = await HtmlPreview(
-      resumeData,
-      userProfileInfo,
-      templateName
-    );
+  const fetchTemplate = async () => {
+    let processedHtml = await HtmlPreview(resumeData, userProfileInfo);
+    console.log(templateName, "template name 117");
     setTemplate(processedHtml);
   };
 
@@ -121,27 +118,13 @@ function ResumeDetailsModal({ onClose }) {
   useEffect(() => {
     if (!baseTemplate) return;
 
-    fetchTemplate(templateName); // Call the async function inside useEffect
+    fetchTemplate(); // Call the async function inside useEffect
     console.log("html preview fetch called");
-  }, [baseTemplate, resumeData, templateName]);
-
-  console.log(userProfileInfo, "check user profile info");
-  console.log(extractedDetails, "check user extracted details");
-  console.log(
-    userProfileInfo?.profile,
-    extractedDetails?.location?.address,
-    extractedDetails?.location?.city ||
-      userProfileInfo?.profile?.location?.city ||
-      "",
-    extractedDetails?.location?.country ||
-      userProfileInfo?.profile?.location?.country ||
-      "",
-    extractedDetails?.location?.postcode,
-    "phone number"
-  );
+  }, [baseTemplate, resumeData]);
 
   useEffect(() => {
     if (extractedDetails) {
+      const location = userProfileInfo?.profile?.location;
       setTimeout(() => {
         setResumeData({
           ...extractedDetails,
@@ -162,21 +145,22 @@ function ResumeDetailsModal({ onClose }) {
           location: {
             address: extractedDetails?.location?.address,
             city:
-              extractedDetails?.location?.city ||
-              userProfileInfo?.profile?.location?.split(",")?.[0] ||
-              "",
+              extractedDetails?.location?.city || typeof location === "string"
+                ? location.split(",")?.[0]
+                : "" || "",
             country:
               extractedDetails?.location?.country ||
-              userProfileInfo?.profile?.location?.split(",")?.[1] ||
-              "",
+              typeof location === "string"
+                ? location.split(",")?.[1]
+                : "" || "",
             postcode: extractedDetails?.location?.postcode,
           },
+          templatename: extractedDetails?.templatename || "",
         });
       }, 50);
     }
   }, [extractedDetails]);
 
-  console.log(userProfileInfo?.profile?.location?.country, "check country");
   const handleAddSkill = () => {
     setResumeData((prev) => ({
       ...prev,
@@ -1886,6 +1870,8 @@ function ResumeDetailsModal({ onClose }) {
         isOpen={selectTemplate}
         onClose={closeSelectTemplate}
         fetchTemplate={fetchTemplate}
+        handleChange={handleChange}
+        resumeData={resumeData}
       />
     </>
   );

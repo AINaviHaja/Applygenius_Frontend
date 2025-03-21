@@ -192,7 +192,9 @@ const testimonialCard = (testimonial, index) => (
 
 export function HomePage() {
   const navigate = useNavigate();
-  const { isAuthenticated } = useSelector((state) => state.auth);
+  const { isAuthenticated, userProfileInfo } = useSelector(
+    (state) => state.auth
+  );
   const token = Cookies.get("token");
   const { planDetails } = useSelector((state) => state.landing);
   const [scrollY, setScrollY] = useState(0);
@@ -225,14 +227,37 @@ export function HomePage() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleClick = () => {
-    // if (isAuthenticated || token) {
-    //   navigate("/applications");
-    // } else {
-    navigate("/signup");
-    // }
+  const userid = Cookies.get("userid");
+  console.log(userProfileInfo?.email, "userProfileInfo?.email");
+
+  const handleClick = async (plan) => {
+    if (token != undefined) {
+      const postdata = {
+        userid: userid,
+        plan_id: plan?.pricingId,
+        emailid: userProfileInfo?.email,
+      };
+
+      try {
+        const response = await getAxios("checkout", "post", postdata, false);
+
+        if (response && response[0].checkoutUrl) {
+          window.location.href = response[0].checkoutUrl; // Redirect to Stripe checkout URL
+        } else {
+          alert("Failed to get checkout URL");
+        }
+      } catch (error) {
+        console.error("Error:", error);
+        alert("Something went wrong. Please try again.");
+      }
+    } else {
+      navigate("/signin");
+    }
   };
 
+  const handleSignUp = () => {
+    navigate("/signup");
+  };
   return (
     <div className="min-h-screen overflow-hidden">
       <Navigation />
@@ -273,7 +298,7 @@ export function HomePage() {
               style={{ animationDelay: "0.4s" }}
             >
               <button
-                onClick={handleClick}
+                onClick={handleSignUp}
                 className="cta-button bg-white text-blue-600 px-6 py-2 rounded-lg hover:bg-opacity-90 transition flex items-center justify-center text-lg font-semibold mb-3"
               >
                 {/* {isAuthenticated || token ? "Dashboard" : "Sign up for free"} */}
@@ -527,7 +552,7 @@ export function HomePage() {
           <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
               {
-                name: "ApplyGenius Free Trial",
+                name: "ApplyGenius Free",
                 price: "0",
                 period: "",
                 features: [
@@ -550,6 +575,12 @@ export function HomePage() {
                   "Interview Tips",
                   "Career Coaching",
                 ],
+                currency: planDetails?.[1]?.currency,
+                description: planDetails?.[1]?.description,
+                pricingId: planDetails?.[1]?.pricingId,
+                pricingName: planDetails?.[1]?.pricingName,
+                productId: planDetails?.[1]?.productId,
+                unitAmount: planDetails?.[1]?.unitAmount,
               },
               {
                 name: planDetails?.[0]?.pricingName || "ApplyGenius Enterprise",
@@ -563,6 +594,12 @@ export function HomePage() {
                   "Dedicated Account Manager",
                   "Custom Integration",
                 ],
+                currency: planDetails?.[0]?.currency,
+                description: planDetails?.[0]?.description,
+                pricingId: planDetails?.[0]?.pricingId,
+                pricingName: planDetails?.[0]?.pricingName,
+                productId: planDetails?.[0]?.productId,
+                unitAmount: planDetails?.[0]?.unitAmount,
               },
             ].map((plan, index) => (
               <div
@@ -605,15 +642,21 @@ export function HomePage() {
                     ))}
                   </ul>
                   <button
-                    onClick={handleClick}
+                    onClick={() => handleClick(plan)}
                     className={`mt-8 w-full px-4 py-2 rounded-lg transition ${
                       plan.popular
                         ? "bg-gradient-to-r from-[#0C98EE] to-[#E442FC] text-white hover:opacity-90"
                         : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                     }`}
                   >
-                    {plan.price === "0" ? "Start Free Trial" : "Subscribe Now"}
+                    {
+                      // plan.price === "0" &&
+                      token != undefined
+                        ? "Subscribe Now"
+                        : "Start now for free"
+                    }
                   </button>
+                  {console.log(token, "check is authenticated")}
                 </div>
               </div>
             ))}

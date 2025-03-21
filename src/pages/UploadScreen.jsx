@@ -154,7 +154,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
     if (initResumeType === "resume" && initFile) {
       // Process file upload
       const formData = new FormData();
-      const checkResumeType = initCvFileType == "pdf" ? "file" : "text";
+      // const checkResumeType = initCvFileType == "pdf" ? "file" : "text";
       // const checkJDType =
       //   jobDescriptionType == 'upload' && jdFileType == 'pdf' ? 'file' : 'text';
       const type = initCvFileType == "pdf" ? 2 : 1;
@@ -163,6 +163,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
         "cv",
         initCvFileType == "pdf" ? initFile : initextractedCVText
       );
+      formData.append("new", true);
       formData.append("type", type);
       formData.append("userid", userid);
       setIsLoading(true);

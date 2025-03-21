@@ -4,21 +4,20 @@ import { logout, setUserProfileInfo } from "../store/slices/authSlice";
 import {
   DocumentDuplicateIcon,
   Cog6ToothIcon,
-  
 } from "@heroicons/react/24/outline";
 import { getAxios } from "../../api/axiosInstance";
 import Cookies from "js-cookie";
 import { useEffect, useState } from "react";
 import { ArrowUpCircleIcon, UserCircleIcon } from "lucide-react";
-import PricingScreen from "./landingpage/PricingScreen";
 import { ArrowLeftEndOnRectangleIcon } from "@heroicons/react/24/solid";
+import PricingScreen from "./PricingScreen";
+import { setShowPricing } from "../store/slices/subscriptionSlice";
 
 function Sidebar({ open, setOpen }) {
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
   const { userProfileInfo } = useSelector((state) => state.auth);
-  const [showPricing, setShowPricing] = useState(false);
 
   const navigation = [
     {
@@ -43,9 +42,10 @@ function Sidebar({ open, setOpen }) {
     }
   }, []);
 
-  const userInitial = userProfileInfo?.profile?.firstName?.charAt(0)?.toUpperCase() || 
-                     userProfileInfo?.profile?.lastName?.charAt(0)?.toUpperCase() || 
-                     "U";
+  const userInitial =
+    userProfileInfo?.profile?.firstName?.charAt(0)?.toUpperCase() ||
+    userProfileInfo?.profile?.lastName?.charAt(0)?.toUpperCase() ||
+    "U";
 
   const userName = `${userProfileInfo?.profile?.firstName || ""} ${
     userProfileInfo?.profile?.lastName || ""
@@ -123,53 +123,50 @@ function Sidebar({ open, setOpen }) {
                 );
               })}
             </nav>
-
-           
           </div>
 
-  {/* User Info & Sign Out */}
-<div className="p-4 border-t">
-  {/* User Info */}
-  {userName && (
-    <div className="flex items-center mb-4">
-      <div className="h-8 w-8 rounded-full bg-primarybtn bg-opacity-10 flex items-center justify-center">
-        <span className="text-sm font-medium text-primarybtn">
-          {userInitial}
-        </span>
-      </div>
-      <span className="ml-3 text-sm font-medium text-gray-900">
-        {userName}
-      </span>
-    </div>
-  )}
+          {/* User Info & Sign Out */}
+          <div className="p-4 border-t">
+            {/* User Info */}
+            {userName && (
+              <div className="flex items-center mb-4">
+                <div className="h-8 w-8 rounded-full bg-primarybtn bg-opacity-10 flex items-center justify-center">
+                  <span className="text-sm font-medium text-primarybtn">
+                    {userInitial}
+                  </span>
+                </div>
+                <span className="ml-3 text-sm font-medium text-gray-900">
+                  {userName}
+                </span>
+              </div>
+            )}
 
-  {/* Sign Out Button */}
-  <button
-    onClick={() => {
-      dispatch(logout());
-      navigate("/");
-    }}
-    className="flex items-center w-full px-4 py-2 mb-4 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 transition-colors duration-200"
-  >
-    <ArrowLeftEndOnRectangleIcon className="h-5 w-5 mr-2 text-gray-400" />
-    Sign Out
-  </button>
+            {/* Sign Out Button */}
+            <button
+              onClick={() => {
+                dispatch(logout());
+                navigate("/");
+              }}
+              className="flex items-center w-full px-4 py-2 mb-4 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 transition-colors duration-200"
+            >
+              <ArrowLeftEndOnRectangleIcon className="h-5 w-5 mr-2 text-gray-400" />
+              Sign Out
+            </button>
 
-  {/* Upgrade Button*/}
+            {/* Upgrade Button*/}
 
-    <button
-      onClick={() => setShowPricing(true)}
-    className="flex items-center w-full px-4 py-2 mb-4  rounded-full bg-[#28A745] text-white text-sm font-medium hover:bg-[#218838] transition-colors duration-200 shadow-sm"
-    >
-    <ArrowUpCircleIcon className="h-5 w-5 mr-2 text-white" /> 
-      Upgrade
-    </button>
-</div>
+            <button
+              onClick={() => dispatch(setShowPricing(true))}
+              className="flex items-center w-full px-4 py-2 mb-4  rounded-full bg-[#28A745] text-white text-sm font-medium hover:bg-[#218838] transition-colors duration-200 shadow-sm"
+            >
+              <ArrowUpCircleIcon className="h-5 w-5 mr-2 text-white" />
+              Upgrade
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Pricing Screen Modal */}
-      <PricingScreen isOpen={showPricing} onClose={() => setShowPricing(false)} />
     </>
   );
 }

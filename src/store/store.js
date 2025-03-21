@@ -5,6 +5,7 @@ import authReducer from "./slices/authSlice";
 import applicationKitReducer from "./slices/applicationKitSlice";
 import resumeReducer from "./slices/resumeSlice";
 import landingReducer from "./slices/landingSlice"
+import subscriptionReducer from "./slices/subscriptionSlice"
 
 // Define persist configuration
 const persistConfig = {
@@ -20,6 +21,7 @@ const persistedApplicationKitReducer = persistReducer(
 );
 const persistedResumeReducer = persistReducer(persistConfig, resumeReducer);
 const persistedLandingReducer = persistReducer(persistConfig, landingReducer);
+const persistedSubscriptionReducer = persistReducer(persistConfig, subscriptionReducer);
 
 
 // Create store with persisted reducers
@@ -28,7 +30,8 @@ export const store = configureStore({
     auth: persistedAuthReducer,
     applicationKit: persistedApplicationKitReducer,
     resume: persistedResumeReducer,
-    landing: persistedLandingReducer
+    landing: persistedLandingReducer,
+    subscription: persistedSubscriptionReducer
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

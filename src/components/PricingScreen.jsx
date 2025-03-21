@@ -1,13 +1,43 @@
-import { Fragment } from "react";
+import { Fragment, useEffect } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { XMarkIcon, CheckIcon } from "@heroicons/react/24/outline";
 import { Star } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import { setShowPricing } from "../store/slices/subscriptionSlice";
+import { getAxios } from "../../api/axiosInstance";
+import { setPlanDetails } from "../store/slices/landingSlice";
+import Cookies from "js-cookie";
 
-function PricingScreen({ isOpen, onClose }) {
+function PricingScreen() {
+  const dispatch = useDispatch();
+  const { showPricing, subscriptionDetails } = useSelector(
+    (state) => state.subscription
+  );
+  const { planDetails } = useSelector((state) => state.landing);
+  const { userProfileInfo } = useSelector((state) => state.auth);
+  const userid = Cookies.get("userid");
+
+  useEffect(() => {
+    if (Object.keys(planDetails)?.length == 0) {
+      getAxios("getsubscription", "get", false)
+        .then((res) => {
+          dispatch(setPlanDetails(res));
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+    }
+  }, []);
+
+  const onClose = () => {
+    dispatch(setShowPricing(false));
+  };
+
+  console.log(subscriptionDetails, "check plan details");
   const plans = [
     {
-      name: "ApplyGenius Pro",
-      price: "9.90",
+      name: planDetails?.[1]?.pricingName,
+      price: planDetails?.[1]?.unitAmount,
       period: "/month",
       popular: true,
       features: [
@@ -18,10 +48,16 @@ function PricingScreen({ isOpen, onClose }) {
         "Interview Tips",
         "Career Coaching",
       ],
+      currency: planDetails?.[1]?.currency,
+      description: planDetails?.[1]?.description,
+      pricingId: planDetails?.[1]?.pricingId,
+      pricingName: planDetails?.[1]?.pricingName,
+      productId: planDetails?.[1]?.productId,
+      unitAmount: planDetails?.[1]?.unitAmount,
     },
     {
-      name: "ApplyGenius Enterprise",
-      price: "99",
+      name: planDetails?.[0]?.pricingName,
+      price: planDetails?.[0]?.unitAmount,
       period: "/month",
       features: [
         "Everything in Professional",
@@ -31,8 +67,15 @@ function PricingScreen({ isOpen, onClose }) {
         "Dedicated Account Manager",
         "Custom Integration",
       ],
+      currency: planDetails?.[0]?.currency,
+      description: planDetails?.[0]?.description,
+      pricingId: planDetails?.[0]?.pricingId,
+      pricingName: planDetails?.[0]?.pricingName,
+      productId: planDetails?.[0]?.productId,
+      unitAmount: planDetails?.[0]?.unitAmount,
     },
   ];
+  // ?.filter((x) => x.pricingId != subscriptionDetails?.plan_id);
 
   const testimonials = [
     {
@@ -40,7 +83,8 @@ function PricingScreen({ isOpen, onClose }) {
       role: "Senior Software Engineer",
       company: "TCS",
       image: "https://mighty.tools/mockmind-api/content/cartoon/10.jpg",
-      quote: "ApplyGenius helped me land a great job at <span class='highlight'> TCS </span> in just 2 weeks! The <span class='highlight'> AI-powered optimization </span> made my resume stand out.",
+      quote:
+        "ApplyGenius helped me land a great job at <span class='highlight'> TCS </span> in just 2 weeks! The <span class='highlight'> AI-powered optimization </span> made my resume stand out.",
       featured: true,
     },
     {
@@ -48,56 +92,77 @@ function PricingScreen({ isOpen, onClose }) {
       role: "Product Marketing Manager",
       company: "Infosys",
       image: "https://mighty.tools/mockmind-api/content/cartoon/7.jpg",
-      quote: "Using ApplyGenius was <span class='highlight'>life-changing</span>. Went from zero callbacks to <span class='highlight'>5 interview offers in one week</span>!",
+      quote:
+        "Using ApplyGenius was <span class='highlight'>life-changing</span>. Went from zero callbacks to <span class='highlight'>5 interview offers in one week</span>!",
     },
     {
       name: "Amit Verma",
       role: "Data Scientist",
       company: "Amazon",
       image: "https://mighty.tools/mockmind-api/content/cartoon/14.jpg",
-      quote: "The <span class='highlight'> AI </span> resume tailoring is amazing. I secured a <span class='highlight'> ₹25 LPA </span> package after just 3 job applications!",
+      quote:
+        "The <span class='highlight'> AI </span> resume tailoring is amazing. I secured a <span class='highlight'> ₹25 LPA </span> package after just 3 job applications!",
     },
     {
-        name: "Sneha Reddy",
-        role: "UX Design Lead",
-        company: "Wipro",
-        image:
-          "https://mighty.tools/mockmind-api/content/cartoon/4.jpg",
-        quote:
-          "From endless rejections to <span class='highlight'>multiple offers in 10 days</span>. The ATS optimization really works!",
-        featured: false,
-      },
-      {
-        name: "Ananya Iyer",
-        role: "Finance Director",
-        company: "ICICI Bank",
-        image:
-          "https://mighty.tools/mockmind-api/content/cartoon/8.jpg",
-        quote:
-          "<span class='highlight'>Doubled my salary</span> with the perfectly tailored resume. Worth every penny!",
-        featured: false,
-      },
-      {
-        name: "Rohit Mehta",
-        role: "Project Manager",
-        company: "Microsoft",
-        image:
-          "https://mighty.tools/mockmind-api/content/cartoon/9.jpg",
-        quote:
-          "ApplyGenius helped me <span class='highlight'>transition industries seamlessly</span>. Now working my dream role!",
-        featured: true,
-      },
+      name: "Sneha Reddy",
+      role: "UX Design Lead",
+      company: "Wipro",
+      image: "https://mighty.tools/mockmind-api/content/cartoon/4.jpg",
+      quote:
+        "From endless rejections to <span class='highlight'>multiple offers in 10 days</span>. The ATS optimization really works!",
+      featured: false,
+    },
+    {
+      name: "Ananya Iyer",
+      role: "Finance Director",
+      company: "ICICI Bank",
+      image: "https://mighty.tools/mockmind-api/content/cartoon/8.jpg",
+      quote:
+        "<span class='highlight'>Doubled my salary</span> with the perfectly tailored resume. Worth every penny!",
+      featured: false,
+    },
+    {
+      name: "Rohit Mehta",
+      role: "Project Manager",
+      company: "Microsoft",
+      image: "https://mighty.tools/mockmind-api/content/cartoon/9.jpg",
+      quote:
+        "ApplyGenius helped me <span class='highlight'>transition industries seamlessly</span>. Now working my dream role!",
+      featured: true,
+    },
   ];
+  console.log(userProfileInfo, "user profile info");
+  const handleSubscribeNow = async (plan) => {
+    console.log(plan, "plan details");
+    const postdata = {
+      userid: userid,
+      plan_id: plan?.pricingId,
+      emailid: userProfileInfo?.email,
+    };
 
+    try {
+      const response = await getAxios("checkout", "post", postdata, false);
+
+      if (response && response[0].checkoutUrl) {
+        onClose();
+        window.location.href = response[0].checkoutUrl; // Redirect to Stripe checkout URL
+      } else {
+        alert("Failed to get checkout URL");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      alert("Something went wrong. Please try again.");
+    }
+  };
   return (
-    <Transition.Root show={isOpen} as={Fragment}>
+    <Transition.Root show={showPricing} as={Fragment}>
       <Dialog
         as="div"
         className="fixed inset-0 z-50 overflow-hidden"
         onClose={onClose}
       >
         <div className="modal-box  bg-base-100 absolute inset-0">
-        {/* <div className=" modal-box bg-base-100 h-screen max-h-full w-full max-w-full"> */}
+          {/* <div className=" modal-box bg-base-100 h-screen max-h-full w-full max-w-full"> */}
           <Transition.Child
             as={Fragment}
             enter="ease-out duration-300"
@@ -121,7 +186,7 @@ function PricingScreen({ isOpen, onClose }) {
                 leaveFrom="opacity-100 scale-100"
                 leaveTo="opacity-0 scale-95"
               >
-                <Dialog.Panel className="relative w-full max-w-7xl transform overflow-hidden rounded-lg bg-white shadow-xl transition-all">
+                <Dialog.Panel className="fixed inset-0 w-full min-h-screen flex flex-col bg-gray-100 overflow-y-auto">
                   {/* Close Button with Rotation Animation */}
                   <div className="absolute right-0 top-0 pr-4 pt-4">
                     <button
@@ -191,13 +256,19 @@ function PricingScreen({ isOpen, onClose }) {
                                 </div>
                                 <ul className="mt-8 space-y-4">
                                   {plan.features.map((feature, fIndex) => (
-                                    <li key={fIndex} className="flex items-center">
+                                    <li
+                                      key={fIndex}
+                                      className="flex items-center"
+                                    >
                                       <CheckIcon className="h-5 w-5 text-green-500 mr-2" />
-                                      <span className="text-gray-600">{feature}</span>
+                                      <span className="text-gray-600">
+                                        {feature}
+                                      </span>
                                     </li>
                                   ))}
                                 </ul>
                                 <button
+                                  onClick={() => handleSubscribeNow(plan)}
                                   className={`mt-8 w-full px-6 py-3 rounded-lg transition-all duration-300 transform hover:scale-105 ${
                                     plan.popular
                                       ? "bg-gradient-to-r from-[#0C98EE] to-[#E442FC] text-white hover:opacity-90"
@@ -216,10 +287,11 @@ function PricingScreen({ isOpen, onClose }) {
                     {/* Testimonials Section */}
                     <div className="mt-20 text-center">
                       <h2 className="text-3xl font-bold text-gray-900">
-                      Trusted by job seekers
+                        Trusted by job seekers
                       </h2>
                       <p className="mt-4 text-xl text-gray-600">
-                        Real results from professionals who transformed their careers
+                        Real results from professionals who transformed their
+                        careers
                       </p>
                     </div>
 
@@ -242,21 +314,27 @@ function PricingScreen({ isOpen, onClose }) {
                             <div className="text-center">
                               <h3
                                 className={`font-semibold text-lg ${
-                                  testimonial.featured ? "text-white" : "text-gray-900"
+                                  testimonial.featured
+                                    ? "text-white"
+                                    : "text-gray-900"
                                 }`}
                               >
                                 {testimonial.name}
                               </h3>
                               <p
                                 className={`text-sm ${
-                                  testimonial.featured ? "text-white" : "text-gray-500"
+                                  testimonial.featured
+                                    ? "text-white"
+                                    : "text-gray-500"
                                 }`}
                               >
                                 {testimonial.role}
                               </p>
                               <p
                                 className={`text-sm ${
-                                  testimonial.featured ? "text-white" : "text-gray-500"
+                                  testimonial.featured
+                                    ? "text-white"
+                                    : "text-gray-500"
                                 }`}
                               >
                                 {testimonial.company}
@@ -265,16 +343,22 @@ function PricingScreen({ isOpen, onClose }) {
                           </div>
                           <p
                             className={`text-lg italic ${
-                              testimonial.featured ? "text-white" : "text-gray-700"
+                              testimonial.featured
+                                ? "text-white"
+                                : "text-gray-700"
                             } text-center`}
-                            dangerouslySetInnerHTML={{ __html: `"${testimonial.quote}"` }}
+                            dangerouslySetInnerHTML={{
+                              __html: `"${testimonial.quote}"`,
+                            }}
                           />
                           <div className="mt-6 flex justify-center">
                             {[...Array(5)].map((_, i) => (
                               <Star
                                 key={i}
                                 className={`h-5 w-5 ${
-                                  testimonial.featured ? "text-white" : "text-yellow-400"
+                                  testimonial.featured
+                                    ? "text-white"
+                                    : "text-yellow-400"
                                 } fill-current`}
                               />
                             ))}

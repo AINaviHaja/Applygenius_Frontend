@@ -26,8 +26,16 @@ function ResumeList() {
   const { userProfileInfo } = useSelector((state) => state.auth);
 
   useEffect(() => {
-    fetchResumes();
-  }, []);
+    let mounted = true;
+
+    if (mounted) {
+      fetchResumes();
+    }
+
+    return () => {
+      mounted = false;
+    };
+  }, []); // Only run once on mount
 
   const fetchResumes = async () => {
     setIsLoading(true);
@@ -237,8 +245,8 @@ function ResumeList() {
 
   return (
     <div className="">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
-        <h2 className="text-md font-semibold text-gray-800 mb-2 flex items-center">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4">
+        <h2 className="text-md font-semibold text-gray-800 flex items-center">
           <FileOutlined className="mr-2 text-gray-800 text-lg" /> Base Resumes
         </h2>
       </div>
@@ -317,7 +325,7 @@ function ResumeList() {
                         as="h3"
                         className="text-xl font-semibold leading-6 text-gray-900 mb-2"
                       >
-                       Upload Your Resume
+                        Upload Your Resume
                       </Dialog.Title>
                       <p className="text-sm text-gray-500 px-4">
                         When generating a new resume, you can use the primary
@@ -363,9 +371,11 @@ function ResumeList() {
                         >
                           <FileOutlined className="text-4xl mb-4" />
                           <p className="text-lg font-small">
-                          Drag & Drop or Click to Upload Your Resume
+                            Drag & Drop or Click to Upload Your Resume
                           </p>
-                          <p className="text-xs">(Supports PDF or DOCX, Max 2MB)</p>
+                          <p className="text-xs">
+                            (Supports PDF or DOCX, Max 2MB)
+                          </p>
                         </div>
                       </label>
                     </div>
