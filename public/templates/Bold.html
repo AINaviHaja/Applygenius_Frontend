@@ -151,14 +151,28 @@
     lang="EN-IN"
     link="#53C3C7"
     vlink="#846B8E"
-    style="word-wrap: break-word"
+    style="word-wrap: break-word; padding: 12px"
   >
-    <div class="WordSection1">
+    <div class="WordSection1" style="padding: 24px">
       <p class="Name"><span lang="EN-US">{{name}}</span></p>
       <br />
-      <p class="TextLeft" align="left" style="text-align: left">
+      <div
+        class="TextLeft"
+        align="left"
+        style="
+          display: flex;
+          flex-wrap: wrap;
+          align-items: flex-start;
+          justify-content: flex-start;
+          gap: 15px;
+          font-size: 16px;
+          color: #000;
+          text-align: left;
+        "
+      >
         {{location}} {{email}} {{phoneNumber}} {{jobTitle}} {{linkedin}}
-      </p>
+      </div>
+
       <br />
 
       <div

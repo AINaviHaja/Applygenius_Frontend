@@ -15,7 +15,12 @@ import ApplicationKitModal from "../components/ApplicationKitModal";
 import Cookies from "js-cookie";
 import { message } from "antd";
 
-function CreateApplicationKit({ isModal = false, onComplete = null }) {
+function CreateApplicationKit({
+  isModal = false,
+  onComplete = null,
+  originalFile,
+  setOriginalFile,
+}) {
   const [jobDescription, setJobDescription] = useState("");
   const [jdFileType, setJdFileType] = useState("");
   const [selectedJdFile, setSelectedJdFile] = useState("");
@@ -71,6 +76,7 @@ function CreateApplicationKit({ isModal = false, onComplete = null }) {
       });
   };
 
+  console.log(originalFile, "original file");
   const handleGenerate = async () => {
     if (!jobDescription.trim()) {
       message.warning("Please enter a job description");
@@ -103,7 +109,7 @@ function CreateApplicationKit({ isModal = false, onComplete = null }) {
       formData.append(
         "cv",
         checkResumeType == "file"
-          ? initFile
+          ? originalFile
           : // : initResumeType == 'linkedin'
             // ? linkedinURL
             initextractedCVText

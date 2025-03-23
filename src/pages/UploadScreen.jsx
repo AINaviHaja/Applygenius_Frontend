@@ -21,7 +21,12 @@ import Cookies from "js-cookie";
 import { message } from "antd";
 import { SparklesIcon } from "@heroicons/react/24/solid";
 
-function UploadScreen({ isModal = false, onNext = null }) {
+function UploadScreen({
+  isModal = false,
+  onNext = null,
+  originalFile,
+  setOriginalFile,
+}) {
   // const [uploadMethod, setUploadMethod] = useState("resume"); // Default to resume selected
   const [linkedinUrl, setLinkedinUrl] = useState("");
   const [linkedinUrlError, setLinkedinUrlError] = useState("");
@@ -84,7 +89,16 @@ function UploadScreen({ isModal = false, onNext = null }) {
       dispatch(setInitCvFileType("pdf"));
       dispatch(setInitextractedCVText(""));
     }
-    dispatch(setInitFile(selectedFile));
+    // dispatch(setInitFile(selectedFile));
+    setOriginalFile(selectedFile);
+    dispatch(
+      setInitFile({
+        name: selectedFile.name,
+        size: selectedFile.size,
+        type: selectedFile.type,
+        lastModified: selectedFile.lastModified,
+      })
+    );
     // setUploadMethod("resume");
     dispatch(setInitResumeType("resume"));
   };
@@ -147,6 +161,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
   const handleDeleteFile = (e) => {
     e.stopPropagation(); // Prevent triggering the parent div's click event
     dispatch(setInitFile(null));
+    setOriginalFile(null);
   };
 
   // Handle Next button click
@@ -161,7 +176,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
 
       formData.append(
         "cv",
-        initCvFileType == "pdf" ? initFile : initextractedCVText
+        initCvFileType == "pdf" ? originalFile : initextractedCVText
       );
       formData.append("new", true);
       formData.append("type", type);

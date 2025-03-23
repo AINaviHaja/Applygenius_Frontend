@@ -9,7 +9,12 @@ import { message } from "antd";
 import { setProfileInfo } from "../store/slices/resumeSlice";
 import { setUserProfileInfo } from "../store/slices/authSlice";
 
-function JobProfileScreen({ isModal = false, onNext = null }) {
+function JobProfileScreen({
+  isModal = false,
+  onNext = null,
+  originalFile,
+  setOriginalFile,
+}) {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { profileInfo } = useSelector((state) => state.resume);

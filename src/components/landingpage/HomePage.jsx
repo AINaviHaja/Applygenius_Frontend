@@ -19,6 +19,8 @@ import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
 import { setPlanDetails } from "../../store/slices/landingSlice";
 import { getAxios } from "../../../api/axiosInstance";
+import SuccessStories from "./SuccessStories";
+import SubscriptionPlan from "./SubscriptionPlan";
 
 const StatusCard = () => {
   const [steps, setSteps] = useState([
@@ -27,22 +29,6 @@ const StatusCard = () => {
     { text: "Optimizing Content", status: "pending", visible: false },
     { text: "Generating Application Kit", status: "pending", visible: false },
   ]);
-  const { planDetails } = useSelector((state) => state.landing);
-  const dispatch = useDispatch();
-
-  console.log(planDetails, "plan details");
-
-  useEffect(() => {
-    if (Object.keys(planDetails)?.length == 0) {
-      getAxios("getsubscription", "get", false)
-        .then((res) => {
-          dispatch(setPlanDetails(res));
-        })
-        .catch((e) => {
-          console.log(e);
-        });
-    }
-  }, []);
 
   useEffect(() => {
     let currentStep = 1;
@@ -226,34 +212,6 @@ export function HomePage() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-  const userid = Cookies.get("userid");
-  console.log(userProfileInfo?.email, "userProfileInfo?.email");
-
-  const handleClick = async (plan) => {
-    if (token != undefined) {
-      const postdata = {
-        userid: userid,
-        plan_id: plan?.pricingId,
-        emailid: userProfileInfo?.email,
-      };
-
-      try {
-        const response = await getAxios("checkout", "post", postdata, false);
-
-        if (response && response[0].checkoutUrl) {
-          window.location.href = response[0].checkoutUrl; // Redirect to Stripe checkout URL
-        } else {
-          alert("Failed to get checkout URL");
-        }
-      } catch (error) {
-        console.error("Error:", error);
-        alert("Something went wrong. Please try again.");
-      }
-    } else {
-      navigate("/signin");
-    }
-  };
 
   const handleSignUp = () => {
     navigate("/signup");
@@ -447,222 +405,8 @@ export function HomePage() {
       </section>
 
       {/* Success Stories Section */}
-      <section
-        id="testimonials"
-        className={`py-20 bg-gray-50 transition-all duration-500 transform ${
-          isVisible.testimonials
-            ? "translate-y-0 opacity-100"
-            : "translate-y-10 opacity-0"
-        }`}
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h2 className="text-3xl font-bold text-gray-900">
-              Success Stories
-            </h2>
-            <p className="mt-4 text-xl text-gray-600">
-              Real results from professionals who transformed their careers
-            </p>
-          </div>
-          <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              {
-                name: "Rajesh Sharma",
-                role: "Senior Software Engineer",
-                company: "TCS",
-                image:
-                  "https://mighty.tools/mockmind-api/content/cartoon/10.jpg",
-                quote:
-                  "ApplyGenius helped me land a great job at <span class='highlight'> TCS </span> in just 2 weeks! The <span class='highlight'> AI-powered optimization </span> made my resume stand out.",
-                featured: true,
-              },
-              {
-                name: "Priya Nair",
-                role: "Product Marketing Manager",
-                company: "Infosys",
-                image:
-                  "https://mighty.tools/mockmind-api/content/cartoon/7.jpg",
-                quote:
-                  "Using ApplyGenius was <span class='highlight'>life-changing</span>. Went from zero callbacks to <span class='highlight'>5 interview offers in one week</span>!",
-                featured: false,
-              },
-              {
-                name: "Amit Verma",
-                role: "Data Scientist",
-                company: "Amazon",
-                image:
-                  "https://mighty.tools/mockmind-api/content/cartoon/14.jpg",
-                quote:
-                  "The <span class='highlight'> AI </span> resume tailoring is amazing. I secured a <span class='highlight'> ₹25 LPA </span> package after just 3 job applications!",
-                featured: false,
-              },
-              {
-                name: "Sneha Reddy",
-                role: "UX Design Lead",
-                company: "Wipro",
-                image:
-                  "https://mighty.tools/mockmind-api/content/cartoon/4.jpg",
-                quote:
-                  "From endless rejections to <span class='highlight'>multiple offers in 10 days</span>. The ATS optimization really works!",
-                featured: false,
-              },
-              {
-                name: "Ananya Iyer",
-                role: "Finance Director",
-                company: "ICICI Bank",
-                image:
-                  "https://mighty.tools/mockmind-api/content/cartoon/8.jpg",
-                quote:
-                  "<span class='highlight'>Doubled my salary</span> with the perfectly tailored resume. Worth every penny!",
-                featured: false,
-              },
-              {
-                name: "Rohit Mehta",
-                role: "Project Manager",
-                company: "Microsoft",
-                image:
-                  "https://mighty.tools/mockmind-api/content/cartoon/9.jpg",
-                quote:
-                  "ApplyGenius helped me <span class='highlight'>transition industries seamlessly</span>. Now working my dream role!",
-                featured: true,
-              },
-            ].map((testimonial, index) => testimonialCard(testimonial, index))}
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing Section */}
-      <section
-        id="pricing"
-        className={`py-20 bg-gray-50 transition-all duration-500 transform ${
-          isVisible.pricing
-            ? "translate-y-0 opacity-100"
-            : "translate-y-10 opacity-0"
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h2 className="text-3xl font-bold text-gray-900">
-              Simple, Transparent Pricing
-            </h2>
-            <p className="mt-4 text-xl text-gray-600">
-              Try 3 CV Tailorings for Free – Subscribe only if you love it
-            </p>
-          </div>
-          <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              {
-                name: "ApplyGenius Free",
-                price: "0",
-                period: "",
-                features: [
-                  "3 CV Tailorings",
-                  "Basic ATS Optimization",
-                  "Standard Support",
-                  "24h Response Time",
-                ],
-              },
-              {
-                name: planDetails?.[1]?.pricingName || "ApplyGenius Pro",
-                price: planDetails?.[1]?.unitAmount || "9.90",
-                period: "/month",
-                popular: true,
-                features: [
-                  "Unlimited CV Tailorings",
-                  "Advanced ATS Optimization",
-                  "Priority Support",
-                  "Instant Response Time",
-                  "Interview Tips",
-                  "Career Coaching",
-                ],
-                currency: planDetails?.[1]?.currency,
-                description: planDetails?.[1]?.description,
-                pricingId: planDetails?.[1]?.pricingId,
-                pricingName: planDetails?.[1]?.pricingName,
-                productId: planDetails?.[1]?.productId,
-                unitAmount: planDetails?.[1]?.unitAmount,
-              },
-              {
-                name: planDetails?.[0]?.pricingName || "ApplyGenius Enterprise",
-                price: planDetails?.[0]?.unitAmount || "99.0",
-                period: "/month",
-                features: [
-                  "Everything in Professional",
-                  "Custom Branding",
-                  "Team Management",
-                  "API Access",
-                  "Dedicated Account Manager",
-                  "Custom Integration",
-                ],
-                currency: planDetails?.[0]?.currency,
-                description: planDetails?.[0]?.description,
-                pricingId: planDetails?.[0]?.pricingId,
-                pricingName: planDetails?.[0]?.pricingName,
-                productId: planDetails?.[0]?.productId,
-                unitAmount: planDetails?.[0]?.unitAmount,
-              },
-            ].map((plan, index) => (
-              <div
-                key={index}
-                className={`relative bg-white p-8 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 ${
-                  plan.popular
-                    ? "border-2 border-transparent bg-gradient-to-r from-[#0C98EE] to-[#E442FC] p-[2px]"
-                    : ""
-                }`}
-              >
-                <div
-                  className={`h-full w-full rounded-xl bg-white p-6 ${
-                    plan.popular ? "relative z-10" : ""
-                  }`}
-                >
-                  {plan.popular && (
-                    <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                      <span className="bg-gradient-to-r from-[#0C98EE] to-[#E442FC] text-white px-4 py-1 rounded-full text-sm font-semibold">
-                        Most Popular
-                      </span>
-                    </div>
-                  )}
-                  <h3 className="text-2xl font-bold text-gray-900">
-                    {plan.name}
-                  </h3>
-                  <div className="mt-4 flex items-baseline">
-                    <span className="text-4xl font-bold text-blue-600">
-                      ${plan.price}
-                    </span>
-                    <span className="ml-1 text-xl text-gray-500">
-                      {plan.period}
-                    </span>
-                  </div>
-                  <ul className="mt-8 space-y-4">
-                    {plan.features.map((feature, fIndex) => (
-                      <li key={fIndex} className="flex items-center">
-                        <Check className="h-5 w-5 text-green-500 mr-2" />
-                        <span className="text-gray-600">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <button
-                    onClick={() => handleClick(plan)}
-                    className={`mt-8 w-full px-4 py-2 rounded-lg transition ${
-                      plan.popular
-                        ? "bg-gradient-to-r from-[#0C98EE] to-[#E442FC] text-white hover:opacity-90"
-                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                    }`}
-                  >
-                    {
-                      // plan.price === "0" &&
-                      token != undefined
-                        ? "Subscribe Now"
-                        : "Start now for free"
-                    }
-                  </button>
-                  {console.log(token, "check is authenticated")}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <SuccessStories isVisible={isVisible} />
+      <SubscriptionPlan isVisible={isVisible} />
 
       <Footer />
     </div>
