@@ -36,58 +36,58 @@ function PricingScreen() {
   };
 
   console.log(subscriptionDetails, "check plan details");
-  const plans = [
-    {
-      name: "ApplyGenius Free",
-      price: "0",
-      period: "",
-      features: [
-        "3 CV Tailorings",
-        "Basic ATS Optimization",
-        "Standard Support",
-        "24h Response Time",
-      ],
-    },
-    {
-      name: planDetails?.[1]?.pricingName,
-      price: planDetails?.[1]?.unitAmount,
-      period: "/month",
-      popular: true,
-      features: [
-        "Unlimited CV Tailorings",
-        "Advanced ATS Optimization",
-        "Priority Support",
-        "Instant Response Time",
-        "Interview Tips",
-        "Career Coaching",
-      ],
-      currency: planDetails?.[1]?.currency,
-      description: planDetails?.[1]?.description,
-      pricingId: planDetails?.[1]?.pricingId,
-      pricingName: planDetails?.[1]?.pricingName,
-      productId: planDetails?.[1]?.productId,
-      unitAmount: planDetails?.[1]?.unitAmount,
-    },
-    {
-      name: planDetails?.[0]?.pricingName,
-      price: planDetails?.[0]?.unitAmount,
-      period: "/month",
-      features: [
-        "Everything in Professional",
-        "Custom Branding",
-        "Team Management",
-        "API Access",
-        "Dedicated Account Manager",
-        "Custom Integration",
-      ],
-      currency: planDetails?.[0]?.currency,
-      description: planDetails?.[0]?.description,
-      pricingId: planDetails?.[0]?.pricingId,
-      pricingName: planDetails?.[0]?.pricingName,
-      productId: planDetails?.[0]?.productId,
-      unitAmount: planDetails?.[0]?.unitAmount,
-    },
-  ];
+  // const plans = [
+  //   {
+  //     name: "ApplyGenius Free",
+  //     price: "0",
+  //     period: "",
+  //     features: [
+  //       "3 CV Tailorings",
+  //       "Basic ATS Optimization",
+  //       "Standard Support",
+  //       "24h Response Time",
+  //     ],
+  //   },
+  //   {
+  //     name: planDetails?.[1]?.pricingName,
+  //     price: planDetails?.[1]?.unitAmount,
+  //     period: "/month",
+  //     popular: true,
+  //     features: [
+  //       "Unlimited CV Tailorings",
+  //       "Advanced ATS Optimization",
+  //       "Priority Support",
+  //       "Instant Response Time",
+  //       "Interview Tips",
+  //       "Career Coaching",
+  //     ],
+  //     currency: planDetails?.[1]?.currency,
+  //     description: planDetails?.[1]?.description,
+  //     pricingId: planDetails?.[1]?.pricingId,
+  //     pricingName: planDetails?.[1]?.pricingName,
+  //     productId: planDetails?.[1]?.productId,
+  //     unitAmount: planDetails?.[1]?.unitAmount,
+  //   },
+  //   {
+  //     name: planDetails?.[0]?.pricingName,
+  //     price: planDetails?.[0]?.unitAmount,
+  //     period: "/month",
+  //     features: [
+  //       "Everything in Professional",
+  //       "Custom Branding",
+  //       "Team Management",
+  //       "API Access",
+  //       "Dedicated Account Manager",
+  //       "Custom Integration",
+  //     ],
+  //     currency: planDetails?.[0]?.currency,
+  //     description: planDetails?.[0]?.description,
+  //     pricingId: planDetails?.[0]?.pricingId,
+  //     pricingName: planDetails?.[0]?.pricingName,
+  //     productId: planDetails?.[0]?.productId,
+  //     unitAmount: planDetails?.[0]?.unitAmount,
+  //   },
+  // ];
   // ?.filter((x) => x.pricingId != subscriptionDetails?.plan_id);
 
   const handleSubscribeNow = async (plan) => {

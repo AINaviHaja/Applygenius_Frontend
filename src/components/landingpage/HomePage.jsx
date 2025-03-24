@@ -24,10 +24,10 @@ import SubscriptionPlan from "./SubscriptionPlan";
 
 const StatusCard = () => {
   const [steps, setSteps] = useState([
-    { text: "Analyzing Resume", status: "active", visible: false },
-    { text: "Matching Jobs", status: "pending", visible: false },
-    { text: "Optimizing Content", status: "pending", visible: false },
-    { text: "Generating Application Kit", status: "pending", visible: false },
+    { text: "Smart Resume Analysis – Fix weak spots instantly", status: "active", visible: false },
+    { text: "Job Matching – Align CVs with role you are applying for", status: "pending", visible: false },
+    { text: "Content Optimization – Use recruiter-preferred, ATS boosting keywords", status: "pending", visible: false },
+    { text: "AI Application Kit – CV & cover letter, ready in seconds", status: "pending", visible: false },
   ]);
 
   useEffect(() => {
@@ -219,9 +219,8 @@ export function HomePage() {
   return (
     <div className="min-h-screen overflow-hidden">
       <Navigation />
-
       {/* Hero Section */}
-      <section className="hero-gradient relative min-h-[90vh] flex items-center pt-16">
+      <section className="hero-gradient relative min-h-[90vh] flex items-center pt-0 md:pt-10">
         <div className="absolute inset-0 parallax">
           <div
             className="absolute inset-0 opacity-20"
@@ -234,30 +233,44 @@ export function HomePage() {
           />
         </div>
 
-        {/* Main Content Container */}
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col lg:flex-row items-center justify-between">
+       {/* Main Content Container */}
+       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col lg:flex-row items-center justify-between">
           {/* Left Content */}
           <div className="w-full lg:w-7/12 text-left space-y-6">
-            <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight fade-in-up">
-              Smarter CVs, Faster Job Offers
+            <h1 className="text-2xl md:text-3xl lg:text-13xl font-bold text-white tracking-tight leading-tight fade-in-up">
+              Spending Hours on Job Application & Getting Nowhere?
               <span className="block mt-2 bg-clip-text text-transparent bg-gradient-to-r from-white to-blue-200">
-                AI-Powered Tailoring for Mid-Career Professionals
+                Get Noticed & Hired – AI Tailors Your CV Instantly
               </span>
             </h1>
-            <p
+            {/* <p
               className="text-base md:text-lg text-blue-100 max-w-2xl fade-in-up"
               style={{ animationDelay: "0.2s" }}
             >
               Get 3 Free Tailored CVs Per Month. Let AI customize your resume to
               match any job description in seconds.
+            </p> */}
+            <p
+              className="text-base md:text-md text-blue-100 max-w-1xl fade-in-up"
+              style={{ animationDelay: "0.2s",lineHeight:"1.7" }}
+            >
+              Tired of being ignored after applying? <br />
+              80% of CVs get rejected by hiring systems. <br />
+              <strong>ApplyGenius.ai</strong> tailors your CV instantly to match
+              each job and beat the ATS — so you get noticed. <br />
+              ✅ More Interviews | ✅ Less Effort | ✅ No Guesswork <br />
+              Get 3 CVs tailored FREE – No credit card needed.
             </p>
+
             <div
               className="flex flex-col sm:flex-row gap-4 fade-in-up"
               style={{ animationDelay: "0.4s" }}
             >
               <button
                 onClick={handleSignUp}
-                className="cta-button bg-white text-blue-600 px-6 py-2 rounded-lg hover:bg-opacity-90 transition flex items-center justify-center text-lg font-semibold mb-3"
+                className="cta-button
+                 bg-secondary text-white
+                  px-6 py-2 rounded-lg hover:bg-opacity-90 transition flex items-center justify-center text-lg font-semibold mb-3"
               >
                 {/* {isAuthenticated || token ? "Dashboard" : "Sign up for free"} */}
                 {"Sign up for free"}
@@ -271,6 +284,7 @@ export function HomePage() {
             <StatusCard />
           </div>
         </div>
+
 
         {/* Wave SVG */}
         <svg
@@ -287,7 +301,7 @@ export function HomePage() {
       </section>
 
       {/* How It Works Section */}
-      <section
+      {/* <section
         id="howItWorks"
         className={`py-16 md:py-20 bg-white transition-all duration-500 transform ${
           isVisible.howItWorks
@@ -308,18 +322,18 @@ export function HomePage() {
             {[
               {
                 icon: <Upload className="h-8 w-8 text-blue-600" />,
-                title: "Upload Your CV",
-                description: "Start by uploading your CV.",
+                title: "Upload Current CV",
+                description: "No complex forms, just drag and drop.",
               },
               {
                 icon: <FileText className="h-8 w-8 text-blue-600" />,
                 title: "Paste Job Description",
-                description: "Add the job description you're targeting.",
+                description: "Show us the role you want.",
               },
               {
                 icon: <Zap className="h-8 w-8 text-blue-600" />,
-                title: "Get Optimized CV",
-                description: "Receive your ATS-optimized CV instantly.",
+                title: "Get Your Optimized CV",
+                description: "Show us the role you want.",
               },
             ].map((step, index) => (
               <div
@@ -340,12 +354,90 @@ export function HomePage() {
                 )}
               </div>
             ))}
+                  <div className="flex justify-center items-center"> 
+    <button
+      onClick={handleSignUp}
+      className="bg-secondary text-white
+        px-6 py-2 rounded-lg hover:bg-secondary/90 transition
+        flex items-center justify-center text-lg font-semibold"
+    >
+      {"Try It Free – No Credit Card Required"}
+    </button>
+</div>
           </div>
         </div>
-      </section>
+      </section> */}
+      {/* How It Works Section */}
+<section
+  id="howItWorks"
+  className={`py-16 md:py-20 bg-white transition-all duration-500 transform ${
+    isVisible.howItWorks
+      ? "translate-y-0 opacity-100"
+      : "translate-y-10 opacity-0"
+  }`}
+>
+  <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="text-center">
+      <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
+        How It Works
+      </h2>
+      <p className="mt-4 text-lg md:text-xl text-gray-600">
+        Three simple steps to your perfectly tailored CV
+      </p>
+    </div>
+
+    <div className="mt-12 md:mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+      {[
+        {
+          icon: <Upload className="h-8 w-8 text-blue-600" />,
+          title: "Upload Current CV",
+          description: "No complex forms, just drag and drop",
+        },
+        {
+          icon: <FileText className="h-8 w-8 text-blue-600" />,
+          title: "Paste Job Description",
+          description: "Show us the role you want",
+        },
+        {
+          icon: <Zap className="h-8 w-8 text-blue-600" />,
+          title: "Get Your Optimized CV",
+          description: "AI rewrites it to match the job perfectly",
+        },
+      ].map((step, index) => (
+        <div
+          key={index}
+          className="relative bg-white p-6 md:p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+        >
+          <div className="flex justify-center">{step.icon}</div>
+          <h3 className="mt-4 text-lg md:text-xl font-semibold text-gray-900 text-center">
+            {step.title}
+          </h3>
+          <p className="mt-2 text-sm md:text-base text-gray-600 text-center">
+            {step.description}
+          </p>
+          {index < 2 && (
+            <div className="hidden md:block absolute top-1/2 -right-4 transform -translate-y-1/2">
+              <ArrowRight className="h-6 w-6 text-gray-300" />
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+
+    {/* Centered Button */}
+    <div className="flex justify-center items-center mt-12">
+      <button
+        onClick={handleSignUp}
+        className="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary/90 transition text-lg font-semibold"
+      >
+        Try It Free – No Credit Card Required
+      </button>
+    </div>
+  </div>
+</section>
 
       {/* Features Section */}
-      <section
+      {/* <section
         id="features"
         className={`py-20 bg-white transition-all duration-500 transform ${
           isVisible.features
@@ -359,7 +451,10 @@ export function HomePage() {
               Why Choose ApplyGenius.ai?
             </h2>
             <p className="mt-4 text-xl text-gray-600">
-              Designed specifically for mid-career professionals
+            You’re qualified. You’re experienced. But your CV isn’t getting you interviews.
+            </p>
+            <p className="mt-4 text-sm text-gray-400">
+            That’s not your fault—hiring systems filter out most CVs before a human even sees them. ApplyGenius.ai fixes that instantly, tailoring your CV for every job so you finally get noticed and land interviews faster.
             </p>
           </div>
           <div className="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -402,12 +497,83 @@ export function HomePage() {
             ))}
           </div>
         </div>
-      </section>
+      </section> */}
+<section
+  id="features"
+  className={`py-20 bg-white transition-all duration-500 transform ${
+    isVisible.features
+      ? "translate-y-0 opacity-100"
+      : "translate-y-10 opacity-0"
+  }`}
+>
+  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="text-center fade-in-up">
+      <h2 className="text-3xl font-bold text-gray-900">
+        Why Choose ApplyGenius.ai?
+      </h2>
+      <p className="mt-4 text-xl text-gray-600">
+        You’re qualified. You’re experienced. But your CV isn’t getting you interviews.
+      </p>
+      <p className="mt-4 text-gray-500" style={{ fontSize: '14px' }}>
+        That’s not your fault—hiring systems filter out most CVs before a human even sees them. <br/>
+        ApplyGenius.ai fixes that instantly, tailoring your CV for every job so you finally get 
+        noticed and land interviews faster.
+      </p>
+    </div>
+
+    <div className="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+      {[
+        {
+          icon: <Target className="h-8 w-8 text-blue-600" />,
+          title: "AI Precision",
+          description: "Perfect alignment with job requirements using advanced AI.",
+        },
+        {
+          icon: <Clock className="h-8 w-8 text-blue-600" />,
+          title: "Save Time",
+          description: "Get a tailored CV in seconds, not hours.",
+        },
+        {
+          icon: <Shield className="h-8 w-8 text-blue-600" />,
+          title: "ATS-Optimized",
+          description: "Beat automated recruitment systems consistently.",
+        },
+        {
+          icon: <Award className="h-8 w-8 text-blue-600" />,
+          title: "For Professionals",
+          description: "Specifically designed for experienced career moves.",
+        },
+      ].map((feature, index) => (
+        <div
+          key={index}
+          className="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+        >
+          <div className="flex justify-center">{feature.icon}</div>
+          <h3 className="mt-4 text-lg font-semibold text-gray-900 text-center">
+            {feature.title}
+          </h3>
+          <p className="mt-2 text-gray-600 text-center text-sm">
+            {feature.description}
+          </p>
+        </div>
+      ))}
+    </div>
+
+    {/* Centered Button */}
+    <div className="flex justify-center items-center mt-12">
+      <button
+        onClick={handleSignUp}
+        className="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary/90 transition text-lg font-semibold"
+      >
+        Try It Free – No Credit Card Required
+      </button>
+    </div>
+  </div>
+</section>
 
       {/* Success Stories Section */}
-      <SuccessStories isVisible={isVisible} />
-      <SubscriptionPlan isVisible={isVisible} />
-
+      <SuccessStories isVisible={isVisible} landingPage={true} />
+      <SubscriptionPlan isVisible={isVisible}  landingPage={true}/>
       <Footer />
     </div>
   );

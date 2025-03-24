@@ -1,5 +1,6 @@
 import { Star } from "lucide-react";
 import React from "react";
+import { useNavigate } from "react-router-dom";
 
 function SuccessStories({ isVisible, landingPage }) {
   const testimonialCard = (testimonial, index) => (
@@ -59,6 +60,10 @@ function SuccessStories({ isVisible, landingPage }) {
       </div>
     </div>
   );
+  const navigate = useNavigate();
+  const handleSignUp = () => {
+    navigate("/signup");
+  };
   return (
     <section
       id="testimonials"
@@ -76,67 +81,82 @@ function SuccessStories({ isVisible, landingPage }) {
         <div className="text-center">
           <h2 className="text-3xl font-bold text-gray-900">Success Stories</h2>
           <p className="mt-4 text-xl text-gray-600">
-            Real results from professionals who transformed their careers
+           Real People. Real Results. More Interviews. Less Effort.
           </p>
         </div>
         <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
           {[
             {
-              name: "Rajesh Sharma",
+              name: "Rajiv Patel",
               role: "Senior Software Engineer",
-              company: "TCS",
-              image: "https://mighty.tools/mockmind-api/content/cartoon/10.jpg",
+              company: "Google",
+              image:
+                "https://mighty.tools/mockmind-api/content/human/41.jpg",
               quote:
-                "ApplyGenius helped me land a great job at <span class='highlight'> TCS </span> in just 2 weeks! The <span class='highlight'> AI-powered optimization </span> made my resume stand out.",
+                "I was applying for months with no response. Within <span class='highlight'>two weeks of using ApplyGenius</span>, I got 5 interview calls! The AI instantly optimized my CV, and recruiters finally noticed me.",
               featured: true,
             },
             {
-              name: "Priya Nair",
-              role: "Product Marketing Manager",
-              company: "Infosys",
-              image: "https://mighty.tools/mockmind-api/content/cartoon/7.jpg",
+              name: "Emily Carter ",
+              role: "Marketing Manager",
+              company: "Unilever",
+              image:
+                "https://mighty.tools/mockmind-api/content/human/111.jpg",
               quote:
-                "Using ApplyGenius was <span class='highlight'>life-changing</span>. Went from zero callbacks to <span class='highlight'>5 interview offers in one week</span>!",
+                "I used to spend hours rewriting my CV for every job.<span class='highlight'> Now, ApplyGenius does it in seconds!</span> The AI-tailored CV got me shortlisted for my dream role!",
               featured: false,
             },
             {
-              name: "Amit Verma",
-              role: "Data Scientist",
+              name: "Arjun Mehta",
+              role: "Finance Analyst",
+              company: "Deloitte",
+              image:
+                "https://mighty.tools/mockmind-api/content/human/91.jpg",
+              quote:
+                "I wasn’t getting interview calls, even with 5+ years of experience. ApplyGenius <span class='highlight'> matched my CV to job descriptions perfectly</span>, and I landed a <span class='highlight'> higher-paying role in just 3 applications!</span>",
+              featured: false,
+            },
+            {
+              name: "Sophia Martinez ",
+              role: "UX Designer",
+              company: "Microsoft",
+              image:
+                "https://mighty.tools/mockmind-api/content/human/108.jpg",
+              quote:
+                "After <span class='highlight'> endless rejections</span>, I finally found what was wrong—my CV wasn’t ATS-friendly!<span class='highlight'> ApplyGenius fixed it instantly, and I got multiple offers in 10 days.</span>",
+              featured: false,
+            },
+            {
+              name: "Ahmed Khan ",
+              role: "Project Manager",
               company: "Amazon",
-              image: "https://mighty.tools/mockmind-api/content/cartoon/14.jpg",
+              image:
+                "https://mighty.tools/mockmind-api/content/human/79.jpg",
               quote:
-                "The <span class='highlight'> AI </span> resume tailoring is amazing. I secured a <span class='highlight'> ₹25 LPA </span> package after just 3 job applications!",
-              featured: false,
-            },
-            {
-              name: "Sneha Reddy",
-              role: "UX Design Lead",
-              company: "Wipro",
-              image: "https://mighty.tools/mockmind-api/content/cartoon/4.jpg",
-              quote:
-                "From endless rejections to <span class='highlight'>multiple offers in 10 days</span>. The ATS optimization really works!",
-              featured: false,
-            },
-            {
-              name: "Ananya Iyer",
-              role: "Finance Director",
-              company: "ICICI Bank",
-              image: "https://mighty.tools/mockmind-api/content/cartoon/8.jpg",
-              quote:
-                "<span class='highlight'>Doubled my salary</span> with the perfectly tailored resume. Worth every penny!",
+                "I was stuck in the same job for years. <span class='highlight'> ApplyGenius helped me transition to a new industry seamlessly</span>. Now, I’m in a role I love!",
               featured: false,
             },
             {
               name: "Rohit Mehta",
               role: "Project Manager",
               company: "Microsoft",
-              image: "https://mighty.tools/mockmind-api/content/cartoon/9.jpg",
+              image:
+                "https://mighty.tools/mockmind-api/content/human/96.jpg",
               quote:
                 "ApplyGenius helped me <span class='highlight'>transition industries seamlessly</span>. Now working my dream role!",
               featured: true,
             },
           ].map((testimonial, index) => testimonialCard(testimonial, index))}
         </div>
+         {/* Centered Button */}
+    <div className="flex justify-center items-center mt-12">
+      <button
+        onClick={handleSignUp}
+        className="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary/90 transition text-lg font-semibold"
+      >
+        Try It Free – No Credit Card Required
+      </button>
+    </div>
       </div>
     </section>
   );
