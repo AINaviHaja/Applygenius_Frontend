@@ -19,30 +19,32 @@ import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
 import { setPlanDetails } from "../../store/slices/landingSlice";
 import { getAxios } from "../../../api/axiosInstance";
+import SuccessStories from "./SuccessStories";
+import SubscriptionPlan from "./SubscriptionPlan";
 
 const StatusCard = () => {
   const [steps, setSteps] = useState([
-    { text: "Analyzing Resume", status: "active", visible: false },
-    { text: "Matching Jobs", status: "pending", visible: false },
-    { text: "Optimizing Content", status: "pending", visible: false },
-    { text: "Generating Application Kit", status: "pending", visible: false },
+    {
+      text: "Smart Resume Analysis – Fix weak spots instantly",
+      status: "active",
+      visible: false,
+    },
+    {
+      text: "Job Matching – Align CVs with role you are applying for",
+      status: "pending",
+      visible: false,
+    },
+    {
+      text: "Content Optimization – Use recruiter-preferred, ATS boosting keywords",
+      status: "pending",
+      visible: false,
+    },
+    {
+      text: "AI Application Kit – CV & cover letter, ready in seconds",
+      status: "pending",
+      visible: false,
+    },
   ]);
-  const { planDetails } = useSelector((state) => state.landing);
-  const dispatch = useDispatch();
-
-  console.log(planDetails, "plan details");
-
-  useEffect(() => {
-    if (Object.keys(planDetails)?.length == 0) {
-      getAxios("getsubscription", "get", false)
-        .then((res) => {
-          dispatch(setPlanDetails(res));
-        })
-        .catch((e) => {
-          console.log(e);
-        });
-    }
-  }, []);
 
   useEffect(() => {
     let currentStep = 1;
@@ -192,7 +194,9 @@ const testimonialCard = (testimonial, index) => (
 
 export function HomePage() {
   const navigate = useNavigate();
-  const { isAuthenticated } = useSelector((state) => state.auth);
+  const { isAuthenticated, userProfileInfo } = useSelector(
+    (state) => state.auth
+  );
   const token = Cookies.get("token");
   const { planDetails } = useSelector((state) => state.landing);
   const [scrollY, setScrollY] = useState(0);
@@ -225,20 +229,14 @@ export function HomePage() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleClick = () => {
-    // if (isAuthenticated || token) {
-    //   navigate("/applications");
-    // } else {
+  const handleSignUp = () => {
     navigate("/signup");
-    // }
   };
-
   return (
     <div className="min-h-screen overflow-hidden">
       <Navigation />
-
       {/* Hero Section */}
-      <section className="hero-gradient relative min-h-[90vh] flex items-center pt-16">
+      <section className="hero-gradient relative min-h-[90vh] flex items-center pt-0 md:pt-10">
         <div className="absolute inset-0 parallax">
           <div
             className="absolute inset-0 opacity-20"
@@ -255,26 +253,40 @@ export function HomePage() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col lg:flex-row items-center justify-between">
           {/* Left Content */}
           <div className="w-full lg:w-7/12 text-left space-y-6">
-            <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight fade-in-up">
-              Smarter CVs, Faster Job Offers
+            <h1 className="text-2xl md:text-3xl lg:text-13xl font-bold text-white tracking-tight leading-tight fade-in-up">
+              Spending Hours on Job Application & Getting Nowhere?
               <span className="block mt-2 bg-clip-text text-transparent bg-gradient-to-r from-white to-blue-200">
-                AI-Powered Tailoring for Mid-Career Professionals
+                Get Noticed & Hired – AI Tailors Your CV Instantly
               </span>
             </h1>
-            <p
+            {/* <p
               className="text-base md:text-lg text-blue-100 max-w-2xl fade-in-up"
               style={{ animationDelay: "0.2s" }}
             >
               Get 3 Free Tailored CVs Per Month. Let AI customize your resume to
               match any job description in seconds.
+            </p> */}
+            <p
+              className="text-base md:text-md text-blue-100 max-w-1xl fade-in-up"
+              style={{ animationDelay: "0.2s", lineHeight: "1.7" }}
+            >
+              Tired of being ignored after applying? <br />
+              80% of CVs get rejected by hiring systems. <br />
+              <strong>ApplyGenius.ai</strong> tailors your CV instantly to match
+              each job and beat the ATS — so you get noticed. <br />
+              ✅ More Interviews | ✅ Less Effort | ✅ No Guesswork <br />
+              Get 3 CVs tailored FREE – No credit card needed.
             </p>
+
             <div
               className="flex flex-col sm:flex-row gap-4 fade-in-up"
               style={{ animationDelay: "0.4s" }}
             >
               <button
-                onClick={handleClick}
-                className="cta-button bg-white text-blue-600 px-6 py-2 rounded-lg hover:bg-opacity-90 transition flex items-center justify-center text-lg font-semibold mb-3"
+                onClick={handleSignUp}
+                className="cta-button
+                 bg-secondary text-white
+                  px-6 py-2 rounded-lg hover:bg-opacity-90 transition flex items-center justify-center text-lg font-semibold mb-3"
               >
                 {/* {isAuthenticated || token ? "Dashboard" : "Sign up for free"} */}
                 {"Sign up for free"}
@@ -304,7 +316,7 @@ export function HomePage() {
       </section>
 
       {/* How It Works Section */}
-      <section
+      {/* <section
         id="howItWorks"
         className={`py-16 md:py-20 bg-white transition-all duration-500 transform ${
           isVisible.howItWorks
@@ -325,18 +337,86 @@ export function HomePage() {
             {[
               {
                 icon: <Upload className="h-8 w-8 text-blue-600" />,
-                title: "Upload Your CV",
-                description: "Start by uploading your CV.",
+                title: "Upload Current CV",
+                description: "No complex forms, just drag and drop.",
               },
               {
                 icon: <FileText className="h-8 w-8 text-blue-600" />,
                 title: "Paste Job Description",
-                description: "Add the job description you're targeting.",
+                description: "Show us the role you want.",
               },
               {
                 icon: <Zap className="h-8 w-8 text-blue-600" />,
-                title: "Get Optimized CV",
-                description: "Receive your ATS-optimized CV instantly.",
+                title: "Get Your Optimized CV",
+                description: "Show us the role you want.",
+              },
+            ].map((step, index) => (
+              <div
+                key={index}
+                className="relative bg-white p-6 md:p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+              >
+                <div className="flex justify-center">{step.icon}</div>
+                <h3 className="mt-4 text-lg md:text-xl font-semibold text-gray-900 text-center">
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-sm md:text-base text-gray-600 text-center">
+                  {step.description}
+                </p>
+                {index < 2 && (
+                  <div className="hidden md:block absolute top-1/2 -right-4 transform -translate-y-1/2">
+                    <ArrowRight className="h-6 w-6 text-gray-300" />
+                  </div>
+                )}
+              </div>
+            ))}
+                  <div className="flex justify-center items-center"> 
+    <button
+      onClick={handleSignUp}
+      className="bg-secondary text-white
+        px-6 py-2 rounded-lg hover:bg-secondary/90 transition
+        flex items-center justify-center text-lg font-semibold"
+    >
+      {"Try It Free – No Credit Card Required"}
+    </button>
+</div>
+          </div>
+        </div>
+      </section> */}
+      {/* How It Works Section */}
+      <section
+        id="howItWorks"
+        className={`py-16 md:py-20 bg-white transition-all duration-500 transform ${
+          isVisible.howItWorks
+            ? "translate-y-0 opacity-100"
+            : "translate-y-10 opacity-0"
+        }`}
+      >
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
+              How It Works
+            </h2>
+            <p className="mt-4 text-lg md:text-xl text-gray-600">
+              Three simple steps to your perfectly tailored CV
+            </p>
+          </div>
+
+          <div className="mt-12 md:mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[
+              {
+                icon: <Upload className="h-8 w-8 text-blue-600" />,
+                title: "Upload Current CV",
+                description: "No complex forms, just drag and drop",
+              },
+              {
+                icon: <FileText className="h-8 w-8 text-blue-600" />,
+                title: "Paste Job Description",
+                description: "Show us the role you want",
+              },
+              {
+                icon: <Zap className="h-8 w-8 text-blue-600" />,
+                title: "Get Your Optimized CV",
+                description: "AI rewrites it to match the job perfectly",
               },
             ].map((step, index) => (
               <div
@@ -358,11 +438,21 @@ export function HomePage() {
               </div>
             ))}
           </div>
+
+          {/* Centered Button */}
+          <div className="flex justify-center items-center mt-12">
+            <button
+              onClick={handleSignUp}
+              className="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary/90 transition text-lg font-semibold"
+            >
+              Try It Free – No Credit Card Required
+            </button>
+          </div>
         </div>
       </section>
 
       {/* Features Section */}
-      <section
+      {/* <section
         id="features"
         className={`py-20 bg-white transition-all duration-500 transform ${
           isVisible.features
@@ -376,7 +466,10 @@ export function HomePage() {
               Why Choose ApplyGenius.ai?
             </h2>
             <p className="mt-4 text-xl text-gray-600">
-              Designed specifically for mid-career professionals
+            You’re qualified. You’re experienced. But your CV isn’t getting you interviews.
+            </p>
+            <p className="mt-4 text-sm text-gray-400">
+            That’s not your fault—hiring systems filter out most CVs before a human even sees them. ApplyGenius.ai fixes that instantly, tailoring your CV for every job so you finally get noticed and land interviews faster.
             </p>
           </div>
           <div className="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -419,208 +512,87 @@ export function HomePage() {
             ))}
           </div>
         </div>
-      </section>
-
-      {/* Success Stories Section */}
+      </section> */}
       <section
-        id="testimonials"
-        className={`py-20 bg-gray-50 transition-all duration-500 transform ${
-          isVisible.testimonials
-            ? "translate-y-0 opacity-100"
-            : "translate-y-10 opacity-0"
-        }`}
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h2 className="text-3xl font-bold text-gray-900">
-              Success Stories
-            </h2>
-            <p className="mt-4 text-xl text-gray-600">
-              Real results from professionals who transformed their careers
-            </p>
-          </div>
-          <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              {
-                name: "Rajesh Sharma",
-                role: "Senior Software Engineer",
-                company: "TCS",
-                image:
-                  "https://mighty.tools/mockmind-api/content/cartoon/10.jpg",
-                quote:
-                  "ApplyGenius helped me land a great job at <span class='highlight'> TCS </span> in just 2 weeks! The <span class='highlight'> AI-powered optimization </span> made my resume stand out.",
-                featured: true,
-              },
-              {
-                name: "Priya Nair",
-                role: "Product Marketing Manager",
-                company: "Infosys",
-                image:
-                  "https://mighty.tools/mockmind-api/content/cartoon/7.jpg",
-                quote:
-                  "Using ApplyGenius was <span class='highlight'>life-changing</span>. Went from zero callbacks to <span class='highlight'>5 interview offers in one week</span>!",
-                featured: false,
-              },
-              {
-                name: "Amit Verma",
-                role: "Data Scientist",
-                company: "Amazon",
-                image:
-                  "https://mighty.tools/mockmind-api/content/cartoon/14.jpg",
-                quote:
-                  "The <span class='highlight'> AI </span> resume tailoring is amazing. I secured a <span class='highlight'> ₹25 LPA </span> package after just 3 job applications!",
-                featured: false,
-              },
-              {
-                name: "Sneha Reddy",
-                role: "UX Design Lead",
-                company: "Wipro",
-                image:
-                  "https://mighty.tools/mockmind-api/content/cartoon/4.jpg",
-                quote:
-                  "From endless rejections to <span class='highlight'>multiple offers in 10 days</span>. The ATS optimization really works!",
-                featured: false,
-              },
-              {
-                name: "Ananya Iyer",
-                role: "Finance Director",
-                company: "ICICI Bank",
-                image:
-                  "https://mighty.tools/mockmind-api/content/cartoon/8.jpg",
-                quote:
-                  "<span class='highlight'>Doubled my salary</span> with the perfectly tailored resume. Worth every penny!",
-                featured: false,
-              },
-              {
-                name: "Rohit Mehta",
-                role: "Project Manager",
-                company: "Microsoft",
-                image:
-                  "https://mighty.tools/mockmind-api/content/cartoon/9.jpg",
-                quote:
-                  "ApplyGenius helped me <span class='highlight'>transition industries seamlessly</span>. Now working my dream role!",
-                featured: true,
-              },
-            ].map((testimonial, index) => testimonialCard(testimonial, index))}
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing Section */}
-      <section
-        id="pricing"
-        className={`py-20 bg-gray-50 transition-all duration-500 transform ${
-          isVisible.pricing
+        id="features"
+        className={`py-20 bg-white transition-all duration-500 transform ${
+          isVisible.features
             ? "translate-y-0 opacity-100"
             : "translate-y-10 opacity-0"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
+          <div className="text-center fade-in-up">
             <h2 className="text-3xl font-bold text-gray-900">
-              Simple, Transparent Pricing
+              Why Choose ApplyGenius.ai?
             </h2>
             <p className="mt-4 text-xl text-gray-600">
-              Try 3 CV Tailorings for Free – Subscribe only if you love it
+              You’re qualified. You’re experienced. But your CV isn’t getting
+              you interviews.
+            </p>
+            <p className="mt-4 text-gray-500" style={{ fontSize: "14px" }}>
+              That’s not your fault—hiring systems filter out most CVs before a
+              human even sees them. <br />
+              ApplyGenius.ai fixes that instantly, tailoring your CV for every
+              job so you finally get noticed and land interviews faster.
             </p>
           </div>
-          <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+
+          <div className="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {[
               {
-                name: "ApplyGenius Free Trial",
-                price: "0",
-                period: "",
-                features: [
-                  "3 CV Tailorings",
-                  "Basic ATS Optimization",
-                  "Standard Support",
-                  "24h Response Time",
-                ],
+                icon: <Target className="h-8 w-8 text-blue-600" />,
+                title: "AI Precision",
+                description:
+                  "Perfect alignment with job requirements using advanced AI.",
               },
               {
-                name: planDetails?.[1]?.pricingName || "ApplyGenius Pro",
-                price: planDetails?.[1]?.unitAmount || "9.90",
-                period: "/month",
-                popular: true,
-                features: [
-                  "Unlimited CV Tailorings",
-                  "Advanced ATS Optimization",
-                  "Priority Support",
-                  "Instant Response Time",
-                  "Interview Tips",
-                  "Career Coaching",
-                ],
+                icon: <Clock className="h-8 w-8 text-blue-600" />,
+                title: "Save Time",
+                description: "Get a tailored CV in seconds, not hours.",
               },
               {
-                name: planDetails?.[0]?.pricingName || "ApplyGenius Enterprise",
-                price: planDetails?.[0]?.unitAmount || "99.0",
-                period: "/month",
-                features: [
-                  "Everything in Professional",
-                  "Custom Branding",
-                  "Team Management",
-                  "API Access",
-                  "Dedicated Account Manager",
-                  "Custom Integration",
-                ],
+                icon: <Shield className="h-8 w-8 text-blue-600" />,
+                title: "ATS-Optimized",
+                description: "Beat automated recruitment systems consistently.",
               },
-            ].map((plan, index) => (
+              {
+                icon: <Award className="h-8 w-8 text-blue-600" />,
+                title: "For Professionals",
+                description:
+                  "Specifically designed for experienced career moves.",
+              },
+            ].map((feature, index) => (
               <div
                 key={index}
-                className={`relative bg-white p-8 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 ${
-                  plan.popular
-                    ? "border-2 border-transparent bg-gradient-to-r from-[#0C98EE] to-[#E442FC] p-[2px]"
-                    : ""
-                }`}
+                className="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
               >
-                <div
-                  className={`h-full w-full rounded-xl bg-white p-6 ${
-                    plan.popular ? "relative z-10" : ""
-                  }`}
-                >
-                  {plan.popular && (
-                    <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                      <span className="bg-gradient-to-r from-[#0C98EE] to-[#E442FC] text-white px-4 py-1 rounded-full text-sm font-semibold">
-                        Most Popular
-                      </span>
-                    </div>
-                  )}
-                  <h3 className="text-2xl font-bold text-gray-900">
-                    {plan.name}
-                  </h3>
-                  <div className="mt-4 flex items-baseline">
-                    <span className="text-4xl font-bold text-blue-600">
-                      ${plan.price}
-                    </span>
-                    <span className="ml-1 text-xl text-gray-500">
-                      {plan.period}
-                    </span>
-                  </div>
-                  <ul className="mt-8 space-y-4">
-                    {plan.features.map((feature, fIndex) => (
-                      <li key={fIndex} className="flex items-center">
-                        <Check className="h-5 w-5 text-green-500 mr-2" />
-                        <span className="text-gray-600">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <button
-                    onClick={handleClick}
-                    className={`mt-8 w-full px-4 py-2 rounded-lg transition ${
-                      plan.popular
-                        ? "bg-gradient-to-r from-[#0C98EE] to-[#E442FC] text-white hover:opacity-90"
-                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                    }`}
-                  >
-                    {plan.price === "0" ? "Start Free Trial" : "Subscribe Now"}
-                  </button>
-                </div>
+                <div className="flex justify-center">{feature.icon}</div>
+                <h3 className="mt-4 text-lg font-semibold text-gray-900 text-center">
+                  {feature.title}
+                </h3>
+                <p className="mt-2 text-gray-600 text-center text-sm">
+                  {feature.description}
+                </p>
               </div>
             ))}
+          </div>
+
+          {/* Centered Button */}
+          <div className="flex justify-center items-center mt-12">
+            <button
+              onClick={handleSignUp}
+              className="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary/90 transition text-lg font-semibold"
+            >
+              Try It Free – No Credit Card Required
+            </button>
           </div>
         </div>
       </section>
 
+      {/* Success Stories Section */}
+      <SuccessStories isVisible={isVisible} landingPage={true} />
+      <SubscriptionPlan isVisible={isVisible} landingPage={true} />
       <Footer />
     </div>
   );

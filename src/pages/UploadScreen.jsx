@@ -211,7 +211,7 @@ function UploadScreen({ isModal = false, onNext = null }) {
 
   // Get file extension
   const getFileExtension = (filename) => {
-    return filename.split(".").pop().toUpperCase();
+    return filename?.split(".").pop().toUpperCase();
   };
 
   const modalContent = (
