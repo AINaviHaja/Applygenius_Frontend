@@ -254,9 +254,9 @@ export function HomePage() {
           {/* Left Content */}
           <div className="w-full lg:w-7/12 text-left space-y-6">
             <h1 className="text-2xl md:text-3xl lg:text-13xl font-bold text-white tracking-tight leading-tight fade-in-up">
-              Spending Hours on Job Application & Getting Nowhere?
+              Applying for Jobs But Getting Ignored?
               <span className="block mt-2 bg-clip-text text-transparent bg-gradient-to-r from-white to-blue-200">
-                Get Noticed & Hired – AI Tailors Your CV Instantly
+                Get Noticed & Hired – ApplyGenius.AI Tailors Your CV in seconds
               </span>
             </h1>
             {/* <p
@@ -266,9 +266,9 @@ export function HomePage() {
               Get 3 Free Tailored CVs Per Month. Let AI customize your resume to
               match any job description in seconds.
             </p> */}
-            <p
+            {/* <p
               className="text-base md:text-md text-blue-100 max-w-1xl fade-in-up"
-              style={{ animationDelay: "0.2s", lineHeight: "1.7" }}
+              style={{ animationDelay: "0.2s",lineHeight:"1.7" }}
             >
               Tired of being ignored after applying? <br />
               80% of CVs get rejected by hiring systems. <br />
@@ -276,8 +276,18 @@ export function HomePage() {
               each job and beat the ATS — so you get noticed. <br />
               ✅ More Interviews | ✅ Less Effort | ✅ No Guesswork <br />
               Get 3 CVs tailored FREE – No credit card needed.
+            </p> */}
+            <p
+              className="text-base md:text-md text-blue-100 max-w-1xl fade-in-up"
+              style={{ animationDelay: "0.2s", lineHeight: "2" }}
+            >
+              Get Seen – Beat the ATS and make your CV job-ready
+              <br />
+              Save Hours – No more manual edits. Tailor your CV instantly for
+              every role <br />
+              Land More Interviews – More callbacks, more confidence, faster
+              results <br />3 AI-Tailored CVs — Free. No credit card. No catch.
             </p>
-
             <div
               className="flex flex-col sm:flex-row gap-4 fade-in-up"
               style={{ animationDelay: "0.4s" }}
@@ -527,15 +537,16 @@ export function HomePage() {
               Why Choose ApplyGenius.ai?
             </h2>
             <p className="mt-4 text-xl text-gray-600">
-              You’re qualified. You’re experienced. But your CV isn’t getting
-              you interviews.
+              Hiring systems filter out most CVs before they’re seen.
+              ApplyGenius.ai tailors yours instantly, helping you land
+              interviews faster.
             </p>
-            <p className="mt-4 text-gray-500" style={{ fontSize: "14px" }}>
+            {/* <p className="mt-4 text-gray-500" style={{ fontSize: "14px" }}>
               That’s not your fault—hiring systems filter out most CVs before a
               human even sees them. <br />
               ApplyGenius.ai fixes that instantly, tailoring your CV for every
               job so you finally get noticed and land interviews faster.
-            </p>
+            </p> */}
           </div>
 
           <div className="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -584,7 +595,7 @@ export function HomePage() {
               onClick={handleSignUp}
               className="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary/90 transition text-lg font-semibold"
             >
-              Try It Free – No Credit Card Required
+              Sign Up Free – Get 3 Tailored CVs
             </button>
           </div>
         </div>

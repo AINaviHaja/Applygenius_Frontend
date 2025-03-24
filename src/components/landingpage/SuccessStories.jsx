@@ -148,7 +148,7 @@ function SuccessStories({ isVisible, landingPage }) {
             onClick={handleSignUp}
             className="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary/90 transition text-lg font-semibold"
           >
-            Try It Free – No Credit Card Required
+            Try AI CV Tailoring Free!
           </button>
         </div>
       </div>

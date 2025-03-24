@@ -221,7 +221,8 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                   className={`mt-8 w-full px-4 py-2 rounded-lg transition ${
                     plan.popular
                       ? "bg-gradient-to-r from-[#0C98EE] to-[#E442FC] text-white hover:opacity-90"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                      : "bg-primarybtn text-white hover:bg-primarybtn/90"
+                    // : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
                 >
                   {
