@@ -21,24 +21,25 @@ function SubscriptionPlan({ isVisible, landingPage }) {
   console.log(userProfileInfo?.email, "userProfileInfo?.email");
   const handleClick = async (plan) => {
     if (token != undefined) {
-      const postdata = {
-        userid: userid,
-        plan_id: plan?.pricingId,
-        emailid: userProfileInfo?.email,
-      };
+      // const postdata = {
+      //   userid: userid,
+      //   plan_id: plan?.pricingId,
+      //   emailid: userProfileInfo?.email,
+      // };
 
-      try {
-        const response = await getAxios("checkout", "post", postdata, false);
+      // try {
+      //   const response = await getAxios("checkout", "post", postdata, false);
 
-        if (response && response[0].checkoutUrl) {
-          window.location.href = response[0].checkoutUrl; // Redirect to Stripe checkout URL
-        } else {
-          alert("Failed to get checkout URL");
-        }
-      } catch (error) {
-        console.error("Error:", error);
-        alert("Something went wrong. Please try again.");
-      }
+      //   if (response && response[0].checkoutUrl) {
+      //     window.location.href = response[0].checkoutUrl; // Redirect to Stripe checkout URL
+      //   } else {
+      //     alert("Failed to get checkout URL");
+      //   }
+      // } catch (error) {
+      //   console.error("Error:", error);
+      //   alert("Something went wrong. Please try again.");
+      // }
+      navigate("/applications");
     } else {
       navigate("/signin");
     }
@@ -225,15 +226,16 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                 >
                   {
                     // plan.price === "0" &&
-                    plan?.disable
-                      ? "Already Subscribed"
-                      : plan.price == "0" && token != undefined
-                      ? "Free plan"
-                      : parseInt(currentPlanAmount) > parseInt(plan.price)
-                      ? "Subscribe Now"
-                      : token != undefined && plan.price != "0"
-                      ? "Upgrade"
-                      : "Claim Your Free CVs Now"
+                    // plan?.disable
+                    //   ? "Already Subscribed"
+                    //   : plan.price == "0" && token != undefined
+                    //   ? "Free plan"
+                    //   : parseInt(currentPlanAmount) > parseInt(plan.price)
+                    //   ? "Subscribe Now"
+                    //   : token != undefined && plan.price != "0"
+                    //   ? "Upgrade"
+                    //   :
+                    "Claim Your Free CVs Now"
                   }
                 </button>
                 {console.log(token, "check is authenticated")}
