@@ -4,14 +4,19 @@ const checkPerformAction = (
   actionType,
   currentCvCount = 0
 ) => {
-  const currentPlan = planDetails?.find(
-    (plan) => plan.pricingId === subscriptionDetails?.plan_id
-  );
+  const currentPlan =
+    planDetails?.length > 0 &&
+    planDetails?.find(
+      (plan) => plan.pricingId === subscriptionDetails?.plan_id
+    );
 
   if (!currentPlan) return false;
 
-  const isEnterprise = currentPlan.pricingName === "ApplyGenius Enterprise";
-  const isPro = currentPlan.pricingName === "ApplyGenius Pro";
+  const isEnterprise =
+    currentPlan.pricingName ===
+    "ApplyGenius Enterprise (Get Hired Tier – For Bootcamps, Agencies & Teams)";
+  const isPro =
+    currentPlan.pricingName === "ApplyGenius Pro (Get More Interviews Tier)";
   const isFree = currentPlan.is_free;
   console.log(isEnterprise, isPro, isFree, "check which plan");
   const now = new Date();

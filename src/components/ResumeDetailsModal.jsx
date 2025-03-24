@@ -15,14 +15,16 @@ import {
 import { setShowFullScreenModal } from "../store/slices/resumeSlice";
 import PhoneNumberInput from "./PhoneNumberInput";
 import { getAxios } from "../../api/axiosInstance";
-import { SparklesIcon } from "lucide-react";
+import { ArrowUpCircleIcon, SparklesIcon } from "lucide-react";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import HtmlPreview from "./htmlPreview";
+import HtmlPreview from "./HtmlPreview";
 import { message, Tooltip } from "antd";
 import SelectTemplate from "./SelectTemplate";
+import checkPerformAction from "./checkPerformAction";
+import { setShowPricing } from "../store/slices/subscriptionSlice";
 
 function ResumeDetailsModal({ onClose }) {
   const dispatch = useDispatch();
@@ -30,7 +32,8 @@ function ResumeDetailsModal({ onClose }) {
     useSelector((state) => state.resume);
   const { userProfileInfo } = useSelector((state) => state.auth);
   const [selectTemplate, setSelectTemplate] = useState(false);
-
+  const { planDetails } = useSelector((state) => state.landing);
+  const { subscriptionDetails } = useSelector((state) => state.subscription);
   const initialData = {
     firstName: "",
     lastName: "",
@@ -544,6 +547,11 @@ function ResumeDetailsModal({ onClose }) {
     }
   };
   console.log(resumeData, "resume Data");
+  const canSelectTemplate = checkPerformAction(
+    planDetails,
+    subscriptionDetails,
+    "selectTemplate"
+  );
   return (
     <>
       <Transition.Root show={showFullScreenModal} as={Fragment} unmount={false}>
@@ -1824,11 +1832,31 @@ function ResumeDetailsModal({ onClose }) {
                   <div className="flex space-x-2">
                     <button
                       type="button"
-                      onClick={openSelectTemplate}
-                      className="flex items-center px-4 py-1 text-black border border-gray-600 rounded-full hover:bg-gray-200"
+                      onClick={() => {
+                        if (canSelectTemplate) {
+                          openSelectTemplate();
+                        } else {
+                          dispatch(setShowPricing(true));
+                        }
+                      }}
+                      className={`flex items-center px-4 py-1  rounded-full 
+                      ${
+                        canSelectTemplate
+                          ? "text-black border border-gray-600"
+                          : "bg-[#28A745] text-white"
+                      } hover:${canSelectTemplate ? "bg-gray-200" : ""}`}
                     >
-                      <Squares2X2Icon className="w-4 h-4 text-black cursor-pointer" />
-                      <span className="text-sm ml-2">Select Template</span>
+                      {canSelectTemplate ? (
+                        <>
+                          <Squares2X2Icon className="w-4 h-4 text-black cursor-pointer" />
+                          <span className="text-sm ml-2">Select Template</span>
+                        </>
+                      ) : (
+                        <>
+                          <ArrowUpCircleIcon className="h-5 w-5 mr-2 text-white" />
+                          Upgrade to Select Template
+                        </>
+                      )}
                     </button>
                   </div>
                 </div>
