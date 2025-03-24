@@ -14,8 +14,16 @@ import { getAxios } from "../../api/axiosInstance";
 import ApplicationKitModal from "../components/ApplicationKitModal";
 import Cookies from "js-cookie";
 import { message } from "antd";
+import { setUserProfileInfo } from "../store/slices/authSlice";
 
-function CreateApplicationKit({ isModal = false, onComplete = null }) {
+function CreateApplicationKit({
+  isModal = false,
+  onComplete = null,
+  originalFile,
+  setOriginalFile,
+  userInfo,
+  setUserInfo,
+}) {
   const [jobDescription, setJobDescription] = useState("");
   const [jdFileType, setJdFileType] = useState("");
   const [selectedJdFile, setSelectedJdFile] = useState("");
@@ -28,7 +36,6 @@ function CreateApplicationKit({ isModal = false, onComplete = null }) {
     useSelector((state) => state.resume);
   const userid = Cookies.get("userid");
   const { userProfileInfo } = useSelector((state) => state.auth);
-  console.log(userProfileInfo, "check application kit");
   // This would typically come from the previous screen or context
   const resumeData = initFile || {
     name: "John Doe",
@@ -59,6 +66,7 @@ function CreateApplicationKit({ isModal = false, onComplete = null }) {
         if (res?.length > 0 && Object.keys(res[0]).length > 0) {
           dispatch(setJobData(res));
           dispatch(setJobLoading(false));
+          dispatch(setUserProfileInfo(userInfo));
         } else {
           dispatch(setJobLoading(false));
           // dispatch(setJobError(e?.message || "Something went wrong"));
@@ -103,7 +111,7 @@ function CreateApplicationKit({ isModal = false, onComplete = null }) {
       formData.append(
         "cv",
         checkResumeType == "file"
-          ? initFile
+          ? originalFile
           : // : initResumeType == 'linkedin'
             // ? linkedinURL
             initextractedCVText

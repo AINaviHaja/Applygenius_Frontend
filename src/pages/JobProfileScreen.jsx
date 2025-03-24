@@ -9,7 +9,14 @@ import { message } from "antd";
 import { setProfileInfo } from "../store/slices/resumeSlice";
 import { setUserProfileInfo } from "../store/slices/authSlice";
 
-function JobProfileScreen({ isModal = false, onNext = null }) {
+function JobProfileScreen({
+  isModal = false,
+  onNext = null,
+  originalFile,
+  setOriginalFile,
+  userInfo,
+  setUserInfo,
+}) {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { profileInfo } = useSelector((state) => state.resume);
@@ -125,7 +132,8 @@ function JobProfileScreen({ isModal = false, onNext = null }) {
     getAxios("updateprofile", "patch", postData, false)
       .then((res) => {
         console.log(res?.[0], "updated profile data");
-        dispatch(setUserProfileInfo(res?.[0]));
+        // dispatch(setUserProfileInfo(res?.[0]));
+        setUserInfo(res?.[0]);
         // console.log(res);
         onNext();
       })

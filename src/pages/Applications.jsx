@@ -43,6 +43,7 @@ function Applications() {
   const [openView, setOpenView] = useState(false);
   const [showCoverLetter, setShowCoverLetter] = useState(false);
   const [onboardingStep, setOnboardingStep] = useState(1);
+  const [originalFile, setOriginalFile] = useState("");
   const dispatch = useDispatch();
   const [loadingType, setLoadingType] = useState("");
   const { showModal, jobData, jobIsLoading, jobError } = useSelector(
@@ -51,6 +52,7 @@ function Applications() {
   const { isNewUser, onboardingComplete, userProfileInfo } = useSelector(
     (state) => state.auth
   );
+  const [userInfo, setUserInfo] = useState("");
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const userid = Cookies.get("userid");
   const getRole = Cookies.get("role");
@@ -144,14 +146,34 @@ function Applications() {
 
     switch (onboardingStep) {
       case 1:
-        return <UploadScreen isModal={true} onNext={handleNextStep} />;
+        return (
+          <UploadScreen
+            isModal={true}
+            onNext={handleNextStep}
+            originalFile={originalFile}
+            setOriginalFile={setOriginalFile}
+          />
+        );
       case 2:
-        return <JobProfileScreen isModal={true} onNext={handleNextStep} />;
+        return (
+          <JobProfileScreen
+            isModal={true}
+            onNext={handleNextStep}
+            originalFile={originalFile}
+            setOriginalFile={setOriginalFile}
+            userInfo={userInfo}
+            setUserInfo={setUserInfo}
+          />
+        );
       case 3:
         return (
           <CreateApplicationKit
             isModal={true}
             onComplete={handleCompleteOnboarding}
+            originalFile={originalFile}
+            setOriginalFile={setOriginalFile}
+            userInfo={userInfo}
+            setUserInfo={setUserInfo}
           />
         );
       default:

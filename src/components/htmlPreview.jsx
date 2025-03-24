@@ -213,6 +213,10 @@ const HtmlPreview = (resumeData, userProfileInfo) => {
         resumeData?.lastName || userProfileInfo?.profile?.lastName || "",
         "last name"
       );
+      const checktype = (field) => {
+        return typeof field === "string";
+      };
+      const islocationString = checktype(userProfileInfo?.profile?.location);
       // ✅ Replace Placeholders in HTML Template
       let processedHtml = html
         .replace(
@@ -231,27 +235,35 @@ const HtmlPreview = (resumeData, userProfileInfo) => {
         .replace(
           /{{location}}/g,
           (resumeData?.location?.city ||
-            userProfileInfo?.profile?.location?.split(",")?.[0]) &&
+            (islocationString &&
+              userProfileInfo?.profile?.location?.split(",")?.[0])) &&
             (resumeData?.location?.country ||
-              userProfileInfo?.profile?.location?.split(",")?.[1])
-            ? `<span class="icon">📍</span>${
+              (islocationString &&
+                userProfileInfo?.profile?.location?.split(",")?.[1]))
+            ? `<span lang="EN-US">${
                 (resumeData?.location?.city ||
-                  userProfileInfo?.profile?.location?.split(",")?.[0]) +
+                  (islocationString &&
+                    userProfileInfo?.profile?.location?.split(",")?.[0])) +
                 "," +
                 (resumeData?.location?.country ||
-                  userProfileInfo?.profile?.location?.split(",")?.[1])
-              }`
+                  (islocationString &&
+                    userProfileInfo?.profile?.location?.split(",")?.[1]))
+              }</span>`
             : resumeData?.location?.city ||
-              userProfileInfo?.profile?.location?.split(",")?.[0] ||
+              (islocationString &&
+                userProfileInfo?.profile?.location?.split(",")?.[0]) ||
               resumeData?.location?.country ||
-              userProfileInfo?.profile?.location?.split(",")?.[1]
-            ? `<span class="icon">📍</span>${
+              (islocationString &&
+                userProfileInfo?.profile?.location?.split(",")?.[1])
+            ? `<span lang="EN-US">${
                 resumeData?.location?.city ||
-                userProfileInfo?.profile?.location?.split(",")?.[0] ||
+                (islocationString &&
+                  userProfileInfo?.profile?.location?.split(",")?.[0]) ||
                 "" + " " + resumeData?.location?.country ||
-                userProfileInfo?.profile?.location?.split(",")?.[1] ||
+                (islocationString &&
+                  userProfileInfo?.profile?.location?.split(",")?.[1]) ||
                 ""
-              }`
+              }</span>`
             : ""
         )
         .replace(
