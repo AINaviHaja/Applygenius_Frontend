@@ -233,7 +233,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                       ? "Subscribe Now"
                       : token != undefined && plan.price != "0"
                       ? "Upgrade"
-                      : "Start now for free"
+                      : "Claim Your Free CVs Now"
                   }
                 </button>
                 {console.log(token, "check is authenticated")}
