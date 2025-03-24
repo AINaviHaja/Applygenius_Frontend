@@ -34,12 +34,14 @@ import {
 } from "./store/slices/subscriptionSlice";
 import Cookies from "js-cookie";
 import { getAxios } from "../api/axiosInstance";
+import { setPlanDetails } from "./store/slices/landingSlice";
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { showPricing, subscriptionDetails } = useSelector(
     (state) => state.subscription
   );
+  const { user } = useSelector((state) => state.auth);
   const { planDetails } = useSelector((state) => state.landing);
   console.log(planDetails, "planDetails");
 
@@ -53,15 +55,15 @@ function App() {
   }, [location]);
 
   useEffect(() => {
-    if (Object.keys(subscriptionDetails)?.length == 0) {
-      getAxios("sub_user_details", "post", { userId: userid }, false)
-        .then((res) => {
-          dispatch(setSubscriptionDetails(res?.[0]));
-        })
-        .catch((e) => {
-          console.log(e);
-        });
-    }
+    // if (Object.keys(subscriptionDetails)?.length == 0) {
+    getAxios("sub_user_details", "post", { userId: userid }, false)
+      .then((res) => {
+        dispatch(setSubscriptionDetails(res?.[0]));
+      })
+      .catch((e) => {
+        console.log(e);
+      });
+    // }
     getAxios("Gethistory", "post", { userId: userid }, false)
       .then((res) => {
         dispatch(setPaymentHistory(res));
@@ -69,6 +71,18 @@ function App() {
       .catch((e) => {
         console.log(e);
       });
+  }, [user]);
+
+  useEffect(() => {
+    if (Object.keys(planDetails)?.length == 0) {
+      getAxios("getsubscription-v2", "get", false)
+        .then((res) => {
+          dispatch(setPlanDetails(res));
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+    }
   }, []);
 
   const Layout = ({ children }) => (

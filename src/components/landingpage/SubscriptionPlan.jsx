@@ -4,6 +4,7 @@ import { setPlanDetails } from "../../store/slices/landingSlice";
 import { getAxios } from "../../../api/axiosInstance";
 import Cookies from "js-cookie";
 import { Check } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 function SubscriptionPlan({ isVisible, landingPage }) {
   const { planDetails } = useSelector((state) => state.landing);
@@ -12,22 +13,12 @@ function SubscriptionPlan({ isVisible, landingPage }) {
   );
   const dispatch = useDispatch();
   const token = Cookies.get("token");
-  console.log(planDetails, "plan details");
+  const { subscriptionDetails } = useSelector((state) => state.subscription);
+  const navigate = useNavigate();
+  console.log(planDetails, subscriptionDetails, "plan details");
 
-  useEffect(() => {
-    if (Object.keys(planDetails)?.length == 0) {
-      getAxios("getsubscription-v2", "get", false)
-        .then((res) => {
-          dispatch(setPlanDetails(res));
-        })
-        .catch((e) => {
-          console.log(e);
-        });
-    }
-  }, []);
   const userid = Cookies.get("userid");
   console.log(userProfileInfo?.email, "userProfileInfo?.email");
-
   const handleClick = async (plan) => {
     if (token != undefined) {
       const postdata = {
@@ -52,7 +43,12 @@ function SubscriptionPlan({ isVisible, landingPage }) {
       navigate("/signin");
     }
   };
-
+  const currentPlanAmount =
+    (planDetails?.length > 0 &&
+      planDetails?.filter(
+        (x) => x.pricingId == subscriptionDetails?.plan_id
+      )?.[0]?.unitAmount) ||
+    0;
   return (
     <section
       id="pricing"
@@ -75,11 +71,12 @@ function SubscriptionPlan({ isVisible, landingPage }) {
             </p>
           </div>
         )}
+
         <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
           {[
             {
-              name: "ApplyGenius Free",
-              price: "0",
+              name: planDetails?.[2]?.pricingName || "ApplyGenius Free",
+              price: planDetails?.[2]?.unitAmount || "0",
               period: "",
               features: [
                 "3 AI-Optimized CVs Per Month – Tailored to job descriptions to make your profile stand out.",
@@ -90,6 +87,14 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                 "LinkedIn Profile Optimization Guide(PDF, AI-generated) – Stand out in recruiter searches & get more inbound job opportunities.",
                 "Exclusive Webinar: How to Get 5x More Interviews in 30 Days – Actionable strategies to increase interview callbacks.",
               ],
+              currency: planDetails?.[2]?.currency,
+              description: planDetails?.[2]?.description,
+              pricingId: planDetails?.[2]?.pricingId,
+              pricingName: planDetails?.[2]?.pricingName,
+              productId: planDetails?.[2]?.productId,
+              unitAmount: planDetails?.[2]?.unitAmount,
+              disable:
+                planDetails?.[2]?.pricingId == subscriptionDetails?.plan_id,
             },
             {
               name: planDetails?.[1]?.pricingName || "ApplyGenius Pro",
@@ -115,6 +120,8 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               pricingName: planDetails?.[1]?.pricingName,
               productId: planDetails?.[1]?.productId,
               unitAmount: planDetails?.[1]?.unitAmount,
+              disable:
+                planDetails?.[1]?.pricingId == subscriptionDetails?.plan_id,
             },
             {
               name: planDetails?.[0]?.pricingName || "ApplyGenius Enterprise",
@@ -136,6 +143,8 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               pricingName: planDetails?.[0]?.pricingName,
               productId: planDetails?.[0]?.productId,
               unitAmount: planDetails?.[0]?.unitAmount,
+              disable:
+                planDetails?.[0]?.pricingId == subscriptionDetails?.plan_id,
             },
           ].map((plan, index) => (
             <div
@@ -146,6 +155,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                   : ""
               }`}
             >
+              {console.log(plan?.disable, plan, "check plan disable")}
               <div
                 className={`h-full w-full rounded-xl bg-white p-6 ${
                   plan.popular ? "relative z-10" : ""
@@ -169,14 +179,6 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                     {plan.period}
                   </span>
                 </div>
-                {/* <ul className="mt-8 space-y-4">
-                  {plan.features.map((feature, fIndex) => (
-                    <li key={fIndex} className="flex items-start">
-                      <Check className="h-5 w-5 min-w-[20px] min-h-[20px] text-green-500 mr-2" />
-                      <span className="text-gray-600 text-sm">{feature}</span>
-                    </li>
-                  ))}
-                </ul> */}
                 <ul className="mt-8 space-y-4">
                   {plan.features.map((feature, fIndex) => (
                     <li
@@ -202,8 +204,19 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                     </li>
                   ))}
                 </ul>
+                {console.log(
+                  plan?.disable,
+                  subscriptionDetails,
+                  parseInt(subscriptionDetails?.price),
+                  parseInt(plan.price),
+                  "check disable"
+                )}
                 <button
                   onClick={() => handleClick(plan)}
+                  disabled={
+                    plan?.disable ||
+                    parseInt(currentPlanAmount) > parseInt(plan.price)
+                  }
                   className={`mt-8 w-full px-4 py-2 rounded-lg transition ${
                     plan.popular
                       ? "bg-gradient-to-r from-[#0C98EE] to-[#E442FC] text-white hover:opacity-90"
@@ -212,9 +225,15 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                 >
                   {
                     // plan.price === "0" &&
-                    token != undefined
+                    plan?.disable
+                      ? "Already Subscribed"
+                      : plan.price == "0" && token != undefined
+                      ? "Free plan"
+                      : parseInt(currentPlanAmount) > parseInt(plan.price)
                       ? "Subscribe Now"
-                      : "Claim Your Free CVs Now"
+                      : token != undefined && plan.price != "0"
+                      ? "Upgrade"
+                      : "Start now for free"
                   }
                 </button>
                 {console.log(token, "check is authenticated")}

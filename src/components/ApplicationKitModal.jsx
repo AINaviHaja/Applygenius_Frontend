@@ -23,11 +23,14 @@ import ResumeDetailsModal from "./ResumeDetailsModal";
 import CoverLetter from "./ApplicationKitCoverLetter";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
-import HtmlPreview from "./htmlPreview";
+import HtmlPreview from "./HtmlPreview";
 import { SparklesIcon } from "@heroicons/react/24/solid";
+import { setShowPricing } from "../store/slices/subscriptionSlice";
+import checkPerformAction from "./checkPerformAction";
+import { ArrowUpCircleIcon } from "lucide-react";
 
 function ApplicationKitModal({ isOpen, onClose, loadingType }) {
-  const { isLoading, data, error } = useSelector(
+  const { isLoading, data, error, jobData } = useSelector(
     (state) => state.applicationKit
   );
   const { showFullScreenModal } = useSelector((state) => state.resume);
@@ -43,7 +46,8 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
   const [htmlPreview, setHtmlPreview] = useState(null);
   const [getImage, setGetImage] = useState(true);
   const dispatch = useDispatch();
-
+  const { planDetails } = useSelector((state) => state.landing);
+  const { subscriptionDetails } = useSelector((state) => state.subscription);
   // Sample data
   const sampleData = {
     coverLetter: `
@@ -527,6 +531,18 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
     }, 1500); // Short delay to simulate loading effect
   };
 
+  const candownload = checkPerformAction(
+    planDetails,
+    subscriptionDetails,
+    "download",
+    jobData?.length || 0
+  );
+  const canedit = checkPerformAction(
+    planDetails,
+    subscriptionDetails,
+    "edit",
+    jobData?.length || 0
+  );
   return (
     // <>
     //   <Transition.Root show={isOpen} as={Fragment}>
@@ -968,20 +984,59 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
                               </button>
                               <button
                                 // onClick={openImageInNewTab}
-                                onClick={handleDownloadImageAsPDF}
-                                className="w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white bg-primarybtn hover:bg-primarybtn transition duration-200"
+                                onClick={() => {
+                                  if (candownload) {
+                                    handleDownloadImageAsPDF();
+                                  } else {
+                                    dispatch(setShowPricing(true));
+                                  }
+                                }}
+                                className={`w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white ${
+                                  candownload ? "bg-primarybtn" : "bg-[#28A745]"
+                                } hover:${
+                                  candownload ? "bg-primarybtn" : "bg-[#28A745]"
+                                } transition duration-200`}
                               >
-                                <ArrowDownTrayIcon className="h-5 w-5 mr-2" />
-                                Download PDF
+                                {!candownload ? (
+                                  <>
+                                    <ArrowUpCircleIcon className="h-5 w-5 mr-2 text-white" />
+                                    Upgrade to download
+                                  </>
+                                ) : (
+                                  <>
+                                    <ArrowDownTrayIcon className="h-5 w-5 mr-2 inline-block" />
+                                    Download PDF
+                                  </>
+                                )}
                               </button>
                               <button
-                                onClick={handleEdit}
-                                className="w-full flex items-center justify-center px-4 py-2 rounded-full border border-gray-500 text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 transition"
+                                onClick={() => {
+                                  if (canedit) {
+                                    handleEdit();
+                                  } else {
+                                    dispatch(setShowPricing(true));
+                                  }
+                                }}
+                                className={`w-full flex items-center justify-center px-4 py-2 rounded-full  text-sm font-medium 
+                                  ${
+                                    canedit
+                                      ? "bg-white hover:bg-gray-100 text-gray-700 border border-gray-500"
+                                      : "bg-[#28A745] hover:bg-[#28A745] text-white"
+                                  }
+                                  transition`}
                               >
-                                <PencilIcon className="h-5 w-5 mr-2" />
-                                Edit Application
+                                {!canedit ? (
+                                  <>
+                                    <ArrowUpCircleIcon className="h-5 w-5 mr-2 text-white" />
+                                    Upgrade to edit
+                                  </>
+                                ) : (
+                                  <>
+                                    <PencilIcon className="h-5 w-5 mr-2" />
+                                    Edit Application
+                                  </>
+                                )}
                               </button>
-
                               {/* <button
                                 onClick={handleDownloadDocx}
                                className="w-full flex items-center justify-center px-4 py-2 rounded-full border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 transition"

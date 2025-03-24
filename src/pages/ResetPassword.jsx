@@ -307,7 +307,8 @@ function ResetPassword() {
           {error && <p className="text-sm text-red-600 text-center">{error}</p>}
           <ReCAPTCHA
             ref={recaptchaRef}
-            sitekey="6LeLlfMqAAAAAMjWkcaoSqbFPj1XnW2-y31KHMkI"
+            // sitekey="6LeLlfMqAAAAAMjWkcaoSqbFPj1XnW2-y31KHMkI"
+            sitekey="6LdXA_QqAAAAALZ1uFD6J-Cyx3mxgjY7NkS9YCMl"
             size="invisible"
             onChange={handleRecaptchaChange}
           />

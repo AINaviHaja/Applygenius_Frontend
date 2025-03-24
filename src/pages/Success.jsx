@@ -46,21 +46,24 @@ export const Success = () => {
           "post",
           postdata,
           false
-        ).then((res) => {
-          getAxios("Gethistory", "post", { userId: userid }, false)
+        ).then(async (res) => {
+          await getAxios("Gethistory", "post", { userId: userid }, false)
             .then((res) => {
               dispatch(setPaymentHistory(res));
             })
             .catch((e) => {
               console.log(e);
             });
-          getAxios("sub_user_details", "post", { userId: userid }, false)
+          await getAxios("sub_user_details", "post", { userId: userid }, false)
             .then((res) => {
               dispatch(setSubscriptionDetails(res?.[0]));
             })
             .catch((e) => {
               console.log(e);
             });
+          setTimeout(() => {
+            navigate("/applications");
+          }, 20000);
         });
 
         // if (response.status === 200) {

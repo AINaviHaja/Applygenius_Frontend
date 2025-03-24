@@ -15,103 +15,11 @@ function PricingScreen() {
   const { showPricing, subscriptionDetails } = useSelector(
     (state) => state.subscription
   );
-  const { planDetails } = useSelector((state) => state.landing);
-  const { userProfileInfo } = useSelector((state) => state.auth);
-  const userid = Cookies.get("userid");
-
-  useEffect(() => {
-    if (Object.keys(planDetails)?.length == 0) {
-      getAxios("getsubscription-v2", "get", false)
-        .then((res) => {
-          dispatch(setPlanDetails(res));
-        })
-        .catch((e) => {
-          console.log(e);
-        });
-    }
-  }, []);
 
   const onClose = () => {
     dispatch(setShowPricing(false));
   };
 
-  console.log(subscriptionDetails, "check plan details");
-  // const plans = [
-  //   {
-  //     name: "ApplyGenius Free",
-  //     price: "0",
-  //     period: "",
-  //     features: [
-  //       "3 CV Tailorings",
-  //       "Basic ATS Optimization",
-  //       "Standard Support",
-  //       "24h Response Time",
-  //     ],
-  //   },
-  //   {
-  //     name: planDetails?.[1]?.pricingName,
-  //     price: planDetails?.[1]?.unitAmount,
-  //     period: "/month",
-  //     popular: true,
-  //     features: [
-  //       "Unlimited CV Tailorings",
-  //       "Advanced ATS Optimization",
-  //       "Priority Support",
-  //       "Instant Response Time",
-  //       "Interview Tips",
-  //       "Career Coaching",
-  //     ],
-  //     currency: planDetails?.[1]?.currency,
-  //     description: planDetails?.[1]?.description,
-  //     pricingId: planDetails?.[1]?.pricingId,
-  //     pricingName: planDetails?.[1]?.pricingName,
-  //     productId: planDetails?.[1]?.productId,
-  //     unitAmount: planDetails?.[1]?.unitAmount,
-  //   },
-  //   {
-  //     name: planDetails?.[0]?.pricingName,
-  //     price: planDetails?.[0]?.unitAmount,
-  //     period: "/month",
-  //     features: [
-  //       "Everything in Professional",
-  //       "Custom Branding",
-  //       "Team Management",
-  //       "API Access",
-  //       "Dedicated Account Manager",
-  //       "Custom Integration",
-  //     ],
-  //     currency: planDetails?.[0]?.currency,
-  //     description: planDetails?.[0]?.description,
-  //     pricingId: planDetails?.[0]?.pricingId,
-  //     pricingName: planDetails?.[0]?.pricingName,
-  //     productId: planDetails?.[0]?.productId,
-  //     unitAmount: planDetails?.[0]?.unitAmount,
-  //   },
-  // ];
-  // ?.filter((x) => x.pricingId != subscriptionDetails?.plan_id);
-
-  const handleSubscribeNow = async (plan) => {
-    console.log(plan, "plan details");
-    const postdata = {
-      userid: userid,
-      plan_id: plan?.pricingId,
-      emailid: userProfileInfo?.email,
-    };
-
-    try {
-      const response = await getAxios("checkout", "post", postdata, false);
-
-      if (response && response[0].checkoutUrl) {
-        onClose();
-        window.location.href = response[0].checkoutUrl; // Redirect to Stripe checkout URL
-      } else {
-        alert("Failed to get checkout URL");
-      }
-    } catch (error) {
-      console.error("Error:", error);
-      alert("Something went wrong. Please try again.");
-    }
-  };
   const isVisible = { testimonials: true, pricing: true };
   return (
     <Transition.Root show={showPricing} as={Fragment}>

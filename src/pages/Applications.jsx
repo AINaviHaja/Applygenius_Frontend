@@ -31,11 +31,13 @@ import UploadScreen from "./UploadScreen";
 import JobProfileScreen from "./JobProfileScreen";
 import CreateApplicationKit from "./CreateApplicationKit";
 import Cookies from "js-cookie";
-import HtmlPreview from "../components/htmlPreview";
+import HtmlPreview from "../components/HtmlPreview";
 import html2canvas from "html2canvas";
 import { message } from "antd";
 import Button from "../components/ui/Button";
 import Navbar from "../components/Navbar";
+import checkPerformAction from "../components/checkPerformAction";
+import { setShowPricing } from "../store/slices/subscriptionSlice";
 
 function Applications() {
   const [viewModalOpen, setViewModalOpen] = useState(false);
@@ -52,6 +54,8 @@ function Applications() {
   const { isNewUser, onboardingComplete, userProfileInfo } = useSelector(
     (state) => state.auth
   );
+  const { planDetails } = useSelector((state) => state.landing);
+  const { subscriptionDetails } = useSelector((state) => state.subscription);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const userid = Cookies.get("userid");
   const getRole = Cookies.get("role");
@@ -458,8 +462,23 @@ function Applications() {
             {jobData?.length !== 0 && (
               <div className="flex sm:justify-end justify-center">
                 <button
+                  // onClick={() => {
+                  //   if (getRole === "free" && jobData?.length < 3) {
+
+                  //     dispatch(setShowModal(true));
+                  //   } else {
+                  //     setUpgradeModalOpen(true);
+                  //   }
+                  // }}
                   onClick={() => {
-                    if (getRole === "free" && jobData?.length < 3) {
+                    const canCreate = checkPerformAction(
+                      planDetails,
+                      subscriptionDetails,
+                      "create",
+                      jobData?.length || 0
+                    );
+
+                    if (canCreate) {
                       dispatch(setShowModal(true));
                     } else {
                       setUpgradeModalOpen(true);
@@ -608,17 +627,32 @@ function Applications() {
                 Upgrade Required
               </h2>
               <p className="text-gray-600 mt-2">
-                You have reached the **limit of 3 application kits** as a free
-                user. Upgrade to **create unlimited application kits** and
-                unlock premium features!
+                You have reached the{" "}
+                <strong>limit of 3 application kits</strong> as a free user.
+                Upgrade to <strong>create unlimited application kits</strong>{" "}
+                and unlock premium features!
               </p>
 
-              <div className="flex justify-end mt-4 space-x-2">
+              <div className="flex justify-end mt-6 space-x-3">
                 <button
                   onClick={() => setUpgradeModalOpen(false)}
                   className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg"
                 >
                   Close
+                </button>
+                <button
+                  onClick={() => {
+                    // replace this with your upgrade flow (open pricing, navigate, etc.)
+                    // window.scrollTo({
+                    //   top: document.getElementById("pricing")?.offsetTop || 0,
+                    //   behavior: "smooth",
+                    // });
+                    setUpgradeModalOpen(false);
+                    dispatch(setShowPricing(true));
+                  }}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                >
+                  Upgrade Now
                 </button>
               </div>
             </Dialog.Panel>
