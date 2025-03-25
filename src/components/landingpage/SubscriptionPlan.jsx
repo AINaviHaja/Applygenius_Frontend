@@ -221,8 +221,9 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                 <button
                   onClick={() => handleClick(plan)}
                   disabled={
-                    plan?.disable ||
-                    parseInt(currentPlanAmount) > parseInt(plan.price)
+                    token != undefined &&
+                    (plan?.disable ||
+                      parseInt(currentPlanAmount) > parseInt(plan.price))
                   }
                   className={`mt-8 w-full px-4 py-2 rounded-lg transition ${
                     plan.popular
