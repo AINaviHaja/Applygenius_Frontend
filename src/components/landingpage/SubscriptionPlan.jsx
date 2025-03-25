@@ -80,7 +80,15 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               name: planDetails?.[2]?.pricingName || "ApplyGenius Free",
               price: planDetails?.[2]?.unitAmount || "0",
               period: "",
-              features: planDetails?.[2]?.description,
+              features: [
+                "3 AI-Optimized CVs Per Month – Tailored to job descriptions to make your profile stand out.",
+                "3 AI-Written Cover Letters – Designed to grab recruiters’ attention.",
+                "Basic ATS Optimization – Ensures your CV passes applicant tracking systems.",
+                "Standard Support (48h Response Time)",
+                "🎁 BONUS",
+                "LinkedIn Profile Optimization Guide(PDF, AI-generated) – Stand out in recruiter searches & get more inbound job opportunities.",
+                "Exclusive Webinar: How to Get 5x More Interviews in 30 Days – Actionable strategies to increase interview callbacks.",
+              ],
               currency: planDetails?.[2]?.currency,
               description: planDetails?.[2]?.description,
               pricingId: planDetails?.[2]?.pricingId,
@@ -97,7 +105,21 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               popular: true,
               features: planDetails?.[1]?.description,
               currency: planDetails?.[1]?.currency,
-              description: planDetails?.[1]?.description,
+              description:
+                // planDetails?.[1]?.description||
+                [
+                  "50 AI-Optimized CVs Per Month – Ensures every job application stands out.",
+                  "50 AI-Written Cover Letters – Crafted to get recruiters interested instantly.",
+                  "Advanced ATS Optimization – Pass resume screenings & reach hiring managers.",
+                  "Priority Support – Get faster responses & guidance.",
+                  "Weekly Career Coaching Calls – Insider strategies to ace applications & interviews.",
+                  "🎁 BONUS",
+                  "Everything in Free PLUS",
+                  "Tech Resume Masterclass (AI-generated PDF + Video) – What hiring managers actually look for in a resume.",
+                  "Mock Interview AI Tool – Practice, improve, and feel confident before real interviews.",
+                  "AI-Generated Cover Letter for Any Job – Helps you stand out in the first 10 seconds.",
+                  "Personalized Job Alerts – Be the first to apply for high-quality job openings.",
+                ],
               pricingId: planDetails?.[1]?.pricingId,
               pricingName: planDetails?.[1]?.pricingName,
               productId: planDetails?.[1]?.productId,
@@ -111,7 +133,18 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               period: "/month",
               features: planDetails?.[0]?.description,
               currency: planDetails?.[0]?.currency,
-              description: planDetails?.[0]?.description,
+              description:
+                // planDetails?.[0]?.description,
+                [
+                  "Unlimited AI CVs & Cover Letters – No application limits, maximize opportunities.",
+                  "Custom Branding – Agencies & schools can offer CV optimization under their own name.",
+                  "Team Management – Manage multiple job seekers in one platform.",
+                  "Dedicated Account Manager – Personalized support to help job seekers succeed.",
+                  "🎁 BONUS",
+                  "White-Label Resume Service – Sell AI-enhanced CVs under your brand.",
+                  "Done-for-You Resume Optimization (Team-Wide) – Ensure every candidate gets noticed.",
+                  "Job Referral Network Access – Insider access to hidden, high-quality job opportunities.",
+                ],
               pricingId: planDetails?.[0]?.pricingId,
               pricingName: planDetails?.[0]?.pricingName,
               productId: planDetails?.[0]?.productId,
@@ -128,8 +161,6 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                   : ""
               }`}
             >
-
-
               {console.log(plan?.disable, plan, "check plan disable")}
               <div
                 className={`h-full w-full rounded-xl bg-white p-6 ${
@@ -155,29 +186,30 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                   </span>
                 </div>
                 <ul className="mt-8 space-y-4">
-                  {plan.features?.length>0 && plan.features?.map((feature, fIndex) => (
-                    <li
-                      key={fIndex}
-                      className={`flex ${
-                        feature.includes("BONUS")
-                          ? "items-center"
-                          : "items-start"
-                      }`}
-                    >
-                      {!feature.includes("BONUS") && (
-                        <Check className="h-5 w-5 min-w-[20px] min-h-[20px] text-green-500 mr-2" />
-                      )}
-                      <span
-                        className={`${
+                  {plan.features?.length > 0 &&
+                    plan.features?.map((feature, fIndex) => (
+                      <li
+                        key={fIndex}
+                        className={`flex ${
                           feature.includes("BONUS")
-                            ? "text-md font-semibold text-gray-800"
-                            : "text-gray-600 text-sm"
+                            ? "items-center"
+                            : "items-start"
                         }`}
                       >
-                        {feature}
-                      </span>
-                    </li>
-                  ))}
+                        {!feature.includes("BONUS") && (
+                          <Check className="h-5 w-5 min-w-[20px] min-h-[20px] text-green-500 mr-2" />
+                        )}
+                        <span
+                          className={`${
+                            feature.includes("BONUS")
+                              ? "text-md font-semibold text-gray-800"
+                              : "text-gray-600 text-sm"
+                          }`}
+                        >
+                          {feature}
+                        </span>
+                      </li>
+                    ))}
                 </ul>
                 {console.log(
                   plan?.disable,
@@ -216,12 +248,11 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                       ? "Upgrade & Land that job"
                       : plan?.pricingId == "price_1R1RVwBwLuFquGRfuErrJ9tN"
                       ? "Book a Demo"
-                      : ""
+                      : "Claim Your Free CVs Now"
                   }
                 </button>
                 {console.log(token, "check is authenticated")}
               </div>
-              
             </div>
           ))}
         </div>
