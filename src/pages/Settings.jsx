@@ -248,9 +248,9 @@ function Settings() {
       <div className="py-10 bg-gray-100 min-h-screen mx-auto px-10 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6">
           {/* Resume List Section */}
-          <div className="bg-white shadow-lg rounded-xl p-8">
+          {/* <div className="bg-white shadow-lg rounded-xl p-8">
             <MemoizedResumeList />
-          </div>
+          </div> */}
 
           {/* Profile Information Section */}
           <div className="bg-white shadow-lg rounded-xl p-8">
