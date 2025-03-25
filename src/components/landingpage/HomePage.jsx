@@ -248,44 +248,25 @@ export function HomePage() {
             }}
           />
         </div>
-
         {/* Main Content Container */}
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col lg:flex-row items-center justify-between">
+        <div className="container mx-auto px-4  lg:px-8 relative z-10 flex flex-col lg:flex-row items-center justify-between ">
           {/* Left Content */}
-          <div className="w-full lg:w-7/12 text-left space-y-6">
+          <div className="w-full lg:w-7/12 text-left space-y-6 md:mt-0 mt-[5rem] sm:mt-0">
             <h1 className="text-2xl md:text-3xl lg:text-13xl font-bold text-white tracking-tight leading-tight fade-in-up">
               Applying for Jobs But Getting Ignored?
-              <span className="block mt-2 bg-clip-text text-transparent bg-gradient-to-r from-white to-blue-200">
+              <span className="block mt-4 bg-clip-text text-transparent bg-gradient-to-r from-white to-blue-200">
                 Get Noticed & Hired – ApplyGenius.AI Tailors Your CV in seconds
               </span>
             </h1>
-            {/* <p
-              className="text-base md:text-lg text-blue-100 max-w-2xl fade-in-up"
-              style={{ animationDelay: "0.2s" }}
-            >
-              Get 3 Free Tailored CVs Per Month. Let AI customize your resume to
-              match any job description in seconds.
-            </p> */}
-            {/* <p
-              className="text-base md:text-md text-blue-100 max-w-1xl fade-in-up"
-              style={{ animationDelay: "0.2s",lineHeight:"1.7" }}
-            >
-              Tired of being ignored after applying? <br />
-              80% of CVs get rejected by hiring systems. <br />
-              <strong>ApplyGenius.ai</strong> tailors your CV instantly to match
-              each job and beat the ATS — so you get noticed. <br />
-              ✅ More Interviews | ✅ Less Effort | ✅ No Guesswork <br />
-              Get 3 CVs tailored FREE – No credit card needed.
-            </p> */}
             <p
               className="text-base md:text-md text-blue-100 max-w-1xl fade-in-up"
               style={{ animationDelay: "0.2s", lineHeight: "2" }}
             >
-              Get Seen – Beat the ATS and make your CV job-ready
+              ✅ Get Seen – Beat the ATS and make your CV job-ready
               <br />
-              Save Hours – No more manual edits. Tailor your CV instantly for
+              ⏱️ Save Hours – No more manual edits. Tailor your CV instantly for
               every role <br />
-              Land More Interviews – More callbacks, more confidence, faster
+              🎯 Land More Interviews – More callbacks, more confidence, faster
               results <br />3 AI-Tailored CVs — Free. No credit card. No catch.
             </p>
             <div
@@ -294,15 +275,21 @@ export function HomePage() {
             >
               <button
                 onClick={handleSignUp}
-                className="cta-button
-                 bg-secondary text-white
-                  px-6 py-2 rounded-lg hover:bg-opacity-90 transition flex items-center justify-center text-lg font-semibold mb-3"
+                className="cta-button bg-secondary text-white px-6 py-2 rounded-lg hover:bg-opacity-90 transition flex items-center justify-center text-lg font-semibold mb-3"
               >
-                {/* {isAuthenticated || token ? "Dashboard" : "Sign up for free"} */}
                 {"Sign up for free"}
                 <ArrowRight className="ml-2 h-5 w-5" />
               </button>
             </div>
+
+            {/* Add custom CSS */}
+            <style jsx>{`
+              @media screen and (width: 375px) and (height: 667px) {
+                div {
+                  margin-top: 2rem;
+                }
+              }
+            `}</style>
           </div>
 
           {/* Right Content - Status Card */}
@@ -310,7 +297,6 @@ export function HomePage() {
             <StatusCard />
           </div>
         </div>
-
         {/* Wave SVG */}
         <svg
           className="absolute left-0 right-0 bottom-0 w-full"

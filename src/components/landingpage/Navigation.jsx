@@ -18,12 +18,12 @@ export function Navigation() {
 
   return (
     <nav className="fixed w-full z-50 bg-white shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-4 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center">
             <svg
-              className="h-10 w-10 md:h-12 md:w-12 transition-all duration-300"
+              className="h-10 w-10 md:h-10 md:w-10 transition-all duration-300"
               viewBox="0 0 100 100"
               xmlns="http://www.w3.org/2000/svg"
             >
@@ -52,8 +52,8 @@ export function Navigation() {
                 strokeWidth="6"
               />
             </svg>
-            <span className="ml-2 text-xl md:text-2xl font-extrabold text-gray-900">
-              ApplyGenius<span className="text-[#E543FC]">.ai</span>
+            <span className="ml-2 text-l md:text-2xl font-extrabold text-gray-900">
+              ApplyGenius<span className="text-[#E543FC] font-bold">.ai</span>
             </span>
           </Link>
 
@@ -61,7 +61,7 @@ export function Navigation() {
           <div className="flex items-center space-x-2 md:space-x-8">
             <button
               onClick={handleSignUp}
-              className="px-3 py-1 text-xs md:px-6 md:py-2 md:text-base rounded-lg bg-secondary text-white hover:bg-secondary/90 transition-all duration-300"
+              className="px-3 py-1 text-xs md:px-6 md:py-2 md:text-base  rounded-lg bg-secondary text-white hover:bg-secondary/90 transition-all duration-300"
             >
               Sign Up
             </button>
