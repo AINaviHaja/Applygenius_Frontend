@@ -236,7 +236,13 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                     //   : token != undefined && plan.price != "0"
                     //   ? "Upgrade"
                     //   :
-                    "Claim Your Free CVs Now"
+                    plan?.pricingId == "1"
+                      ? "Claim Your Free CVs Now"
+                      : plan?.pricingId == "price_1R1RUlBwLuFquGRfDnMWuh4L"
+                      ? "Upgrade & Land that job"
+                      : plan?.pricingId == "price_1R1RVwBwLuFquGRfuErrJ9tN"
+                      ? "Book a Demo"
+                      : ""
                   }
                 </button>
                 {console.log(token, "check is authenticated")}

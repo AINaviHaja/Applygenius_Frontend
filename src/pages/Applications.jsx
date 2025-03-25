@@ -464,7 +464,7 @@ function Applications() {
               <div className="flex sm:justify-end justify-center">
                 <button
                   onClick={() => {
-                    if (getRole === "free" && jobData?.length < 3) {
+                    if (jobData?.length < 3) {
                       dispatch(setShowModal(true));
                     } else {
                       setUpgradeModalOpen(true);
