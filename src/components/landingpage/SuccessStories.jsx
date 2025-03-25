@@ -143,14 +143,16 @@ function SuccessStories({ isVisible, landingPage }) {
           ].map((testimonial, index) => testimonialCard(testimonial, index))}
         </div>
         {/* Centered Button */}
-        <div className="flex justify-center items-center mt-12">
-          <button
-            onClick={handleSignUp}
-            className="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary/90 transition text-lg font-semibold"
-          >
-            Try AI CV Tailoring Free!
-          </button>
-        </div>
+        {landingPage && (
+          <div className="flex justify-center items-center mt-12">
+            <button
+              onClick={handleSignUp}
+              className="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary/90 transition text-lg font-semibold"
+            >
+              Try AI CV Tailoring Free!
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );
