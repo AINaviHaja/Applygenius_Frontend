@@ -297,7 +297,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
   const generateImage = async () => {
     const originalNode = document.getElementById("cv-template");
     if (!originalNode) {
-      console.error("CV template not found!");
+      console.log("CV template not found!");
       return;
     }
 

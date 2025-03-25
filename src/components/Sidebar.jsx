@@ -11,7 +11,11 @@ import { useEffect, useState } from "react";
 import { ArrowUpCircleIcon, UserCircleIcon } from "lucide-react";
 import { ArrowLeftEndOnRectangleIcon } from "@heroicons/react/24/solid";
 import PricingScreen from "./PricingScreen";
-import { setShowPricing } from "../store/slices/subscriptionSlice";
+import {
+  setPaymentHistory,
+  setShowPricing,
+  setSubscriptionDetails,
+} from "../store/slices/subscriptionSlice";
 
 function Sidebar({ open, setOpen }) {
   const navigate = useNavigate();
@@ -145,6 +149,9 @@ function Sidebar({ open, setOpen }) {
             <button
               onClick={() => {
                 dispatch(logout());
+                dispatch(setSubscriptionDetails([]));
+                dispatch(setPaymentHistory([]));
+                dispatch(setUserProfileInfo(""));
                 navigate("/");
               }}
               className="flex items-center w-full px-4 py-2 mb-4 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 transition-colors duration-200"

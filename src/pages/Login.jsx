@@ -5,8 +5,12 @@ import { Eye, EyeOff } from "lucide-react";
 import { getAxios } from "../../api/axiosInstance";
 import { message } from "antd";
 import Cookies from "js-cookie";
-import { setUser } from "../store/slices/authSlice";
+import { setUser, setUserProfileInfo } from "../store/slices/authSlice";
 import ReCAPTCHA from "react-google-recaptcha";
+import {
+  setPaymentHistory,
+  setSubscriptionDetails,
+} from "../store/slices/subscriptionSlice";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -95,6 +99,27 @@ function Login() {
         const { email, userid, token, existinguser } = response[0];
         Cookies.set("token", token, { expires: 7 });
         Cookies.set("userid", userid, { expires: 7 });
+        getAxios("sub_user_details", "post", { userId: userid }, false)
+          .then((res) => {
+            dispatch(setSubscriptionDetails(res?.[0]));
+          })
+          .catch((e) => {
+            console.log(e);
+          });
+
+        getAxios("Gethistory", "post", { userId: userid }, false)
+          .then((res) => {
+            dispatch(setPaymentHistory(res));
+          })
+          .catch((e) => {
+            console.log(e);
+          });
+        getAxios("getprfile", "post", { userid }, false)
+          .then((res) => {
+            Cookies.set("role", res?.[0]?.role);
+            dispatch(setUserProfileInfo(res?.[0]));
+          })
+          .catch(console.log);
         dispatch(setUser({ email }));
         navigate("/applications");
       }

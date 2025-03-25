@@ -18,6 +18,18 @@ function SubscriptionPlan({ isVisible, landingPage }) {
   console.log(planDetails, subscriptionDetails, "plan details");
 
   const userid = Cookies.get("userid");
+  useEffect(() => {
+    if (Object.keys(planDetails)?.length == 0) {
+      getAxios("getsubscription-v2", "get", false)
+        .then((res) => {
+          dispatch(setPlanDetails(res));
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+    }
+  }, []);
+
   console.log(userProfileInfo?.email, "userProfileInfo?.email");
   const handleClick = async (plan) => {
     if (token != undefined) {
@@ -233,7 +245,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                       ? "Subscribe Now"
                       : token != undefined && plan.price != "0"
                       ? "Upgrade"
-                      : "Start now for free"
+                      : "Claim Your Free CVs Now"
                   }
                 </button>
                 {console.log(token, "check is authenticated")}

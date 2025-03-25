@@ -14,12 +14,15 @@ import { getAxios } from "../../api/axiosInstance";
 import ApplicationKitModal from "../components/ApplicationKitModal";
 import Cookies from "js-cookie";
 import { message } from "antd";
+import { setUserProfileInfo } from "../store/slices/authSlice";
 
 function CreateApplicationKit({
   isModal = false,
   onComplete = null,
   originalFile,
   setOriginalFile,
+  userInfo,
+  setUserInfo,
 }) {
   const [jobDescription, setJobDescription] = useState("");
   const [jdFileType, setJdFileType] = useState("");
@@ -119,6 +122,7 @@ function CreateApplicationKit({
       getAxios("cv-store", "post", formData, true)
         .then((res) => {
           // setLoading(false);
+          dispatch(setUserProfileInfo(userInfo));
           dispatch(
             setData({
               coverLetter: res?.[0]?.coverLetter,
@@ -302,7 +306,11 @@ function CreateApplicationKit({
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-gray-100 bg-opacity-75">
       {modalContent}
-      {/* <ApplicationKitModal isOpen={true} onClose={handleApplicationKitClose} />; */}
+      {/* <ApplicationKitModal
+        isOpen={showApplicationKit}
+        onClose={handleApplicationKitClose}
+      />
+      ; */}
     </div>
   );
 }

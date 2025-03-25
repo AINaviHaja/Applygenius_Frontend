@@ -19,6 +19,18 @@ function PaymentHistory({ isOpen, onClose }) {
     dispatch(setShowPayment(false));
   };
 
+  // useEffect(() => {
+  //   if (userid != undefined) {
+  //     getAxios("Gethistory", "post", { userId: userid }, false)
+  //       .then((res) => {
+  //         dispatch(setPaymentHistory(res));
+  //       })
+  //       .catch((e) => {
+  //         console.log(e);
+  //       });
+  //   }
+  // }, []);
+
   return (
     <Transition.Root show={showPayment} as={Fragment}>
       <Dialog as="div" className="fixed inset-0 z-50" onClose={handleClose}>

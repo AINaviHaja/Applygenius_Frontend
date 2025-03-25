@@ -192,13 +192,16 @@ function ResumeList() {
                 new: false,
               };
 
-              await getAxios("profile-store-v2", "post", data, true);
-              fetchResumes();
-              setUploadModalOpen(false);
-              setIsUploading(false);
-              setSelectedFile(null);
-              setFiletype("");
-              message.success("Resume uploaded successfully");
+              await getAxios("profile-store-v2", "post", data, true).then(
+                (res) => {
+                  fetchResumes();
+                  setUploadModalOpen(false);
+                  setIsUploading(false);
+                  setSelectedFile(null);
+                  setFiletype("");
+                  message.success("Resume uploaded successfully");
+                }
+              );
             })
             .catch((error) => {
               throw error;

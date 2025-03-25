@@ -1,41 +1,59 @@
 import { configureStore } from "@reduxjs/toolkit";
-import storage from "redux-persist/lib/storage"; // Use localStorage for persistence
+import storage from "redux-persist/lib/storage"; // uses localStorage
 import { persistStore, persistReducer } from "redux-persist";
+
+// Reducers
 import authReducer from "./slices/authSlice";
 import applicationKitReducer from "./slices/applicationKitSlice";
 import resumeReducer from "./slices/resumeSlice";
-import landingReducer from "./slices/landingSlice"
-import subscriptionReducer from "./slices/subscriptionSlice"
+import landingReducer from "./slices/landingSlice";
+import subscriptionReducer from "./slices/subscriptionSlice";
 
-// Define persist configuration
-const persistConfig = {
-  key: "root", // Key for storing in localStorage
-  storage, // Use localStorage
+// Define unique persist configs for each slice
+const authPersistConfig = {
+  key: "auth",
+  storage,
+};
+
+const applicationKitPersistConfig = {
+  key: "applicationKit",
+  storage,
+};
+
+const resumePersistConfig = {
+  key: "resume",
+  storage,
+};
+
+const landingPersistConfig = {
+  key: "landing",
+  storage,
+};
+
+const subscriptionPersistConfig = {
+  key: "subscription",
+  storage,
 };
 
 // Wrap reducers with persistReducer
-const persistedAuthReducer = persistReducer(persistConfig, authReducer);
-const persistedApplicationKitReducer = persistReducer(
-  persistConfig,
-  applicationKitReducer
-);
-const persistedResumeReducer = persistReducer(persistConfig, resumeReducer);
-const persistedLandingReducer = persistReducer(persistConfig, landingReducer);
-const persistedSubscriptionReducer = persistReducer(persistConfig, subscriptionReducer);
+const persistedAuthReducer = persistReducer(authPersistConfig, authReducer);
+const persistedApplicationKitReducer = persistReducer(applicationKitPersistConfig, applicationKitReducer);
+const persistedResumeReducer = persistReducer(resumePersistConfig, resumeReducer);
+const persistedLandingReducer = persistReducer(landingPersistConfig, landingReducer);
+const persistedSubscriptionReducer = persistReducer(subscriptionPersistConfig, subscriptionReducer);
 
-
-// Create store with persisted reducers
+// Create the store
 export const store = configureStore({
   reducer: {
     auth: persistedAuthReducer,
     applicationKit: persistedApplicationKitReducer,
     resume: persistedResumeReducer,
     landing: persistedLandingReducer,
-    subscription: persistedSubscriptionReducer
+    subscription: persistedSubscriptionReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
-      serializableCheck: false, // Disable serialization check for persistence
+      serializableCheck: false, // recommended for redux-persist
     }),
 });
 

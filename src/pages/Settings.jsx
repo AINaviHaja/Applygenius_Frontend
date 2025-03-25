@@ -10,6 +10,7 @@ import { CreditCardOutlined, UserOutlined } from "@ant-design/icons";
 import {
   setPaymentHistory,
   setShowPayment,
+  setSubscriptionDetails,
 } from "../store/slices/subscriptionSlice";
 import PaymentHistory from "../components/PaymentHistory";
 
@@ -21,6 +22,55 @@ function Settings() {
   const { userProfileInfo } = useSelector((state) => state.auth);
   const { showPricing, subscriptionDetails, showPayment, paymentHistory } =
     useSelector((state) => state.subscription);
+  const [showCancelModal, setShowCancelModal] = useState(false);
+
+  const handleCancelSubscription = () => {
+    setShowCancelModal(true);
+  };
+  console.log(userProfileInfo, "user profile info");
+  console.log(subscriptionDetails, "check subscription details");
+  const confirmCancel = () => {
+    const postData = {
+      subscriptionId: subscriptionDetails?.stripe_subscription_id,
+      customerId: subscriptionDetails?.stripe_customer_id,
+      email: userProfileInfo?.email,
+      name:
+        (userProfileInfo?.profile?.firstName || "") +
+        " " +
+        (userProfileInfo?.profile?.lastName || ""),
+      userid: userid,
+    };
+    getAxios("Cancle-sub", "post", postData, false)
+      .then((res) => {
+        getAxios("sub_user_details", "post", { userId: userid }, false)
+          .then((res) => {
+            dispatch(setSubscriptionDetails(res?.[0]));
+          })
+          .catch((e) => {
+            console.log(e);
+          });
+        getAxios("Gethistory", "post", { userId: userid }, false)
+          .then((res) => {
+            dispatch(setPaymentHistory(res));
+          })
+          .catch((e) => {
+            console.log(e);
+          });
+        message.success("Subscription cancelled successfully");
+        setShowCancelModal(false);
+      })
+      .catch((e) => {
+        setShowCancelModal(false);
+      });
+
+    console.log("Confirmed cancellation");
+    // 🔗 Call your cancel API here
+  };
+
+  const closeCancelModal = () => {
+    setShowCancelModal(false);
+  };
+
   // const [showPayment, setShowPayment] = useState(false);
 
   const userid = Cookies.get("userid");
@@ -41,6 +91,7 @@ function Settings() {
       )?.[0]?.unitAmount,
     "sub amount"
   );
+  console.log(userProfileInfo, "user profile info");
   useEffect(() => {
     if (!userProfileInfo || Object.keys(userProfileInfo)?.length === 0) {
       getAxios("getprfile", "post", { userid }, false)
@@ -287,7 +338,7 @@ function Settings() {
                 <hr className="border-t border-gray-300 mb-4" />
 
                 {/* Subscription Details */}
-                <div className="flex flex-col gap-4 bg-gray-50 p-4 rounded-lg">
+                <div className="flex flex-col justify-between gap-4 bg-gray-50 p-4 rounded-lg relative">
                   <div className="flex justify-between items-center">
                     <div>
                       <p className="text-gray-600 text-lg">
@@ -297,14 +348,31 @@ function Settings() {
                         {subAmount}/ Month
                       </p>
                     </div>
-                    {/* Cancel button can go here if needed */}
+
+                    {/* Subscription Status */}
+                    <span
+                      className={`text-xs font-semibold px-3 py-1 rounded-full ${
+                        subscriptionDetails?.is_active === "cancelled" ||
+                        subscriptionDetails?.is_active === "canceled"
+                          ? "bg-orange-100 text-orange-600"
+                          : "bg-green-100 text-green-600"
+                      }`}
+                    >
+                      {subscriptionDetails?.is_active === "cancelled" ||
+                      subscriptionDetails?.is_active === "canceled"
+                        ? "Cancelled"
+                        : "Active"}
+                    </span>
                   </div>
-                  {console.log(subscriptionDetails, "subscription details 304")}
+
                   {/* Plan Dates */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm mt-2">
-                    <div className="rounded-lg border border-gray-100">
+                    <div className="rounded-lg border border-gray-100 p-3">
                       <p className="text-gray-500 font-medium mb-1">
-                        Payment Date
+                        {subscriptionDetails?.is_active === "cancelled" ||
+                        subscriptionDetails?.is_active === "canceled"
+                          ? "Last Payment Date"
+                          : "Payment Date"}
                       </p>
                       <p className="text-gray-800 font-semibold">
                         {subscriptionDetails?.billing_start_date
@@ -319,12 +387,18 @@ function Settings() {
                       </p>
                     </div>
 
-                    <div className="rounded-lg border border-gray-100">
+                    <div className="rounded-lg border border-gray-100 p-3">
                       <p className="text-gray-500 font-medium mb-1">
-                        Next Billing Date
+                        {subscriptionDetails?.is_active === "cancelled" ||
+                        subscriptionDetails?.is_active === "canceled"
+                          ? "Next Billing"
+                          : "Next Billing Date"}
                       </p>
                       <p className="text-gray-800 font-semibold">
-                        {subscriptionDetails?.next_billing_date
+                        {subscriptionDetails?.is_active === "cancelled" ||
+                        subscriptionDetails?.is_active === "canceled"
+                          ? "No Upcoming Billing"
+                          : subscriptionDetails?.next_billing_date
                           ? new Date(
                               subscriptionDetails.next_billing_date
                             ).toLocaleDateString(undefined, {
@@ -335,12 +409,95 @@ function Settings() {
                           : "N/A"}
                       </p>
                     </div>
+                    {(subscriptionDetails?.is_active === "cancelled" ||
+                      subscriptionDetails?.is_active === "canceled") && (
+                      <div className="rounded-lg border border-gray-100 p-3">
+                        <p className="text-gray-500 font-medium mb-1">
+                          Cancelled At
+                        </p>
+                        <p className="text-gray-800 font-semibold">
+                          {subscriptionDetails?.canceled_at
+                            ? new Date(
+                                subscriptionDetails.canceled_at
+                              ).toLocaleDateString(undefined, {
+                                year: "numeric",
+                                month: "short",
+                                day: "numeric",
+                              })
+                            : "N/A"}
+                        </p>
+                      </div>
+                    )}
                   </div>
+
+                  {/* Cancel Subscription Button - bottom right */}
+                  {subscriptionDetails?.is_active !== "cancelled" &&
+                    subscriptionDetails?.is_active !== "canceled" && (
+                      <div className="flex justify-end mt-4">
+                        <button
+                          onClick={handleCancelSubscription}
+                          className="bg-red-100 text-red-600 hover:bg-red-200 px-4 py-2 rounded-md text-sm font-medium transition duration-200"
+                        >
+                          Cancel Subscription
+                        </button>
+                      </div>
+                    )}
                 </div>
               </div>
             )}
         </div>
       </div>
+      {showCancelModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm transition-opacity duration-300">
+          <div className="bg-white rounded-2xl p-6 w-[90%] max-w-md shadow-xl border border-gray-200 animate-fadeIn relative">
+            {/* Title with Close Icon */}
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <span className="text-2xl">🎉</span>
+                <h2 className="text-xl font-semibold text-gray-800">
+                  You got the job?
+                </h2>
+              </div>
+
+              {/* Close Icon */}
+              <button
+                onClick={closeCancelModal}
+                className="text-gray-500 hover:text-gray-800 transition text-xl font-bold"
+                aria-label="Close"
+              >
+                &times;
+              </button>
+            </div>
+
+            {/* Message */}
+            <p className="text-gray-600 mb-6 text-sm leading-relaxed">
+              We're so glad{" "}
+              <span className="font-semibold text-gray-800">ApplyGenius</span>{" "}
+              helped you land your dream opportunity! 💼
+              <br />
+              You’ll continue to enjoy all premium features until the end of
+              your current billing cycle.
+            </p>
+
+            {/* Buttons */}
+            <div className="flex justify-end gap-4 mt-6">
+              <button
+                onClick={closeCancelModal}
+                className="px-4 py-2 text-sm rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 transition"
+              >
+                No, Keep Subscription
+              </button>
+              <button
+                onClick={confirmCancel}
+                className="px-4 py-2 text-sm rounded-lg bg-red-600 text-white hover:bg-red-700 transition"
+              >
+                Yes, Cancel It
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {showPayment && (
         <PaymentHistory
           isOpen={showPayment}

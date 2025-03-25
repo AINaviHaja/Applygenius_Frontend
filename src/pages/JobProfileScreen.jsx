@@ -14,6 +14,8 @@ function JobProfileScreen({
   onNext = null,
   originalFile,
   setOriginalFile,
+  userInfo,
+  setUserInfo,
 }) {
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -127,10 +129,11 @@ function JobProfileScreen({
         // jobType: formData.jobType,
       },
     };
-    getAxios("updateprofile", "patch", postData, false)
+    getAxios("updateprofile-v2", "patch", postData, false)
       .then((res) => {
         console.log(res?.[0], "updated profile data");
-        dispatch(setUserProfileInfo(res?.[0]));
+        // dispatch(setUserProfileInfo(res?.[0]));
+        setUserInfo(res?.[0]);
         // console.log(res);
         onNext();
       })

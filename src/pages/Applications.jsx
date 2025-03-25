@@ -46,6 +46,7 @@ function Applications() {
   const [showCoverLetter, setShowCoverLetter] = useState(false);
   const [onboardingStep, setOnboardingStep] = useState(1);
   const [originalFile, setOriginalFile] = useState("");
+  const [userInfo, setUserInfo] = useState("");
   const dispatch = useDispatch();
   const [loadingType, setLoadingType] = useState("");
   const { showModal, jobData, jobIsLoading, jobError } = useSelector(
@@ -164,6 +165,8 @@ function Applications() {
             onNext={handleNextStep}
             originalFile={originalFile}
             setOriginalFile={setOriginalFile}
+            userInfo={userInfo}
+            setUserInfo={setUserInfo}
           />
         );
       case 3:
@@ -173,6 +176,8 @@ function Applications() {
             onComplete={handleCompleteOnboarding}
             originalFile={originalFile}
             setOriginalFile={setOriginalFile}
+            userInfo={userInfo}
+            setUserInfo={setUserInfo}
           />
         );
       default:

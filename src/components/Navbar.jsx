@@ -2,7 +2,11 @@ import { Fragment, useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { logout, setUserProfileInfo } from "../store/slices/authSlice";
-import { setShowPricing } from "../store/slices/subscriptionSlice";
+import {
+  setPaymentHistory,
+  setShowPricing,
+  setSubscriptionDetails,
+} from "../store/slices/subscriptionSlice";
 import { Menu, Transition } from "@headlessui/react";
 import {
   Bars3Icon,
@@ -13,6 +17,7 @@ import Cookies from "js-cookie";
 import { getAxios } from "../../api/axiosInstance";
 import { ArrowUpCircleIcon } from "lucide-react";
 import PricingScreen from "./PricingScreen";
+import { setPlanDetails } from "../store/slices/landingSlice";
 
 function Navbar() {
   const dispatch = useDispatch();
@@ -34,22 +39,70 @@ function Navbar() {
   ];
 
   const userid = Cookies.get("userid");
+  const { user } = useSelector((state) => state.auth);
+  const { planDetails } = useSelector((state) => state.landing);
+  const { subscriptionDetails, paymentHistory } = useSelector(
+    (state) => state.subscription
+  );
+  console.log(planDetails, "planDetails");
 
-  useEffect(() => {
-    if (Object.keys(userProfileInfo)?.length == 0) {
-      getAxios("getprfile", "post", { userid: userid }, false)
-        .then((res) => {
-          Cookies.set("role", res?.[0]?.role);
-          dispatch(setUserProfileInfo(res?.[0]));
-        })
-        .catch((e) => {
-          console.log(e);
-        });
-    }
-  }, []);
+  // useEffect(() => {
+  //   if (Object.keys(userProfileInfo)?.length == 0) {
+  //     getAxios("getprfile", "post", { userid: userid }, false)
+  //       .then((res) => {
+  //         Cookies.set("role", res?.[0]?.role);
+  //         dispatch(setUserProfileInfo(res?.[0]));
+  //       })
+  //       .catch((e) => {
+  //         console.log(e);
+  //       });
+  //   }
+  // }, []);
 
+  // useEffect(() => {
+  //   console.log();
+  //   if (Object.keys(subscriptionDetails)?.length == 0) {
+  //     if (userid) {
+  //       getAxios("sub_user_details", "post", { userId: userid }, false)
+  //         .then((res) => {
+  //           dispatch(setSubscriptionDetails(res?.[0]));
+  //         })
+  //         .catch((e) => {
+  //           console.log(e);
+  //         });
+  //     }
+
+  //     if (
+  //       paymentHistory?.length == 0 ||
+  //       Object.keys(paymentHistory)?.length == 0
+  //     ) {
+  //       getAxios("Gethistory", "post", { userId: userid }, false)
+  //         .then((res) => {
+  //           dispatch(setPaymentHistory(res));
+  //         })
+  //         .catch((e) => {
+  //           console.log(e);
+  //         });
+  //     }
+  //   }
+  // }, []);
+
+  // useEffect(() => {
+  //   if (Object.keys(planDetails)?.length == 0) {
+  //     getAxios("getsubscription-v2", "get", false)
+  //       .then((res) => {
+  //         dispatch(setPlanDetails(res));
+  //       })
+  //       .catch((e) => {
+  //         console.log(e);
+  //       });
+  //   }
+  // }, []);
   const handleSignOut = () => {
     dispatch(logout());
+    dispatch(setSubscriptionDetails([]));
+    dispatch(setPaymentHistory([]));
+    dispatch(setUserProfileInfo(""));
     navigate("/");
   };
 
