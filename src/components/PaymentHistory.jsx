@@ -8,6 +8,7 @@ import {
 } from "../store/slices/subscriptionSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { Download } from "lucide-react";
+import { XMarkIcon } from "@heroicons/react/24/solid";
 
 function PaymentHistory({ isOpen, onClose }) {
   const dispatch = useDispatch();
@@ -54,7 +55,7 @@ function PaymentHistory({ isOpen, onClose }) {
               className="absolute top-4 right-4 text-gray-600 hover:text-gray-900 transition"
               aria-label="Close"
             >
-              <span className="text-xl font-bold">×</span>
+              <XMarkIcon className="h-6 w-6" aria-hidden="true" />
             </button>
 
             <Dialog.Title className="text-2xl font-semibold text-gray-800 mb-6 pr-10">

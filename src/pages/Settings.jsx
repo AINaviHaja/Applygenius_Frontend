@@ -14,6 +14,7 @@ import {
 } from "../store/slices/subscriptionSlice";
 import PaymentHistory from "../components/PaymentHistory";
 import { setPlanDetails } from "../store/slices/landingSlice";
+import { XMarkIcon } from "@heroicons/react/24/solid";
 
 <h2 className="text-md font-semibold text-gray-800 mb-6 flex items-center">
   <UserOutlined className="mr-2 text-gray-800 text-lg" /> Profile Information
@@ -496,7 +497,7 @@ function Settings() {
                 className="text-gray-500 hover:text-gray-800 transition text-xl font-bold"
                 aria-label="Close"
               >
-                &times;
+                <XMarkIcon className="h-6 w-6" aria-hidden="true" />
               </button>
             </div>
 
