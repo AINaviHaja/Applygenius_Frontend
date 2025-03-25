@@ -25,6 +25,7 @@ import { message, Tooltip } from "antd";
 import SelectTemplate from "./SelectTemplate";
 import checkPerformAction from "./checkPerformAction";
 import { setShowPricing } from "../store/slices/subscriptionSlice";
+import { LockClosedIcon } from "@heroicons/react/24/solid";
 
 function ResumeDetailsModal({ onClose }) {
   const dispatch = useDispatch();
@@ -113,7 +114,7 @@ function ResumeDetailsModal({ onClose }) {
 
   const fetchTemplate = async () => {
     let processedHtml = await HtmlPreview(resumeData, userProfileInfo);
-    console.log(templateName, "template name 117");
+    // console.log(templateName, "template name 117");
     setTemplate(processedHtml);
   };
 
@@ -122,7 +123,7 @@ function ResumeDetailsModal({ onClose }) {
     if (!baseTemplate) return;
 
     fetchTemplate(); // Call the async function inside useEffect
-    console.log("html preview fetch called");
+    // console.log("html preview fetch called");
   }, [baseTemplate, resumeData]);
 
   useEffect(() => {
@@ -190,9 +191,9 @@ function ResumeDetailsModal({ onClose }) {
 
   // Delete an employment history entry
   const handleDeleteEmployment = (index) => {
-    console.log(resumeData, "employment history 206");
+    // console.log(resumeData, "employment history 206");
     setResumeData((prev) => {
-      console.log(prev.experience, "employment history");
+      // console.log(prev.experience, "employment history");
       // Ensure employmentHistory exists and is an array before updating
       const updatedArray = [...(prev.experience || [])];
 
@@ -546,7 +547,7 @@ function ResumeDetailsModal({ onClose }) {
       message.error("Error generating achievements");
     }
   };
-  console.log(resumeData, "resume Data");
+  // console.log(resumeData, "resume Data");
   const canSelectTemplate = checkPerformAction(
     planDetails,
     subscriptionDetails,
@@ -680,10 +681,10 @@ function ResumeDetailsModal({ onClose }) {
                       />
                     </div>
                   </div>
-                  {console.log(
+                  {/* {console.log(
                     resumeData?.phoneNumber,
                     "resume data phone number"
-                  )}
+                  )} */}
                   <div className="grid grid-cols-2 gap-4 mt-2">
                     <div>
                       <PhoneNumberInput
@@ -734,10 +735,10 @@ function ResumeDetailsModal({ onClose }) {
                       />
                     </div>
                   </div>
-                  {console.log(
+                  {/* {console.log(
                     resumeData?.location,
                     "resumeData?.location?.country"
-                  )}
+                  )} */}
                   <div className="grid grid-cols-2 gap-4 mt-2">
                     <div>
                       <label className="block text-sm text-gray-500 mb-1">
@@ -1188,7 +1189,7 @@ function ResumeDetailsModal({ onClose }) {
                             <label className="block text-sm text-gray-500 mb-1">
                               Start Date
                             </label>
-                            {console.log(
+                            {/* {console.log(
                               education?.from,
                               "01/" + education.from,
                               new Date(
@@ -1198,7 +1199,7 @@ function ResumeDetailsModal({ onClose }) {
                               ),
                               null,
                               "education from"
-                            )}
+                            )} */}
                             <DatePicker
                               selected={
                                 education?.from
@@ -1853,7 +1854,7 @@ function ResumeDetailsModal({ onClose }) {
                         </>
                       ) : (
                         <>
-                          <ArrowUpCircleIcon className="h-5 w-5 mr-2 text-white" />
+                          <LockClosedIcon className="h-5 w-5 mr-2 text-white" />
                           Upgrade to Select Template
                         </>
                       )}

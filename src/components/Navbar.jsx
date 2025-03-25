@@ -18,6 +18,7 @@ import { getAxios } from "../../api/axiosInstance";
 import { ArrowUpCircleIcon } from "lucide-react";
 import PricingScreen from "./PricingScreen";
 import { setPlanDetails } from "../store/slices/landingSlice";
+import { LockClosedIcon } from "@heroicons/react/24/solid";
 
 function Navbar() {
   const dispatch = useDispatch();
@@ -44,7 +45,7 @@ function Navbar() {
   const { subscriptionDetails, paymentHistory } = useSelector(
     (state) => state.subscription
   );
-  console.log(planDetails, "planDetails");
+  // console.log(planDetails, "planDetails");
 
   // useEffect(() => {
   //   if (Object.keys(userProfileInfo)?.length == 0) {
@@ -292,7 +293,7 @@ function Navbar() {
                   onClick={() => dispatch(setShowPricing(true))}
                   className="flex items-center w-full px-4 py-2 mb-4  rounded-full bg-[#28A745] text-white text-sm font-medium hover:bg-[#218838] transition-colors duration-200 shadow-sm"
                 >
-                  <ArrowUpCircleIcon className="h-5 w-5 mr-2 text-white" />
+                  <LockClosedIcon className="h-5 w-5 mr-2 text-white" />
                   Upgrade
                 </button>
                 {/* Pricing Screen Modal */}

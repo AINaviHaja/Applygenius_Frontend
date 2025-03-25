@@ -15,9 +15,15 @@ function SubscriptionPlan({ isVisible, landingPage }) {
   const token = Cookies.get("token");
   const { subscriptionDetails } = useSelector((state) => state.subscription);
   const navigate = useNavigate();
-  console.log(planDetails, subscriptionDetails, "plan details");
+  // console.log(planDetails, subscriptionDetails, "plan details");
 
   const userid = Cookies.get("userid");
+  // console.log(
+  //   planDetails,
+  //   "plan details",
+  //   Object.keys(planDetails)?.length,
+  //   "check subscription plan details"
+  // );
   useEffect(() => {
     if (Object.keys(planDetails)?.length == 0) {
       getAxios("getsubscription-v2", "get", false)
@@ -30,7 +36,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
     }
   }, []);
 
-  console.log(userProfileInfo?.email, "userProfileInfo?.email");
+  // console.log(userProfileInfo?.email, "userProfileInfo?.email");
   const handleClick = async (plan) => {
     if (token != undefined) {
       const postdata = {
@@ -105,7 +111,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               price: planDetails?.[1]?.unitAmount || "9.90",
               period: "/month",
               popular: true,
-              features:  planDetails?.[1]?.description,
+              features: planDetails?.[1]?.description,
               currency: planDetails?.[1]?.currency,
               description: planDetails?.[1]?.description,
               pricingId: planDetails?.[1]?.pricingId,
@@ -119,7 +125,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               name: planDetails?.[0]?.pricingName || "ApplyGenius Enterprise",
               price: planDetails?.[0]?.unitAmount || "99.0",
               period: "/month",
-              features:  planDetails?.[0]?.description,
+              features: planDetails?.[0]?.description,
               currency: planDetails?.[0]?.currency,
               description: planDetails?.[0]?.description,
               pricingId: planDetails?.[0]?.pricingId,
@@ -138,7 +144,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                   : ""
               }`}
             >
-              {console.log(plan?.disable, plan, "check plan disable")}
+              {/* {console.log(plan?.disable, plan, "check plan disable")} */}
               <div
                 className={`h-full w-full rounded-xl bg-white p-6 ${
                   plan.popular ? "relative z-10" : ""
@@ -163,43 +169,44 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                   </span>
                 </div>
                 <ul className="mt-8 space-y-4">
-                  {plan.features?.length>0 && plan.features?.map((feature, fIndex) => (
-                    <li
-                      key={fIndex}
-                      className={`flex ${
-                        feature.includes("BONUS")
-                          ? "items-center"
-                          : "items-start"
-                      }`}
-                    >
-                      {!feature.includes("BONUS") && (
-                        <Check className="h-5 w-5 min-w-[20px] min-h-[20px] text-green-500 mr-2" />
-                      )}
-                      <span
-                        className={`${
+                  {Array.isArray(plan.features) &&
+                    plan.features?.map((feature, fIndex) => (
+                      <li
+                        key={fIndex}
+                        className={`flex ${
                           feature.includes("BONUS")
-                            ? "text-md font-semibold text-gray-800"
-                            : "text-gray-600 text-sm"
+                            ? "items-center"
+                            : "items-start"
                         }`}
                       >
-                        {feature}
-                      </span>
-                    </li>
-                  ))}
+                        {!feature.includes("BONUS") && (
+                          <Check className="h-5 w-5 min-w-[20px] min-h-[20px] text-green-500 mr-2" />
+                        )}
+                        <span
+                          className={`${
+                            feature.includes("BONUS")
+                              ? "text-md font-semibold text-gray-800"
+                              : "text-gray-600 text-sm"
+                          }`}
+                        >
+                          {feature}
+                        </span>
+                      </li>
+                    ))}
                 </ul>
-                {console.log(
+                {/* {console.log(
                   plan?.disable,
                   subscriptionDetails,
                   parseInt(subscriptionDetails?.price),
                   parseInt(plan.price),
                   "check disable"
-                )}
+                )} */}
                 <button
                   onClick={() => handleClick(plan)}
-                  disabled={
-                    plan?.disable ||
-                    parseInt(currentPlanAmount) > parseInt(plan.price)
-                  }
+                  // disabled={
+                  //   plan?.disable ||
+                  //   parseInt(currentPlanAmount) > parseInt(plan.price)
+                  // }
                   className={`mt-8 w-full px-4 py-2 rounded-lg transition ${
                     plan.popular
                       ? "bg-gradient-to-r from-[#0C98EE] to-[#E442FC] text-white hover:opacity-90"
@@ -209,17 +216,24 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                   {
                     // plan.price === "0" &&
                     plan?.disable
-                      ? "Already Subscribed"
+                      ? "Active Plan"
                       : plan.price == "0" && token != undefined
-                      ? "Free plan"
-                      : parseInt(currentPlanAmount) > parseInt(plan.price)
-                      ? "Subscribe Now"
-                      : token != undefined && plan.price != "0"
-                      ? "Upgrade"
+                      ? "Claim Your Free CVs Now"
+                      : plan?.pricingId == "1"
+                      ? "Claim Your Free CVs Now"
+                      : plan?.pricingId == "price_1R1RUlBwLuFquGRfDnMWuh4L"
+                      ? "Upgrade & Land that job"
+                      : plan?.pricingId == "price_1R1RVwBwLuFquGRfuErrJ9tN"
+                      ? "Book a Demo"
                       : "Claim Your Free CVs Now"
+                    // : parseInt(currentPlanAmount) > parseInt(plan.price)
+                    // ? "Subscribe Now"
+                    // : token != undefined && plan.price != "0"
+                    // ? "Upgrade"
+                    // : "Claim Your Free CVs Now"
                   }
                 </button>
-                {console.log(token, "check is authenticated")}
+                {/* {console.log(token, "check is authenticated")} */}
               </div>
             </div>
           ))}

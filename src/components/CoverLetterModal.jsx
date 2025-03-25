@@ -192,7 +192,7 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
       document.body.style.overflow = "auto"; // Restore scrolling when closed
     }
   }, [isOpen]);
-  console.log(userProfileInfo?.profile, "check profile");
+  // console.log(userProfileInfo?.profile, "check profile");
   return (
     <Transition.Root show={isOpen} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={() => {}}>

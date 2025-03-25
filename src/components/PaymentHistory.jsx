@@ -7,6 +7,7 @@ import {
   setShowPayment,
 } from "../store/slices/subscriptionSlice";
 import { useDispatch, useSelector } from "react-redux";
+import { Download } from "lucide-react";
 
 function PaymentHistory({ isOpen, onClose }) {
   const dispatch = useDispatch();
@@ -47,7 +48,7 @@ function PaymentHistory({ isOpen, onClose }) {
         </Transition.Child>
 
         <div className="fixed inset-0 flex items-center justify-center p-4">
-          <Dialog.Panel className="relative bg-white rounded-xl shadow-2xl max-w-3xl w-full p-6 overflow-y-auto max-h-[90vh]">
+          <Dialog.Panel className="relative bg-white rounded-xl shadow-2xl max-w-4xl w-full p-6 overflow-y-auto max-h-[90vh]">
             <button
               onClick={handleClose}
               className="absolute top-4 right-4 text-gray-600 hover:text-gray-900 transition"
@@ -60,7 +61,7 @@ function PaymentHistory({ isOpen, onClose }) {
               Billing & Payment History
             </Dialog.Title>
 
-            {paymentHistory?.length > 0 ? (
+            {/* {paymentHistory?.length > 0 ? (
               <div className="space-y-4">
                 {paymentHistory.map((item, index) => {
                   const transactionDate = item.payment_date || item.created_at;
@@ -76,7 +77,7 @@ function PaymentHistory({ isOpen, onClose }) {
                     >
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-y-2 gap-x-4 mb-4">
                         <p className="text-sm text-gray-700">
-                          <strong>Paid On:</strong>{" "}
+                          <strong>Payment Date:</strong>{" "}
                           {transactionDate
                             ? new Date(transactionDate).toLocaleDateString(
                                 "en-IN",
@@ -108,7 +109,7 @@ function PaymentHistory({ isOpen, onClose }) {
                           </span>
                         </p>
                         <p className="text-sm text-gray-700">
-                          <strong>Amount:</strong> ₹{item.amount}
+                          <strong>Amount Paid:</strong> ${item.amount}
                         </p>
                         <p className="text-sm text-gray-700 md:col-span-2">
                           <strong>Invoice ID:</strong> {item.invoiceId}
@@ -119,9 +120,11 @@ function PaymentHistory({ isOpen, onClose }) {
                         <a
                           href={item.invoice_pdf}
                           download
-                          className="text-white bg-primarybtn hover:bg-primarybtn/90 px-4 py-2 rounded-full text-sm"
+                          className="flex items-center gap-2 text-white bg-primarybtn hover:bg-primarybtn/90 px-4 py-2 rounded-full text-sm transition"
+                          title="Download PDF Invoice"
                         >
-                          ⬇️ Download Invoice
+                          <Download className="w-4 h-4" />
+                          Download Invoice
                         </a>
                       </div>
                     </div>
@@ -130,7 +133,72 @@ function PaymentHistory({ isOpen, onClose }) {
               </div>
             ) : (
               <p className="text-gray-500">No payment history found.</p>
-            )}
+            )} */}
+            <div className="overflow-x-auto">
+              <table className="min-w-full border border-gray-200 rounded-lg overflow-hidden shadow-sm">
+                <thead className="bg-gray-100 text-sm text-gray-600 text-left">
+                  <tr>
+                    <th className="px-4 py-3">Invoice ID</th>
+                    <th className="px-4 py-3">Date</th>
+                    <th className="px-4 py-3">Amount</th>
+                    <th className="px-4 py-3">Status</th>
+
+                    <th className="px-4 py-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="text-sm text-gray-800">
+                  {paymentHistory.map((item, index) => {
+                    const transactionDate =
+                      item.payment_date || item.created_at;
+                    const formattedDate = transactionDate
+                      ? new Date(transactionDate).toLocaleDateString("en-IN", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })
+                      : "-";
+
+                    const statusClass =
+                      item.status === "paid"
+                        ? "text-green-600 bg-green-50"
+                        : "text-red-600 bg-red-50";
+
+                    return (
+                      <tr
+                        key={index}
+                        className="border-t border-gray-200 hover:bg-gray-50 transition"
+                      >
+                        <td className="px-4 py-3">{item.invoiceId}</td>
+                        <td className="px-4 py-3">{formattedDate}</td>
+                        <td className="px-4 py-3 font-semibold text-gray-900">
+                          ${item.amount}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`px-2 py-1 rounded-full text-xs font-medium ${statusClass}`}
+                          >
+                            {item.status?.charAt(0).toUpperCase() +
+                              item.status.slice(1)}
+                          </span>
+                        </td>
+
+                        <td className="px-4 py-3 text-right">
+                          <a
+                            href={item.invoice_pdf}
+                            download
+                            title="Download PDF Invoice"
+                            className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 text-sm font-medium"
+                          >
+                            <Download className="w-4 h-4" />
+                            Download
+                          </a>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
 
             <div className="mt-6 flex justify-end">
               <button

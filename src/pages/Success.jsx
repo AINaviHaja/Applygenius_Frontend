@@ -14,7 +14,7 @@ import {
   setShowPricing,
   setSubscriptionDetails,
 } from "../store/slices/subscriptionSlice";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import Cookies from "js-cookie";
 
 const { Title, Text } = Typography;
@@ -27,36 +27,39 @@ export const Success = () => {
   const [details, setDetails] = useState("");
   const dispatch = useDispatch();
   const userid = Cookies.get("userid");
+  const { subscriptionDetails } = useSelector((state) => state.subscription);
+  const { planDetails } = useSelector((state) => state.landing);
 
+  console.log(subscriptionDetails, "check subscription details", planDetails);
   useEffect(() => {
     const sendSessionToWebhook = async () => {
-      const params = new URLSearchParams(location.search);
-      const sessionId = params.get("session_id");
+      // const params = new URLSearchParams(location.search);
+      // const sessionId = params.get("session_id");
 
-      if (!sessionId) {
-        message.error("No session ID found in the URL.");
-        setError(true);
-        setLoading(false);
-        return;
-      }
+      // if (!sessionId) {
+      //   message.error("No session ID found in the URL.");
+      //   setError(true);
+      //   setLoading(false);
+      //   return;
+      // }
 
-      const postdata = { session_id: sessionId };
+      // const postdata = { session_id: sessionId };
 
       try {
-        await getAxios(
-          `thank-you?session_id=${sessionId}`,
-          "post",
-          postdata,
-          false
-        )
-          .then((res) => {
-            console.log(res, "check thank you response");
-            setDetails(res?.[0]);
-          })
-          .catch((e) => {
-            console.log(e);
-            setDetails("");
-          });
+        // await getAxios(
+        //   `thank-you?session_id=${sessionId}`,
+        //   "post",
+        //   postdata,
+        //   false
+        // )
+        //   .then((res) => {
+        //     console.log(res, "check thank you response");
+        //     setDetails(res?.[0]);
+        //   })
+        //   .catch((e) => {
+        //     console.log(e);
+        //     setDetails("");
+        //   });
 
         await Promise.all([
           getAxios("Gethistory", "post", { userId: userid }, false)
@@ -77,7 +80,7 @@ export const Success = () => {
     };
 
     sendSessionToWebhook();
-  }, [location.search]);
+  }, []);
 
   const handleBack = () => {
     navigate("/applications");
@@ -87,7 +90,13 @@ export const Success = () => {
   const handleDownload = () => {
     message.success("Receipt downloaded successfully!");
   };
-
+  const subAmount =
+    (planDetails?.length > 0 &&
+      planDetails?.filter(
+        (x) => x.pricingId == subscriptionDetails?.plan_id
+      )?.[0]?.unitAmount) ||
+    "0";
+  // console.log(planDetails, "check plan details");
   return (
     <div
       style={{
@@ -201,7 +210,9 @@ export const Success = () => {
                     color: "#333",
                   }}
                 >
-                  {details?.currency == "usd" ? "$" : "₹"} {details?.amount}
+                  {"$"}{" "}
+                  {subscriptionDetails?.plan_id ==
+                    "price_1R1RUlBwLuFquGRfDnMWuh4L" && "9.90"}
                 </div>
               </div>
 
@@ -219,18 +230,15 @@ export const Success = () => {
                   // { label: "Plan Name", value: details?.planName },
                   {
                     label: "Payment Time",
-                    value: new Date(details?.payment_date).toLocaleString(
-                      "en-IN",
-                      {
-                        day: "2-digit",
-                        month: "long",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                        hour12: true,
-                        timeZone: "Asia/Kolkata",
-                      }
-                    ),
+                    value: new Date(
+                      subscriptionDetails?.billing_start_date
+                    ).toLocaleString("en-IN", {
+                      day: "2-digit",
+                      month: "long",
+                      year: "numeric",
+
+                      timeZone: "Asia/Kolkata",
+                    }),
                   },
                   // {
                   //   label: "Next Billing Date",
@@ -247,7 +255,18 @@ export const Success = () => {
                   //     }
                   //   ),
                   // },
-                  { label: "Sender Name", value: details?.name },
+                  {
+                    label: "Next Billing Date",
+                    value: new Date(
+                      subscriptionDetails?.next_billing_date
+                    ).toLocaleString("en-IN", {
+                      day: "2-digit",
+                      month: "long",
+                      year: "numeric",
+
+                      timeZone: "Asia/Kolkata",
+                    }),
+                  },
                 ].map((item, index) => (
                   <div
                     key={index}
@@ -272,47 +291,15 @@ export const Success = () => {
                 ))}
               </div>
 
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  marginTop: "25px",
-                }}
-              >
+              <div className="flex justify-center mt-6">
                 <Button
                   type="primary"
-                  icon={<DownloadOutlined />}
-                  onClick={() =>
-                    window.open(details?.hostedInvoiceUrl, "_blank")
-                  }
-                  style={{
-                    background: "#52c41a",
-                    border: "none",
-                    width: "48%",
-                    height: "44px",
-                    fontSize: "14px",
-                    borderRadius: "8px",
-                    transition: "all 0.3s ease",
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-                  }}
-                >
-                  Download Receipt
-                </Button>
-
-                <Button
-                  type="default"
                   icon={<DashboardOutlined />}
                   onClick={handleBack}
+                  className="w-full max-w-[320px] h-11 text-sm font-medium rounded-lg shadow-md transition-all duration-300 hover:brightness-105"
                   style={{
-                    background: "#1890ff",
-                    color: "#fff",
+                    backgroundColor: "#1890ff",
                     border: "none",
-                    width: "48%",
-                    height: "44px",
-                    fontSize: "14px",
-                    borderRadius: "8px",
-                    transition: "all 0.3s ease",
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
                   }}
                 >
                   Back to Applications

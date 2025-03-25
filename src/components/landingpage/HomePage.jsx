@@ -206,7 +206,7 @@ export function HomePage() {
     features: false,
     pricing: false,
   });
-  console.log(planDetails, "plan details");
+  // console.log(planDetails, "plan details");
   useEffect(() => {
     const handleScroll = () => {
       setScrollY(window.scrollY);

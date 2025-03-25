@@ -13,6 +13,7 @@ import {
   setSubscriptionDetails,
 } from "../store/slices/subscriptionSlice";
 import PaymentHistory from "../components/PaymentHistory";
+import { setPlanDetails } from "../store/slices/landingSlice";
 
 <h2 className="text-md font-semibold text-gray-800 mb-6 flex items-center">
   <UserOutlined className="mr-2 text-gray-800 text-lg" /> Profile Information
@@ -27,8 +28,8 @@ function Settings() {
   const handleCancelSubscription = () => {
     setShowCancelModal(true);
   };
-  console.log(userProfileInfo, "user profile info");
-  console.log(subscriptionDetails, "check subscription details");
+  // console.log(userProfileInfo, "user profile info");
+  // console.log(subscriptionDetails, "check subscription details");
   const confirmCancel = () => {
     const postData = {
       subscriptionId: subscriptionDetails?.stripe_subscription_id,
@@ -63,7 +64,7 @@ function Settings() {
         setShowCancelModal(false);
       });
 
-    console.log("Confirmed cancellation");
+    // console.log("Confirmed cancellation");
     // 🔗 Call your cancel API here
   };
 
@@ -84,14 +85,26 @@ function Settings() {
       )?.[0]?.unitAmount) ||
     "0";
 
-  console.log(
-    planDetails?.length > 0 &&
-      planDetails?.filter(
-        (x) => x.pricingId == subscriptionDetails?.plan_id
-      )?.[0]?.unitAmount,
-    "sub amount"
-  );
-  console.log(userProfileInfo, "user profile info");
+  // console.log(
+  //   planDetails,
+  //   planDetails?.length > 0 &&
+  //     planDetails?.filter(
+  //       (x) => x.pricingId == subscriptionDetails?.plan_id
+  //     )?.[0]?.unitAmount,
+  //   "sub amount"
+  // );
+  // console.log(userProfileInfo, "user profile info");
+  useEffect(() => {
+    if (Object.keys(planDetails)?.length == 0) {
+      getAxios("getsubscription-v2", "get", false)
+        .then((res) => {
+          dispatch(setPlanDetails(res));
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+    }
+  }, []);
   useEffect(() => {
     if (!userProfileInfo || Object.keys(userProfileInfo)?.length === 0) {
       getAxios("getprfile", "post", { userid }, false)
@@ -164,7 +177,7 @@ function Settings() {
     getAxios("updateprofile-v2", "patch", postData, false)
       .then((res) => {
         setSubmitDisable(false);
-        console.log(res?.[0], "updated profile data");
+        // console.log(res?.[0], "updated profile data");
         dispatch(setUserProfileInfo(res?.[0]));
         message.success("Profile data updated successfully");
       })
@@ -315,7 +328,7 @@ function Settings() {
               </div>
             </form>
           </div>
-          {console.log(subscriptionDetails, "check subscription details")}
+          {/* {console.log(subscriptionDetails, "check subscription details")} */}
           {/* Billing Subscription Section */}
 
           {!subscriptionDetails?.is_free &&
@@ -341,11 +354,29 @@ function Settings() {
                 <div className="flex flex-col justify-between gap-4 bg-gray-50 p-4 rounded-lg relative">
                   <div className="flex justify-between items-center">
                     <div>
+                      {/* {console.log(
+                        (planDetails?.length > 0 &&
+                          planDetails?.find(
+                            (x) => x.pricingId == subscriptionDetails?.plan_id
+                          )?.pricingName) ||
+                          "",
+                        subscriptionDetails,
+                        "subscription details"
+                      )} */}
                       <p className="text-gray-600 text-lg">
-                        Regular Subscriptions
+                        Your Plan:{" "}
+                        {subscriptionDetails?.plan_id ==
+                        "price_1R1RVwBwLuFquGRfuErrJ9tN"
+                          ? "ApplyGenius Enterprise"
+                          : subscriptionDetails?.plan_id ==
+                            "price_1R1RUlBwLuFquGRfDnMWuh4L"
+                          ? "ApplyGenius Pro"
+                          : subscriptionDetails?.plan_id == "1"
+                          ? "ApplyGenius Free"
+                          : ""}
                       </p>
                       <p className="text-gray-800 text-xl font-semibold">
-                        {subAmount}/ Month
+                        $ {subAmount}/ Month
                       </p>
                     </div>
 
@@ -438,7 +469,7 @@ function Settings() {
                           onClick={handleCancelSubscription}
                           className="bg-red-100 text-red-600 hover:bg-red-200 px-4 py-2 rounded-md text-sm font-medium transition duration-200"
                         >
-                          Cancel Subscription
+                          Cancel My Plan
                         </button>
                       </div>
                     )}

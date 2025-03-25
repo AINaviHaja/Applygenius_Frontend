@@ -24,10 +24,12 @@ import CoverLetter from "./ApplicationKitCoverLetter";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import HtmlPreview from "./HtmlPreview";
-import { SparklesIcon } from "@heroicons/react/24/solid";
+import { LockClosedIcon, SparklesIcon } from "@heroicons/react/24/solid";
 import { setShowPricing } from "../store/slices/subscriptionSlice";
 import checkPerformAction from "./checkPerformAction";
 import { ArrowUpCircleIcon } from "lucide-react";
+import { setPlanDetails } from "../store/slices/landingSlice";
+import { getAxios } from "../../api/axiosInstance";
 
 function ApplicationKitModal({ isOpen, onClose, loadingType }) {
   const { isLoading, data, error, jobData } = useSelector(
@@ -110,6 +112,18 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
   };
 
   useEffect(() => {
+    if (Object.keys(planDetails)?.length == 0) {
+      getAxios("getsubscription-v2", "get", false)
+        .then((res) => {
+          dispatch(setPlanDetails(res));
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+    }
+  }, []);
+
+  useEffect(() => {
     // if (data?.templates!=undefined) {
     if (data?.templates != undefined) {
       let parsedData =
@@ -159,7 +173,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
       setResumeData(sampleData?.resumeData);
     }
   }, [data]);
-  console.log(resumeData, "resume data");
+  // console.log(resumeData, "resume data");
 
   useEffect(() => {
     // Update preview whenever resumeData changes
@@ -235,7 +249,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
   };
 
   const handleHtmlPreview = async () => {
-    console.log(userProfileInfo, "html preview");
+    // console.log(userProfileInfo, "html preview");
     setGetImage(true);
     let processedHtml = await HtmlPreview(resumeData, userProfileInfo);
     setHtmlPreview(processedHtml);
@@ -297,7 +311,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
   const generateImage = async () => {
     const originalNode = document.getElementById("cv-template");
     if (!originalNode) {
-      console.log("CV template not found!");
+      // console.log("CV template not found!");
       return;
     }
 
@@ -406,7 +420,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
       );
     };
   };
-  console.log(resumeData, "check resume data");
+  // console.log(resumeData, "check resume data");
   const handlePreviewInNewTab = () => {
     if (!imageSrc) {
       console.error("No image available for preview!");
@@ -531,6 +545,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
     }, 1500); // Short delay to simulate loading effect
   };
 
+  // console.log(planDetails, subscriptionDetails, "check 534");
   const candownload = checkPerformAction(
     planDetails,
     subscriptionDetails,
@@ -982,61 +997,57 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
                                 <EyeIcon className="h-5 w-5 mr-2" />
                                 Preview Resume
                               </button>
-                              <button
-                                // onClick={openImageInNewTab}
-                                onClick={() => {
-                                  if (candownload) {
+                              {candownload && (
+                                <button
+                                  // onClick={openImageInNewTab}
+                                  onClick={() => {
                                     handleDownloadImageAsPDF();
-                                  } else {
-                                    dispatch(setShowPricing(true));
-                                  }
-                                }}
-                                className={`w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white ${
-                                  candownload ? "bg-primarybtn" : "bg-[#28A745]"
-                                } hover:${
-                                  candownload ? "bg-primarybtn" : "bg-[#28A745]"
-                                } transition duration-200`}
-                              >
-                                {!candownload ? (
-                                  <>
-                                    <ArrowUpCircleIcon className="h-5 w-5 mr-2 text-white" />
-                                    Upgrade to download
-                                  </>
-                                ) : (
+                                  }}
+                                  className={`w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white bg-primarybtn hover:bg-primarybtn transition duration-200`}
+                                >
                                   <>
                                     <ArrowDownTrayIcon className="h-5 w-5 mr-2 inline-block" />
                                     Download PDF
                                   </>
-                                )}
-                              </button>
-                              <button
-                                onClick={() => {
-                                  if (canedit) {
+                                </button>
+                              )}
+                              {console.log(
+                                canedit,
+                                candownload,
+                                "check edit and download"
+                              )}
+                              {canedit && (
+                                <button
+                                  onClick={() => {
                                     handleEdit();
-                                  } else {
-                                    dispatch(setShowPricing(true));
-                                  }
-                                }}
-                                className={`w-full flex items-center justify-center px-4 py-2 rounded-full  text-sm font-medium 
-                                  ${
-                                    canedit
-                                      ? "bg-white hover:bg-gray-100 text-gray-700 border border-gray-500"
-                                      : "bg-[#28A745] hover:bg-[#28A745] text-white"
-                                  }
+                                  }}
+                                  className={`w-full flex items-center justify-center px-4 py-2 rounded-full  text-sm font-medium 
+                                
+                                     "bg-white hover:bg-gray-100 text-gray-700 border border-gray-500"
+                                      
+                                
                                   transition`}
-                              >
-                                {!canedit ? (
-                                  <>
-                                    <ArrowUpCircleIcon className="h-5 w-5 mr-2 text-white" />
-                                    Upgrade to edit
-                                  </>
-                                ) : (
+                                >
                                   <>
                                     <PencilIcon className="h-5 w-5 mr-2" />
                                     Edit Application
                                   </>
-                                )}
-                              </button>
+                                </button>
+                              )}
+
+                              {!canedit && (
+                                <button
+                                  className="w-full flex items-center justify-center px-4 py-2 rounded-full  text-sm font-medium bg-[#28A745] hover:bg-[#28A745] text-white"
+                                  onClick={() => {
+                                    dispatch(setShowPricing(true));
+                                  }}
+                                >
+                                  <>
+                                    <LockClosedIcon className="h-5 w-5 mr-2 text-white" />
+                                    Upgrade
+                                  </>
+                                </button>
+                              )}
                               {/* <button
                                 onClick={handleDownloadDocx}
                                className="w-full flex items-center justify-center px-4 py-2 rounded-full border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 transition"

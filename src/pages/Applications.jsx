@@ -38,6 +38,7 @@ import Button from "../components/ui/Button";
 import Navbar from "../components/Navbar";
 import checkPerformAction from "../components/checkPerformAction";
 import { setShowPricing } from "../store/slices/subscriptionSlice";
+import { LockClosedIcon } from "@heroicons/react/24/solid";
 
 function Applications() {
   const [viewModalOpen, setViewModalOpen] = useState(false);
@@ -655,9 +656,10 @@ function Applications() {
                     setUpgradeModalOpen(false);
                     dispatch(setShowPricing(true));
                   }}
-                  className="px-4 py-2 bg-[#28A745] text-white rounded-lg hover:bg-[#28A745] transition"
+                  className="flex px-4 py-2 bg-[#28A745] text-white rounded-lg hover:bg-[#28A745] transition"
                 >
-                  Upgrade Now
+                  <LockClosedIcon className="h-5 w-5 mr-2 text-white" /> Upgrade
+                  Now
                 </button>
               </div>
             </Dialog.Panel>

@@ -2,7 +2,7 @@ const checkPerformAction = (
   planDetails,
   subscriptionDetails,
   actionType,
-  currentCvCount = 0
+  currentCvCount
 ) => {
   const currentPlan =
     planDetails?.length > 0 &&
@@ -18,11 +18,11 @@ const checkPerformAction = (
   const isPro =
     currentPlan.pricingName === "ApplyGenius Pro (Get More Interviews Tier)";
   const isFree = currentPlan.is_free;
-  console.log(isEnterprise, isPro, isFree, "check which plan");
+  // console.log(isEnterprise, isPro, isFree, "check which plan");
   const now = new Date();
   const nextBillingDate = new Date(subscriptionDetails.next_billing_date);
   const isExpired = nextBillingDate < now;
-
+  // console.log(currentCvCount < 3, "current cv count");
   if (isFree) {
     switch (actionType) {
       case "create":
@@ -38,7 +38,14 @@ const checkPerformAction = (
     }
   }
 
-  if (isPro && subscriptionDetails.is_active === "active" && !isExpired) {
+  if (
+    isPro &&
+    subscriptionDetails.is_active === "active" &&
+    // ||
+    // subscriptionDetails?.is_active === "canceled" ||
+    // subscriptionDetails?.is_active === "cancelled"
+    !isExpired
+  ) {
     switch (actionType) {
       case "create":
         return currentCvCount < 50;
@@ -54,7 +61,9 @@ const checkPerformAction = (
 
   if (
     isEnterprise &&
-    subscriptionDetails.is_active === "active" &&
+    (subscriptionDetails.is_active === "active" ||
+      subscriptionDetails?.is_active === "canceled" ||
+      subscriptionDetails?.is_active === "cancelled") &&
     !isExpired
   ) {
     return true;

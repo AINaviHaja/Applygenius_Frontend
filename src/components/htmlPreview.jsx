@@ -1,15 +1,15 @@
 import React from "react";
 
 const HtmlPreview = (resumeData, userProfileInfo) => {
-  console.log(userProfileInfo, "check template profile info data");
+  // console.log(userProfileInfo, "check template profile info data");
   // console.log(resumeData, "check resume data preview");
   // const name = templateName ? templateName : "htmltemplate";
   const templateName = resumeData?.templatename || "htmltemplate";
-  console.log(templateName, resumeData?.templatename, "check template name");
+  // console.log(templateName, resumeData?.templatename, "check template name");
   return fetch(`/templates/${templateName}.html`)
     .then((response) => response.text()) // Fetch HTML Template
     .then((html) => {
-      console.log(html, "HTML Template Loaded");
+      // console.log(html, "HTML Template Loaded");
 
       //CHECK VARIABLE
       const checktype = (field) => {
@@ -432,7 +432,7 @@ ${resumeData.education
             .join("")}<br />
       <hr />`);
       // : "<p>No education details available.</p>";
-      console.log(templateName, "check resume data skills");
+      // console.log(templateName, "check resume data skills");
       // ✅ SKILLS SECTION
       const skillsHtml = resumeData?.skills?.length
         ? templateName == "Basic"
@@ -677,12 +677,12 @@ ${resumeData.education
                 )
                 .join("") || ""
         ); // Inject Skills
-      console.log(processedHtml, "Generated HTML Preview");
+      // console.log(processedHtml, "Generated HTML Preview");
 
       return processedHtml;
     })
     .catch((error) => {
-      console.log("Error loading template:", error);
+      // console.log("Error loading template:", error);
       return "<p>Error generating resume preview.</p>";
     });
 };

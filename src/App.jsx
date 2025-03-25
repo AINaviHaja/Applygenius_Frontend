@@ -44,13 +44,13 @@ function App() {
   );
   const { user } = useSelector((state) => state.auth);
   const { planDetails } = useSelector((state) => state.landing);
-  console.log(planDetails, "planDetails");
+  // console.log(planDetails, "planDetails");
 
-  console.log(showPricing, "show pricing");
+  // console.log(showPricing, "show pricing");
   const location = useLocation();
   const userid = Cookies.get("userid");
   const dispatch = useDispatch();
-  console.log(subscriptionDetails, "subscriptionDetails");
+  // console.log(subscriptionDetails, "subscriptionDetails");
   useEffect(() => {
     appInsights.trackPageView({ name: location.pathname });
   }, [location]);
@@ -123,7 +123,7 @@ function App() {
         <Route path="/contact" element={<ContactUs />} />
         <Route path="/help" element={<HelpCenter />} />
         <Route path="/signup" element={<Signup />} />
-        <Route path="/verify-otp" element={<OTPVerification />} />
+        <Route path="/verify-code" element={<OTPVerification />} />
         <Route path="/signin" element={<Login />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
