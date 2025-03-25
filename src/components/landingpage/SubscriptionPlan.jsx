@@ -16,7 +16,6 @@ function SubscriptionPlan({ isVisible, landingPage }) {
   const { subscriptionDetails } = useSelector((state) => state.subscription);
   const navigate = useNavigate();
   console.log(planDetails, subscriptionDetails, "plan details");
-
   const userid = Cookies.get("userid");
   console.log(userProfileInfo?.email, "userProfileInfo?.email");
   const handleClick = async (plan) => {
@@ -44,12 +43,14 @@ function SubscriptionPlan({ isVisible, landingPage }) {
       navigate("/signin");
     }
   };
+
   const currentPlanAmount =
     (planDetails?.length > 0 &&
       planDetails?.filter(
         (x) => x.pricingId == subscriptionDetails?.plan_id
       )?.[0]?.unitAmount) ||
     0;
+
   return (
     <section
       id="pricing"
@@ -79,15 +80,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               name: planDetails?.[2]?.pricingName || "ApplyGenius Free",
               price: planDetails?.[2]?.unitAmount || "0",
               period: "",
-              features: [
-                "3 AI-Optimized CVs Per Month – Tailored to job descriptions to make your profile stand out.",
-                "3 AI-Written Cover Letters – Designed to grab recruiters’ attention.",
-                "Basic ATS Optimization – Ensures your CV passes applicant tracking systems.",
-                "Standard Support (48h Response Time)",
-                "🎁 BONUS",
-                "LinkedIn Profile Optimization Guide(PDF, AI-generated) – Stand out in recruiter searches & get more inbound job opportunities.",
-                "Exclusive Webinar: How to Get 5x More Interviews in 30 Days – Actionable strategies to increase interview callbacks.",
-              ],
+              features: planDetails?.[2]?.description,
               currency: planDetails?.[2]?.currency,
               description: planDetails?.[2]?.description,
               pricingId: planDetails?.[2]?.pricingId,
@@ -102,19 +95,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               price: planDetails?.[1]?.unitAmount || "9.90",
               period: "/month",
               popular: true,
-              features: [
-                "50 AI-Optimized CVs Per Month – Ensures every job application stands out.",
-                "50 AI-Written Cover Letters – Crafted to get recruiters interested instantly.",
-                "Advanced ATS Optimization – Pass resume screenings & reach hiring managers.",
-                "Priority Support – Get faster responses & guidance.",
-                "Weekly Career Coaching Calls – Insider strategies to ace applications & interviews.",
-                "🎁 BONUS",
-                "Everything in Free PLUS",
-                "Tech Resume Masterclass (AI-generated PDF + Video) – What hiring managers actually look for in a resume.",
-                "Mock Interview AI Tool – Practice, improve, and feel confident before real interviews.",
-                "AI-Generated Cover Letter for Any Job – Helps you stand out in the first 10 seconds.",
-                "Personalized Job Alerts – Be the first to apply for high-quality job openings.",
-              ],
+              features: planDetails?.[1]?.description,
               currency: planDetails?.[1]?.currency,
               description: planDetails?.[1]?.description,
               pricingId: planDetails?.[1]?.pricingId,
@@ -128,16 +109,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               name: planDetails?.[0]?.pricingName || "ApplyGenius Enterprise",
               price: planDetails?.[0]?.unitAmount || "99.0",
               period: "/month",
-              features: [
-                "Unlimited AI CVs & Cover Letters – No application limits, maximize opportunities.",
-                "Custom Branding – Agencies & schools can offer CV optimization under their own name.",
-                "Team Management – Manage multiple job seekers in one platform.",
-                "Dedicated Account Manager – Personalized support to help job seekers succeed.",
-                "🎁 BONUS",
-                "White-Label Resume Service – Sell AI-enhanced CVs under your brand.",
-                "Done-for-You Resume Optimization (Team-Wide) – Ensure every candidate gets noticed.",
-                "Job Referral Network Access – Insider access to hidden, high-quality job opportunities.",
-              ],
+              features: planDetails?.[0]?.description,
               currency: planDetails?.[0]?.currency,
               description: planDetails?.[0]?.description,
               pricingId: planDetails?.[0]?.pricingId,
@@ -156,6 +128,8 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                   : ""
               }`}
             >
+
+
               {console.log(plan?.disable, plan, "check plan disable")}
               <div
                 className={`h-full w-full rounded-xl bg-white p-6 ${
@@ -181,7 +155,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                   </span>
                 </div>
                 <ul className="mt-8 space-y-4">
-                  {plan.features.map((feature, fIndex) => (
+                  {plan.features?.length>0 && plan.features?.map((feature, fIndex) => (
                     <li
                       key={fIndex}
                       className={`flex ${
@@ -247,6 +221,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                 </button>
                 {console.log(token, "check is authenticated")}
               </div>
+              
             </div>
           ))}
         </div>

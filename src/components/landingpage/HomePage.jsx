@@ -283,13 +283,13 @@ export function HomePage() {
             </div>
 
             {/* Add custom CSS */}
-            <style jsx>{`
+            {/* <style jsx>{`
               @media screen and (width: 375px) and (height: 667px) {
                 div {
                   margin-top: 2rem;
                 }
               }
-            `}</style>
+            `}</style> */}
           </div>
 
           {/* Right Content - Status Card */}
