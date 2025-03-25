@@ -212,7 +212,9 @@ export const Success = () => {
                 >
                   {"$"}{" "}
                   {subscriptionDetails?.plan_id ==
-                    "price_1R1RUlBwLuFquGRfDnMWuh4L" && "9.90"}
+                  "price_1R1RUlBwLuFquGRfDnMWuh4L"
+                    ? "9.90"
+                    : "99"}
                 </div>
               </div>
 

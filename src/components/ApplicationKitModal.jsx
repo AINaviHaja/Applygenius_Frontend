@@ -112,18 +112,6 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
   };
 
   useEffect(() => {
-    if (Object.keys(planDetails)?.length == 0) {
-      getAxios("getsubscription-v2", "get", false)
-        .then((res) => {
-          dispatch(setPlanDetails(res));
-        })
-        .catch((e) => {
-          console.log(e);
-        });
-    }
-  }, []);
-
-  useEffect(() => {
     // if (data?.templates!=undefined) {
     if (data?.templates != undefined) {
       let parsedData =
