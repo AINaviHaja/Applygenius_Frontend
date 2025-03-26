@@ -40,7 +40,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
       // }
       navigate("/applications");
     } else {
-      navigate("/signin");
+      navigate("/signup");
     }
   };
 
@@ -97,6 +97,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               unitAmount: planDetails?.[2]?.unitAmount,
               disable:
                 planDetails?.[2]?.pricingId == subscriptionDetails?.plan_id,
+              btnname: "Claim Your Free CVs Now",
             },
             {
               name: planDetails?.[1]?.pricingName || "ApplyGenius Pro",
@@ -126,6 +127,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               unitAmount: planDetails?.[1]?.unitAmount,
               disable:
                 planDetails?.[1]?.pricingId == subscriptionDetails?.plan_id,
+              btnname: "Upgrade & Land that job",
             },
             {
               name: planDetails?.[0]?.pricingName || "ApplyGenius Enterprise",
@@ -149,8 +151,8 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               pricingName: planDetails?.[0]?.pricingName,
               productId: planDetails?.[0]?.productId,
               unitAmount: planDetails?.[0]?.unitAmount,
-              disable:
-                planDetails?.[0]?.pricingId == subscriptionDetails?.plan_id,
+              disable: true,
+              btnname: "Book a Demo",
             },
           ].map((plan, index) => (
             <div
@@ -220,11 +222,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                 )}
                 <button
                   onClick={() => handleClick(plan)}
-                  disabled={
-                    token != undefined &&
-                    (plan?.disable ||
-                      parseInt(currentPlanAmount) > parseInt(plan.price))
-                  }
+                  disabled={plan.disable}
                   className={`mt-8 w-full px-4 py-2 rounded-lg transition ${
                     plan.popular
                       ? "bg-gradient-to-r from-[#0C98EE] to-[#E442FC] text-white hover:opacity-90"
@@ -243,13 +241,9 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                     //   : token != undefined && plan.price != "0"
                     //   ? "Upgrade"
                     //   :
-                    plan?.pricingId == "1"
-                      ? "Claim Your Free CVs Now"
-                      : plan?.pricingId == "price_1R1RUlBwLuFquGRfDnMWuh4L"
-                      ? "Upgrade & Land that job"
-                      : plan?.pricingId == "price_1R1RVwBwLuFquGRfuErrJ9tN"
-                      ? "Book a Demo"
-                      : "Claim Your Free CVs Now"
+                    plan?.disable && plan.btnname != "Book a Demo"
+                      ? "Active Plan"
+                      : plan.btnname
                   }
                 </button>
                 {console.log(token, "check is authenticated")}
