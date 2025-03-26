@@ -85,15 +85,19 @@ function Settings() {
         (x) => x.pricingId == subscriptionDetails?.plan_id
       )?.[0]?.unitAmount) ||
     "0";
-
-  // console.log(
-  //   planDetails,
-  //   planDetails?.length > 0 &&
-  //     planDetails?.filter(
-  //       (x) => x.pricingId == subscriptionDetails?.plan_id
-  //     )?.[0]?.unitAmount,
-  //   "sub amount"
-  // );
+  const planName =
+    (planDetails?.length > 0 &&
+      planDetails?.find((x) => x.pricingId == subscriptionDetails?.plan_id)
+        ?.pricingName) ||
+    "";
+  console.log(
+    planDetails,
+    planDetails?.length > 0 &&
+      planDetails?.filter(
+        (x) => x.pricingId == subscriptionDetails?.plan_id
+      )?.[0]?.unitAmount,
+    "sub amount"
+  );
   // console.log(userProfileInfo, "user profile info");
   useEffect(() => {
     if (Object.keys(planDetails)?.length == 0) {
@@ -365,16 +369,7 @@ function Settings() {
                         "subscription details"
                       )} */}
                       <p className="text-gray-600 text-lg">
-                        Your Plan:{" "}
-                        {subscriptionDetails?.plan_id ==
-                        "price_1R1RVwBwLuFquGRfuErrJ9tN"
-                          ? "ApplyGenius Enterprise"
-                          : subscriptionDetails?.plan_id ==
-                            "price_1R1RUlBwLuFquGRfDnMWuh4L"
-                          ? "ApplyGenius Pro"
-                          : subscriptionDetails?.plan_id == "1"
-                          ? "ApplyGenius Free"
-                          : ""}
+                        Your Plan: {planName?.replace(/\s*\(.*?\)/g, "")}
                       </p>
                       <p className="text-gray-800 text-xl font-semibold">
                         $ {subAmount}/ Month

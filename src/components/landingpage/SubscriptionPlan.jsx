@@ -105,6 +105,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               unitAmount: planDetails?.[2]?.unitAmount,
               disable:
                 planDetails?.[2]?.pricingId == subscriptionDetails?.plan_id,
+              btnname: "Claim Your Free CVs Now",
             },
             {
               name: planDetails?.[1]?.pricingName || "ApplyGenius Pro",
@@ -120,6 +121,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               unitAmount: planDetails?.[1]?.unitAmount,
               disable:
                 planDetails?.[1]?.pricingId == subscriptionDetails?.plan_id,
+              btnname: "Upgrade & Land that job",
             },
             {
               name: planDetails?.[0]?.pricingName || "ApplyGenius Enterprise",
@@ -134,6 +136,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               unitAmount: planDetails?.[0]?.unitAmount,
               disable:
                 planDetails?.[0]?.pricingId == subscriptionDetails?.plan_id,
+              btnname: "Book a Demo",
             },
           ].map((plan, index) => (
             <div
@@ -215,17 +218,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                 >
                   {
                     // plan.price === "0" &&
-                    plan?.disable
-                      ? "Active Plan"
-                      : plan.price == "0" && token != undefined
-                      ? "Claim Your Free CVs Now"
-                      : plan?.pricingId == "1"
-                      ? "Claim Your Free CVs Now"
-                      : plan?.pricingId == "price_1R1RUlBwLuFquGRfDnMWuh4L"
-                      ? "Upgrade & Land that job"
-                      : plan?.pricingId == "price_1R1RVwBwLuFquGRfuErrJ9tN"
-                      ? "Book a Demo"
-                      : "Claim Your Free CVs Now"
+                    plan?.disable ? "Active Plan" : plan.btnname
                     // : parseInt(currentPlanAmount) > parseInt(plan.price)
                     // ? "Subscribe Now"
                     // : token != undefined && plan.price != "0"

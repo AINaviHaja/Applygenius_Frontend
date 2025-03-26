@@ -97,6 +97,11 @@ export const Success = () => {
       )?.[0]?.unitAmount) ||
     "0";
   // console.log(planDetails, "check plan details");
+  const planAmount =
+    (planDetails?.length > 0 &&
+      planDetails?.find((x) => x.pricingId == subscriptionDetails?.plan_id)
+        ?.unitAmount) ||
+    "";
   return (
     <div
       style={{
@@ -198,25 +203,22 @@ export const Success = () => {
               >
                 Your payment has been successfully processed.
               </Text>
-
-              <div style={{ marginTop: "15px" }}>
-                <Text strong style={{ fontSize: "15px", color: "#666" }}>
-                  Total Payment
-                </Text>
-                <div
-                  style={{
-                    fontSize: "24px",
-                    fontWeight: "bold",
-                    color: "#333",
-                  }}
-                >
-                  {"$"}{" "}
-                  {subscriptionDetails?.plan_id ==
-                  "price_1R1RUlBwLuFquGRfDnMWuh4L"
-                    ? "9.90"
-                    : "99"}
+              {planAmount && (
+                <div style={{ marginTop: "15px" }}>
+                  <Text strong style={{ fontSize: "15px", color: "#666" }}>
+                    Total Payment
+                  </Text>
+                  <div
+                    style={{
+                      fontSize: "24px",
+                      fontWeight: "bold",
+                      color: "#333",
+                    }}
+                  >
+                    {"$"} {planAmount}
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div
                 style={{
