@@ -61,10 +61,10 @@ function ResetPassword() {
 
     try {
       await getAxios("Forgotpassword", "post", { email }, false);
-      message.success("New OTP sent to your email");
+      message.success("New Code sent to your email");
     } catch (error) {
       const errorMessage =
-        error?.response?.data?.Message || "Failed to resend OTP";
+        error?.response?.data?.Message || "Failed to resend Code";
       message.error(errorMessage);
       setError(errorMessage);
     } finally {
@@ -74,7 +74,7 @@ function ResetPassword() {
 
   const handleRecaptchaChange = (token1) => {
     setRecaptchaToken(token1);
-    console.log("reCAPTCHA Token:", token1);
+    // console.log("reCAPTCHA Token:", token1);
     setIsRecaptchaExecuted(false); // Reset so it doesn't keep executing
     handleReset(token1);
   };
@@ -100,10 +100,10 @@ function ResetPassword() {
           .catch((e) => {
             console.log(e);
           });
-        getAxios("getprfile", "post", { userid }, false)
+        getAxios("getprfile-v2", "post", { userid }, false)
           .then((res) => {
             Cookies.set("role", res?.[0]?.role);
-            dispatch(setUserProfileInfo(res?.[0]));
+            dispatch(setUserProfileInfo(res?.[0]?.Personal_info));
           })
           .catch(console.log);
         dispatch(setUser({ email }));
@@ -149,7 +149,7 @@ function ResetPassword() {
     } catch (error) {
       const errorMessage =
         error?.response?.data?.Message ||
-        "Invalid OTP or password reset failed";
+        "Invalid Code or password reset failed";
       message.error(errorMessage);
       setError(errorMessage);
     } finally {
@@ -225,7 +225,7 @@ function ResetPassword() {
         <div className="text-center">
           <h2 className="text-2xl font-bold text-gray-900">Reset Password</h2>
           <p className="mt-2 text-sm text-gray-600">
-            Enter the OTP sent to your email and create a new password
+            Enter the Code sent to your email and create a new password
           </p>
         </div>
 
@@ -244,7 +244,7 @@ function ResetPassword() {
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
                 className="appearance-none relative block w-full px-3 py-2.5 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-[#0C98EE] focus:border-[#0C98EE] sm:text-sm"
-                placeholder="Enter OTP"
+                placeholder="Enter Code"
               />
             </div>
 
@@ -356,7 +356,7 @@ function ResetPassword() {
                 isResending ? "opacity-75 cursor-not-allowed" : ""
               }`}
             >
-              {isResending ? "Sending..." : "Resend OTP"}
+              {isResending ? "Sending..." : "Resend Code"}
             </button>
           </p>
         </form>

@@ -1,4 +1,4 @@
-import { useState, Fragment, useEffect } from "react";
+import { useState, Fragment, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Dialog, Transition } from "@headlessui/react";
 import {
@@ -37,8 +37,12 @@ import { message } from "antd";
 import Button from "../components/ui/Button";
 import Navbar from "../components/Navbar";
 import checkPerformAction from "../components/checkPerformAction";
-import { setShowPricing } from "../store/slices/subscriptionSlice";
+import {
+  setShowPricing,
+  setSubscriptionDetails,
+} from "../store/slices/subscriptionSlice";
 import { LockClosedIcon } from "@heroicons/react/24/solid";
+import { setPlanDetails } from "../store/slices/landingSlice";
 
 function Applications() {
   const [viewModalOpen, setViewModalOpen] = useState(false);
@@ -50,20 +54,30 @@ function Applications() {
   const [userInfo, setUserInfo] = useState("");
   const dispatch = useDispatch();
   const [loadingType, setLoadingType] = useState("");
-  const { showModal, jobData, jobIsLoading, jobError } = useSelector(
-    (state) => state.applicationKit
-  );
-  const { isNewUser, onboardingComplete, userProfileInfo } = useSelector(
-    (state) => state.auth
-  );
-  const { planDetails } = useSelector((state) => state.landing);
-  const { subscriptionDetails } = useSelector((state) => state.subscription);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const userid = Cookies.get("userid");
   const getRole = Cookies.get("role");
+  const {
+    showModal,
+    jobData,
+    jobIsLoading,
+    jobError,
+    isNewUser,
+    onboardingComplete,
+    userProfileInfo,
+    planDetails,
+    subscriptionDetails,
+  } = useSelector((state) => ({
+    ...state.applicationKit,
+    ...state.auth,
+    ...state.landing,
+    ...state.subscription,
+  }));
 
   useEffect(() => {
-    if (isNewUser && !onboardingComplete) {
+    console.log("useeffect called Applications.jsx");
+
+    if (isNewUser && !onboardingComplete && onboardingStep !== 1) {
       setOnboardingStep(1);
     }
   }, [isNewUser, onboardingComplete]);
@@ -452,16 +466,27 @@ function Applications() {
     }
   };
 
+  const hasFetchedSubscriptions = useRef(false);
+
   useEffect(() => {
-    if (Object.keys(planDetails)?.length == 0) {
+    // if (userid && !hasFetchedSubscriptions.current) {
+    // hasFetchedSubscriptions.current = true;
+
+    if (Object.keys(planDetails)?.length === 0) {
       getAxios("getsubscription-v2", "get", false)
-        .then((res) => {
-          dispatch(setPlanDetails(res));
-        })
-        .catch((e) => {
-          console.log(e);
-        });
+        .then((res) => dispatch(setPlanDetails(res)))
+        .catch(console.log);
     }
+
+    if (
+      !subscriptionDetails ||
+      Object.keys(subscriptionDetails)?.length === 0
+    ) {
+      getAxios("sub_user_details", "post", { userId: userid }, false)
+        .then((res) => dispatch(setSubscriptionDetails(res?.[0])))
+        .catch(console.log);
+    }
+    // }
   }, []);
 
   return (
@@ -607,10 +632,12 @@ function Applications() {
         </div>
       </div>
 
-      {isNewUser &&
-        jobData?.length == 0 &&
-        !jobIsLoading &&
-        renderOnboardingModal()}
+      {
+        // isNewUser &&
+        //   jobData?.length == 0 &&
+        //   !jobIsLoading &&
+        renderOnboardingModal()
+      }
 
       <CoverLetterModal
         isOpen={showCoverLetter}

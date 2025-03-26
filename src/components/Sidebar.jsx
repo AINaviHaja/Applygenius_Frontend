@@ -37,11 +37,14 @@ function Sidebar({ open, setOpen }) {
 
   const userid = Cookies.get("userid");
   useEffect(() => {
-    if (Object.keys(userProfileInfo)?.length == 0) {
-      getAxios("getprfile", "post", { userid: userid }, false)
+    if (
+      Object.keys(userProfileInfo)?.length == 0 ||
+      userProfileInfo?.length == 0
+    ) {
+      getAxios("getprfile-v2", "post", { userid: userid }, false)
         .then((res) => {
           Cookies.set("role", res?.[0]?.role);
-          dispatch(setUserProfileInfo(res?.[0]));
+          dispatch(setUserProfileInfo(res?.[0]?.Personal_info));
         })
         .catch((e) => {
           console.log(e);
@@ -58,13 +61,17 @@ function Sidebar({ open, setOpen }) {
     userProfileInfo?.profile?.lastName || ""
   }`.trim();
 
+  console.log("useeffect called");
   return (
     <>
       <div className={`h-screen ${open ? "block" : "hidden"} md:block`}>
         <div className="h-full w-52 bg-white overflow-hidden flex flex-col">
           {/* Logo */}
           <div className="flex items-center justify-center w-full mt-4">
-            <a className="flex items-center" href="/">
+            <a
+              className="flex items-center"
+              // href="/"
+            >
               <svg
                 className="h-8 w-8 sm:h-5 sm:w-5"
                 viewBox="0 0 100 100"

@@ -25,6 +25,22 @@ function SubscriptionPlan({ isVisible, landingPage }) {
   //   "check subscription plan details"
   // );
   useEffect(() => {
+    if (
+      Object.keys(userProfileInfo)?.length == 0 ||
+      userProfileInfo?.length == 0
+    ) {
+      getAxios("getprfile-v2", "post", { userid: userid }, false)
+        .then((res) => {
+          Cookies.set("role", res?.[0]?.role);
+          dispatch(setUserProfileInfo(res?.[0]?.Personal_info));
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+    }
+  }, []);
+
+  useEffect(() => {
     if (Object.keys(planDetails)?.length == 0) {
       getAxios("getsubscription-v2", "get", false)
         .then((res) => {
@@ -36,13 +52,13 @@ function SubscriptionPlan({ isVisible, landingPage }) {
     }
   }, []);
 
-  // console.log(userProfileInfo?.email, "userProfileInfo?.email");
+  console.log(userProfileInfo, "userProfileInfo?.email");
   const handleClick = async (plan) => {
     if (token != undefined) {
       const postdata = {
         userid: userid,
         plan_id: plan?.pricingId,
-        emailid: userProfileInfo?.email,
+        emailid: userProfileInfo?.email || "divviya1999@gmail.com",
       };
 
       try {
@@ -105,7 +121,11 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               unitAmount: planDetails?.[2]?.unitAmount,
               disable:
                 planDetails?.[2]?.pricingId == subscriptionDetails?.plan_id,
-              btnname: "Claim Your Free CVs Now",
+              btnname:
+                parseInt(currentPlanAmount) >
+                parseInt(planDetails?.[2]?.unitAmount)
+                  ? "Already Claimed Free Cvs"
+                  : "Claim Your Free CVs Now",
             },
             {
               name: planDetails?.[1]?.pricingName || "ApplyGenius Pro",
@@ -206,10 +226,10 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                 )} */}
                 <button
                   onClick={() => handleClick(plan)}
-                  // disabled={
-                  //   plan?.disable ||
-                  //   parseInt(currentPlanAmount) > parseInt(plan.price)
-                  // }
+                  disabled={
+                    plan?.disable ||
+                    parseInt(currentPlanAmount) > parseInt(plan.price)
+                  }
                   className={`mt-8 w-full px-4 py-2 rounded-lg transition ${
                     plan.popular
                       ? "bg-gradient-to-r from-[#0C98EE] to-[#E442FC] text-white hover:opacity-90"

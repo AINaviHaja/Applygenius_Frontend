@@ -32,7 +32,7 @@ function PaymentHistory({ isOpen, onClose }) {
   //       });
   //   }
   // }, []);
-
+  // console.log(paymentHistory, "payment history");
   return (
     <Transition.Root show={showPayment} as={Fragment}>
       <Dialog as="div" className="fixed inset-0 z-50" onClose={handleClose}>
@@ -144,7 +144,7 @@ function PaymentHistory({ isOpen, onClose }) {
                     <th className="px-4 py-3">Amount</th>
                     <th className="px-4 py-3">Status</th>
 
-                    <th className="px-4 py-3 text-right">Action</th>
+                    <th className="px-4 py-3 text-center">Action</th>
                   </tr>
                 </thead>
                 <tbody className="text-sm text-gray-800">
@@ -184,15 +184,28 @@ function PaymentHistory({ isOpen, onClose }) {
                         </td>
 
                         <td className="px-4 py-3 text-right">
-                          <a
-                            href={item.invoice_pdf}
-                            download
-                            title="Download PDF Invoice"
-                            className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 text-sm font-medium"
-                          >
-                            <Download className="w-4 h-4" />
-                            Download
-                          </a>
+                          <button className="border border-primarybtn rounded-lg py-1 px-2">
+                            <a
+                              href={item.Receipt_url}
+                              download
+                              title="Download PDF Invoice"
+                              className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 text-xs font-normal"
+                            >
+                              <Download className="w-4 h-3" />
+                              Receipt
+                            </a>
+                          </button>
+                          <button className="border border-primarybtn rounded-lg py-1 px-2 ml-3">
+                            <a
+                              href={item.invoice_pdf}
+                              download
+                              title="Download PDF Invoice"
+                              className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 text-xs font-normal"
+                            >
+                              <Download className="w-4 h-3" />
+                              Invoice
+                            </a>
+                          </button>
                         </td>
                       </tr>
                     );

@@ -114,10 +114,10 @@ function Login() {
           .catch((e) => {
             console.log(e);
           });
-        getAxios("getprfile", "post", { userid }, false)
+        getAxios("getprfile-v2", "post", { userid }, false)
           .then((res) => {
             Cookies.set("role", res?.[0]?.role);
-            dispatch(setUserProfileInfo(res?.[0]));
+            dispatch(setUserProfileInfo(res?.[0]?.Personal_info));
           })
           .catch(console.log);
         dispatch(setUser({ email }));

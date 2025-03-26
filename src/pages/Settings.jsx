@@ -112,10 +112,10 @@ function Settings() {
   }, []);
   useEffect(() => {
     if (!userProfileInfo || Object.keys(userProfileInfo)?.length === 0) {
-      getAxios("getprfile", "post", { userid }, false)
+      getAxios("getprfile-v2", "post", { userid }, false)
         .then((res) => {
           Cookies.set("role", res?.[0]?.role);
-          dispatch(setUserProfileInfo(res?.[0]));
+          dispatch(setUserProfileInfo(res?.[0]?.Personal_info));
         })
         .catch((e) => console.log(e));
     }
@@ -183,7 +183,7 @@ function Settings() {
       .then((res) => {
         setSubmitDisable(false);
         // console.log(res?.[0], "updated profile data");
-        dispatch(setUserProfileInfo(res?.[0]));
+        dispatch(setUserProfileInfo(res?.[0]?.Personal_info));
         message.success("Profile data updated successfully");
       })
       .catch((e) => {
@@ -333,7 +333,7 @@ function Settings() {
               </div>
             </form>
           </div>
-          {/* {console.log(subscriptionDetails, "check subscription details")} */}
+          {console.log(subscriptionDetails, "check subscription details")}
           {/* Billing Subscription Section */}
 
           {!subscriptionDetails?.is_free &&

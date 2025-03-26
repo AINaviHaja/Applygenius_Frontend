@@ -156,7 +156,7 @@ function OTPVerification() {
 
     getAxios("VerifyOTP", "post", data, false)
       .then((res) => {
-        console.log(res, "verify otp response");
+        // console.log(res, "verify otp response");
         // if (res && res.length > 0) {
         // const { email, userid, token, existinguser } = res[0];
 
@@ -177,12 +177,12 @@ function OTPVerification() {
         message.error(
           error?.response?.data?.message ||
             error?.response?.data?.Message ||
-            "Check the otp is valid or not"
+            "Check the code is valid or not"
         );
         setError(
           error?.response?.data?.message ||
             error?.response?.data?.Message ||
-            "Check the otp is valid or not"
+            "Check the code is valid or not"
         );
       })
       .finally(() => {
@@ -217,7 +217,7 @@ function OTPVerification() {
     getAxios("Create-account", "post", data, false)
       .then((res) => {
         setIsLoadingResend(false);
-        message.success("OTP sent to email");
+        message.success("Code sent to email");
       })
       .catch((error) => {
         setIsLoadingResend(false);
@@ -390,7 +390,7 @@ function OTPVerification() {
                 isLoadingResend ? "opacity-75 cursor-not-allowed" : ""
               }`}
             >
-              {isLoadingResend ? "Sending..." : "Resend OTP"}
+              {isLoadingResend ? "Sending..." : "Resend Code"}
             </button>
           </p>
         </form>

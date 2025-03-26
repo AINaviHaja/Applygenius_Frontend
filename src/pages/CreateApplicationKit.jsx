@@ -306,11 +306,10 @@ function CreateApplicationKit({
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-gray-100 bg-opacity-75">
       {modalContent}
-      {/* <ApplicationKitModal
+      <ApplicationKitModal
         isOpen={showApplicationKit}
         onClose={handleApplicationKitClose}
       />
-      ; */}
     </div>
   );
 }
