@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   setData,
   setError,
+  setInitialPopup,
   setJobData,
   setJobError,
   setJobLoading,
@@ -122,6 +123,7 @@ function CreateApplicationKit({
       getAxios("cv-store", "post", formData, true)
         .then((res) => {
           // setLoading(false);
+          dispatch(setInitialPopup(true));
           dispatch(setUserProfileInfo(userInfo));
           dispatch(
             setData({
@@ -306,10 +308,10 @@ function CreateApplicationKit({
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-gray-100 bg-opacity-75">
       {modalContent}
-      <ApplicationKitModal
+      {/* <ApplicationKitModal
         isOpen={showApplicationKit}
         onClose={handleApplicationKitClose}
-      />
+      /> */}
     </div>
   );
 }

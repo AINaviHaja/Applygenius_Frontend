@@ -63,6 +63,9 @@ const applicationKitSlice = createSlice({
       state.isLoading = false;
       state.showModal = false;
     },
+    setInitialPopup: (state, action) => {
+      state.initialPopup = action.payload
+    }
   },
 });
 
@@ -75,5 +78,6 @@ export const {
   setJobData,
   setJobError,
   setJobLoading,
+  setInitialPopup
 } = applicationKitSlice.actions;
 export default applicationKitSlice.reducer;

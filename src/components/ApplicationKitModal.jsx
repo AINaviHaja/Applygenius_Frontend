@@ -30,9 +30,10 @@ import checkPerformAction from "./checkPerformAction";
 import { ArrowUpCircleIcon } from "lucide-react";
 import { setPlanDetails } from "../store/slices/landingSlice";
 import { getAxios } from "../../api/axiosInstance";
+import { setInitialPopup } from "../store/slices/applicationKitSlice";
 
 function ApplicationKitModal({ isOpen, onClose, loadingType }) {
-  const { isLoading, data, error, jobData } = useSelector(
+  const { isLoading, data, error, jobData, initialPopup } = useSelector(
     (state) => state.applicationKit
   );
   const { showFullScreenModal } = useSelector((state) => state.resume);
@@ -546,6 +547,11 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
     "edit",
     jobData?.length || 0
   );
+
+  const handleClose = () => {
+    onClose();
+    dispatch(setInitialPopup(false));
+  };
   return (
     // <>
     //   <Transition.Root show={isOpen} as={Fragment}>
@@ -883,8 +889,8 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
     //   {showFullScreenModal && <ResumeDetailsModal onClose={onClose} />}
     // </>
     <>
-      <Transition.Root show={isOpen} as={Fragment}>
-        <Dialog as="div" className="relative z-50" onClose={onClose}>
+      <Transition.Root show={isOpen || initialPopup} as={Fragment}>
+        <Dialog as="div" className="relative z-50" onClose={handleClose}>
           <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
           <div className="fixed inset-0 z-10 overflow-y-auto">
             <Transition.Child
@@ -908,7 +914,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
                     </Dialog.Title>
                     <button
                       type="button"
-                      onClick={onClose}
+                      onClick={handleClose}
                       className="rounded-md p-2 text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primarybtn"
                     >
                       <span className="sr-only">Close</span>
@@ -1110,7 +1116,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
         </Dialog>
       </Transition.Root>
       {/* Include ResumeDetailsModal */}
-      {showFullScreenModal && <ResumeDetailsModal onClose={onClose} />}
+      {showFullScreenModal && <ResumeDetailsModal onClose={handleClose} />}
     </>
   );
 }
