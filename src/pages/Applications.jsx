@@ -632,12 +632,10 @@ function Applications() {
         </div>
       </div>
 
-      {
-        // isNewUser &&
-        //   jobData?.length == 0 &&
-        //   !jobIsLoading &&
-        renderOnboardingModal()
-      }
+      {isNewUser &&
+        jobData?.length == 0 &&
+        !jobIsLoading &&
+        renderOnboardingModal()}
 
       <CoverLetterModal
         isOpen={showCoverLetter}
