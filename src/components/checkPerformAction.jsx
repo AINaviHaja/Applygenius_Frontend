@@ -12,11 +12,10 @@ const checkPerformAction = (
 
   if (!currentPlan) return false;
 
-  const isEnterprise =
-    currentPlan.pricingName ===
-    "ApplyGenius Enterprise (Get Hired Tier – For Bootcamps, Agencies & Teams)";
-  const isPro =
-    currentPlan.pricingName === "ApplyGenius Pro (Get More Interviews Tier)";
+  const isEnterprise = currentPlan.pricingName?.includes(
+    "ApplyGenius Enterprise"
+  );
+  const isPro = currentPlan.pricingName?.includes("ApplyGenius Pro");
   const isFree = currentPlan.is_free;
   // console.log(isEnterprise, isPro, isFree, "check which plan");
   const now = new Date();
@@ -40,10 +39,9 @@ const checkPerformAction = (
 
   if (
     isPro &&
-    subscriptionDetails.is_active === "active" &&
-    // ||
-    // subscriptionDetails?.is_active === "canceled" ||
-    // subscriptionDetails?.is_active === "cancelled"
+    (subscriptionDetails.is_active === "active" ||
+      subscriptionDetails?.is_active === "canceled" ||
+      subscriptionDetails?.is_active === "cancelled") &&
     !isExpired
   ) {
     switch (actionType) {
@@ -53,7 +51,7 @@ const checkPerformAction = (
       case "download":
         return true;
       case "selectTemplate":
-        return false;
+        return true;
       default:
         return false;
     }
