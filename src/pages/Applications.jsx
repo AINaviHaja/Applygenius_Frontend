@@ -31,7 +31,7 @@ import UploadScreen from "./UploadScreen";
 import JobProfileScreen from "./JobProfileScreen";
 import CreateApplicationKit from "./CreateApplicationKit";
 import Cookies from "js-cookie";
-import HtmlPreview from "../components/HtmlPreview";
+import HtmlPreview from "../components/htmlPreview";
 import html2canvas from "html2canvas";
 import { message } from "antd";
 import Button from "../components/ui/Button";

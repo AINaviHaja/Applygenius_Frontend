@@ -20,7 +20,7 @@ import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import HtmlPreview from "./HtmlPreview";
+import HtmlPreview from "./htmlPreview";
 import { message, Tooltip } from "antd";
 import SelectTemplate from "./SelectTemplate";
 import checkPerformAction from "./checkPerformAction";

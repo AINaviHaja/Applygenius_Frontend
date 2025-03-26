@@ -9,7 +9,7 @@ const HtmlPreview = (resumeData, userProfileInfo) => {
   return fetch(`/templates/${templateName}.html`)
     .then((response) => response.text()) // Fetch HTML Template
     .then((html) => {
-      // console.log(html, "HTML Template Loaded");
+      console.log("HTML Template Loaded");
 
       //CHECK VARIABLE
       const checktype = (field) => {

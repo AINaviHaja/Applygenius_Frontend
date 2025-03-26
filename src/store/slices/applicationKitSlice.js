@@ -8,6 +8,7 @@ const initialState = {
   jobData: null,
   jobIsLoading: false,
   jobError: null,
+  initialPopup: false
 };
 
 const applicationKitSlice = createSlice({

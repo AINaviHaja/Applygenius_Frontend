@@ -23,7 +23,7 @@ import ResumeDetailsModal from "./ResumeDetailsModal";
 import CoverLetter from "./ApplicationKitCoverLetter";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
-import HtmlPreview from "./HtmlPreview";
+import HtmlPreview from "./htmlPreview";
 import { LockClosedIcon, SparklesIcon } from "@heroicons/react/24/solid";
 import { setShowPricing } from "../store/slices/subscriptionSlice";
 import checkPerformAction from "./checkPerformAction";
@@ -985,25 +985,20 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
                                 <EyeIcon className="h-5 w-5 mr-2" />
                                 Preview Resume
                               </button>
-                              {candownload && (
-                                <button
-                                  // onClick={openImageInNewTab}
-                                  onClick={() => {
-                                    handleDownloadImageAsPDF();
-                                  }}
-                                  className={`w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white bg-primarybtn hover:bg-primarybtn transition duration-200`}
-                                >
-                                  <>
-                                    <ArrowDownTrayIcon className="h-5 w-5 mr-2 inline-block" />
-                                    Download PDF
-                                  </>
-                                </button>
-                              )}
-                              {console.log(
-                                canedit,
-                                candownload,
-                                "check edit and download"
-                              )}
+
+                              <button
+                                // onClick={openImageInNewTab}
+                                onClick={() => {
+                                  handleDownloadImageAsPDF();
+                                }}
+                                className={`w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white bg-primarybtn hover:bg-primarybtn transition duration-200`}
+                              >
+                                <>
+                                  <ArrowDownTrayIcon className="h-5 w-5 mr-2 inline-block" />
+                                  Download PDF
+                                </>
+                              </button>
+
                               {canedit && (
                                 <button
                                   onClick={() => {
