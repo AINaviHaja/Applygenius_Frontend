@@ -3,7 +3,6 @@ import Cookies from "js-cookie";
 
 // Create an Axios instance
 const api = axios.create({
-  // baseURL: 'https://n8n.applygenius.ai/webhook/',
   baseURL: 'https://n8ndev.applygenius.ai/webhook/',
 
 });
