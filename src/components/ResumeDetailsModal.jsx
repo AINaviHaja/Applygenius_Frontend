@@ -1831,34 +1831,44 @@ function ResumeDetailsModal({ onClose }) {
                   </button> */}
                   </div>
                   <div className="flex space-x-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (canSelectTemplate) {
-                          openSelectTemplate();
-                        } else {
-                          dispatch(setShowPricing(true));
-                        }
-                      }}
-                      className={`flex items-center px-4 py-1  rounded-full 
+                    <Tooltip
+                      title={
+                        !canSelectTemplate &&
+                        "Unlock Pro: Get AI-optimized CVs, tailored cover letters, ATS tools, career coaching, priority support, and exclusive job-hunting bonuses."
+                      }
+                      placement="top"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (canSelectTemplate) {
+                            openSelectTemplate();
+                          } else {
+                            dispatch(setShowPricing(true));
+                          }
+                        }}
+                        className={`flex items-center px-4 py-1  rounded-full 
                       ${
                         canSelectTemplate
                           ? "text-black border border-gray-600"
                           : "bg-[#28A745] text-white"
                       } hover:${canSelectTemplate ? "bg-gray-200" : ""}`}
-                    >
-                      {canSelectTemplate ? (
-                        <>
-                          <Squares2X2Icon className="w-4 h-4 text-black cursor-pointer" />
-                          <span className="text-sm ml-2">Select Template</span>
-                        </>
-                      ) : (
-                        <>
-                          <LockClosedIcon className="h-5 w-5 mr-2 text-white" />
-                          Upgrade to Select Template
-                        </>
-                      )}
-                    </button>
+                      >
+                        {canSelectTemplate ? (
+                          <>
+                            <Squares2X2Icon className="w-4 h-4 text-black cursor-pointer" />
+                            <span className="text-sm ml-2">
+                              Select Template
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <LockClosedIcon className="h-5 w-5 mr-2 text-white" />
+                            Upgrade to Select Template
+                          </>
+                        )}
+                      </button>
+                    </Tooltip>
                   </div>
                 </div>
                 {/* Scrollable Template Content */}

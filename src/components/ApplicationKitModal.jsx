@@ -34,6 +34,7 @@ import {
   setInitialPopup,
   setRestrictEdit,
 } from "../store/slices/applicationKitSlice";
+import { Tooltip } from "antd";
 
 function ApplicationKitModal({ isOpen, onClose, loadingType }) {
   const { isLoading, data, error, jobData, initialPopup, restrictEdit } =
@@ -1029,17 +1030,22 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
                               )}
 
                               {!canedit && (
-                                <button
-                                  className="w-full flex items-center justify-center px-4 py-2 rounded-full  text-sm font-medium bg-[#28A745] hover:bg-[#28A745] text-white"
-                                  onClick={() => {
-                                    dispatch(setShowPricing(true));
-                                  }}
+                                <Tooltip
+                                  title="Unlock Pro: Get AI-optimized CVs, tailored cover letters, ATS tools, career coaching, priority support, and exclusive job-hunting bonuses."
+                                  placement="top"
                                 >
-                                  <>
-                                    <LockClosedIcon className="h-5 w-5 mr-2 text-white" />
-                                    Upgrade
-                                  </>
-                                </button>
+                                  <button
+                                    className="w-full flex items-center justify-center px-4 py-2 rounded-full  text-sm font-medium bg-[#28A745] hover:bg-[#28A745] text-white"
+                                    onClick={() => {
+                                      dispatch(setShowPricing(true));
+                                    }}
+                                  >
+                                    <>
+                                      <LockClosedIcon className="h-5 w-5 mr-2 text-white" />
+                                      Upgrade
+                                    </>
+                                  </button>
+                                </Tooltip>
                               )}
                               {/* <button
                                 onClick={handleDownloadDocx}

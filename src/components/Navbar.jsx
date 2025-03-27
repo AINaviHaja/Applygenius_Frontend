@@ -20,6 +20,7 @@ import PricingScreen from "./PricingScreen";
 import { setPlanDetails } from "../store/slices/landingSlice";
 import { LockClosedIcon } from "@heroicons/react/24/solid";
 import { setJobData } from "../store/slices/applicationKitSlice";
+import { Tooltip } from "antd";
 
 function Navbar() {
   const dispatch = useDispatch();
@@ -294,14 +295,18 @@ function Navbar() {
                 </button>
 
                 {/* Upgrade Button*/}
-
-                <button
-                  onClick={() => dispatch(setShowPricing(true))}
-                  className="flex items-center w-full px-4 py-2 mb-4  rounded-full bg-[#28A745] text-white text-sm font-medium hover:bg-[#218838] transition-colors duration-200 shadow-sm"
+                <Tooltip
+                  title="Unlock Pro: Get AI-optimized CVs, tailored cover letters, ATS tools, career coaching, priority support, and exclusive job-hunting bonuses."
+                  placement="top"
                 >
-                  <LockClosedIcon className="h-5 w-5 mr-2 text-white" />
-                  Upgrade
-                </button>
+                  <button
+                    onClick={() => dispatch(setShowPricing(true))}
+                    className="flex items-center w-full px-4 py-2 mb-4  rounded-full bg-[#28A745] text-white text-sm font-medium hover:bg-[#218838] transition-colors duration-200 shadow-sm"
+                  >
+                    <LockClosedIcon className="h-5 w-5 mr-2 text-white" />
+                    Upgrade
+                  </button>
+                </Tooltip>
                 {/* Pricing Screen Modal */}
                 {/* <PricingScreen
                   isOpen={showPricing}
