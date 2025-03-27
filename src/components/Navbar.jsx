@@ -43,10 +43,10 @@ function Navbar() {
 
   const userid = Cookies.get("userid");
   const { user } = useSelector((state) => state.auth);
-  const { planDetails } = useSelector((state) => state.landing);
-  const { subscriptionDetails, paymentHistory } = useSelector(
-    (state) => state.subscription
-  );
+  // const { planDetails } = useSelector((state) => state.landing);
+  // const { subscriptionDetails, paymentHistory } = useSelector(
+  //   (state) => state.subscription
+  // );
   // console.log(planDetails, "planDetails");
 
   // useEffect(() => {

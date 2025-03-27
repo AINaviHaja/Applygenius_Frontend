@@ -198,7 +198,7 @@ export function HomePage() {
     (state) => state.auth
   );
   const token = Cookies.get("token");
-  const { planDetails } = useSelector((state) => state.landing);
+  // const { planDetails } = useSelector((state) => state.landing);
   const [scrollY, setScrollY] = useState(0);
   const [isVisible, setIsVisible] = useState({
     howItWorks: false,
