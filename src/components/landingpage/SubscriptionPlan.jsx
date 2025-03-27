@@ -58,7 +58,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
       const postdata = {
         userid: userid,
         plan_id: plan?.pricingId,
-        emailid: userProfileInfo?.email || "divviya1999@gmail.com",
+        emailid: userProfileInfo?.email || "",
       };
 
       try {

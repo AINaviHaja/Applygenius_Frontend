@@ -124,7 +124,14 @@ function CreateApplicationKit({
         .then((res) => {
           // setLoading(false);
           dispatch(setInitialPopup(true));
-          dispatch(setUserProfileInfo(userInfo));
+          getAxios("getprfile-v2", "post", { userid: userid }, false)
+            .then((res) => {
+              dispatch(setUserProfileInfo(res?.[0]?.Personal_info));
+            })
+            .catch((e) => {
+              console.log(e);
+            });
+          // dispatch(setUserProfileInfo(userInfo));
           dispatch(
             setData({
               coverLetter: res?.[0]?.coverLetter,
