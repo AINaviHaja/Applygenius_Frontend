@@ -1031,6 +1031,12 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
 
                               {!canedit && (
                                 <Tooltip
+                                  overlayInnerStyle={{
+                                    backgroundColor: "#fff",
+                                    color: "#28A745",
+                                    fontWeight: 500,
+                                    borderRadius: "8px",
+                                  }}
                                   title="Unlock Pro: Get AI-optimized CVs, tailored cover letters, ATS tools, career coaching, priority support, and exclusive job-hunting bonuses."
                                   placement="top"
                                 >

@@ -1836,6 +1836,12 @@ function ResumeDetailsModal({ onClose }) {
                         !canSelectTemplate &&
                         "Unlock Pro: Get AI-optimized CVs, tailored cover letters, ATS tools, career coaching, priority support, and exclusive job-hunting bonuses."
                       }
+                      overlayInnerStyle={{
+                        backgroundColor: "#fff",
+                        color: "#28A745",
+                        fontWeight: 500,
+                        borderRadius: "8px",
+                      }}
                       placement="top"
                     >
                       <button

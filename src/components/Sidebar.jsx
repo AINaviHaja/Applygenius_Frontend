@@ -178,6 +178,12 @@ function Sidebar({ open, setOpen }) {
 
             {/* Upgrade Button*/}
             <Tooltip
+              overlayInnerStyle={{
+                backgroundColor: "#fff",
+                color: "#28A745",
+                fontWeight: 500,
+                borderRadius: "8px",
+              }}
               title="Upgrade your plan to access premium features"
               placement="top"
             >
