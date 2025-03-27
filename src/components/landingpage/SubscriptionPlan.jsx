@@ -18,12 +18,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
   // console.log(planDetails, subscriptionDetails, "plan details");
 
   const userid = Cookies.get("userid");
-  // console.log(
-  //   planDetails,
-  //   "plan details",
-  //   Object.keys(planDetails)?.length,
-  //   "check subscription plan details"
-  // );
+
   useEffect(() => {
     if (
       Object.keys(userProfileInfo)?.length == 0 ||

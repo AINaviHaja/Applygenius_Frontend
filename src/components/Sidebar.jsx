@@ -19,13 +19,17 @@ import {
   setShowPricing,
   setSubscriptionDetails,
 } from "../store/slices/subscriptionSlice";
+import { setJobData } from "../store/slices/applicationKitSlice";
 
 function Sidebar({ open, setOpen }) {
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
   const { userProfileInfo } = useSelector((state) => state.auth);
-
+  const { showPricing, subscriptionDetails } = useSelector(
+    (state) => state.subscription
+  );
+  // console.log(userProfileInfo, "29 profile");
   const navigation = [
     {
       name: "Application Kit",
@@ -162,6 +166,7 @@ function Sidebar({ open, setOpen }) {
                 dispatch(setSubscriptionDetails([]));
                 dispatch(setPaymentHistory([]));
                 dispatch(setUserProfileInfo(""));
+                dispatch(setJobData([]));
                 navigate("/");
               }}
               className="flex items-center w-full px-4 py-2 mb-4 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 transition-colors duration-200"
@@ -183,6 +188,7 @@ function Sidebar({ open, setOpen }) {
           </div>
         </div>
       </div>
+      {showPricing && <PricingScreen />}
 
       {/* Pricing Screen Modal */}
     </>

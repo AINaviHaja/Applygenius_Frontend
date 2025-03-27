@@ -19,6 +19,7 @@ import { ArrowUpCircleIcon } from "lucide-react";
 import PricingScreen from "./PricingScreen";
 import { setPlanDetails } from "../store/slices/landingSlice";
 import { LockClosedIcon } from "@heroicons/react/24/solid";
+import { setJobData } from "../store/slices/applicationKitSlice";
 
 function Navbar() {
   const dispatch = useDispatch();
@@ -105,6 +106,7 @@ function Navbar() {
     dispatch(setSubscriptionDetails([]));
     dispatch(setPaymentHistory([]));
     dispatch(setUserProfileInfo(""));
+    dispatch(setJobData([]));
     navigate("/");
   };
 

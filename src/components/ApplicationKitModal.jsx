@@ -30,12 +30,14 @@ import checkPerformAction from "./checkPerformAction";
 import { ArrowUpCircleIcon } from "lucide-react";
 import { setPlanDetails } from "../store/slices/landingSlice";
 import { getAxios } from "../../api/axiosInstance";
-import { setInitialPopup } from "../store/slices/applicationKitSlice";
+import {
+  setInitialPopup,
+  setRestrictEdit,
+} from "../store/slices/applicationKitSlice";
 
 function ApplicationKitModal({ isOpen, onClose, loadingType }) {
-  const { isLoading, data, error, jobData, initialPopup } = useSelector(
-    (state) => state.applicationKit
-  );
+  const { isLoading, data, error, jobData, initialPopup, restrictEdit } =
+    useSelector((state) => state.applicationKit);
   const { showFullScreenModal } = useSelector((state) => state.resume);
   const { userProfileInfo } = useSelector((state) => state.auth);
   const [showPreview, setShowPreview] = useState(false);
@@ -545,12 +547,14 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
     planDetails,
     subscriptionDetails,
     "edit",
-    jobData?.length || 0
+    jobData?.length || 0,
+    restrictEdit
   );
-
+  // console.log(restrictEdit, "restrict edit", jobData, "job data");
   const handleClose = () => {
     onClose();
     dispatch(setInitialPopup(false));
+    dispatch(setRestrictEdit(false));
   };
   return (
     // <>

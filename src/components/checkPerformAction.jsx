@@ -2,7 +2,8 @@ const checkPerformAction = (
   planDetails,
   subscriptionDetails,
   actionType,
-  currentCvCount
+  currentCvCount,
+  restrictEdit
 ) => {
   const currentPlan =
     planDetails?.length > 0 &&
@@ -26,10 +27,10 @@ const checkPerformAction = (
     switch (actionType) {
       case "create":
         return currentCvCount < 3;
-      case "download":
-        return currentCvCount < 3;
+      // case "download":
+      //   return currentCvCount < 3;
       case "edit":
-        return currentCvCount < 3;
+        return currentCvCount < 3 || (currentCvCount == 3 && restrictEdit);
       case "selectTemplate":
         return false;
       default:

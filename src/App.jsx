@@ -39,11 +39,11 @@ import GlobalInitializer from "./components/GlobalInitializer";
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { showPricing, subscriptionDetails } = useSelector(
-    (state) => state.subscription
-  );
+  // const { showPricing, subscriptionDetails } = useSelector(
+  //   (state) => state.subscription
+  // );
   const { user } = useSelector((state) => state.auth);
-  const { planDetails } = useSelector((state) => state.landing);
+  // const { planDetails } = useSelector((state) => state.landing);
   // console.log(planDetails, "planDetails");
 
   // console.log(showPricing, "show pricing");
@@ -108,7 +108,7 @@ function App() {
           </div>
         </div>
       )}
-      {showPricing && <PricingScreen />}
+      {/* {showPricing && <PricingScreen />} */}
     </div>
   );
 

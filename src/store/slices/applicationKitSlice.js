@@ -9,7 +9,7 @@ const initialState = {
   jobIsLoading: false,
   jobError: null,
   initialPopup: false,
-  restrictEdit: 0
+  restrictEdit: false
 };
 
 const applicationKitSlice = createSlice({

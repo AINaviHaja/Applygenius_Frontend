@@ -83,28 +83,32 @@ function Applications() {
   }, [isNewUser, onboardingComplete]);
 
   const getJobApplicationData = () => {
-    dispatch(setJobData([]));
-    dispatch(setJobLoading(true));
-    let data = JSON.stringify({
-      userid: userid,
-    });
+    // dispatch(setJobData([]));
 
-    getAxios("get-appkit", "post", data, false)
-      .then((res) => {
-        if (res?.length > 0 && Object.keys(res[0]).length > 0) {
-          dispatch(setJobData(res));
-          dispatch(setJobLoading(false));
-        } else {
-          dispatch(setJobLoading(false));
-        }
-      })
-      .catch((e) => {
-        dispatch(setJobLoading(false));
-        dispatch(setJobError(e?.message || "Something went wrong"));
-        message.error("Error on getting application kit data");
+    if (jobData?.length == 0 || jobData == null) {
+      dispatch(setJobLoading(true));
+      let data = JSON.stringify({
+        userid: userid,
       });
+
+      getAxios("get-appkit", "post", data, false)
+        .then((res) => {
+          if (res?.length > 0 && Object.keys(res[0]).length > 0) {
+            dispatch(setJobData(res));
+            dispatch(setJobLoading(false));
+          } else {
+            dispatch(setJobLoading(false));
+          }
+        })
+        .catch((e) => {
+          dispatch(setJobLoading(false));
+          dispatch(setJobError(e?.message || "Something went wrong"));
+          message.error("Error on getting application kit data");
+        });
+    }
   };
 
+  console.log(jobData, "check job data");
   useEffect(() => {
     getJobApplicationData();
   }, []);
@@ -631,9 +635,20 @@ function Applications() {
           )}
         </div>
       </div>
-
+      {console.log(
+        isNewUser,
+        jobData,
+        !jobIsLoading,
+        isNewUser && jobData?.length == 0 && jobData == null && !jobIsLoading,
+        "test condition",
+        isNewUser,
+        jobData?.length == 0,
+        jobData == null,
+        !jobIsLoading,
+        "check onboard"
+      )}
       {isNewUser &&
-        jobData?.length == 0 &&
+        (jobData?.length == 0 || jobData == null) &&
         !jobIsLoading &&
         renderOnboardingModal()}
 
