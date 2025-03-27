@@ -7,7 +7,7 @@ import {
   DashboardOutlined,
   CloseCircleOutlined,
 } from "@ant-design/icons";
-import { motion } from "framer-motion";
+import { color, motion } from "framer-motion";
 import { getAxios } from "../../api/axiosInstance";
 import {
   setPaymentHistory,
@@ -16,6 +16,8 @@ import {
 } from "../store/slices/subscriptionSlice";
 import { useDispatch, useSelector } from "react-redux";
 import Cookies from "js-cookie";
+import Confetti from "react-confetti";
+import { Bars3Icon } from "@heroicons/react/24/outline";
 
 const { Title, Text } = Typography;
 
@@ -29,8 +31,30 @@ export const Success = () => {
   const userid = Cookies.get("userid");
   const { subscriptionDetails } = useSelector((state) => state.subscription);
   const { planDetails } = useSelector((state) => state.landing);
+//   console.log(subscriptionDetails, "check subscription details", planDetails);
 
-  console.log(subscriptionDetails, "check subscription details", planDetails);
+  // Window size for confetti
+  const useWindowSize = () => {
+    const [size, setSize] = useState({
+      width: window.innerWidth,
+      height: window.innerHeight,
+    });
+
+    useEffect(() => {
+      const handleResize = () => {
+        setSize({
+          width: window.innerWidth,
+          height: window.innerHeight,
+        });
+      };
+
+      window.addEventListener("resize", handleResize);
+      return () => window.removeEventListener("resize", handleResize);
+    }, []);
+
+    return size;
+  };
+  const { width, height } = useWindowSize();
 
   const sendSessionToWebhook = async () => {
     // const params = new URLSearchParams(location.search);
@@ -104,6 +128,13 @@ export const Success = () => {
       planDetails?.find((x) => x.pricingId == subscriptionDetails?.plan_id)
         ?.unitAmount) ||
     "";
+
+  const planName =
+    (planDetails?.length > 0 &&
+      planDetails?.find((x) => x.pricingId == subscriptionDetails?.plan_id)
+        ?.pricingName) ||
+    "";
+
   return (
     <div
       style={{
@@ -117,6 +148,10 @@ export const Success = () => {
         padding: "20px",
       }}
     >
+      {/* 🎉 Confetti on Success */}
+      {!loading && !error && (
+        <Confetti width={width} height={height} numberOfPieces={60} />
+      )}
       <motion.div
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -149,6 +184,46 @@ export const Success = () => {
                 "polygon(0 100%, 100% 100%, 100% 0, 0 0, 10% 60%, 20% 0, 30% 60%, 40% 0, 50% 60%, 60% 0, 70% 60%, 80% 0, 90% 60%, 100% 0)",
             }}
           />
+          <div className="flex flex-col items-center justify-center w-full mb-4">
+            {/* Logo */}
+            <div className="flex items-center justify-center">
+              <a className="flex items-center">
+                <svg
+                  className="h-9 w-9" 
+                  viewBox="0 0 100 100"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="40"
+                    fill="none"
+                    stroke="#E442FC"
+                    strokeWidth="5"
+                  />
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="25"
+                    fill="none"
+                    stroke="#0C98EE"
+                    strokeWidth="5"
+                  />
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="12"
+                    fill="none"
+                    stroke="#19DA08"
+                    strokeWidth="5"
+                  />
+                </svg>
+                <span className="ml-2 text-2xl font-bold text-gray-900">
+                  ApplyGenius<span className="text-[#E442FC]">.ai</span>
+                </span>
+              </a>
+            </div>
+          </div>
 
           {
             // loading ? (
@@ -204,10 +279,28 @@ export const Success = () => {
                 </Title>
                 <Text
                   type="secondary"
-                  style={{ color: "#666", fontSize: "14px" }}
+                  style={{
+                    color: "#666",
+                    fontSize: "14px",
+                    whiteSpace: "nowrap",
+                    marginBottom: "28px",
+                  }}
+                >
+                  {/* 🎉 Welcome aboard, Your <b>subscription</b> is now active. */}
+                  🏅 You are now subscribed to the{" "}
+                  <strong style={{ color: "#000000" }}>
+                    {/* {planDetails?.[1]?.pricingName?.split("(")[0].trim()} */}
+                    {planName?.replace(/\s*\(.*?\)/g, "")}
+                  </strong>{" "}
+                  plan.
+                </Text>
+                {/* <p className="text-lg mt-2 text-gray-600"></p> */} <br />
+                {/* <Text
+                  type="secondary"
+                  style={{ color: "#888", fontSize: "14px",marginTop:"12px" }}
                 >
                   Your payment has been successfully processed.
-                </Text>
+                </Text> */}
                 {loading ? (
                   <motion.div
                     initial={{ opacity: 0, scale: 0.9 }}
@@ -269,7 +362,7 @@ export const Success = () => {
                       {[
                         // { label: "Plan Name", value: details?.planName },
                         {
-                          label: "Payment Time",
+                          label: "Paid Date",
                           value: new Date(
                             subscriptionDetails?.billing_start_date
                           ).toLocaleString("en-IN", {
@@ -316,7 +409,7 @@ export const Success = () => {
                             alignItems: "center",
                             padding: "10px 0",
                             borderBottom:
-                              index !== 3 ? "1px solid #d9d9d9" : "none",
+                              index !== 1 ? "1px solid #d9d9d9" : "none",
                           }}
                         >
                           <Text
@@ -337,13 +430,9 @@ export const Success = () => {
                         type="primary"
                         icon={<DashboardOutlined />}
                         onClick={handleBack}
-                        className="w-full max-w-[320px] h-11 text-sm font-medium rounded-lg shadow-md transition-all duration-300 hover:brightness-105"
-                        style={{
-                          backgroundColor: "#1890ff",
-                          border: "none",
-                        }}
+                        className="w-full max-w-[320px] h-11 text-white text-sm font-medium rounded-lg shadow-md transition-all duration-300"
                       >
-                        Back to Applications
+                        Back to Dashboard
                       </Button>
                     </div>
                   </>
