@@ -144,7 +144,7 @@ function PaymentHistory({ isOpen, onClose }) {
                     <th className="px-4 py-3">Amount</th>
                     <th className="px-4 py-3">Status</th>
 
-                    <th className="px-4 py-3 text-center">Action</th>
+                    <th className="px-4 py-3">Action</th>
                   </tr>
                 </thead>
                 <tbody className="text-sm text-gray-800">
@@ -183,7 +183,7 @@ function PaymentHistory({ isOpen, onClose }) {
                           </span>
                         </td>
 
-                        <td className="px-4 py-3 text-right">
+                        <td className="px-4 py-3">
                           <button className="border border-primarybtn rounded-lg py-1 px-2">
                             <a
                               href={item.Receipt_url}
@@ -195,7 +195,7 @@ function PaymentHistory({ isOpen, onClose }) {
                               Receipt
                             </a>
                           </button>
-                          <button className="border border-primarybtn rounded-lg py-1 px-2 ml-3">
+                          {/* <button className="border border-primarybtn rounded-lg py-1 px-2 ml-3">
                             <a
                               href={item.invoice_pdf}
                               download
@@ -205,7 +205,7 @@ function PaymentHistory({ isOpen, onClose }) {
                               <Download className="w-4 h-3" />
                               Invoice
                             </a>
-                          </button>
+                          </button> */}
                         </td>
                       </tr>
                     );

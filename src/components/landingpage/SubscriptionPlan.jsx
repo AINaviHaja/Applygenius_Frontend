@@ -149,8 +149,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               pricingName: planDetails?.[0]?.pricingName,
               productId: planDetails?.[0]?.productId,
               unitAmount: planDetails?.[0]?.unitAmount,
-              disable:
-                planDetails?.[0]?.pricingId == subscriptionDetails?.plan_id,
+              disable: true,
               btnname: "Book a Demo",
             },
           ].map((plan, index) => (
@@ -233,7 +232,9 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                 >
                   {
                     // plan.price === "0" &&
-                    plan?.disable ? "Active Plan" : plan.btnname
+                    plan?.pricingId == subscriptionDetails?.plan_id
+                      ? "Active Plan"
+                      : plan.btnname
                     // : parseInt(currentPlanAmount) > parseInt(plan.price)
                     // ? "Subscribe Now"
                     // : token != undefined && plan.price != "0"

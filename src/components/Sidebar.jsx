@@ -177,25 +177,28 @@ function Sidebar({ open, setOpen }) {
             </button>
 
             {/* Upgrade Button*/}
-            <Tooltip
-              overlayInnerStyle={{
-                backgroundColor: "#fff",
-                color: "#28A745",
-                fontWeight: 500,
-                borderRadius: "8px",
-              }}
-              title="Upgrade your plan to access premium features"
-              placement="top"
-            >
-              <button
-                onClick={() => dispatch(setShowPricing(true))}
-                className="flex items-center w-full px-4 py-2 mb-4  rounded-full bg-[#28A745] text-white text-sm font-medium hover:bg-[#218838] transition-colors duration-200 shadow-sm"
+            {console.log(subscriptionDetails, "check subscription details")}
+            {subscriptionDetails?.is_free && (
+              <Tooltip
+                overlayInnerStyle={{
+                  backgroundColor: "#fff",
+                  color: "#28A745",
+                  fontWeight: 500,
+                  borderRadius: "8px",
+                }}
+                title="Upgrade your plan to access premium features"
+                placement="top"
               >
-                {/* <ArrowUpCircleIcon className="h-5 w-5 mr-2 text-white" /> */}
-                <LockClosedIcon className="w-5 h-5 mr-2 text-white" />
-                Upgrade
-              </button>
-            </Tooltip>
+                <button
+                  onClick={() => dispatch(setShowPricing(true))}
+                  className="flex items-center w-full px-4 py-2 mb-4  rounded-full bg-[#28A745] text-white text-sm font-medium hover:bg-[#218838] transition-colors duration-200 shadow-sm"
+                >
+                  {/* <ArrowUpCircleIcon className="h-5 w-5 mr-2 text-white" /> */}
+                  <LockClosedIcon className="w-5 h-5 mr-2 text-white" />
+                  Upgrade
+                </button>
+              </Tooltip>
+            )}
           </div>
         </div>
       </div>

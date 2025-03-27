@@ -98,9 +98,9 @@ function Settings() {
       )?.[0]?.unitAmount,
     "sub amount"
   );
-  // console.log(userProfileInfo, "user profile info");
+  console.log(userProfileInfo, "user profile info");
   useEffect(() => {
-    if (Object.keys(planDetails)?.length == 0) {
+    if (Object?.keys(planDetails)?.length == 0) {
       getAxios("getsubscription-v2", "get", false)
         .then((res) => {
           dispatch(setPlanDetails(res));
@@ -111,13 +111,15 @@ function Settings() {
     }
   }, []);
   useEffect(() => {
-    if (!userProfileInfo || Object.keys(userProfileInfo)?.length === 0) {
-      getAxios("getprfile-v2", "post", { userid }, false)
-        .then((res) => {
-          Cookies.set("role", res?.[0]?.role);
-          dispatch(setUserProfileInfo(res?.[0]?.Personal_info));
-        })
-        .catch((e) => console.log(e));
+    if (userProfileInfo != undefined) {
+      if (!userProfileInfo || Object.keys(userProfileInfo)?.length === 0) {
+        getAxios("getprfile-v2", "post", { userid }, false)
+          .then((res) => {
+            Cookies.set("role", res?.[0]?.role);
+            dispatch(setUserProfileInfo(res?.[0]?.Personal_info));
+          })
+          .catch((e) => console.log(e));
+      }
     }
     // if (Object.keys(PaymentHistory)?.length === 0) {
     //   getAxios("Gethistory", "post", { userId: userid }, false)
@@ -165,6 +167,15 @@ function Settings() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  const refreshProfile = () => {
+    getAxios("getprfile-v2", "post", { userid }, false)
+      .then((res) => {
+        // Cookies.set("role", res?.[0]?.role);
+        dispatch(setUserProfileInfo(res?.[0]?.Personal_info));
+      })
+      .catch((e) => console.log(e));
+  };
+
   const handleSubmit = (e) => {
     setSubmitDisable(true);
     e.preventDefault();
@@ -182,8 +193,7 @@ function Settings() {
     getAxios("updateprofile-v2", "patch", postData, false)
       .then((res) => {
         setSubmitDisable(false);
-        // console.log(res?.[0], "updated profile data");
-        dispatch(setUserProfileInfo(res?.[0]?.Personal_info));
+        refreshProfile();
         message.success("Profile data updated successfully");
       })
       .catch((e) => {
