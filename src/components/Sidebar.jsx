@@ -191,6 +191,7 @@ function Sidebar({ open, setOpen }) {
                     {/* {planName?.includes("Pro") && (
                       <TrophyOutlined className="mr-1 text-green-500" />
                     )} */}
+
                     <span
                       className={`${
                         planName?.includes("Pro")
@@ -198,7 +199,7 @@ function Sidebar({ open, setOpen }) {
                           : "text-gray-500"
                       }`}
                     >
-                      {planName?.replace(/\s*\(.*?\)/g, "")}
+                      Plan: {planName?.replace(/\s*\(.*?\)/g, "")}
                     </span>
                   </span>
                 </div>
