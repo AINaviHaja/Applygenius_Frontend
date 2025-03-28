@@ -1,12 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Button, Card, Typography, Spin, message } from "antd";
-import {
-  CheckCircleOutlined,
-  DownloadOutlined,
-  DashboardOutlined,
-  CloseCircleOutlined,
-} from "@ant-design/icons";
 import { color, motion } from "framer-motion";
 import { getAxios } from "../../api/axiosInstance";
 import {
@@ -18,6 +12,14 @@ import { useDispatch, useSelector } from "react-redux";
 import Cookies from "js-cookie";
 import Confetti from "react-confetti";
 import { Bars3Icon } from "@heroicons/react/24/outline";
+import {
+  CheckCircleOutlined,
+  DashboardOutlined,
+  CloseCircleOutlined,
+  CheckOutlined,
+  TrophyOutlined,
+  RocketOutlined,
+} from "@ant-design/icons";
 
 const { Title, Text } = Typography;
 
@@ -135,6 +137,19 @@ export const Success = () => {
         ?.pricingName) ||
     "";
 
+  const planDescription =
+    (planDetails?.length > 0 &&
+      planDetails?.find((x) => x.pricingId == subscriptionDetails?.plan_id)
+        ?.description) ||
+    "";
+
+  const indexOfBonus =
+    (planDescription?.length > 0 && planDescription?.indexOf("🎁 BONUS")) || [];
+  const filteredData =
+    indexOfBonus !== -1
+      ? planDescription?.length > 0 && planDescription?.slice(0, indexOfBonus)
+      : planDescription;
+  console.log(planDescription, "plan description");
   return (
     <div
       style={{
@@ -159,15 +174,15 @@ export const Success = () => {
         style={{
           width: "100%",
           maxWidth: "680px",
-          maxHeight: "calc(100vh - 48px)", // Keeps top and bottom breathing room
-          // overflowY: "auto", // Scroll only if needed
-          // padding: "20px 0",
+          maxHeight: "calc(100vh - 48px)",
         }}
       >
         <Card
           style={{
             margin: "0 auto",
-            padding: "32px",
+            paddingLeft: "32px",
+            // paddingBottom: "32px",
+            paddingRight: "32px",
             borderRadius: "18px",
             boxShadow: "0 16px 32px rgba(0,0,0,0.08)",
             background: "#fff",
@@ -223,27 +238,30 @@ export const Success = () => {
                 Payment Success!
               </Title>
 
-              {/* Combined Motivational Section */}
+              {/* Motivational Message */}
               <div
                 style={{
                   marginTop: "8px",
-                  marginBottom: "12px",
+                  marginBottom: "16px",
                   fontSize: "15px",
                   color: "#374151",
                   padding: "0 16px",
                   lineHeight: "1.6",
                 }}
               >
-                <Text>
-                  🏅 You're now subscribed to the{" "}
-                  <strong>ApplyGenius Pro</strong> plan.
-                </Text>
-
-                <Text>
-                  🚀 Your job search just got smarter — let{" "}
-                  <strong>ApplyGenius</strong> handle the hard work while{" "}
-                  <strong>you shine</strong>.
-                </Text>
+                <p>
+                  <TrophyOutlined
+                    style={{ color: "#F59E0B", marginRight: 8 }}
+                  />
+                  You are now subscribed to the{" "}
+                  <strong>{planName?.replace(/\s*\(.*?\)/g, "")}</strong> plan.
+                </p>
+                <p>
+                  <RocketOutlined
+                    style={{ color: "#6366F1", marginRight: 8 }}
+                  />
+                  ApplyGenius works while <strong>you land jobs</strong>.
+                </p>
               </div>
 
               {/* Total Payment */}
@@ -265,42 +283,6 @@ export const Success = () => {
                 </div>
               )}
 
-              {/* Dates in One Line */}
-              {/* <div
-                style={{
-                  marginTop: "20px",
-                  fontSize: "14px",
-                  color: "#374151",
-                  background: "#f9fafb",
-                  borderRadius: "10px",
-                  padding: "12px 16px",
-                  border: "1px solid #e5e7eb",
-                }}
-              >
-                <span style={{ marginRight: "12px" }}>
-                  📅 <strong>Paid:</strong>{" "}
-                  {new Date(
-                    subscriptionDetails?.billing_start_date
-                  ).toLocaleString("en-IN", {
-                    day: "2-digit",
-                    month: "long",
-                    year: "numeric",
-                    timeZone: "Asia/Kolkata",
-                  })}
-                </span>
-                <span>
-                  💳 <strong>Next Billing:</strong>{" "}
-                  {new Date(
-                    subscriptionDetails?.next_billing_date
-                  ).toLocaleString("en-IN", {
-                    day: "2-digit",
-                    month: "long",
-                    year: "numeric",
-                    timeZone: "Asia/Kolkata",
-                  })}
-                </span>
-              </div> */}
-
               {/* Benefits Section */}
               <div
                 style={{
@@ -317,27 +299,38 @@ export const Success = () => {
                     marginBottom: "10px",
                     fontSize: "16px",
                     color: "#111827",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
                   }}
                 >
-                  ✅ ApplyGenius Pro includes:
+                  <CheckCircleOutlined
+                    style={{ color: "#12B76A", fontSize: "18px" }}
+                  />
+                  {planName?.replace(/\s*\(.*?\)/g, "")} includes:
                 </Title>
-                <ul
-                  style={{
-                    paddingLeft: "18px",
-                    fontSize: "14px",
-                    color: "#374151",
-                    lineHeight: "1.8",
-                  }}
-                >
-                  <li>✔ Unlimited AI-powered CV tailoring</li>
-                  <li>✔ One-click customization to any job description</li>
-                  <li>✔ Personalized cover letters & follow-ups</li>
-                  <li>✔ Skill match insights & keyword analysis</li>
-                  <li>✔ ATS-optimized CV templates</li>
-                </ul>
+                {filteredData?.length > 0 && (
+                  <ul
+                    style={{
+                      paddingLeft: "18px",
+                      fontSize: "14px",
+                      color: "#374151",
+                      lineHeight: "1.8",
+                    }}
+                  >
+                    {filteredData?.map((x) => (
+                      <li>
+                        <CheckOutlined
+                          style={{ color: "#12B76A", marginRight: 8 }}
+                        />
+                        {x?.split(" – ")?.[0]}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
 
-              {/* CTA */}
+              {/* CTA Button */}
               <div className="flex justify-center mt-6">
                 <Button
                   type="primary"

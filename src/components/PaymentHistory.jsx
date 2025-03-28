@@ -149,6 +149,7 @@ function PaymentHistory({ isOpen, onClose }) {
                 </thead>
                 <tbody className="text-sm text-gray-800">
                   {paymentHistory.map((item, index) => {
+                    console.log(item, "check item");
                     const transactionDate =
                       item.payment_date || item.created_at;
                     const formattedDate = transactionDate
@@ -192,7 +193,7 @@ function PaymentHistory({ isOpen, onClose }) {
                               className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 text-xs font-normal"
                             >
                               <Download className="w-4 h-3" />
-                              Receipt
+                              Payment Receipt
                             </a>
                           </button>
                           {/* <button className="border border-primarybtn rounded-lg py-1 px-2 ml-3">

@@ -57,7 +57,12 @@ function SubscriptionPlan({ isVisible, landingPage }) {
       };
 
       try {
-        const response = await getAxios("checkout", "post", postdata, false);
+        const response = await getAxios(
+          "checkout-dev",
+          "post",
+          postdata,
+          false
+        );
 
         if (response && response[0].checkoutUrl) {
           window.location.href = response[0].checkoutUrl; // Redirect to Stripe checkout URL
