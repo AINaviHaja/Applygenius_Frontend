@@ -89,6 +89,7 @@ function UploadScreen({
       dispatch(setInitCvFileType("pdf"));
       dispatch(setInitextractedCVText(""));
     }
+    // dispatch(setInitFile(selectedFile));
     setOriginalFile(selectedFile);
     dispatch(
       setInitFile({
@@ -168,7 +169,7 @@ function UploadScreen({
     if (initResumeType === "resume" && initFile) {
       // Process file upload
       const formData = new FormData();
-      const checkResumeType = initCvFileType == "pdf" ? "file" : "text";
+      // const checkResumeType = initCvFileType == "pdf" ? "file" : "text";
       // const checkJDType =
       //   jobDescriptionType == 'upload' && jdFileType == 'pdf' ? 'file' : 'text';
       const type = initCvFileType == "pdf" ? 2 : 1;
@@ -177,10 +178,11 @@ function UploadScreen({
         "cv",
         initCvFileType == "pdf" ? originalFile : initextractedCVText
       );
+      formData.append("new", true);
       formData.append("type", type);
       formData.append("userid", userid);
       setIsLoading(true);
-      getAxios("profile-store", "post", formData, true)
+      getAxios("profile-store-v2", "post", formData, true)
         .then(async (res) => {
           // console.log(res?.[0]?.profile, "check res");
           dispatch(setProfileInfo(res?.[0]?.profile));

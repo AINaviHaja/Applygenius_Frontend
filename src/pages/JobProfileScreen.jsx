@@ -129,7 +129,7 @@ function JobProfileScreen({
         // jobType: formData.jobType,
       },
     };
-    getAxios("updateprofile", "patch", postData, false)
+    getAxios("updateprofile-v2", "patch", postData, false)
       .then((res) => {
         console.log(res?.[0], "updated profile data");
         // dispatch(setUserProfileInfo(res?.[0]));

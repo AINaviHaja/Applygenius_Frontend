@@ -10,25 +10,31 @@ import {
   ChevronDownIcon,
   ArrowUturnLeftIcon,
   ArrowDownTrayIcon,
+  Squares2X2Icon,
 } from "@heroicons/react/24/outline";
 import { setShowFullScreenModal } from "../store/slices/resumeSlice";
 import PhoneNumberInput from "./PhoneNumberInput";
 import { getAxios } from "../../api/axiosInstance";
-import { SparklesIcon } from "lucide-react";
+import { ArrowUpCircleIcon, SparklesIcon } from "lucide-react";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import HtmlPreview from "./htmlPreview";
 import { message, Tooltip } from "antd";
+import SelectTemplate from "./SelectTemplate";
+import checkPerformAction from "./checkPerformAction";
+import { setShowPricing } from "../store/slices/subscriptionSlice";
+import { LockClosedIcon } from "@heroicons/react/24/solid";
 
 function ResumeDetailsModal({ onClose }) {
   const dispatch = useDispatch();
-  const { showFullScreenModal, jobTitle, extractedDetails } = useSelector(
-    (state) => state.resume
-  );
+  const { showFullScreenModal, jobTitle, extractedDetails, templateName } =
+    useSelector((state) => state.resume);
   const { userProfileInfo } = useSelector((state) => state.auth);
-
+  const [selectTemplate, setSelectTemplate] = useState(false);
+  const { planDetails } = useSelector((state) => state.landing);
+  const { subscriptionDetails } = useSelector((state) => state.subscription);
   const initialData = {
     firstName: "",
     lastName: "",
@@ -98,43 +104,31 @@ function ResumeDetailsModal({ onClose }) {
   const [loadingIndex, setLoadingIndex] = useState(null);
 
   useEffect(() => {
-    fetch("/templates/CVTemplate_Bold.html")
+    fetch(`/templates/${resumeData?.templatename || "htmltemplate"}.html`)
       .then((response) => response.text())
       .then((html) => {
         setBaseTemplate(html);
       })
       .catch((error) => console.error("Error loading template:", error));
-  }, []);
+  }, [resumeData]);
+
+  const fetchTemplate = async () => {
+    let processedHtml = await HtmlPreview(resumeData, userProfileInfo);
+    // console.log(templateName, "template name 117");
+    setTemplate(processedHtml);
+  };
 
   // Process and update the HTML template whenever the base template or resume data changes.
   useEffect(() => {
     if (!baseTemplate) return;
 
-    const fetchTemplate = async () => {
-      let processedHtml = await HtmlPreview(resumeData, userProfileInfo);
-      setTemplate(processedHtml);
-    };
-
     fetchTemplate(); // Call the async function inside useEffect
+    // console.log("html preview fetch called");
   }, [baseTemplate, resumeData]);
-
-  console.log(userProfileInfo, "check user profile info");
-  console.log(extractedDetails, "check user extracted details");
-  console.log(
-    userProfileInfo?.profile,
-    extractedDetails?.location?.address,
-    extractedDetails?.location?.city ||
-      userProfileInfo?.profile?.location?.city ||
-      "",
-    extractedDetails?.location?.country ||
-      userProfileInfo?.profile?.location?.country ||
-      "",
-    extractedDetails?.location?.postcode,
-    "phone number"
-  );
 
   useEffect(() => {
     if (extractedDetails) {
+      const location = userProfileInfo?.profile?.location;
       setTimeout(() => {
         setResumeData({
           ...extractedDetails,
@@ -155,21 +149,22 @@ function ResumeDetailsModal({ onClose }) {
           location: {
             address: extractedDetails?.location?.address,
             city:
-              extractedDetails?.location?.city ||
-              userProfileInfo?.profile?.location?.split(",")?.[0] ||
-              "",
+              extractedDetails?.location?.city || typeof location === "string"
+                ? location.split(",")?.[0]
+                : "" || "",
             country:
               extractedDetails?.location?.country ||
-              userProfileInfo?.profile?.location?.split(",")?.[1] ||
-              "",
+              typeof location === "string"
+                ? location.split(",")?.[1]
+                : "" || "",
             postcode: extractedDetails?.location?.postcode,
           },
+          templatename: extractedDetails?.templatename || "",
         });
       }, 50);
     }
   }, [extractedDetails]);
 
-  console.log(userProfileInfo?.profile?.location?.country, "check country");
   const handleAddSkill = () => {
     setResumeData((prev) => ({
       ...prev,
@@ -196,9 +191,9 @@ function ResumeDetailsModal({ onClose }) {
 
   // Delete an employment history entry
   const handleDeleteEmployment = (index) => {
-    console.log(resumeData, "employment history 206");
+    // console.log(resumeData, "employment history 206");
     setResumeData((prev) => {
-      console.log(prev.experience, "employment history");
+      // console.log(prev.experience, "employment history");
       // Ensure employmentHistory exists and is an array before updating
       const updatedArray = [...(prev.experience || [])];
 
@@ -492,6 +487,14 @@ function ResumeDetailsModal({ onClose }) {
     );
   };
 
+  const openSelectTemplate = () => {
+    setSelectTemplate(true);
+  };
+
+  const closeSelectTemplate = () => {
+    setSelectTemplate(false);
+  };
+
   const generateAISummary = async () => {
     setLoadingSummary(true); // ✅ Show loading state
     try {
@@ -544,369 +547,338 @@ function ResumeDetailsModal({ onClose }) {
       message.error("Error generating achievements");
     }
   };
-  console.log(resumeData, "resume Data");
+  // console.log(resumeData, "resume Data");
+  const canSelectTemplate = checkPerformAction(
+    planDetails,
+    subscriptionDetails,
+    "selectTemplate"
+  );
   return (
-    <Transition.Root show={showFullScreenModal} as={Fragment} unmount={false}>
-      <Dialog
-        as="div"
-        className="fixed inset-0 z-50 flex items-center justify-center"
-        // initialFocus={templateRef} // Try focusing on an element inside the modal
-        onClose={() => {}}
-      >
-        <Transition.Child
+    <>
+      <Transition.Root show={showFullScreenModal} as={Fragment} unmount={false}>
+        <Dialog
           as="div"
-          enter="ease-out duration-300"
-          enterFrom="opacity-0"
-          enterTo="opacity-100"
-          leave="ease-in duration-200"
-          leaveFrom="opacity-100"
-          leaveTo="opacity-0"
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          // initialFocus={templateRef} // Try focusing on an element inside the modal
+          onClose={() => {}}
         >
-          <div className="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" />
-        </Transition.Child>
-        <Dialog.Panel className="fixed inset-0 w-full min-h-screen flex flex-col bg-gray-100 overflow-y-auto">
-          {/* Main Section: Left (Form) & Right (Preview) */}
-          <div className="flex flex-col sm:flex-row flex-1">
-            {/* Left Side: Editable Form */}
-            <div className="w-full sm:w-[53%] p-6 shadow-sm overflow-y-auto">
-              {/* Header Section */}
-              <div className="px-6 py-4 bg-gray-100 flex items-center justify-between">
-                <div className="flex items-center space-x-4">
-                  <button
-                    type="button"
-                    className="p-2 hover:bg-gray-300 rounded"
-                    onClick={handleClose}
-                  >
-                    <ArrowUturnLeftIcon className="w-6 h-6 text-gray-700" />
-                  </button>
-                  <h2 className="text-lg font-semibold">
-                    {resumeData?.firstName} {resumeData?.lastName} {" - "}
-                    {resumeData?.appliedJobTitle}
-                  </h2>
+          <Transition.Child
+            as="div"
+            enter="ease-out duration-300"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-200"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <div className="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" />
+          </Transition.Child>
+          <Dialog.Panel className="fixed inset-0 w-full min-h-screen flex flex-col bg-gray-100 overflow-y-auto">
+            {/* Main Section: Left (Form) & Right (Preview) */}
+            <div className="flex flex-col sm:flex-row flex-1">
+              {/* Left Side: Editable Form */}
+              <div className="w-full sm:w-[53%] p-6 shadow-sm overflow-y-auto">
+                {/* Header Section */}
+                <div className="px-6 py-4 bg-gray-100 flex items-center justify-between">
+                  <div className="flex items-center space-x-4">
+                    <button
+                      type="button"
+                      className="p-2 hover:bg-gray-300 rounded"
+                      onClick={handleClose}
+                    >
+                      <ArrowUturnLeftIcon className="w-6 h-6 text-gray-700" />
+                    </button>
+                    <h2 className="text-lg font-semibold">
+                      {resumeData?.firstName} {resumeData?.lastName} {" - "}
+                      {resumeData?.appliedJobTitle}
+                    </h2>
+                  </div>
                 </div>
-              </div>
 
-              {/* <p className="text-center text-sm font-semibold text-black-500">
+                {/* <p className="text-center text-sm font-semibold text-black-500">
                 US English
               </p> */}
 
-              <div className="mt-3 mb-3 bg-white p-3 rounded-lg shadow-sm">
-                <div className="flex items-center justify-between">
-                  <Tooltip title="Your resume meets ATS and recruiter standards">
-                    <span className="text-sm font-semibold text-gray-700">
-                      100% Resume Score
-                    </span>
-                  </Tooltip>
-                  {/* <button
+                <div className="mt-3 mb-3 bg-white p-3 rounded-lg shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <Tooltip title="Your resume meets ATS and recruiter standards">
+                      <span className="text-sm font-semibold text-gray-700">
+                        100% Resume Score
+                      </span>
+                    </Tooltip>
+                    {/* <button
                     type="button"
                     className="text-gray-500 hover:text-gray-700 text-sm"
                   >
                     ❓ Tips
                   </button> */}
-                </div>
-                <div className="w-full bg-gray-300 rounded-full h-2 mt-2">
-                  <div
-                    className="bg-green-500 h-2 rounded-full"
-                    style={{ width: "100%" }}
-                  ></div>
-                </div>
-              </div>
-
-              <div className="bg-white px-6 py-4">
-                <h3 className="text-lg font-semibold text-gray-900">
-                  Personal Details
-                </h3>
-                <div className="grid grid-cols-2 gap-4 mt-2">
-                  <div>
-                    <label className="block text-sm text-gray-500 mb-1">
-                      Wanted Job Title
-                    </label>
-                    <input
-                      type="text"
-                      value={resumeData?.appliedJobTitle || ""}
-                      onChange={(e) =>
-                        handleChange("appliedJobTitle", e.target.value)
-                      }
-                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
-                    />
                   </div>
-                  <div>
-                    <label className="block text-sm text-gray-500 mb-1">
-                      First Name
-                    </label>
-                    <input
-                      type="text"
-                      value={resumeData?.firstName || ""}
-                      onChange={(e) =>
-                        handleChange("firstName", e.target.value)
-                      }
-                      autoFocus
-                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 mt-2">
-                  <div>
-                    <label className="block text-sm text-gray-500 mb-1">
-                      Last Name
-                    </label>
-                    <input
-                      type="text"
-                      value={resumeData?.lastName || ""}
-                      onChange={(e) => handleChange("lastName", e.target.value)}
-                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm text-gray-500 mb-1">
-                      Email
-                    </label>
-                    <input
-                      type="text"
-                      value={resumeData?.email || ""}
-                      onChange={(e) => handleChange("email", e.target.value)}
-                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
-                    />
-                  </div>
-                </div>
-                {console.log(
-                  resumeData?.phoneNumber,
-                  "resume data phone number"
-                )}
-                <div className="grid grid-cols-2 gap-4 mt-2">
-                  <div>
-                    <PhoneNumberInput
-                      value={resumeData?.phoneNumber || ""}
-                      onChange={(val) => handleChange("phoneNumber", val)}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm text-gray-500 mb-1">
-                      Your linkedin profile (optional, but recommended)
-                    </label>
-                    <input
-                      type="text"
-                      value={resumeData?.linkedinProfile || ""}
-                      onChange={(e) =>
-                        handleChange("linkedinProfile", e.target.value)
-                      }
-                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 mt-2">
-                  <div>
-                    <label className="block text-sm text-gray-500 mb-1">
-                      Address
-                    </label>
-                    <input
-                      type="text"
-                      value={resumeData?.location?.address || ""}
-                      onChange={(e) =>
-                        handleLocationChange("address", e.target.value)
-                      }
-                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm text-gray-500 mb-1">
-                      City
-                    </label>
-                    <input
-                      type="text"
-                      value={resumeData?.location?.city || ""}
-                      onChange={(e) =>
-                        handleLocationChange("city", e.target.value)
-                      }
-                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
-                    />
-                  </div>
-                </div>
-                {console.log(
-                  resumeData?.location,
-                  "resumeData?.location?.country"
-                )}
-                <div className="grid grid-cols-2 gap-4 mt-2">
-                  <div>
-                    <label className="block text-sm text-gray-500 mb-1">
-                      Country
-                    </label>
-                    <input
-                      type="text"
-                      value={resumeData?.location?.country || ""}
-                      onChange={(e) =>
-                        handleLocationChange("country", e.target.value)
-                      }
-                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm text-gray-500 mb-1">
-                      Postcode
-                    </label>
-                    <input
-                      type="text"
-                      value={resumeData?.location?.postcode || ""}
-                      onChange={(e) =>
-                        handleLocationChange("postcode", e.target.value)
-                      }
-                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
-                    />
-                  </div>
-                </div>
-                {/* Divider */}
-                <hr className="my-8 border-gray-300" />
-                {/* Professional Summary */}
-                <div className="mt-6">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-semibold text-gray-900">
-                      Professional Summary
-                    </h3>
-                    <button
-                      className="flex items-center gap-2 px-2 py-1 mt-2  rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons "
-                      onClick={generateAISummary} // 🔥 Call API on click
-                      disabled={loadingSummary} // Disable button while loading
-                    >
-                      {loadingSummary ? (
-                        <span className="text-sm">Generating...</span> // ✅ Show loading text
-                      ) : (
-                        <>
-                          <SparklesIcon className="w-4 h-4" />
-                          AI Generate
-                        </>
-                      )}
-                    </button>
-                  </div>
-                  <textarea
-                    value={resumeData.summary || ""}
-                    onChange={(e) => handleChange("summary", e.target.value)}
-                    className="mt-2 w-full p-3 border rounded-md h-24 focus:ring-primarybtn focus:border-primarybtn"
-                  />
-                </div>
-                {/* Divider */}
-                <hr className="my-8 border-gray-300" />
-                {/* Employment History */}
-                <div className="mt-6">
-                  <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
-                    Employment History
-                    <button
-                      type="button"
-                      onClick={handleAddEmployment}
-                      className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
-                    >
-                      <PlusIcon className="h-4 w-4 mr-1" />
-                      Add Job
-                    </button>
-                  </h3>
-                  {resumeData?.experience?.map((job, index) => (
+                  <div className="w-full bg-gray-300 rounded-full h-2 mt-2">
                     <div
-                      key={`employment-${index}`}
-                      className="mt-4 p-4 bg-white shadow-lg border rounded-lg relative"
-                    >
+                      className="bg-green-500 h-2 rounded-full"
+                      style={{ width: "100%" }}
+                    ></div>
+                  </div>
+                </div>
+
+                <div className="bg-white px-6 py-4">
+                  <h3 className="text-lg font-semibold text-gray-900">
+                    Personal Details
+                  </h3>
+                  <div className="grid grid-cols-2 gap-4 mt-2">
+                    <div>
+                      <label className="block text-sm text-gray-500 mb-1">
+                        Wanted Job Title
+                      </label>
+                      <input
+                        type="text"
+                        value={resumeData?.appliedJobTitle || ""}
+                        onChange={(e) =>
+                          handleChange("appliedJobTitle", e.target.value)
+                        }
+                        className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm text-gray-500 mb-1">
+                        First Name
+                      </label>
+                      <input
+                        type="text"
+                        value={resumeData?.firstName || ""}
+                        onChange={(e) =>
+                          handleChange("firstName", e.target.value)
+                        }
+                        autoFocus
+                        className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4 mt-2">
+                    <div>
+                      <label className="block text-sm text-gray-500 mb-1">
+                        Last Name
+                      </label>
+                      <input
+                        type="text"
+                        value={resumeData?.lastName || ""}
+                        onChange={(e) =>
+                          handleChange("lastName", e.target.value)
+                        }
+                        className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm text-gray-500 mb-1">
+                        Email
+                      </label>
+                      <input
+                        type="text"
+                        value={resumeData?.email || ""}
+                        onChange={(e) => handleChange("email", e.target.value)}
+                        className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
+                      />
+                    </div>
+                  </div>
+                  {/* {console.log(
+                    resumeData?.phoneNumber,
+                    "resume data phone number"
+                  )} */}
+                  <div className="grid grid-cols-2 gap-4 mt-2">
+                    <div>
+                      <PhoneNumberInput
+                        value={resumeData?.phoneNumber || ""}
+                        onChange={(val) => handleChange("phoneNumber", val)}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm text-gray-500 mb-1">
+                        Your linkedin profile (optional, but recommended)
+                      </label>
+                      <input
+                        type="text"
+                        value={resumeData?.linkedinProfile || ""}
+                        onChange={(e) =>
+                          handleChange("linkedinProfile", e.target.value)
+                        }
+                        className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4 mt-2">
+                    <div>
+                      <label className="block text-sm text-gray-500 mb-1">
+                        Address
+                      </label>
+                      <input
+                        type="text"
+                        value={resumeData?.location?.address || ""}
+                        onChange={(e) =>
+                          handleLocationChange("address", e.target.value)
+                        }
+                        className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm text-gray-500 mb-1">
+                        City
+                      </label>
+                      <input
+                        type="text"
+                        value={resumeData?.location?.city || ""}
+                        onChange={(e) =>
+                          handleLocationChange("city", e.target.value)
+                        }
+                        className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
+                      />
+                    </div>
+                  </div>
+                  {/* {console.log(
+                    resumeData?.location,
+                    "resumeData?.location?.country"
+                  )} */}
+                  <div className="grid grid-cols-2 gap-4 mt-2">
+                    <div>
+                      <label className="block text-sm text-gray-500 mb-1">
+                        Country
+                      </label>
+                      <input
+                        type="text"
+                        value={resumeData?.location?.country || ""}
+                        onChange={(e) =>
+                          handleLocationChange("country", e.target.value)
+                        }
+                        className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm text-gray-500 mb-1">
+                        Postcode
+                      </label>
+                      <input
+                        type="text"
+                        value={resumeData?.location?.postcode || ""}
+                        onChange={(e) =>
+                          handleLocationChange("postcode", e.target.value)
+                        }
+                        className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
+                      />
+                    </div>
+                  </div>
+                  {/* Divider */}
+                  <hr className="my-8 border-gray-300" />
+                  {/* Professional Summary */}
+                  <div className="mt-6">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-lg font-semibold text-gray-900">
+                        Professional Summary
+                      </h3>
+                      <button
+                        className="flex items-center gap-2 px-2 py-1 mt-2  rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons "
+                        onClick={generateAISummary} // 🔥 Call API on click
+                        disabled={loadingSummary} // Disable button while loading
+                      >
+                        {loadingSummary ? (
+                          <span className="text-sm">Generating...</span> // ✅ Show loading text
+                        ) : (
+                          <>
+                            <SparklesIcon className="w-4 h-4" />
+                            AI Generate
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <textarea
+                      value={resumeData.summary || ""}
+                      onChange={(e) => handleChange("summary", e.target.value)}
+                      className="mt-2 w-full p-3 border rounded-md h-24 focus:ring-primarybtn focus:border-primarybtn"
+                    />
+                  </div>
+                  {/* Divider */}
+                  <hr className="my-8 border-gray-300" />
+                  {/* Employment History */}
+                  <div className="mt-6">
+                    <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
+                      Employment History
                       <button
                         type="button"
-                        onClick={() => handleDeleteEmployment(index)}
-                        className="absolute top-2 right-2 text-red-500 hover:text-red-700"
+                        onClick={handleAddEmployment}
+                        className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
                       >
-                        <TrashIcon className="w-5 h-5" />
+                        <PlusIcon className="h-4 w-4 mr-1" />
+                        Add Job
                       </button>
-                      <h4 className="text-primarybtn font-semibold text-lg">
-                        {job.position || "New Position"}
-                      </h4>
-                      <div className="grid grid-cols-2 gap-4 mt-2">
-                        <div>
-                          <label className="block text-sm text-gray-500 mb-1">
-                            Job Title
-                          </label>
-                          <input
-                            type="text"
-                            value={job.position || ""}
-                            onChange={(e) =>
-                              handleArrayChange(
-                                "experience",
-                                index,
-                                "position",
-                                e.target.value
-                              )
-                            }
-                            className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
-                          />
+                    </h3>
+                    {resumeData?.experience?.map((job, index) => (
+                      <div
+                        key={`employment-${index}`}
+                        className="mt-4 p-4 bg-white shadow-lg border rounded-lg relative"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteEmployment(index)}
+                          className="absolute top-2 right-2 text-red-500 hover:text-red-700"
+                        >
+                          <TrashIcon className="w-5 h-5" />
+                        </button>
+                        <h4 className="text-primarybtn font-semibold text-lg">
+                          {job.position || "New Position"}
+                        </h4>
+                        <div className="grid grid-cols-2 gap-4 mt-2">
+                          <div>
+                            <label className="block text-sm text-gray-500 mb-1">
+                              Job Title
+                            </label>
+                            <input
+                              type="text"
+                              value={job.position || ""}
+                              onChange={(e) =>
+                                handleArrayChange(
+                                  "experience",
+                                  index,
+                                  "position",
+                                  e.target.value
+                                )
+                              }
+                              className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-sm text-gray-500 mb-1">
+                              Employer
+                            </label>
+                            <input
+                              type="text"
+                              value={job.companyName || ""}
+                              onChange={(e) =>
+                                handleArrayChange(
+                                  "experience",
+                                  index,
+                                  "companyName",
+                                  e.target.value
+                                )
+                              }
+                              className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
+                            />
+                          </div>
                         </div>
-                        <div>
-                          <label className="block text-sm text-gray-500 mb-1">
-                            Employer
-                          </label>
-                          <input
-                            type="text"
-                            value={job.companyName || ""}
-                            onChange={(e) =>
-                              handleArrayChange(
-                                "experience",
-                                index,
-                                "companyName",
-                                e.target.value
-                              )
-                            }
-                            className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
-                          />
-                        </div>
-                      </div>
-                      {/* Start Date and End Date with Date Pickers */}
-                      <div className="grid grid-cols-2 gap-4 mt-2">
-                        <div>
-                          <label className="block text-sm text-gray-500 mb-1">
-                            Start Date
-                          </label>
-                          <DatePicker
-                            selected={
-                              job.from
-                                ? (() => {
-                                    // Ensure "MM/YYYY" format is correctly parsed
-                                    const [month, year] = job.from.split("/");
-                                    const parsedDate = new Date(
-                                      `${year}-${month}-01`
-                                    ); // Convert MM/YYYY to a proper Date object
-                                    return isNaN(parsedDate.getTime())
-                                      ? null
-                                      : parsedDate;
-                                  })()
-                                : null
-                            }
-                            onChange={(date) =>
-                              handleArrayChange(
-                                "experience",
-                                index,
-                                "from",
-                                date
-                                  ? `${String(date.getMonth() + 1).padStart(
-                                      2,
-                                      "0"
-                                    )}/${date.getFullYear()}`
-                                  : "" // ✅ Store as MM/YYYY
-                              )
-                            }
-                            dateFormat="MM/yyyy" // ✅ Display Month/Year only
-                            showMonthYearPicker // ✅ Month & Year Picker Only
-                            className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-sm text-gray-500 mb-1">
-                            End Date
-                          </label>
-                          <div className="flex items-center">
+                        {/* Start Date and End Date with Date Pickers */}
+                        <div className="grid grid-cols-2 gap-4 mt-2">
+                          <div>
+                            <label className="block text-sm text-gray-500 mb-1">
+                              Start Date
+                            </label>
                             <DatePicker
                               selected={
-                                job?.to &&
-                                !["Present", "Till date"].includes(job.to)
+                                job.from
                                   ? (() => {
-                                      // Ensure proper MM/YYYY parsing
-                                      const [month, year] = job.to.split("/");
+                                      // Ensure "MM/YYYY" format is correctly parsed
+                                      const [month, year] = job.from.split("/");
                                       const parsedDate = new Date(
                                         `${year}-${month}-01`
-                                      ); // Convert MM/YYYY to a valid Date object
+                                      ); // Convert MM/YYYY to a proper Date object
                                       return isNaN(parsedDate.getTime())
                                         ? null
                                         : parsedDate;
@@ -917,7 +889,7 @@ function ResumeDetailsModal({ onClose }) {
                                 handleArrayChange(
                                   "experience",
                                   index,
-                                  "to",
+                                  "from",
                                   date
                                     ? `${String(date.getMonth() + 1).padStart(
                                         2,
@@ -928,63 +900,102 @@ function ResumeDetailsModal({ onClose }) {
                               }
                               dateFormat="MM/yyyy" // ✅ Display Month/Year only
                               showMonthYearPicker // ✅ Month & Year Picker Only
-                              className={`w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn ${
-                                job.to === "Present" || job.to === "Till date"
-                                  ? "opacity-50 cursor-not-allowed"
-                                  : ""
-                              }`}
-                              disabled={
-                                job.to === "Present" || job.to === "Till date"
-                              } // ✅ Disable for "Present" & "Till date"
+                              className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                             />
+                          </div>
+                          <div>
+                            <label className="block text-sm text-gray-500 mb-1">
+                              End Date
+                            </label>
+                            <div className="flex items-center">
+                              <DatePicker
+                                selected={
+                                  job?.to &&
+                                  !["Present", "Till date"].includes(job.to)
+                                    ? (() => {
+                                        // Ensure proper MM/YYYY parsing
+                                        const [month, year] = job.to.split("/");
+                                        const parsedDate = new Date(
+                                          `${year}-${month}-01`
+                                        ); // Convert MM/YYYY to a valid Date object
+                                        return isNaN(parsedDate.getTime())
+                                          ? null
+                                          : parsedDate;
+                                      })()
+                                    : null
+                                }
+                                onChange={(date) =>
+                                  handleArrayChange(
+                                    "experience",
+                                    index,
+                                    "to",
+                                    date
+                                      ? `${String(date.getMonth() + 1).padStart(
+                                          2,
+                                          "0"
+                                        )}/${date.getFullYear()}`
+                                      : "" // ✅ Store as MM/YYYY
+                                  )
+                                }
+                                dateFormat="MM/yyyy" // ✅ Display Month/Year only
+                                showMonthYearPicker // ✅ Month & Year Picker Only
+                                className={`w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn ${
+                                  job.to === "Present" || job.to === "Till date"
+                                    ? "opacity-50 cursor-not-allowed"
+                                    : ""
+                                }`}
+                                disabled={
+                                  job.to === "Present" || job.to === "Till date"
+                                } // ✅ Disable for "Present" & "Till date"
+                              />
 
-                            <button
-                              type="button"
-                              className={`ml-2 px-3 py-1 text-sm rounded-md ${
-                                job.to === "Present"
-                                  ? "bg-gray-400 text-white"
-                                  : "bg-blue-600 text-white hover:bg-blue-700"
-                              }`}
-                              onClick={() =>
-                                handleArrayChange(
-                                  "experience",
-                                  index,
-                                  "to",
-                                  job.to === "Present" ? "" : "Present"
-                                )
-                              }
-                            >
-                              {job.to === "Present" ? "Undo" : "Present"}
-                            </button>
+                              <button
+                                type="button"
+                                className={`ml-2 px-3 py-1 text-sm rounded-md ${
+                                  job.to === "Present"
+                                    ? "bg-gray-400 text-white"
+                                    : "bg-blue-600 text-white hover:bg-blue-700"
+                                }`}
+                                onClick={() =>
+                                  handleArrayChange(
+                                    "experience",
+                                    index,
+                                    "to",
+                                    job.to === "Present" ? "" : "Present"
+                                  )
+                                }
+                              >
+                                {job.to === "Present" ? "Undo" : "Present"}
+                              </button>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <label className="block text-sm text-gray-500 mt-3 mb-1">
-                          Description
-                        </label>
-                        <button
-                          onClick={() =>
-                            handleGenerateAchievements(
-                              index,
-                              job?.keyAchievements
-                            )
-                          }
-                          className="flex items-center gap-2 px-2 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons mt-2"
-                          disabled={loadingIndex === index}
-                        >
-                          {loadingIndex === index ? (
-                            <span className="text-sm">Generating...</span>
-                          ) : (
-                            <>
-                              <SparklesIcon className="w-4 h-4" />
-                              AI Generate
-                            </>
-                          )}
-                        </button>
-                      </div>
+                        <div className="flex items-center justify-between">
+                          <label className="block text-sm text-gray-500 mt-3 mb-1">
+                            Description
+                          </label>
+                          <button
+                            onClick={() =>
+                              handleGenerateAchievements(
+                                index,
+                                job?.keyAchievements
+                              )
+                            }
+                            className="flex items-center gap-2 px-2 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons mt-2"
+                            disabled={loadingIndex === index}
+                          >
+                            {loadingIndex === index ? (
+                              <span className="text-sm">Generating...</span>
+                            ) : (
+                              <>
+                                <SparklesIcon className="w-4 h-4" />
+                                AI Generate
+                              </>
+                            )}
+                          </button>
+                        </div>
 
-                      {/* {(job?.keyAchievements || []).map(
+                        {/* {(job?.keyAchievements || []).map(
                         (achievement, achIndex) => (
                           <div
                             key={`achievement-${index}-${achIndex}`}
@@ -1050,33 +1061,33 @@ function ResumeDetailsModal({ onClose }) {
                           </div>
                         )
                       )} */}
-                      <textarea
-                        value={(job?.keyAchievements || []).join("\n")} // Display achievements as text
-                        onChange={(e) => {
-                          setResumeData((prev) => {
-                            // ✅ Convert textarea input into an array (split by new lines)
-                            const updatedExperience = prev.experience.map(
-                              (exp, expIndex) =>
-                                expIndex === index
-                                  ? {
-                                      ...exp,
-                                      keyAchievements:
-                                        e.target.value.split("\n"), // Convert text to array
-                                    }
-                                  : exp
-                            );
+                        <textarea
+                          value={(job?.keyAchievements || []).join("\n")} // Display achievements as text
+                          onChange={(e) => {
+                            setResumeData((prev) => {
+                              // ✅ Convert textarea input into an array (split by new lines)
+                              const updatedExperience = prev.experience.map(
+                                (exp, expIndex) =>
+                                  expIndex === index
+                                    ? {
+                                        ...exp,
+                                        keyAchievements:
+                                          e.target.value.split("\n"), // Convert text to array
+                                      }
+                                    : exp
+                              );
 
-                            return {
-                              ...prev,
-                              experience: updatedExperience,
-                            };
-                          });
-                        }}
-                        placeholder="Enter achievements, each on a new line"
-                        className="mt-2 w-full p-3 border rounded-md h-32 focus:ring-primarybtn focus:border-primarybtn"
-                      />
-                      {/* Button to add a new Key Achievement */}
-                      {/* <button
+                              return {
+                                ...prev,
+                                experience: updatedExperience,
+                              };
+                            });
+                          }}
+                          placeholder="Enter achievements, each on a new line"
+                          className="mt-2 w-full p-3 border rounded-md h-32 focus:ring-primarybtn focus:border-primarybtn"
+                        />
+                        {/* Button to add a new Key Achievement */}
+                        {/* <button
                         type="button"
                         onClick={() => {
                           setResumeData((prev) => {
@@ -1102,127 +1113,127 @@ function ResumeDetailsModal({ onClose }) {
                         <PlusIcon className="h-4 w-4 inline mr-1" />
                         Add Achievement
                       </button> */}
-                    </div>
-                  ))}
-                </div>
-                {/* Divider */}
-                <hr className="my-8 border-gray-300" />
+                      </div>
+                    ))}
+                  </div>
+                  {/* Divider */}
+                  <hr className="my-8 border-gray-300" />
 
-                <div className="mt-6">
-                  <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
-                    Education History
-                    <button
-                      type="button"
-                      onClick={handleAddEducation}
-                      className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
-                    >
-                      <PlusIcon className="h-4 w-4 mr-1" />
-                      Add Education
-                    </button>
-                  </h3>
-                  {resumeData?.education?.map((education, index) => (
-                    <div
-                      key={`education-${index}`}
-                      className="mt-4 p-4 bg-white shadow-lg border rounded-lg relative"
-                    >
+                  <div className="mt-6">
+                    <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
+                      Education History
                       <button
                         type="button"
-                        onClick={() => handleDeleteEducation(index)}
-                        className="absolute top-2 right-2 text-red-500 hover:text-red-700"
+                        onClick={handleAddEducation}
+                        className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
                       >
-                        <TrashIcon className="w-5 h-5" />
+                        <PlusIcon className="h-4 w-4 mr-1" />
+                        Add Education
                       </button>
-                      <h4 className="text-primarybtn font-semibold text-lg">
-                        {education.degree || "New Education"}
-                      </h4>
-                      <div className="grid grid-cols-2 gap-4 mt-2">
-                        <div>
-                          <label className="block text-sm text-gray-500 mb-1">
-                            Degree
-                          </label>
-                          <input
-                            type="text"
-                            value={education.degree || ""}
-                            onChange={(e) =>
-                              handleArrayChange(
-                                "education",
-                                index,
-                                "degree",
-                                e.target.value
-                              )
-                            }
-                            className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
-                          />
+                    </h3>
+                    {resumeData?.education?.map((education, index) => (
+                      <div
+                        key={`education-${index}`}
+                        className="mt-4 p-4 bg-white shadow-lg border rounded-lg relative"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteEducation(index)}
+                          className="absolute top-2 right-2 text-red-500 hover:text-red-700"
+                        >
+                          <TrashIcon className="w-5 h-5" />
+                        </button>
+                        <h4 className="text-primarybtn font-semibold text-lg">
+                          {education.degree || "New Education"}
+                        </h4>
+                        <div className="grid grid-cols-2 gap-4 mt-2">
+                          <div>
+                            <label className="block text-sm text-gray-500 mb-1">
+                              Degree
+                            </label>
+                            <input
+                              type="text"
+                              value={education.degree || ""}
+                              onChange={(e) =>
+                                handleArrayChange(
+                                  "education",
+                                  index,
+                                  "degree",
+                                  e.target.value
+                                )
+                              }
+                              className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-sm text-gray-500 mb-1">
+                              Institution
+                            </label>
+                            <input
+                              type="text"
+                              value={education.institution || ""}
+                              onChange={(e) =>
+                                handleArrayChange(
+                                  "education",
+                                  index,
+                                  "institution",
+                                  e.target.value
+                                )
+                              }
+                              className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
+                            />
+                          </div>
                         </div>
-                        <div>
-                          <label className="block text-sm text-gray-500 mb-1">
-                            Institution
-                          </label>
-                          <input
-                            type="text"
-                            value={education.institution || ""}
-                            onChange={(e) =>
-                              handleArrayChange(
-                                "education",
-                                index,
-                                "institution",
-                                e.target.value
-                              )
-                            }
-                            className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
-                          />
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-2 gap-4 mt-2">
-                        <div>
-                          <label className="block text-sm text-gray-500 mb-1">
-                            Start Date
-                          </label>
-                          {console.log(
-                            education?.from,
-                            "01/" + education.from,
-                            new Date(
-                              isNaN(new Date(education.from).getTime())
-                                ? "01/" + education.from
-                                : education.from
-                            ),
-                            null,
-                            "education from"
-                          )}
-                          <DatePicker
-                            selected={
-                              education?.from
-                                ? (() => {
-                                    const [month, year] =
-                                      education.from.split("/"); // Extract MM & YYYY
-                                    const parsedDate = new Date(
-                                      `${year}-${month}-01`
-                                    ); // Create a proper Date object
-                                    return isNaN(parsedDate.getTime())
-                                      ? null
-                                      : parsedDate;
-                                  })()
-                                : null
-                            }
-                            onChange={(date) =>
-                              handleArrayChange(
-                                "education",
-                                index,
-                                "from",
-                                date
-                                  ? `${String(date.getMonth() + 1).padStart(
-                                      2,
-                                      "0"
-                                    )}/${date.getFullYear()}`
-                                  : "" // ✅ Store as MM/YYYY
-                              )
-                            }
-                            dateFormat="MM/yyyy" // ✅ Show only Month/Year
-                            showMonthYearPicker // ✅ Month & Year Picker Only
-                            className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
-                          />
+                        <div className="grid grid-cols-2 gap-4 mt-2">
+                          <div>
+                            <label className="block text-sm text-gray-500 mb-1">
+                              Start Date
+                            </label>
+                            {/* {console.log(
+                              education?.from,
+                              "01/" + education.from,
+                              new Date(
+                                isNaN(new Date(education.from).getTime())
+                                  ? "01/" + education.from
+                                  : education.from
+                              ),
+                              null,
+                              "education from"
+                            )} */}
+                            <DatePicker
+                              selected={
+                                education?.from
+                                  ? (() => {
+                                      const [month, year] =
+                                        education.from.split("/"); // Extract MM & YYYY
+                                      const parsedDate = new Date(
+                                        `${year}-${month}-01`
+                                      ); // Create a proper Date object
+                                      return isNaN(parsedDate.getTime())
+                                        ? null
+                                        : parsedDate;
+                                    })()
+                                  : null
+                              }
+                              onChange={(date) =>
+                                handleArrayChange(
+                                  "education",
+                                  index,
+                                  "from",
+                                  date
+                                    ? `${String(date.getMonth() + 1).padStart(
+                                        2,
+                                        "0"
+                                      )}/${date.getFullYear()}`
+                                    : "" // ✅ Store as MM/YYYY
+                                )
+                              }
+                              dateFormat="MM/yyyy" // ✅ Show only Month/Year
+                              showMonthYearPicker // ✅ Month & Year Picker Only
+                              className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
+                            />
 
-                          {/* <input
+                            {/* <input
                             type="text"
                             placeholder="MM/YYYY"
                             value={education.from || ""}
@@ -1236,97 +1247,101 @@ function ResumeDetailsModal({ onClose }) {
                             }
                             className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
                           /> */}
-                        </div>
-                        <div>
-                          <label className="block text-sm text-gray-500 mb-1">
-                            End Date
-                          </label>
-                          <div className="flex items-center">
-                            <DatePicker
-                              selected={
-                                education?.to &&
-                                !["Present", "Till date"].includes(education.to)
-                                  ? (() => {
-                                      const [month, year] =
-                                        education.to.split("/"); // Extract MM & YYYY
-                                      const parsedDate = new Date(
-                                        `${year}-${month}-01`
-                                      ); // Create a valid Date object
-                                      return isNaN(parsedDate.getTime())
-                                        ? null
-                                        : parsedDate;
-                                    })()
-                                  : null
-                              }
-                              onChange={(date) =>
-                                handleArrayChange(
-                                  "education",
-                                  index,
-                                  "to",
-                                  date
-                                    ? `${String(date.getMonth() + 1).padStart(
-                                        2,
-                                        "0"
-                                      )}/${date.getFullYear()}`
-                                    : "" // ✅ Store as MM/YYYY
-                                )
-                              }
-                              dateFormat="MM/yyyy" // ✅ Display Month/Year Only
-                              showMonthYearPicker // ✅ Month & Year Picker Only
-                              className={`w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn ${
-                                education.to === "Present" ||
-                                education?.to === "Till date"
-                                  ? "opacity-50 cursor-not-allowed"
-                                  : ""
-                              }`}
-                              disabled={
-                                education.to === "Present" ||
-                                education?.to === "Till date"
-                              } // ✅ Disable for "Present" & "Till date"
-                            />
+                          </div>
+                          <div>
+                            <label className="block text-sm text-gray-500 mb-1">
+                              End Date
+                            </label>
+                            <div className="flex items-center">
+                              <DatePicker
+                                selected={
+                                  education?.to &&
+                                  !["Present", "Till date"].includes(
+                                    education.to
+                                  )
+                                    ? (() => {
+                                        const [month, year] =
+                                          education.to.split("/"); // Extract MM & YYYY
+                                        const parsedDate = new Date(
+                                          `${year}-${month}-01`
+                                        ); // Create a valid Date object
+                                        return isNaN(parsedDate.getTime())
+                                          ? null
+                                          : parsedDate;
+                                      })()
+                                    : null
+                                }
+                                onChange={(date) =>
+                                  handleArrayChange(
+                                    "education",
+                                    index,
+                                    "to",
+                                    date
+                                      ? `${String(date.getMonth() + 1).padStart(
+                                          2,
+                                          "0"
+                                        )}/${date.getFullYear()}`
+                                      : "" // ✅ Store as MM/YYYY
+                                  )
+                                }
+                                dateFormat="MM/yyyy" // ✅ Display Month/Year Only
+                                showMonthYearPicker // ✅ Month & Year Picker Only
+                                className={`w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn ${
+                                  education.to === "Present" ||
+                                  education?.to === "Till date"
+                                    ? "opacity-50 cursor-not-allowed"
+                                    : ""
+                                }`}
+                                disabled={
+                                  education.to === "Present" ||
+                                  education?.to === "Till date"
+                                } // ✅ Disable for "Present" & "Till date"
+                              />
 
-                            <button
-                              type="button"
-                              className={`ml-2 px-3 py-1 text-sm rounded-md ${
-                                education.to === "Present" ||
-                                education?.to === "Till date"
-                                  ? "bg-gray-400 text-white"
-                                  : "bg-blue-600 text-white hover:bg-blue-700"
-                              }`}
-                              onClick={() =>
-                                handleArrayChange(
-                                  "education",
-                                  index,
-                                  "to",
-                                  education.to === "Present" ? "" : "Present"
-                                )
-                              }
-                            >
-                              {education.to === "Present" ? "Undo" : "Present"}
-                            </button>
+                              <button
+                                type="button"
+                                className={`ml-2 px-3 py-1 text-sm rounded-md ${
+                                  education.to === "Present" ||
+                                  education?.to === "Till date"
+                                    ? "bg-gray-400 text-white"
+                                    : "bg-blue-600 text-white hover:bg-blue-700"
+                                }`}
+                                onClick={() =>
+                                  handleArrayChange(
+                                    "education",
+                                    index,
+                                    "to",
+                                    education.to === "Present" ? "" : "Present"
+                                  )
+                                }
+                              >
+                                {education.to === "Present"
+                                  ? "Undo"
+                                  : "Present"}
+                              </button>
+                            </div>
                           </div>
                         </div>
+                        <label className="block text-sm text-gray-500 mt-3 mb-1">
+                          Description
+                        </label>
+                        <textarea
+                          value={education.description || ""}
+                          onChange={(e) =>
+                            handleArrayChange(
+                              "education",
+                              index,
+                              "description",
+                              e.target.value
+                            )
+                          }
+                          className="mt-2 w-full p-3 border rounded-md h-24 focus:ring-primarybtn focus:border-primarybtn"
+                        />
                       </div>
-                      <label className="block text-sm text-gray-500 mt-3 mb-1">
-                        Description
-                      </label>
-                      <textarea
-                        value={education.description || ""}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "education",
-                            index,
-                            "description",
-                            e.target.value
-                          )
-                        }
-                        className="mt-2 w-full p-3 border rounded-md h-24 focus:ring-primarybtn focus:border-primarybtn"
-                      />
-                    </div>
-                  ))}
-                </div>
-                {/* Divider */}
-                {/* <hr className="my-8 border-gray-300" />
+                    ))}
+                  </div>
+                  {/* Divider */}
+                  {/* <hr className="my-8 border-gray-300" />
                 <div className="mt-6">
                   <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
                     Projects
@@ -1412,272 +1427,232 @@ function ResumeDetailsModal({ onClose }) {
                     </div>
                   ))}
                 </div> */}
-                {/* Divider */}
-                <hr className="my-8 border-gray-300" />
-                {/* Skills Section */}
-                <div className="mt-6">
-                  <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
-                    Skills
-                    <button
-                      type="button"
-                      onClick={handleAddSkill}
-                      className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
-                    >
-                      <PlusIcon className="h-4 w-4 mr-1" />
-                      Add Skill
-                    </button>
-                  </h3>
-                  <p className="text-sm text-gray-500">
-                    Highlight your top 5 skills that align with the job
-                    requirements.
-                  </p>
-                  {resumeData?.skills?.map((skill, index) => (
-                    <div
-                      key={`skill-${index}`}
-                      className="mt-4 bg-white border rounded-md shadow"
-                    >
-                      {/* Skill Name (Accordion Header) */}
-                      <div
-                        className="flex items-center justify-between p-4 cursor-pointer"
-                        onClick={() => toggleSkillAccordion(index)}
+                  {/* Divider */}
+                  <hr className="my-8 border-gray-300" />
+                  {/* Skills Section */}
+                  <div className="mt-6">
+                    <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
+                      Skills
+                      <button
+                        type="button"
+                        onClick={handleAddSkill}
+                        className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
                       >
-                        <h4 className="text-lg font-semibold text-gray-900">
-                          {skill?.name || "New Skill"}
-                        </h4>
-                        <div className="flex items-center space-x-3">
-                          {expandedSkill === index ? (
-                            <ChevronUpIcon className="w-5 h-5 text-gray-500" />
-                          ) : (
-                            <ChevronDownIcon className="w-5 h-5 text-gray-500" />
-                          )}
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDeleteSkill(index);
-                            }}
-                            className="text-red-500 hover:text-red-700"
-                          >
-                            <TrashIcon className="w-5 h-5" />
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Accordion Content (Proficiency Slider) */}
-                      {expandedSkill === index && (
-                        <div className="p-4 border-t">
-                          {/* Skill Name Input */}
-                          <div className="mb-3">
-                            <label className="block text-sm text-gray-500 mb-1">
-                              Skill Name
-                            </label>
-                            <input
-                              type="text"
-                              value={skill.name || ""}
-                              onChange={(e) =>
-                                handleSkillsChange(
-                                  index,
-                                  "name",
-                                  e.target.value
-                                )
-                              }
-                              className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
-                            />
+                        <PlusIcon className="h-4 w-4 mr-1" />
+                        Add Skill
+                      </button>
+                    </h3>
+                    <p className="text-sm text-gray-500">
+                      Highlight your top 5 skills that align with the job
+                      requirements.
+                    </p>
+                    {resumeData?.skills?.map((skill, index) => (
+                      <div
+                        key={`skill-${index}`}
+                        className="mt-4 bg-white border rounded-md shadow"
+                      >
+                        {/* Skill Name (Accordion Header) */}
+                        <div
+                          className="flex items-center justify-between p-4 cursor-pointer"
+                          onClick={() => toggleSkillAccordion(index)}
+                        >
+                          <h4 className="text-lg font-semibold text-gray-900">
+                            {skill?.name || "New Skill"}
+                          </h4>
+                          <div className="flex items-center space-x-3">
+                            {expandedSkill === index ? (
+                              <ChevronUpIcon className="w-5 h-5 text-gray-500" />
+                            ) : (
+                              <ChevronDownIcon className="w-5 h-5 text-gray-500" />
+                            )}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteSkill(index);
+                              }}
+                              className="text-red-500 hover:text-red-700"
+                            >
+                              <TrashIcon className="w-5 h-5" />
+                            </button>
                           </div>
+                        </div>
 
-                          {/* Proficiency Slider */}
-                          <div>
-                            <label className="block text-sm text-gray-500 mb-1">
-                              Proficiency Level
-                            </label>
-                            <div className="relative mt-1">
+                        {/* Accordion Content (Proficiency Slider) */}
+                        {expandedSkill === index && (
+                          <div className="p-4 border-t">
+                            {/* Skill Name Input */}
+                            <div className="mb-3">
+                              <label className="block text-sm text-gray-500 mb-1">
+                                Skill Name
+                              </label>
                               <input
-                                type="range"
-                                min="1"
-                                max="5"
-                                value={skill.proficiency || 1}
+                                type="text"
+                                value={skill.name || ""}
                                 onChange={(e) =>
                                   handleSkillsChange(
                                     index,
-                                    "proficiency",
-                                    Number(e.target.value)
+                                    "name",
+                                    e.target.value
                                   )
                                 }
-                                className="w-full"
+                                className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                               />
-                              <div className="flex justify-between text-xs text-gray-500 mt-1">
-                                <span>Beginner</span>
-                                <span>Intermediate</span>
-                                <span>Advanced</span>
-                                <span>Expert</span>
-                                <span>Proficient</span>
+                            </div>
+
+                            {/* Proficiency Slider */}
+                            <div>
+                              <label className="block text-sm text-gray-500 mb-1">
+                                Proficiency Level
+                              </label>
+                              <div className="relative mt-1">
+                                <input
+                                  type="range"
+                                  min="1"
+                                  max="5"
+                                  value={skill.proficiency || 1}
+                                  onChange={(e) =>
+                                    handleSkillsChange(
+                                      index,
+                                      "proficiency",
+                                      Number(e.target.value)
+                                    )
+                                  }
+                                  className="w-full"
+                                />
+                                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                                  <span>Beginner</span>
+                                  <span>Intermediate</span>
+                                  <span>Advanced</span>
+                                  <span>Expert</span>
+                                  <span>Proficient</span>
+                                </div>
                               </div>
                             </div>
                           </div>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
 
-                {/* Custom Sections */}
-                <div className="mt-6 mb-6">
-                  <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
-                    Custom Sections
-                    <button
-                      type="button"
-                      onClick={handleAddCustomSection}
-                      className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
-                    >
-                      <PlusIcon className="h-4 w-4 mr-1" />
-                      Add Custom Section
-                    </button>
-                  </h3>
-
-                  {resumeData.customSections &&
-                    resumeData.customSections.map((section) => (
-                      <div
-                        key={`custom-section-${section.id}`}
-                        className="mt-4 p-4 bg-white shadow-lg border rounded-lg relative"
+                  {/* Custom Sections */}
+                  <div className="mt-6 mb-6">
+                    <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
+                      Custom Sections
+                      <button
+                        type="button"
+                        onClick={handleAddCustomSection}
+                        className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
                       >
-                        {/* Section Title */}
-                        <div className="flex items-center justify-between">
-                          <input
-                            type="text"
-                            value={section.title || ""}
-                            onChange={(e) =>
-                              handleEditSectionTitle(section.id, e.target.value)
-                            }
-                            className="w-full px-3 py-2 border rounded-md text-lg font-semibold focus:ring-primarybtn focus:border-primarybtn"
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleDeleteCustomSection(section.id)
-                            }
-                            className="text-red-500 hover:text-red-700 ml-3"
-                          >
-                            <TrashIcon className="w-5 h-5" />
-                          </button>
-                        </div>
+                        <PlusIcon className="h-4 w-4 mr-1" />
+                        Add Custom Section
+                      </button>
+                    </h3>
 
-                        {/* Items List */}
-                        {section.items &&
-                          section.items.map((item, itemIndex) => (
-                            <div
-                              key={`custom-item-${section.id}-${itemIndex}`}
-                              className="mt-4 p-4 bg-white border rounded-md"
+                    {resumeData.customSections &&
+                      resumeData.customSections.map((section) => (
+                        <div
+                          key={`custom-section-${section.id}`}
+                          className="mt-4 p-4 bg-white shadow-lg border rounded-lg relative"
+                        >
+                          {/* Section Title */}
+                          <div className="flex items-center justify-between">
+                            <input
+                              type="text"
+                              value={section.title || ""}
+                              onChange={(e) =>
+                                handleEditSectionTitle(
+                                  section.id,
+                                  e.target.value
+                                )
+                              }
+                              className="w-full px-3 py-2 border rounded-md text-lg font-semibold focus:ring-primarybtn focus:border-primarybtn"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleDeleteCustomSection(section.id)
+                              }
+                              className="text-red-500 hover:text-red-700 ml-3"
                             >
-                              <div className="flex items-center justify-between">
-                                <h4 className="text-primarybtn font-semibold text-lg">
-                                  {item.name || "New Item"}
-                                </h4>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleDeleteCustomItem(
-                                      section.id,
-                                      itemIndex
-                                    )
-                                  }
-                                  className="text-red-500 hover:text-red-700"
-                                >
-                                  <TrashIcon className="w-5 h-5" />
-                                </button>
-                              </div>
+                              <TrashIcon className="w-5 h-5" />
+                            </button>
+                          </div>
 
-                              <div className="grid grid-cols-2 gap-4 mt-2">
-                                <div>
-                                  <label className="block text-sm text-gray-500 mb-1">
-                                    Name
-                                  </label>
-                                  <input
-                                    type="text"
-                                    placeholder="Name"
-                                    value={item.name || ""}
-                                    onChange={(e) =>
-                                      handleItemChange(
+                          {/* Items List */}
+                          {section.items &&
+                            section.items.map((item, itemIndex) => (
+                              <div
+                                key={`custom-item-${section.id}-${itemIndex}`}
+                                className="mt-4 p-4 bg-white border rounded-md"
+                              >
+                                <div className="flex items-center justify-between">
+                                  <h4 className="text-primarybtn font-semibold text-lg">
+                                    {item.name || "New Item"}
+                                  </h4>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleDeleteCustomItem(
                                         section.id,
-                                        itemIndex,
-                                        "name",
-                                        e.target.value
+                                        itemIndex
                                       )
                                     }
-                                    className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
-                                  />
+                                    className="text-red-500 hover:text-red-700"
+                                  >
+                                    <TrashIcon className="w-5 h-5" />
+                                  </button>
                                 </div>
-                                <div>
-                                  <label className="block text-sm text-gray-500 mb-1">
-                                    Location
-                                  </label>
-                                  <input
-                                    type="text"
-                                    placeholder="Location"
-                                    value={item.location || ""}
-                                    onChange={(e) =>
-                                      handleItemChange(
-                                        section.id,
-                                        itemIndex,
-                                        "location",
-                                        e.target.value
-                                      )
-                                    }
-                                    className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
-                                  />
-                                </div>
-                                <div>
-                                  <label className="block text-sm text-gray-500 mb-1">
-                                    Start Date
-                                  </label>
-                                  <DatePicker
-                                    selected={
-                                      item?.startDate
-                                        ? (() => {
-                                            const [month, year] =
-                                              item.startDate.split("/"); // Extract MM & YYYY
-                                            const parsedDate = new Date(
-                                              `${year}-${month}-01`
-                                            ); // Convert MM/YYYY to a valid Date object
-                                            return isNaN(parsedDate.getTime())
-                                              ? null
-                                              : parsedDate;
-                                          })()
-                                        : null
-                                    }
-                                    onChange={(date) =>
-                                      handleItemChange(
-                                        section.id,
-                                        itemIndex,
-                                        "startDate",
-                                        date
-                                          ? `${String(
-                                              date.getMonth() + 1
-                                            ).padStart(
-                                              2,
-                                              "0"
-                                            )}/${date.getFullYear()}`
-                                          : "" // ✅ Store as MM/YYYY
-                                      )
-                                    }
-                                    dateFormat="MM/yyyy" // ✅ Show only Month/Year
-                                    showMonthYearPicker // ✅ Month & Year Picker Only
-                                    className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
-                                  />
-                                </div>
-                                <div>
-                                  <label className="block text-sm text-gray-500 mb-1">
-                                    End Date
-                                  </label>
-                                  <div className="flex items-center">
+
+                                <div className="grid grid-cols-2 gap-4 mt-2">
+                                  <div>
+                                    <label className="block text-sm text-gray-500 mb-1">
+                                      Name
+                                    </label>
+                                    <input
+                                      type="text"
+                                      placeholder="Name"
+                                      value={item.name || ""}
+                                      onChange={(e) =>
+                                        handleItemChange(
+                                          section.id,
+                                          itemIndex,
+                                          "name",
+                                          e.target.value
+                                        )
+                                      }
+                                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block text-sm text-gray-500 mb-1">
+                                      Location
+                                    </label>
+                                    <input
+                                      type="text"
+                                      placeholder="Location"
+                                      value={item.location || ""}
+                                      onChange={(e) =>
+                                        handleItemChange(
+                                          section.id,
+                                          itemIndex,
+                                          "location",
+                                          e.target.value
+                                        )
+                                      }
+                                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block text-sm text-gray-500 mb-1">
+                                      Start Date
+                                    </label>
                                     <DatePicker
                                       selected={
-                                        item?.endDate &&
-                                        !["Present", "Till date"].includes(
-                                          item.endDate
-                                        )
+                                        item?.startDate
                                           ? (() => {
                                               const [month, year] =
-                                                item.endDate.split("/"); // Extract MM & YYYY
+                                                item.startDate.split("/"); // Extract MM & YYYY
                                               const parsedDate = new Date(
                                                 `${year}-${month}-01`
                                               ); // Convert MM/YYYY to a valid Date object
@@ -1691,7 +1666,7 @@ function ResumeDetailsModal({ onClose }) {
                                         handleItemChange(
                                           section.id,
                                           itemIndex,
-                                          "endDate",
+                                          "startDate",
                                           date
                                             ? `${String(
                                                 date.getMonth() + 1
@@ -1704,51 +1679,96 @@ function ResumeDetailsModal({ onClose }) {
                                       }
                                       dateFormat="MM/yyyy" // ✅ Show only Month/Year
                                       showMonthYearPicker // ✅ Month & Year Picker Only
-                                      className={`w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn ${
-                                        item?.endDate === "Present" ||
-                                        item?.endDate === "Till date"
-                                          ? "opacity-50 cursor-not-allowed"
-                                          : ""
-                                      }`}
-                                      disabled={
-                                        item?.endDate === "Present" ||
-                                        item?.endDate === "Till date"
-                                      } // ✅ Disable for "Present" & "Till date"
+                                      className="w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn"
                                     />
-
-                                    <button
-                                      type="button"
-                                      className={`ml-2 px-3 py-1 text-sm rounded-md ${
-                                        item?.endDate === "Present" ||
-                                        item?.endDate === "Till date"
-                                          ? "bg-gray-400 text-white"
-                                          : "bg-blue-600 text-white hover:bg-blue-700"
-                                      }`}
-                                      onClick={
-                                        () =>
+                                  </div>
+                                  <div>
+                                    <label className="block text-sm text-gray-500 mb-1">
+                                      End Date
+                                    </label>
+                                    <div className="flex items-center">
+                                      <DatePicker
+                                        selected={
+                                          item?.endDate &&
+                                          !["Present", "Till date"].includes(
+                                            item.endDate
+                                          )
+                                            ? (() => {
+                                                const [month, year] =
+                                                  item.endDate.split("/"); // Extract MM & YYYY
+                                                const parsedDate = new Date(
+                                                  `${year}-${month}-01`
+                                                ); // Convert MM/YYYY to a valid Date object
+                                                return isNaN(
+                                                  parsedDate.getTime()
+                                                )
+                                                  ? null
+                                                  : parsedDate;
+                                              })()
+                                            : null
+                                        }
+                                        onChange={(date) =>
                                           handleItemChange(
                                             section.id,
                                             itemIndex,
                                             "endDate",
-                                            item?.endDate === "Present"
-                                              ? ""
-                                              : "Present"
+                                            date
+                                              ? `${String(
+                                                  date.getMonth() + 1
+                                                ).padStart(
+                                                  2,
+                                                  "0"
+                                                )}/${date.getFullYear()}`
+                                              : "" // ✅ Store as MM/YYYY
                                           )
-                                        // handleArrayChange(
-                                        //   "education",
-                                        //   index,
-                                        //   "to",
-                                        //   education.to === "Present" ? "" : "Present"
-                                        // )
-                                      }
-                                    >
-                                      {item?.endDate === "Present"
-                                        ? "Undo"
-                                        : "Present"}
-                                    </button>
+                                        }
+                                        dateFormat="MM/yyyy" // ✅ Show only Month/Year
+                                        showMonthYearPicker // ✅ Month & Year Picker Only
+                                        className={`w-full px-3 py-2 border rounded-md focus:ring-primarybtn focus:border-primarybtn ${
+                                          item?.endDate === "Present" ||
+                                          item?.endDate === "Till date"
+                                            ? "opacity-50 cursor-not-allowed"
+                                            : ""
+                                        }`}
+                                        disabled={
+                                          item?.endDate === "Present" ||
+                                          item?.endDate === "Till date"
+                                        } // ✅ Disable for "Present" & "Till date"
+                                      />
+
+                                      <button
+                                        type="button"
+                                        className={`ml-2 px-3 py-1 text-sm rounded-md ${
+                                          item?.endDate === "Present" ||
+                                          item?.endDate === "Till date"
+                                            ? "bg-gray-400 text-white"
+                                            : "bg-blue-600 text-white hover:bg-blue-700"
+                                        }`}
+                                        onClick={
+                                          () =>
+                                            handleItemChange(
+                                              section.id,
+                                              itemIndex,
+                                              "endDate",
+                                              item?.endDate === "Present"
+                                                ? ""
+                                                : "Present"
+                                            )
+                                          // handleArrayChange(
+                                          //   "education",
+                                          //   index,
+                                          //   "to",
+                                          //   education.to === "Present" ? "" : "Present"
+                                          // )
+                                        }
+                                      >
+                                        {item?.endDate === "Present"
+                                          ? "Undo"
+                                          : "Present"}
+                                      </button>
+                                    </div>
                                   </div>
-                                </div>
-                                {/* <label className="block text-sm text-gray-500 mt-3 mb-1">
+                                  {/* <label className="block text-sm text-gray-500 mt-3 mb-1">
                                   End date
                                 </label>
                                 <input
@@ -1765,96 +1785,140 @@ function ResumeDetailsModal({ onClose }) {
                                   }
                                   className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
                                 /> */}
+                                </div>
+                                <label className="block text-sm text-gray-500 mt-3 mb-1">
+                                  Description
+                                </label>
+                                <textarea
+                                  value={item.description || ""}
+                                  onChange={(e) =>
+                                    handleItemChange(
+                                      section.id,
+                                      itemIndex,
+                                      "description",
+                                      e.target.value
+                                    )
+                                  }
+                                  className="mt-2 w-full p-3 border rounded-md h-24 focus:ring-primarybtn focus:border-primarybtn"
+                                />
                               </div>
-                              <label className="block text-sm text-gray-500 mt-3 mb-1">
-                                Description
-                              </label>
-                              <textarea
-                                value={item.description || ""}
-                                onChange={(e) =>
-                                  handleItemChange(
-                                    section.id,
-                                    itemIndex,
-                                    "description",
-                                    e.target.value
-                                  )
-                                }
-                                className="mt-2 w-full p-3 border rounded-md h-24 focus:ring-primarybtn focus:border-primarybtn"
-                              />
-                            </div>
-                          ))}
+                            ))}
 
-                        {/* Add Item Button */}
-                        <button
-                          type="button"
-                          onClick={() => handleAddCustomItem(section.id)}
-                          className="mt-3 px-3 py-1 text-sm text-white bg-blue-600 rounded-md hover:bg-blue-700"
-                        >
-                          <PlusIcon className="h-4 w-4 inline mr-1" />
-                          Add Item
-                        </button>
-                      </div>
-                    ))}
+                          {/* Add Item Button */}
+                          <button
+                            type="button"
+                            onClick={() => handleAddCustomItem(section.id)}
+                            className="mt-3 px-3 py-1 text-sm text-white bg-blue-600 rounded-md hover:bg-blue-700"
+                          >
+                            <PlusIcon className="h-4 w-4 inline mr-1" />
+                            Add Item
+                          </button>
+                        </div>
+                      ))}
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Right Side: Resume Preview */}
-            <div className="w-full sm:w-[47%] bg-gray-100 sticky top-0 h-screen flex flex-col pb-20">
-              <div className="px-6 py-4 bg-gray-100 flex items-center justify-between">
-                <div className="flex items-center space-x-4 mt-2">
-                  {/* <button
+              {/* Right Side: Resume Preview */}
+              <div className="w-full sm:w-[47%] bg-gray-100 sticky top-0 h-screen flex flex-col pb-20">
+                <div className="px-6 py-4 bg-gray-100 flex items-center justify-between">
+                  <div className="flex items-center space-x-4 mt-2">
+                    {/* <button
                     type="button"
                     className="flex items-center border border-black px-4 py-1 rounded-full text-black hover:bg-gray-100"
                   >
                     <span className="text-sm ml-2">Select Template</span>
                   </button> */}
+                  </div>
+                  <div className="flex space-x-2">
+                    <Tooltip
+                      title={
+                        !canSelectTemplate &&
+                        "Unlock Pro: Get AI-optimized CVs, tailored cover letters, ATS tools, career coaching, priority support, and exclusive job-hunting bonuses."
+                      }
+                      overlayInnerStyle={{
+                        backgroundColor: "#fff",
+                        color: "#28A745",
+                        fontWeight: 500,
+                        borderRadius: "8px",
+                      }}
+                      placement="top"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (canSelectTemplate) {
+                            openSelectTemplate();
+                          } else {
+                            dispatch(setShowPricing(true));
+                          }
+                        }}
+                        className={`flex items-center px-4 py-1  rounded-full 
+                      ${
+                        canSelectTemplate
+                          ? "text-black border border-gray-600"
+                          : "bg-[#28A745] text-white"
+                      } hover:${canSelectTemplate ? "bg-gray-200" : ""}`}
+                      >
+                        {canSelectTemplate ? (
+                          <>
+                            <Squares2X2Icon className="w-4 h-4 text-black cursor-pointer" />
+                            <span className="text-sm ml-2">
+                              Select Template
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <LockClosedIcon className="h-5 w-5 mr-2 text-white" />
+                            Upgrade to Select Template
+                          </>
+                        )}
+                      </button>
+                    </Tooltip>
+                  </div>
                 </div>
-                {/* <div className="flex space-x-2">
-                  <button
-                    type="button"
-                    onClick={handleDownloadPDF}
-                    className="flex items-center px-4 py-1 text-white bg-primarybtn rounded-full hover:bg-primarybtn"
-                  >
-                    <ArrowDownTrayIcon className="w-4 h-4 text-white" />
-                    <span className="text-sm ml-2">PDF</span>
-                  </button>
-                </div> */}
-              </div>
-              {/* Scrollable Template Content */}
-              <div className="flex-1 overflow-y-auto p-6">
-                <div
-                  ref={templateRef}
-                  dangerouslySetInnerHTML={{ __html: template }}
-                  // className="border p-5 max-w-2xl mx-auto"
-                />
+                {/* Scrollable Template Content */}
+                <div className="flex-1 overflow-y-auto p-6">
+                  <div
+                    ref={templateRef}
+                    dangerouslySetInnerHTML={{ __html: template }}
+                    // className="border p-5 max-w-2xl mx-auto"
+                  />
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Footer */}
-          {/* Footer - Fixed at Bottom of Right Section Only */}
-          <div className="fixed bottom-0 right-0 w-[47%] p-4 flex justify-end pr-12 ">
-            <button
-              type="button"
-              onClick={handleDownloadPDF}
-              className="flex items-center px-4 py-1 text-white bg-primarybtn rounded-md hover:bg-primarybtn mr-4"
-            >
-              <ArrowDownTrayIcon className="w-4 h-4 text-white" />
-              <span className="text-sm ml-2">Download PDF</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              className="px-6 py-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 flex items-center"
-            >
-              Save & Finish Editing
-              <span className="ml-2">↪</span> {/* Icon for better UX */}
-            </button>
-          </div>
-        </Dialog.Panel>
-      </Dialog>
-    </Transition.Root>
+            {/* Footer */}
+            {/* Footer - Fixed at Bottom of Right Section Only */}
+            <div className="fixed bottom-0 right-0 w-[47%] p-4 flex justify-end pr-12 ">
+              <button
+                type="button"
+                onClick={handleDownloadPDF}
+                className="flex items-center px-4 py-1 text-white bg-primarybtn rounded-md hover:bg-primarybtn mr-4"
+              >
+                <ArrowDownTrayIcon className="w-4 h-4 text-white" />
+                <span className="text-sm ml-2">Download PDF</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleSave}
+                className="px-6 py-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 flex items-center"
+              >
+                Save & Finish Editing
+                <span className="ml-2">↪</span> {/* Icon for better UX */}
+              </button>
+            </div>
+          </Dialog.Panel>
+        </Dialog>
+      </Transition.Root>
+      <SelectTemplate
+        isOpen={selectTemplate}
+        onClose={closeSelectTemplate}
+        fetchTemplate={fetchTemplate}
+        handleChange={handleChange}
+        resumeData={resumeData}
+      />
+    </>
   );
 }
 

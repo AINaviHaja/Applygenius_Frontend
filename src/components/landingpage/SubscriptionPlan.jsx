@@ -15,42 +15,69 @@ function SubscriptionPlan({ isVisible, landingPage }) {
   const token = Cookies.get("token");
   const { subscriptionDetails } = useSelector((state) => state.subscription);
   const navigate = useNavigate();
-  console.log(planDetails, subscriptionDetails, "plan details");
+  // console.log(planDetails, subscriptionDetails, "plan details");
+
   const userid = Cookies.get("userid");
-  console.log(userProfileInfo?.email, "userProfileInfo?.email");
+
+  useEffect(() => {
+    if (
+      Object.keys(userProfileInfo)?.length == 0 ||
+      userProfileInfo?.length == 0
+    ) {
+      getAxios("getprfile-v2", "post", { userid: userid }, false)
+        .then((res) => {
+          Cookies.set("role", res?.[0]?.role);
+          dispatch(setUserProfileInfo(res?.[0]?.Personal_info));
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (Object.keys(planDetails)?.length == 0) {
+      getAxios("getsubscription-v2", "get", false)
+        .then((res) => {
+          dispatch(setPlanDetails(res));
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+    }
+  }, []);
+
+  console.log(userProfileInfo, "userProfileInfo?.email");
   const handleClick = async (plan) => {
     if (token != undefined) {
-      // const postdata = {
-      //   userid: userid,
-      //   plan_id: plan?.pricingId,
-      //   emailid: userProfileInfo?.email,
-      // };
+      const postdata = {
+        userid: userid,
+        plan_id: plan?.pricingId,
+        emailid: userProfileInfo?.email || "",
+      };
 
-      // try {
-      //   const response = await getAxios("checkout", "post", postdata, false);
+      try {
+        const response = await getAxios("checkout", "post", postdata, false);
 
-      //   if (response && response[0].checkoutUrl) {
-      //     window.location.href = response[0].checkoutUrl; // Redirect to Stripe checkout URL
-      //   } else {
-      //     alert("Failed to get checkout URL");
-      //   }
-      // } catch (error) {
-      //   console.error("Error:", error);
-      //   alert("Something went wrong. Please try again.");
-      // }
-      navigate("/applications");
+        if (response && response[0].checkoutUrl) {
+          window.location.href = response[0].checkoutUrl; // Redirect to Stripe checkout URL
+        } else {
+          alert("Failed to get checkout URL");
+        }
+      } catch (error) {
+        console.error("Error:", error);
+        alert("Something went wrong. Please try again.");
+      }
     } else {
-      navigate("/signup");
+      navigate("/signin");
     }
   };
-
   const currentPlanAmount =
     (planDetails?.length > 0 &&
       planDetails?.filter(
         (x) => x.pricingId == subscriptionDetails?.plan_id
       )?.[0]?.unitAmount) ||
     0;
-
   return (
     <section
       id="pricing"
@@ -80,15 +107,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               name: planDetails?.[2]?.pricingName || "ApplyGenius Free",
               price: planDetails?.[2]?.unitAmount || "0",
               period: "",
-              features: [
-                "3 AI-Optimized CVs Per Month – Tailored to job descriptions to make your profile stand out.",
-                "3 AI-Written Cover Letters – Designed to grab recruiters’ attention.",
-                "Basic ATS Optimization – Ensures your CV passes applicant tracking systems.",
-                "Standard Support (48h Response Time)",
-                "🎁 BONUS",
-                "LinkedIn Profile Optimization Guide(PDF, AI-generated) – Stand out in recruiter searches & get more inbound job opportunities.",
-                "Exclusive Webinar: How to Get 5x More Interviews in 30 Days – Actionable strategies to increase interview callbacks.",
-              ],
+              features: planDetails?.[2]?.description,
               currency: planDetails?.[2]?.currency,
               description: planDetails?.[2]?.description,
               pricingId: planDetails?.[2]?.pricingId,
@@ -97,7 +116,11 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               unitAmount: planDetails?.[2]?.unitAmount,
               disable:
                 planDetails?.[2]?.pricingId == subscriptionDetails?.plan_id,
-              btnname: "Claim Your Free CVs Now",
+              btnname:
+                parseInt(currentPlanAmount) >
+                parseInt(planDetails?.[2]?.unitAmount)
+                  ? "Already Claimed Free Cvs"
+                  : "Claim Your Free CVs Now",
             },
             {
               name: planDetails?.[1]?.pricingName || "ApplyGenius Pro",
@@ -106,21 +129,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               popular: true,
               features: planDetails?.[1]?.description,
               currency: planDetails?.[1]?.currency,
-              description:
-                // planDetails?.[1]?.description||
-                [
-                  "50 AI-Optimized CVs Per Month – Ensures every job application stands out.",
-                  "50 AI-Written Cover Letters – Crafted to get recruiters interested instantly.",
-                  "Advanced ATS Optimization – Pass resume screenings & reach hiring managers.",
-                  "Priority Support – Get faster responses & guidance.",
-                  "Weekly Career Coaching Calls – Insider strategies to ace applications & interviews.",
-                  "🎁 BONUS",
-                  "Everything in Free PLUS",
-                  "Tech Resume Masterclass (AI-generated PDF + Video) – What hiring managers actually look for in a resume.",
-                  "Mock Interview AI Tool – Practice, improve, and feel confident before real interviews.",
-                  "AI-Generated Cover Letter for Any Job – Helps you stand out in the first 10 seconds.",
-                  "Personalized Job Alerts – Be the first to apply for high-quality job openings.",
-                ],
+              description: planDetails?.[1]?.description,
               pricingId: planDetails?.[1]?.pricingId,
               pricingName: planDetails?.[1]?.pricingName,
               productId: planDetails?.[1]?.productId,
@@ -135,18 +144,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               period: "/month",
               features: planDetails?.[0]?.description,
               currency: planDetails?.[0]?.currency,
-              description:
-                // planDetails?.[0]?.description,
-                [
-                  "Unlimited AI CVs & Cover Letters – No application limits, maximize opportunities.",
-                  "Custom Branding – Agencies & schools can offer CV optimization under their own name.",
-                  "Team Management – Manage multiple job seekers in one platform.",
-                  "Dedicated Account Manager – Personalized support to help job seekers succeed.",
-                  "🎁 BONUS",
-                  "White-Label Resume Service – Sell AI-enhanced CVs under your brand.",
-                  "Done-for-You Resume Optimization (Team-Wide) – Ensure every candidate gets noticed.",
-                  "Job Referral Network Access – Insider access to hidden, high-quality job opportunities.",
-                ],
+              description: planDetails?.[0]?.description,
               pricingId: planDetails?.[0]?.pricingId,
               pricingName: planDetails?.[0]?.pricingName,
               productId: planDetails?.[0]?.productId,
@@ -163,7 +161,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                   : ""
               }`}
             >
-              {console.log(plan?.disable, plan, "check plan disable")}
+              {/* {console.log(plan?.disable, plan, "check plan disable")} */}
               <div
                 className={`h-full w-full rounded-xl bg-white p-6 ${
                   plan.popular ? "relative z-10" : ""
@@ -188,7 +186,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                   </span>
                 </div>
                 <ul className="mt-8 space-y-4">
-                  {plan.features?.length > 0 &&
+                  {Array.isArray(plan.features) &&
                     plan.features?.map((feature, fIndex) => (
                       <li
                         key={fIndex}
@@ -213,40 +211,38 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                       </li>
                     ))}
                 </ul>
-                {console.log(
+                {/* {console.log(
                   plan?.disable,
                   subscriptionDetails,
                   parseInt(subscriptionDetails?.price),
                   parseInt(plan.price),
                   "check disable"
-                )}
+                )} */}
                 <button
                   onClick={() => handleClick(plan)}
-                  disabled={plan.disable}
+                  disabled={
+                    plan?.disable ||
+                    parseInt(currentPlanAmount) > parseInt(plan.price)
+                  }
                   className={`mt-8 w-full px-4 py-2 rounded-lg transition ${
                     plan.popular
                       ? "bg-gradient-to-r from-[#0C98EE] to-[#E442FC] text-white hover:opacity-90"
                       : "bg-primarybtn text-white hover:bg-primarybtn/90"
-                    // : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
                 >
                   {
                     // plan.price === "0" &&
-                    // plan?.disable
-                    //   ? "Already Subscribed"
-                    //   : plan.price == "0" && token != undefined
-                    //   ? "Free plan"
-                    //   : parseInt(currentPlanAmount) > parseInt(plan.price)
-                    //   ? "Subscribe Now"
-                    //   : token != undefined && plan.price != "0"
-                    //   ? "Upgrade"
-                    //   :
-                    plan?.disable && plan.btnname != "Book a Demo"
+                    plan?.pricingId == subscriptionDetails?.plan_id
                       ? "Active Plan"
                       : plan.btnname
+                    // : parseInt(currentPlanAmount) > parseInt(plan.price)
+                    // ? "Subscribe Now"
+                    // : token != undefined && plan.price != "0"
+                    // ? "Upgrade"
+                    // : "Claim Your Free CVs Now"
                   }
                 </button>
-                {console.log(token, "check is authenticated")}
+                {/* {console.log(token, "check is authenticated")} */}
               </div>
             </div>
           ))}

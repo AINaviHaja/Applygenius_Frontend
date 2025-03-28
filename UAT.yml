@@ -1,13 +1,13 @@
 trigger:
   branches:
     include:
-      - main
+      - v0.2-Dev
   paths:
     exclude:
-      - '*'
+      - "*"
 variables:
-  Devozy_DUMMY_VARIABLE: ID_FWa7yy9l
-  IMAGE_NAME: PLN1000005_MERN_UAT
+  Devozy_DUMMY_VARIABLE: ID_dV9v2BXW
+  IMAGE_NAME: PLN1000008_MERN_UAT
 pool:
   vmImage: ubuntu-latest
 steps:

@@ -54,8 +54,8 @@ function SignUp() {
 
     try {
       await getAxios("Create-account", "post", data, false);
-      message.success("OTP sent to email");
-      navigate("/verify-otp", {
+      message.success("Code sent to email");
+      navigate("/verify-code", {
         state: { email, password, conformpassword: confirmPassword },
       });
     } catch (error) {

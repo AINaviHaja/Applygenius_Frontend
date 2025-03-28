@@ -16,7 +16,7 @@ function ForgotPassword() {
 
     try {
       await getAxios("Forgotpassword", "post", { email }, false);
-      message.success("OTP sent to email");
+      message.success("Code sent to email");
       navigate("/reset-password", { state: { email } });
     } catch (error) {
       const errorMessage = error?.response?.data?.Message || "Email not found";
@@ -73,7 +73,7 @@ function ForgotPassword() {
         <div className="text-center">
           <h2 className="text-2xl font-bold text-gray-900">Forgot Password?</h2>
           <p className="mt-2 text-sm text-gray-600">
-            No worries! We'll send you an OTP to sign in.
+            No worries! We'll send you an Code to sign in.
           </p>
         </div>
 
@@ -105,7 +105,7 @@ function ForgotPassword() {
               isLoading ? "opacity-75 cursor-not-allowed" : ""
             }`}
           >
-            {isLoading ? "Sending OTP..." : "Send OTP"}
+            {isLoading ? "Sending Code..." : "Send Code"}
           </button>
 
           <p className="text-sm text-center text-gray-600">

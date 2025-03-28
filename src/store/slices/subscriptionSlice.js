@@ -2,8 +2,8 @@ import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
     showPricing: "",
-    subscriptionDetails: "",
-    paymentHistory: "",
+    subscriptionDetails: [],
+    paymentHistory: [],
     showPayment: false
 };
 

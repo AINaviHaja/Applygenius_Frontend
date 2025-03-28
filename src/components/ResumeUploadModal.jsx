@@ -11,6 +11,7 @@ import {
   setJobData,
   setJobLoading,
   setJobError,
+  setRestrictEdit,
 } from "../store/slices/applicationKitSlice";
 import ApplicationKitModal from "./ApplicationKitModal";
 import { getAxios } from "../../api/axiosInstance";
@@ -42,7 +43,9 @@ function ResumeUploadModal({ isOpen, onClose }) {
   const [isDraggingCV, setIsDraggingCV] = useState(false);
   const [isDraggingJD, setIsDraggingJD] = useState(false);
   const dispatch = useDispatch();
-  const { isLoading, data } = useSelector((state) => state.applicationKit);
+  const { isLoading, data, jobData } = useSelector(
+    (state) => state.applicationKit
+  );
   const userid = Cookies.get("userid");
   // if(file.type ==="application/vnd.openxmlformats-officedocument.wordprocessingml.document"){
 
@@ -240,6 +243,9 @@ function ResumeUploadModal({ isOpen, onClose }) {
       getAxios("cv-store", "post", formData, true)
         .then((res) => {
           // setLoading(false);
+          if (jobData?.length == 2) {
+            dispatch(setRestrictEdit(true));
+          }
           dispatch(
             setData({
               coverLetter: res?.[0]?.coverLetter,

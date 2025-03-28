@@ -24,12 +24,21 @@ import CoverLetter from "./ApplicationKitCoverLetter";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import HtmlPreview from "./htmlPreview";
-import { SparklesIcon } from "@heroicons/react/24/solid";
+import { LockClosedIcon, SparklesIcon } from "@heroicons/react/24/solid";
+import { setShowPricing } from "../store/slices/subscriptionSlice";
+import checkPerformAction from "./checkPerformAction";
+import { ArrowUpCircleIcon } from "lucide-react";
+import { setPlanDetails } from "../store/slices/landingSlice";
+import { getAxios } from "../../api/axiosInstance";
+import {
+  setInitialPopup,
+  setRestrictEdit,
+} from "../store/slices/applicationKitSlice";
+import { Tooltip } from "antd";
 
 function ApplicationKitModal({ isOpen, onClose, loadingType }) {
-  const { isLoading, data, error } = useSelector(
-    (state) => state.applicationKit
-  );
+  const { isLoading, data, error, jobData, initialPopup, restrictEdit } =
+    useSelector((state) => state.applicationKit);
   const { showFullScreenModal } = useSelector((state) => state.resume);
   const { userProfileInfo } = useSelector((state) => state.auth);
   const [showPreview, setShowPreview] = useState(false);
@@ -43,7 +52,8 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
   const [htmlPreview, setHtmlPreview] = useState(null);
   const [getImage, setGetImage] = useState(true);
   const dispatch = useDispatch();
-
+  const { planDetails } = useSelector((state) => state.landing);
+  const { subscriptionDetails } = useSelector((state) => state.subscription);
   // Sample data
   const sampleData = {
     coverLetter: `
@@ -155,7 +165,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
       setResumeData(sampleData?.resumeData);
     }
   }, [data]);
-  console.log(resumeData, "resume data");
+  // console.log(resumeData, "resume data");
 
   useEffect(() => {
     // Update preview whenever resumeData changes
@@ -231,7 +241,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
   };
 
   const handleHtmlPreview = async () => {
-    console.log(userProfileInfo, "html preview");
+    // console.log(userProfileInfo, "html preview");
     setGetImage(true);
     let processedHtml = await HtmlPreview(resumeData, userProfileInfo);
     setHtmlPreview(processedHtml);
@@ -293,7 +303,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
   const generateImage = async () => {
     const originalNode = document.getElementById("cv-template");
     if (!originalNode) {
-      console.error("CV template not found!");
+      // console.log("CV template not found!");
       return;
     }
 
@@ -402,7 +412,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
       );
     };
   };
-
+  // console.log(resumeData, "check resume data");
   const handlePreviewInNewTab = () => {
     if (!imageSrc) {
       console.error("No image available for preview!");
@@ -527,6 +537,26 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
     }, 1500); // Short delay to simulate loading effect
   };
 
+  // console.log(planDetails, subscriptionDetails, "check 534");
+  const candownload = checkPerformAction(
+    planDetails,
+    subscriptionDetails,
+    "download",
+    jobData?.length || 0
+  );
+  const canedit = checkPerformAction(
+    planDetails,
+    subscriptionDetails,
+    "edit",
+    jobData?.length || 0,
+    restrictEdit
+  );
+  // console.log(restrictEdit, "restrict edit", jobData, "job data");
+  const handleClose = () => {
+    onClose();
+    dispatch(setInitialPopup(false));
+    dispatch(setRestrictEdit(false));
+  };
   return (
     // <>
     //   <Transition.Root show={isOpen} as={Fragment}>
@@ -864,8 +894,8 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
     //   {showFullScreenModal && <ResumeDetailsModal onClose={onClose} />}
     // </>
     <>
-      <Transition.Root show={isOpen} as={Fragment}>
-        <Dialog as="div" className="relative z-50" onClose={onClose}>
+      <Transition.Root show={isOpen || initialPopup} as={Fragment}>
+        <Dialog as="div" className="relative z-50" onClose={handleClose}>
           <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
           <div className="fixed inset-0 z-10 overflow-y-auto">
             <Transition.Child
@@ -889,7 +919,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
                     </Dialog.Title>
                     <button
                       type="button"
-                      onClick={onClose}
+                      onClick={handleClose}
                       className="rounded-md p-2 text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primarybtn"
                     >
                       <span className="sr-only">Close</span>
@@ -966,22 +996,63 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
                                 <EyeIcon className="h-5 w-5 mr-2" />
                                 Preview Resume
                               </button>
+
                               <button
                                 // onClick={openImageInNewTab}
-                                onClick={handleDownloadImageAsPDF}
-                                className="w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white bg-primarybtn hover:bg-primarybtn transition duration-200"
+                                onClick={() => {
+                                  handleDownloadImageAsPDF();
+                                }}
+                                className={`w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white bg-primarybtn hover:bg-primarybtn transition duration-200`}
                               >
-                                <ArrowDownTrayIcon className="h-5 w-5 mr-2" />
-                                Download PDF
-                              </button>
-                              <button
-                                onClick={handleEdit}
-                                className="w-full flex items-center justify-center px-4 py-2 rounded-full border border-gray-500 text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 transition"
-                              >
-                                <PencilIcon className="h-5 w-5 mr-2" />
-                                Edit Application
+                                <>
+                                  <ArrowDownTrayIcon className="h-5 w-5 mr-2 inline-block" />
+                                  Download PDF
+                                </>
                               </button>
 
+                              {canedit && (
+                                <button
+                                  onClick={() => {
+                                    handleEdit();
+                                  }}
+                                  className={`w-full flex items-center justify-center px-4 py-2 rounded-full  text-sm font-medium 
+                                
+                                     "bg-white hover:bg-gray-100 text-gray-700 border border-gray-500"
+                                      
+                                
+                                  transition`}
+                                >
+                                  <>
+                                    <PencilIcon className="h-5 w-5 mr-2" />
+                                    Edit Application
+                                  </>
+                                </button>
+                              )}
+
+                              {!canedit && (
+                                <Tooltip
+                                  overlayInnerStyle={{
+                                    backgroundColor: "#fff",
+                                    color: "#28A745",
+                                    fontWeight: 500,
+                                    borderRadius: "8px",
+                                  }}
+                                  title="Unlock Pro: Get AI-optimized CVs, tailored cover letters, ATS tools, career coaching, priority support, and exclusive job-hunting bonuses."
+                                  placement="top"
+                                >
+                                  <button
+                                    className="w-full flex items-center justify-center px-4 py-2 rounded-full  text-sm font-medium bg-[#28A745] hover:bg-[#28A745] text-white"
+                                    onClick={() => {
+                                      dispatch(setShowPricing(true));
+                                    }}
+                                  >
+                                    <>
+                                      <LockClosedIcon className="h-5 w-5 mr-2 text-white" />
+                                      Upgrade
+                                    </>
+                                  </button>
+                                </Tooltip>
+                              )}
                               {/* <button
                                 onClick={handleDownloadDocx}
                                className="w-full flex items-center justify-center px-4 py-2 rounded-full border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 transition"
@@ -1061,7 +1132,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
         </Dialog>
       </Transition.Root>
       {/* Include ResumeDetailsModal */}
-      {showFullScreenModal && <ResumeDetailsModal onClose={onClose} />}
+      {showFullScreenModal && <ResumeDetailsModal onClose={handleClose} />}
     </>
   );
 }

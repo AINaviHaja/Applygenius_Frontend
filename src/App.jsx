@@ -26,8 +26,8 @@ import ResetPassword from "./pages/ResetPassword";
 import appInsights from "./appInsights";
 import Navbar from "./components/Navbar";
 import { useDispatch, useSelector } from "react-redux";
-// import PricingScreen from "./components/PricingScreen";
-// import { Success } from "./pages/Success";
+import PricingScreen from "./components/PricingScreen";
+import { Success } from "./pages/Success";
 import {
   setPaymentHistory,
   setSubscriptionDetails,
@@ -35,55 +35,56 @@ import {
 import Cookies from "js-cookie";
 import { getAxios } from "../api/axiosInstance";
 import { setPlanDetails } from "./store/slices/landingSlice";
+import GlobalInitializer from "./components/GlobalInitializer";
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { showPricing, subscriptionDetails } = useSelector(
-    (state) => state.subscription
-  );
+  // const { showPricing, subscriptionDetails } = useSelector(
+  //   (state) => state.subscription
+  // );
   const { user } = useSelector((state) => state.auth);
-  const { planDetails } = useSelector((state) => state.landing);
-  console.log(planDetails, "planDetails");
+  // const { planDetails } = useSelector((state) => state.landing);
+  // console.log(planDetails, "planDetails");
 
-  console.log(showPricing, "show pricing");
+  // console.log(showPricing, "show pricing");
   const location = useLocation();
   const userid = Cookies.get("userid");
   const dispatch = useDispatch();
-  console.log(subscriptionDetails, "subscriptionDetails");
+  // console.log(subscriptionDetails, "subscriptionDetails");
   useEffect(() => {
     appInsights.trackPageView({ name: location.pathname });
   }, [location]);
 
-  useEffect(() => {
-    // if (Object.keys(subscriptionDetails)?.length == 0) {
-    getAxios("sub_user_details", "post", { userId: userid }, false)
-      .then((res) => {
-        dispatch(setSubscriptionDetails(res?.[0]));
-      })
-      .catch((e) => {
-        console.log(e);
-      });
-    // }
-    getAxios("Gethistory", "post", { userId: userid }, false)
-      .then((res) => {
-        dispatch(setPaymentHistory(res));
-      })
-      .catch((e) => {
-        console.log(e);
-      });
-  }, [user]);
+  // useEffect(() => {
+  //   // if (Object.keys(subscriptionDetails)?.length == 0) {
+  //   getAxios("sub_user_details", "post", { userId: userid }, false)
+  //     .then((res) => {
+  //       dispatch(setSubscriptionDetails(res?.[0]));
+  //     })
+  //     .catch((e) => {
+  //       console.log(e);
+  //     });
+  //   // }
+  //   getAxios("Gethistory", "post", { userId: userid }, false)
+  //     .then((res) => {
+  //       dispatch(setPaymentHistory(res));
+  //     })
+  //     .catch((e) => {
+  //       console.log(e);
+  //     });
+  // }, [user]);
 
-  useEffect(() => {
-    if (Object.keys(planDetails)?.length == 0) {
-      getAxios("getsubscription-v2", "get", false)
-        .then((res) => {
-          dispatch(setPlanDetails(res));
-        })
-        .catch((e) => {
-          console.log(e);
-        });
-    }
-  }, []);
+  // useEffect(() => {
+  //   if (Object.keys(planDetails)?.length == 0) {
+  //     getAxios("getsubscription-v2", "get", false)
+  //       .then((res) => {
+  //         dispatch(setPlanDetails(res));
+  //       })
+  //       .catch((e) => {
+  //         console.log(e);
+  //       });
+  //   }
+  // }, []);
 
   const Layout = ({ children }) => (
     <div className="min-h-screen flex">
@@ -112,112 +113,115 @@ function App() {
   );
 
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/privacy" element={<PrivacyPolicy />} />
-      <Route path="/terms" element={<TermsOfService />} />
-      <Route path="/blog" element={<Blog />} />
-      <Route path="/contact" element={<ContactUs />} />
-      <Route path="/help" element={<HelpCenter />} />
-      <Route path="/signup" element={<Signup />} />
-      <Route path="/verify-otp" element={<OTPVerification />} />
-      <Route path="/signin" element={<Login />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route path="/reset-password" element={<ResetPassword />} />
+    <>
+      {/* <GlobalInitializer /> */}
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<TermsOfService />} />
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/contact" element={<ContactUs />} />
+        <Route path="/help" element={<HelpCenter />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/verify-code" element={<OTPVerification />} />
+        <Route path="/signin" element={<Login />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
 
-      <Route path="/upload" element={<UploadScreen />} />
-      <Route path="/job-profile" element={<JobProfileScreen />} />
-      <Route
-        path="/create-application-kit"
-        element={<CreateApplicationKit />}
-      />
-      <Route
-        path="/dashboard"
-        element={
-          <PrivateRoute>
-            <Layout>
-              <Dashboard />
-            </Layout>
-          </PrivateRoute>
-        }
-      />
-      <Route
-        path="/resume"
-        element={
-          <PrivateRoute>
-            <Layout>
-              <Resume />
-            </Layout>
-          </PrivateRoute>
-        }
-      />
-      <Route
-        path="/resume/add"
-        element={
-          <PrivateRoute>
-            <Layout>
-              <AddCV />
-            </Layout>
-          </PrivateRoute>
-        }
-      />
-      <Route
-        path="/applications"
-        element={
-          <PrivateRoute>
-            <Layout>
-              <Applications />
-            </Layout>
-          </PrivateRoute>
-        }
-      />
-      <Route
-        path="/jobs"
-        element={
-          <PrivateRoute>
-            <Layout>
-              <Jobs />
-            </Layout>
-          </PrivateRoute>
-        }
-      />
-      <Route
-        path="/settings"
-        element={
-          <PrivateRoute>
-            <Layout>
-              <Settings />
-            </Layout>
-          </PrivateRoute>
-        }
-      />
-      <Route
-        path="/button-demo"
-        element={
-          <PrivateRoute>
-            <Layout>
-              <ButtonDemoPage />
-            </Layout>
-          </PrivateRoute>
-        }
-      />
-      {/* <Route
-        path="/success"
-        element={
-          <PrivateRoute>
-            <Success />
-          </PrivateRoute>
-        }
-      /> */}
-      <Route
-        path="*"
-        element={
-          <PrivateRoute>
-            <Navigate to="/applications" replace />
-          </PrivateRoute>
-        }
-      />
-    </Routes>
+        <Route path="/upload" element={<UploadScreen />} />
+        <Route path="/job-profile" element={<JobProfileScreen />} />
+        <Route
+          path="/create-application-kit"
+          element={<CreateApplicationKit />}
+        />
+        <Route
+          path="/dashboard"
+          element={
+            <PrivateRoute>
+              <Layout>
+                <Dashboard />
+              </Layout>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/resume"
+          element={
+            <PrivateRoute>
+              <Layout>
+                <Resume />
+              </Layout>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/resume/add"
+          element={
+            <PrivateRoute>
+              <Layout>
+                <AddCV />
+              </Layout>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/applications"
+          element={
+            <PrivateRoute>
+              <Layout>
+                <Applications />
+              </Layout>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/jobs"
+          element={
+            <PrivateRoute>
+              <Layout>
+                <Jobs />
+              </Layout>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <PrivateRoute>
+              <Layout>
+                <Settings />
+              </Layout>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/button-demo"
+          element={
+            <PrivateRoute>
+              <Layout>
+                <ButtonDemoPage />
+              </Layout>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/success"
+          element={
+            <PrivateRoute>
+              <Success />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="*"
+          element={
+            <PrivateRoute>
+              <Navigate to="/applications" replace />
+            </PrivateRoute>
+          }
+        />
+      </Routes>
+    </>
   );
 }
 

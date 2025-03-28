@@ -1,4 +1,4 @@
-import { useState, Fragment, useEffect } from "react";
+import { useState, Fragment, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Dialog, Transition } from "@headlessui/react";
 import {
@@ -36,6 +36,13 @@ import html2canvas from "html2canvas";
 import { message } from "antd";
 import Button from "../components/ui/Button";
 import Navbar from "../components/Navbar";
+import checkPerformAction from "../components/checkPerformAction";
+import {
+  setShowPricing,
+  setSubscriptionDetails,
+} from "../store/slices/subscriptionSlice";
+import { LockClosedIcon } from "@heroicons/react/24/solid";
+import { setPlanDetails } from "../store/slices/landingSlice";
 
 function Applications() {
   const [viewModalOpen, setViewModalOpen] = useState(false);
@@ -44,48 +51,64 @@ function Applications() {
   const [showCoverLetter, setShowCoverLetter] = useState(false);
   const [onboardingStep, setOnboardingStep] = useState(1);
   const [originalFile, setOriginalFile] = useState("");
+  const [userInfo, setUserInfo] = useState("");
   const dispatch = useDispatch();
   const [loadingType, setLoadingType] = useState("");
-  const { showModal, jobData, jobIsLoading, jobError } = useSelector(
-    (state) => state.applicationKit
-  );
-  const { isNewUser, onboardingComplete, userProfileInfo } = useSelector(
-    (state) => state.auth
-  );
-  const [userInfo, setUserInfo] = useState("");
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const userid = Cookies.get("userid");
   const getRole = Cookies.get("role");
+  const {
+    showModal,
+    jobData,
+    jobIsLoading,
+    jobError,
+    isNewUser,
+    onboardingComplete,
+    userProfileInfo,
+    planDetails,
+    subscriptionDetails,
+  } = useSelector((state) => ({
+    ...state.applicationKit,
+    ...state.auth,
+    ...state.landing,
+    ...state.subscription,
+  }));
 
   useEffect(() => {
-    if (isNewUser && !onboardingComplete) {
+    console.log("useeffect called Applications.jsx");
+
+    if (isNewUser && !onboardingComplete && onboardingStep !== 1) {
       setOnboardingStep(1);
     }
   }, [isNewUser, onboardingComplete]);
 
   const getJobApplicationData = () => {
-    dispatch(setJobData([]));
-    dispatch(setJobLoading(true));
-    let data = JSON.stringify({
-      userid: userid,
-    });
+    // dispatch(setJobData([]));
 
-    getAxios("get-appkit", "post", data, false)
-      .then((res) => {
-        if (res?.length > 0 && Object.keys(res[0]).length > 0) {
-          dispatch(setJobData(res));
-          dispatch(setJobLoading(false));
-        } else {
-          dispatch(setJobLoading(false));
-        }
-      })
-      .catch((e) => {
-        dispatch(setJobLoading(false));
-        dispatch(setJobError(e?.message || "Something went wrong"));
-        message.error("Error on getting application kit data");
+    if (jobData?.length == 0 || jobData == null) {
+      dispatch(setJobLoading(true));
+      let data = JSON.stringify({
+        userid: userid,
       });
+
+      getAxios("get-appkit", "post", data, false)
+        .then((res) => {
+          if (res?.length > 0 && Object.keys(res[0]).length > 0) {
+            dispatch(setJobData(res));
+            dispatch(setJobLoading(false));
+          } else {
+            dispatch(setJobLoading(false));
+          }
+        })
+        .catch((e) => {
+          dispatch(setJobLoading(false));
+          dispatch(setJobError(e?.message || "Something went wrong"));
+          message.error("Error on getting application kit data");
+        });
+    }
   };
 
+  console.log(jobData, "check job data");
   useEffect(() => {
     getJobApplicationData();
   }, []);
@@ -447,6 +470,29 @@ function Applications() {
     }
   };
 
+  const hasFetchedSubscriptions = useRef(false);
+
+  useEffect(() => {
+    // if (userid && !hasFetchedSubscriptions.current) {
+    // hasFetchedSubscriptions.current = true;
+
+    if (Object.keys(planDetails)?.length === 0) {
+      getAxios("getsubscription-v2", "get", false)
+        .then((res) => dispatch(setPlanDetails(res)))
+        .catch(console.log);
+    }
+
+    if (
+      !subscriptionDetails ||
+      Object.keys(subscriptionDetails)?.length === 0
+    ) {
+      getAxios("sub_user_details", "post", { userId: userid }, false)
+        .then((res) => dispatch(setSubscriptionDetails(res?.[0])))
+        .catch(console.log);
+    }
+    // }
+  }, []);
+
   return (
     <>
       <div className="pt-14 px-4 bg-gray-100 min-h-screen">
@@ -463,8 +509,23 @@ function Applications() {
             {jobData?.length !== 0 && (
               <div className="flex sm:justify-end justify-center">
                 <button
+                  // onClick={() => {
+                  //   if (getRole === "free" && jobData?.length < 3) {
+
+                  //     dispatch(setShowModal(true));
+                  //   } else {
+                  //     setUpgradeModalOpen(true);
+                  //   }
+                  // }}
                   onClick={() => {
-                    if (jobData?.length < 3) {
+                    const canCreate = checkPerformAction(
+                      planDetails,
+                      subscriptionDetails,
+                      "create",
+                      jobData?.length || 0
+                    );
+
+                    if (canCreate) {
                       dispatch(setShowModal(true));
                     } else {
                       setUpgradeModalOpen(true);
@@ -574,9 +635,20 @@ function Applications() {
           )}
         </div>
       </div>
-
+      {console.log(
+        isNewUser,
+        jobData,
+        !jobIsLoading,
+        isNewUser && jobData?.length == 0 && jobData == null && !jobIsLoading,
+        "test condition",
+        isNewUser,
+        jobData?.length == 0,
+        jobData == null,
+        !jobIsLoading,
+        "check onboard"
+      )}
       {isNewUser &&
-        jobData?.length == 0 &&
+        (jobData?.length == 0 || jobData == null) &&
         !jobIsLoading &&
         renderOnboardingModal()}
 
@@ -613,17 +685,33 @@ function Applications() {
                 Upgrade Required
               </h2>
               <p className="text-gray-600 mt-2">
-                You have reached the **limit of 3 application kits** as a free
-                user. Upgrade to **create unlimited application kits** and
-                unlock premium features!
+                You have reached the{" "}
+                <strong>limit of 3 application kits</strong> as a free user.
+                Upgrade to <strong>create unlimited application kits</strong>{" "}
+                and unlock premium features!
               </p>
 
-              <div className="flex justify-end mt-4 space-x-2">
+              <div className="flex justify-end mt-6 space-x-3">
                 <button
                   onClick={() => setUpgradeModalOpen(false)}
                   className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg"
                 >
                   Close
+                </button>
+                <button
+                  onClick={() => {
+                    // replace this with your upgrade flow (open pricing, navigate, etc.)
+                    // window.scrollTo({
+                    //   top: document.getElementById("pricing")?.offsetTop || 0,
+                    //   behavior: "smooth",
+                    // });
+                    setUpgradeModalOpen(false);
+                    dispatch(setShowPricing(true));
+                  }}
+                  className="flex px-4 py-2 bg-[#28A745] text-white rounded-lg hover:bg-[#28A745] transition"
+                >
+                  <LockClosedIcon className="h-5 w-5 mr-2 text-white" /> Upgrade
+                  Now
                 </button>
               </div>
             </Dialog.Panel>

@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   setData,
   setError,
+  setInitialPopup,
   setJobData,
   setJobError,
   setJobLoading,
@@ -42,7 +43,7 @@ function CreateApplicationKit({
     title: "Software Engineer",
     fileName: "john_doe_resume.pdf",
   };
-  console.log(initFile?.name, "check init file");
+  // console.log(initFile?.name, "check init file");
   const handleClose = () => {
     navigate(-1); // Go back to previous page
   };
@@ -79,6 +80,7 @@ function CreateApplicationKit({
       });
   };
 
+  console.log(originalFile, "original file");
   const handleGenerate = async () => {
     if (!jobDescription.trim()) {
       message.warning("Please enter a job description");
@@ -121,6 +123,15 @@ function CreateApplicationKit({
       getAxios("cv-store", "post", formData, true)
         .then((res) => {
           // setLoading(false);
+          dispatch(setInitialPopup(true));
+          getAxios("getprfile-v2", "post", { userid: userid }, false)
+            .then((res) => {
+              dispatch(setUserProfileInfo(res?.[0]?.Personal_info));
+            })
+            .catch((e) => {
+              console.log(e);
+            });
+          // dispatch(setUserProfileInfo(userInfo));
           dispatch(
             setData({
               coverLetter: res?.[0]?.coverLetter,
@@ -304,7 +315,10 @@ function CreateApplicationKit({
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-gray-100 bg-opacity-75">
       {modalContent}
-      {/* <ApplicationKitModal isOpen={true} onClose={handleApplicationKitClose} />; */}
+      {/* <ApplicationKitModal
+        isOpen={showApplicationKit}
+        onClose={handleApplicationKitClose}
+      /> */}
     </div>
   );
 }

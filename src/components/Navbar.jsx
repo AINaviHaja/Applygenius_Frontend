@@ -2,6 +2,11 @@ import { Fragment, useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { logout, setUserProfileInfo } from "../store/slices/authSlice";
+import {
+  setPaymentHistory,
+  setShowPricing,
+  setSubscriptionDetails,
+} from "../store/slices/subscriptionSlice";
 import { Menu, Transition } from "@headlessui/react";
 import {
   Bars3Icon,
@@ -10,6 +15,20 @@ import {
 } from "@heroicons/react/24/outline";
 import Cookies from "js-cookie";
 import { getAxios } from "../../api/axiosInstance";
+import { ArrowUpCircleIcon } from "lucide-react";
+import PricingScreen from "./PricingScreen";
+import { setPlanDetails } from "../store/slices/landingSlice";
+import { LockClosedIcon } from "@heroicons/react/24/solid";
+import { setJobData } from "../store/slices/applicationKitSlice";
+import { Tag, Tooltip } from "antd";
+import {
+  CheckCircleOutlined,
+  DashboardOutlined,
+  CloseCircleOutlined,
+  CheckOutlined,
+  TrophyOutlined,
+  RocketOutlined,
+} from "@ant-design/icons";
 
 function Navbar() {
   const dispatch = useDispatch();
@@ -17,7 +36,6 @@ function Navbar() {
   const location = useLocation();
   const { userProfileInfo } = useSelector((state) => state.auth);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
   const navigation = [
     {
       name: "Application Kit",
@@ -32,22 +50,76 @@ function Navbar() {
   ];
 
   const userid = Cookies.get("userid");
+  const { user } = useSelector((state) => state.auth);
+  const { showPricing, subscriptionDetails } = useSelector(
+    (state) => state.subscription
+  );
+  const { planDetails } = useSelector((state) => state.landing);
+  // const { planDetails } = useSelector((state) => state.landing);
+  // const { subscriptionDetails, paymentHistory } = useSelector(
+  //   (state) => state.subscription
+  // );
+  // console.log(planDetails, "planDetails");
 
-  useEffect(() => {
-    if (Object.keys(userProfileInfo)?.length == 0) {
-      getAxios("getprfile", "post", { userid: userid }, false)
-        .then((res) => {
-          Cookies.set("role", res?.[0]?.role);
-          dispatch(setUserProfileInfo(res?.[0]));
-        })
-        .catch((e) => {
-          console.log(e);
-        });
-    }
-  }, []);
+  // useEffect(() => {
+  //   if (Object.keys(userProfileInfo)?.length == 0) {
+  //     getAxios("getprfile", "post", { userid: userid }, false)
+  //       .then((res) => {
+  //         Cookies.set("role", res?.[0]?.role);
+  //         dispatch(setUserProfileInfo(res?.[0]));
+  //       })
+  //       .catch((e) => {
+  //         console.log(e);
+  //       });
+  //   }
+  // }, []);
 
+  // useEffect(() => {
+  //   console.log();
+  //   if (Object.keys(subscriptionDetails)?.length == 0) {
+  //     if (userid) {
+  //       getAxios("sub_user_details", "post", { userId: userid }, false)
+  //         .then((res) => {
+  //           dispatch(setSubscriptionDetails(res?.[0]));
+  //         })
+  //         .catch((e) => {
+  //           console.log(e);
+  //         });
+  //     }
+
+  //     if (
+  //       paymentHistory?.length == 0 ||
+  //       Object.keys(paymentHistory)?.length == 0
+  //     ) {
+  //       getAxios("Gethistory", "post", { userId: userid }, false)
+  //         .then((res) => {
+  //           dispatch(setPaymentHistory(res));
+  //         })
+  //         .catch((e) => {
+  //           console.log(e);
+  //         });
+  //     }
+  //   }
+  // }, []);
+
+  // useEffect(() => {
+  //   if (Object.keys(planDetails)?.length == 0) {
+  //     getAxios("getsubscription-v2", "get", false)
+  //       .then((res) => {
+  //         dispatch(setPlanDetails(res));
+  //       })
+  //       .catch((e) => {
+  //         console.log(e);
+  //       });
+  //   }
+  // }, []);
+  console.log("useeffect called");
   const handleSignOut = () => {
     dispatch(logout());
+    dispatch(setSubscriptionDetails([]));
+    dispatch(setPaymentHistory([]));
+    dispatch(setUserProfileInfo(""));
+    dispatch(setJobData([]));
     navigate("/");
   };
 
@@ -60,13 +132,22 @@ function Navbar() {
     userProfileInfo?.profile?.lastName || ""
   }`.trim();
 
+  const planName =
+    (planDetails?.length > 0 &&
+      planDetails?.find((x) => x.pricingId == subscriptionDetails?.plan_id)
+        ?.pricingName) ||
+    "";
+
   return (
     <nav className="md:hidden bg-white shadow-sm sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex justify-between h-16 items-center">
           {/* Logo */}
           <div className="flex items-center">
-            <a href="/" className="flex items-center">
+            <a
+              // href="/"
+              className="flex items-center"
+            >
               <svg
                 className="h-8 w-8"
                 viewBox="0 0 100 100"
@@ -213,16 +294,37 @@ function Navbar() {
               </div>
 
               <div className="border-t px-4 py-4">
-                <div className="flex items-center mb-4">
-                  <div className="h-8 w-8 rounded-full bg-primarybtn bg-opacity-10 flex items-center justify-center">
-                    <span className="text-sm font-medium text-primarybtn">
-                      {userInitial}
-                    </span>
+                {userName && (
+                  <div className="flex items-center mb-4">
+                    <div className="h-8 w-8 rounded-full bg-primarybtn bg-opacity-10 flex items-center justify-center">
+                      <span className="text-sm font-medium text-primarybtn">
+                        {userInitial}
+                      </span>
+                    </div>
+                    <div className="ml-3">
+                      <span className="text-sm font-medium text-gray-900">
+                        {userName}
+                      </span>
+                      <br />
+                      <span className="text-xs flex items-center mt-1">
+                        {planName?.includes("Pro") ? (
+                          <Tag
+                            // color="green"
+                            color="rgb(22 163 74)"
+                            className="flex items-center"
+                          >
+                            <TrophyOutlined className="mr-1" />
+                            {planName.replace(/\s*\(.*?\)/g, "")}
+                          </Tag>
+                        ) : (
+                          <span className="text-gray-500">
+                            {planName.replace(/\s*\(.*?\)/g, "")}
+                          </span>
+                        )}
+                      </span>
+                    </div>
                   </div>
-                  <span className="ml-3 text-sm font-medium text-gray-900">
-                    {userName}
-                  </span>
-                </div>
+                )}
                 <button
                   onClick={handleSignOut}
                   className="w-full flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50"
@@ -230,6 +332,31 @@ function Navbar() {
                   <ArrowRightOnRectangleIcon className="h-5 w-5 mr-2" />
                   Sign Out
                 </button>
+
+                {/* Upgrade Button*/}
+                <Tooltip
+                  overlayInnerStyle={{
+                    backgroundColor: "#fff",
+                    color: "#28A745",
+                    fontWeight: 500,
+                    borderRadius: "8px",
+                  }}
+                  title="Unlock Pro: Get AI-optimized CVs, tailored cover letters, ATS tools, career coaching, priority support, and exclusive job-hunting bonuses."
+                  placement="top"
+                >
+                  <button
+                    onClick={() => dispatch(setShowPricing(true))}
+                    className="flex items-center w-full px-4 py-2 mb-4  rounded-full bg-[#28A745] text-white text-sm font-medium hover:bg-[#218838] transition-colors duration-200 shadow-sm"
+                  >
+                    <LockClosedIcon className="h-5 w-5 mr-2 text-white" />
+                    Upgrade
+                  </button>
+                </Tooltip>
+                {/* Pricing Screen Modal */}
+                {/* <PricingScreen
+                  isOpen={showPricing}
+                  onClose={() => setShowPricing(false)}
+                /> */}
               </div>
             </div>
           </Transition.Child>

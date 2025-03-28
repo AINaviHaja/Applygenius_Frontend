@@ -4,10 +4,14 @@ import { Eye, EyeOff } from "lucide-react";
 import { message } from "antd";
 import { getAxios } from "../../api/axiosInstance";
 import zxcvbn from "zxcvbn";
-import { setUser } from "../store/slices/authSlice";
+import { setUser, setUserProfileInfo } from "../store/slices/authSlice";
 import Cookies from "js-cookie";
 import { useDispatch } from "react-redux";
 import ReCAPTCHA from "react-google-recaptcha";
+import {
+  setPaymentHistory,
+  setSubscriptionDetails,
+} from "../store/slices/subscriptionSlice";
 
 function ResetPassword() {
   const [otp, setOtp] = useState("");
@@ -57,10 +61,10 @@ function ResetPassword() {
 
     try {
       await getAxios("Forgotpassword", "post", { email }, false);
-      message.success("New OTP sent to your email");
+      message.success("New Code sent to your email");
     } catch (error) {
       const errorMessage =
-        error?.response?.data?.Message || "Failed to resend OTP";
+        error?.response?.data?.Message || "Failed to resend Code";
       message.error(errorMessage);
       setError(errorMessage);
     } finally {
@@ -70,7 +74,7 @@ function ResetPassword() {
 
   const handleRecaptchaChange = (token1) => {
     setRecaptchaToken(token1);
-    console.log("reCAPTCHA Token:", token1);
+    // console.log("reCAPTCHA Token:", token1);
     setIsRecaptchaExecuted(false); // Reset so it doesn't keep executing
     handleReset(token1);
   };
@@ -82,6 +86,26 @@ function ResetPassword() {
         const { email, userid, token, existinguser } = response[0];
         Cookies.set("token", token, { expires: 7 });
         Cookies.set("userid", userid, { expires: 7 });
+        getAxios("sub_user_details", "post", { userId: userid }, false)
+          .then((res) => {
+            dispatch(setSubscriptionDetails(res?.[0]));
+          })
+          .catch((e) => {
+            console.log(e);
+          });
+        getAxios("Gethistory", "post", { userId: userid }, false)
+          .then((res) => {
+            dispatch(setPaymentHistory(res));
+          })
+          .catch((e) => {
+            console.log(e);
+          });
+        getAxios("getprfile-v2", "post", { userid }, false)
+          .then((res) => {
+            Cookies.set("role", res?.[0]?.role);
+            dispatch(setUserProfileInfo(res?.[0]?.Personal_info));
+          })
+          .catch(console.log);
         dispatch(setUser({ email }));
         navigate("/applications");
       }
@@ -125,7 +149,7 @@ function ResetPassword() {
     } catch (error) {
       const errorMessage =
         error?.response?.data?.Message ||
-        "Invalid OTP or password reset failed";
+        "Invalid Code or password reset failed";
       message.error(errorMessage);
       setError(errorMessage);
     } finally {
@@ -201,7 +225,7 @@ function ResetPassword() {
         <div className="text-center">
           <h2 className="text-2xl font-bold text-gray-900">Reset Password</h2>
           <p className="mt-2 text-sm text-gray-600">
-            Enter the OTP sent to your email and create a new password
+            Enter the Code sent to your email and create a new password
           </p>
         </div>
 
@@ -220,7 +244,7 @@ function ResetPassword() {
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
                 className="appearance-none relative block w-full px-3 py-2.5 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-[#0C98EE] focus:border-[#0C98EE] sm:text-sm"
-                placeholder="Enter OTP"
+                placeholder="Enter Code"
               />
             </div>
 
@@ -308,6 +332,7 @@ function ResetPassword() {
           <ReCAPTCHA
             ref={recaptchaRef}
             sitekey="6LeLlfMqAAAAAMjWkcaoSqbFPj1XnW2-y31KHMkI"
+            // sitekey="6LdXA_QqAAAAALZ1uFD6J-Cyx3mxgjY7NkS9YCMl"
             size="invisible"
             onChange={handleRecaptchaChange}
           />
@@ -331,7 +356,7 @@ function ResetPassword() {
                 isResending ? "opacity-75 cursor-not-allowed" : ""
               }`}
             >
-              {isResending ? "Sending..." : "Resend OTP"}
+              {isResending ? "Sending..." : "Resend Code"}
             </button>
           </p>
         </form>
