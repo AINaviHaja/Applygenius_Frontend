@@ -31,7 +31,7 @@ export const Success = () => {
   const userid = Cookies.get("userid");
   const { subscriptionDetails } = useSelector((state) => state.subscription);
   const { planDetails } = useSelector((state) => state.landing);
-//   console.log(subscriptionDetails, "check subscription details", planDetails);
+  //   console.log(subscriptionDetails, "check subscription details", planDetails);
 
   // Window size for confetti
   const useWindowSize = () => {
@@ -138,308 +138,237 @@ export const Success = () => {
   return (
     <div
       style={{
+        position: "fixed",
+        inset: 0,
+        backgroundColor: "#ffffff",
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        minHeight: "100vh",
-        backgroundColor: "#fff",
         overflow: "hidden",
-        position: "relative",
-        padding: "20px",
+        padding: "24px",
       }}
     >
-      {/* 🎉 Confetti on Success */}
       {!loading && !error && (
-        <Confetti width={width} height={height} numberOfPieces={60} />
+        <Confetti width={width} height={height} numberOfPieces={90} />
       )}
+
       <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
+        initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.8, ease: "easeOut" }}
+        style={{
+          width: "100%",
+          maxWidth: "680px",
+          maxHeight: "calc(100vh - 48px)", // Keeps top and bottom breathing room
+          // overflowY: "auto", // Scroll only if needed
+          // padding: "20px 0",
+        }}
       >
         <Card
           style={{
-            maxWidth: "420px",
-            height: "auto",
-            minHeight: "350px",
-            textAlign: "center",
-            padding: "25px",
-            borderRadius: "12px",
-            boxShadow: "0 8px 16px rgba(0,0,0,0.1)",
+            margin: "0 auto",
+            padding: "32px",
+            borderRadius: "18px",
+            boxShadow: "0 16px 32px rgba(0,0,0,0.08)",
             background: "#fff",
-            color: "#333",
-            position: "relative",
-            overflow: "hidden",
+            textAlign: "center",
           }}
         >
-          <div
-            style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              right: 0,
-              height: "20px",
-              background: "#fff",
-              clipPath:
-                "polygon(0 100%, 100% 100%, 100% 0, 0 0, 10% 60%, 20% 0, 30% 60%, 40% 0, 50% 60%, 60% 0, 70% 60%, 80% 0, 90% 60%, 100% 0)",
-            }}
-          />
-          <div className="flex flex-col items-center justify-center w-full mb-4">
-            {/* Logo */}
-            <div className="flex items-center justify-center">
-              <a className="flex items-center">
-                <svg
-                  className="h-9 w-9" 
-                  viewBox="0 0 100 100"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    fill="none"
-                    stroke="#E442FC"
-                    strokeWidth="5"
-                  />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="25"
-                    fill="none"
-                    stroke="#0C98EE"
-                    strokeWidth="5"
-                  />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="12"
-                    fill="none"
-                    stroke="#19DA08"
-                    strokeWidth="5"
-                  />
-                </svg>
-                <span className="ml-2 text-2xl font-bold text-gray-900">
-                  ApplyGenius<span className="text-[#E442FC]">.ai</span>
-                </span>
-              </a>
-            </div>
+          {/* Logo */}
+          <div className="flex items-center justify-center mb-4">
+            <svg className="h-9 w-9" viewBox="0 0 100 100">
+              <circle
+                cx="50"
+                cy="50"
+                r="40"
+                fill="none"
+                stroke="#E442FC"
+                strokeWidth="5"
+              />
+              <circle
+                cx="50"
+                cy="50"
+                r="25"
+                fill="none"
+                stroke="#0C98EE"
+                strokeWidth="5"
+              />
+              <circle
+                cx="50"
+                cy="50"
+                r="12"
+                fill="none"
+                stroke="#19DA08"
+                strokeWidth="5"
+              />
+            </svg>
+            <span className="ml-2 text-2xl font-bold text-gray-900">
+              ApplyGenius<span className="text-[#E442FC]">.ai</span>
+            </span>
           </div>
 
-          {
-            // loading ? (
-            //   <motion.div
-            //     initial={{ opacity: 0, scale: 0.9 }}
-            //     animate={{ opacity: 1, scale: 1 }}
-            //     transition={{ duration: 0.6, ease: "easeOut" }}
-            //     style={{
-            //       display: "flex",
-            //       flexDirection: "column",
-            //       alignItems: "center",
-            //       justifyContent: "center",
-            //       height: "250px",
-            //     }}
-            //   >
-            //     <Spin size="large" />
+          {!error ? (
+            <>
+              <CheckCircleOutlined
+                style={{
+                  fontSize: "60px",
+                  color: "#12B76A",
+                  marginBottom: "8px",
+                }}
+              />
+              <Title
+                level={4}
+                style={{ color: "#1f2937", marginBottom: "8px" }}
+              >
+                Payment Success!
+              </Title>
 
-            //     <Text
-            //       style={{
-            //         marginTop: "20px",
-            //         color: "#555",
-            //         fontSize: "16px",
-            //         fontWeight: 500,
-            //       }}
-            //     >
-            //       Verifying your payment...
-            //     </Text>
-            //   </motion.div>
-            // )
-            // :
-            error ? (
-              <>
-                <CloseCircleOutlined
-                  style={{ fontSize: "55px", color: "#ff4d4f" }}
-                />
-                <Title level={4} style={{ color: "#333", marginTop: "10px" }}>
-                  Payment Verification Failed
-                </Title>
-                <Text
-                  type="secondary"
-                  style={{ color: "#666", fontSize: "14px" }}
-                >
-                  There was an issue verifying your payment.
+              {/* Combined Motivational Section */}
+              <div
+                style={{
+                  marginTop: "8px",
+                  marginBottom: "12px",
+                  fontSize: "15px",
+                  color: "#374151",
+                  padding: "0 16px",
+                  lineHeight: "1.6",
+                }}
+              >
+                <Text>
+                  🏅 You're now subscribed to the{" "}
+                  <strong>ApplyGenius Pro</strong> plan.
                 </Text>
-              </>
-            ) : (
-              <>
-                <CheckCircleOutlined
-                  style={{ fontSize: "55px", color: "#52c41a" }}
-                />
-                <Title level={4} style={{ color: "#333", marginTop: "10px" }}>
-                  Payment Success!
-                </Title>
-                <Text
-                  type="secondary"
-                  style={{
-                    color: "#666",
-                    fontSize: "14px",
-                    whiteSpace: "nowrap",
-                    marginBottom: "28px",
-                  }}
-                >
-                  {/* 🎉 Welcome aboard, Your <b>subscription</b> is now active. */}
-                  🏅 You are now subscribed to the{" "}
-                  <strong style={{ color: "#000000" }}>
-                    {/* {planDetails?.[1]?.pricingName?.split("(")[0].trim()} */}
-                    {planName?.replace(/\s*\(.*?\)/g, "")}
-                  </strong>{" "}
-                  plan.
+
+                <Text>
+                  🚀 Your job search just got smarter — let{" "}
+                  <strong>ApplyGenius</strong> handle the hard work while{" "}
+                  <strong>you shine</strong>.
                 </Text>
-                {/* <p className="text-lg mt-2 text-gray-600"></p> */} <br />
-                {/* <Text
-                  type="secondary"
-                  style={{ color: "#888", fontSize: "14px",marginTop:"12px" }}
-                >
-                  Your payment has been successfully processed.
-                </Text> */}
-                {loading ? (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.6, ease: "easeOut" }}
+              </div>
+
+              {/* Total Payment */}
+              {planAmount && (
+                <div style={{ marginTop: "16px" }}>
+                  <Text style={{ fontSize: "14px", color: "#6b7280" }}>
+                    Total Payment
+                  </Text>
+                  <div
                     style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      height: "250px",
+                      fontSize: "26px",
+                      fontWeight: "bold",
+                      color: "#111827",
+                      marginTop: "4px",
                     }}
                   >
-                    <Spin size="large" />
+                    ${planAmount}
+                  </div>
+                </div>
+              )}
 
-                    {/* <Text
-                      style={{
-                        marginTop: "20px",
-                        color: "#555",
-                        fontSize: "16px",
-                        fontWeight: 500,
-                      }}
-                    >
-                      Verifying your payment...
-                    </Text> */}
-                  </motion.div>
-                ) : (
-                  <>
-                    {planAmount && (
-                      <div style={{ marginTop: "15px" }}>
-                        <Text
-                          strong
-                          style={{ fontSize: "15px", color: "#666" }}
-                        >
-                          Total Payment
-                        </Text>
-                        <div
-                          style={{
-                            fontSize: "24px",
-                            fontWeight: "bold",
-                            color: "#333",
-                          }}
-                        >
-                          {"$"} {planAmount}
-                        </div>
-                      </div>
-                    )}
+              {/* Dates in One Line */}
+              {/* <div
+                style={{
+                  marginTop: "20px",
+                  fontSize: "14px",
+                  color: "#374151",
+                  background: "#f9fafb",
+                  borderRadius: "10px",
+                  padding: "12px 16px",
+                  border: "1px solid #e5e7eb",
+                }}
+              >
+                <span style={{ marginRight: "12px" }}>
+                  📅 <strong>Paid:</strong>{" "}
+                  {new Date(
+                    subscriptionDetails?.billing_start_date
+                  ).toLocaleString("en-IN", {
+                    day: "2-digit",
+                    month: "long",
+                    year: "numeric",
+                    timeZone: "Asia/Kolkata",
+                  })}
+                </span>
+                <span>
+                  💳 <strong>Next Billing:</strong>{" "}
+                  {new Date(
+                    subscriptionDetails?.next_billing_date
+                  ).toLocaleString("en-IN", {
+                    day: "2-digit",
+                    month: "long",
+                    year: "numeric",
+                    timeZone: "Asia/Kolkata",
+                  })}
+                </span>
+              </div> */}
 
-                    <div
-                      style={{
-                        background: "#fcfcfc",
-                        padding: "15px",
-                        borderRadius: "8px",
-                        marginTop: "25px",
-                        boxShadow: "0 4px 8px rgba(0,0,0,0.05)",
-                        border: "1px solid #e0e0e0",
-                      }}
-                    >
-                      {[
-                        // { label: "Plan Name", value: details?.planName },
-                        {
-                          label: "Paid Date",
-                          value: new Date(
-                            subscriptionDetails?.billing_start_date
-                          ).toLocaleString("en-IN", {
-                            day: "2-digit",
-                            month: "long",
-                            year: "numeric",
+              {/* Benefits Section */}
+              <div
+                style={{
+                  background: "#f3f4f6",
+                  borderRadius: "10px",
+                  padding: "20px",
+                  marginTop: "30px",
+                  textAlign: "left",
+                }}
+              >
+                <Title
+                  level={5}
+                  style={{
+                    marginBottom: "10px",
+                    fontSize: "16px",
+                    color: "#111827",
+                  }}
+                >
+                  ✅ ApplyGenius Pro includes:
+                </Title>
+                <ul
+                  style={{
+                    paddingLeft: "18px",
+                    fontSize: "14px",
+                    color: "#374151",
+                    lineHeight: "1.8",
+                  }}
+                >
+                  <li>✔ Unlimited AI-powered CV tailoring</li>
+                  <li>✔ One-click customization to any job description</li>
+                  <li>✔ Personalized cover letters & follow-ups</li>
+                  <li>✔ Skill match insights & keyword analysis</li>
+                  <li>✔ ATS-optimized CV templates</li>
+                </ul>
+              </div>
 
-                            timeZone: "Asia/Kolkata",
-                          }),
-                        },
-                        // {
-                        //   label: "Next Billing Date",
-                        //   value: new Date(details?.next_billing_date).toLocaleString(
-                        //     "en-IN",
-                        //     {
-                        //       day: "2-digit",
-                        //       month: "long",
-                        //       year: "numeric",
-                        //       hour: "2-digit",
-                        //       minute: "2-digit",
-                        //       hour12: true,
-                        //       timeZone: "Asia/Kolkata",
-                        //     }
-                        //   ),
-                        // },
-                        {
-                          label: "Next Billing Date",
-                          value: new Date(
-                            subscriptionDetails?.next_billing_date
-                          ).toLocaleString("en-IN", {
-                            day: "2-digit",
-                            month: "long",
-                            year: "numeric",
-
-                            timeZone: "Asia/Kolkata",
-                          }),
-                        },
-                      ].map((item, index) => (
-                        <div
-                          key={index}
-                          style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            alignItems: "center",
-                            padding: "10px 0",
-                            borderBottom:
-                              index !== 1 ? "1px solid #d9d9d9" : "none",
-                          }}
-                        >
-                          <Text
-                            type="secondary"
-                            style={{ color: "#666", fontSize: "14px" }}
-                          >
-                            {item.label}
-                          </Text>
-                          <Text style={{ color: "#333", fontWeight: "bold" }}>
-                            {item.value}
-                          </Text>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="flex justify-center mt-6">
-                      <Button
-                        type="primary"
-                        icon={<DashboardOutlined />}
-                        onClick={handleBack}
-                        className="w-full max-w-[320px] h-11 text-white text-sm font-medium rounded-lg shadow-md transition-all duration-300"
-                      >
-                        Back to Dashboard
-                      </Button>
-                    </div>
-                  </>
-                )}
-              </>
-            )
-          }
+              {/* CTA */}
+              <div className="flex justify-center mt-6">
+                <Button
+                  type="primary"
+                  icon={<DashboardOutlined />}
+                  onClick={handleBack}
+                  className="w-full max-w-[360px] h-11 text-white text-sm font-semibold rounded-xl shadow-md transition-transform duration-300 hover:scale-105"
+                  style={{
+                    background: "linear-gradient(to right, #6B5BFA, #AA5CF0)",
+                    border: "none",
+                  }}
+                >
+                  Start Applying for Jobs
+                </Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <CloseCircleOutlined
+                style={{ fontSize: "58px", color: "#ff4d4f" }}
+              />
+              <Title level={4} style={{ color: "#333", marginTop: "10px" }}>
+                Payment Verification Failed
+              </Title>
+              <Text
+                type="secondary"
+                style={{ color: "#666", fontSize: "14px" }}
+              >
+                There was an issue verifying your payment.
+              </Text>
+            </>
+          )}
         </Card>
       </motion.div>
     </div>
