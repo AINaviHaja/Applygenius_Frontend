@@ -139,7 +139,7 @@ function PaymentHistory({ isOpen, onClose }) {
               <table className="min-w-full border border-gray-200 rounded-lg overflow-hidden shadow-sm">
                 <thead className="bg-gray-100 text-sm text-gray-600 text-left">
                   <tr>
-                    <th className="px-4 py-3">Invoice ID</th>
+                    <th className="px-4 py-3">Invoice Number</th>
                     <th className="px-4 py-3">Date</th>
                     <th className="px-4 py-3">Amount</th>
                     <th className="px-4 py-3">Status</th>
@@ -160,10 +160,12 @@ function PaymentHistory({ isOpen, onClose }) {
                           year: "numeric",
                         })
                       : "-";
-                    const [day, month] = formattedDate?.split(" ");
-                    const invoice_id = formattedDate
-                      ? day + " " + month + "/" + (item?.invoice_number || "")
-                      : item?.invoice_number || "";
+                    // const [day, month] = formattedDate?.split(" ");
+                    const invoice_id =
+                      // formattedDate
+                      //   ? day + " " + month + "/" + (item?.invoice_number || "")
+                      //   :
+                      item?.invoice_number || "";
                     const statusClass =
                       item.status === "paid"
                         ? "text-green-600 bg-green-50"

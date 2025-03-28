@@ -20,7 +20,7 @@ import {
   setSubscriptionDetails,
 } from "../store/slices/subscriptionSlice";
 import { setJobData } from "../store/slices/applicationKitSlice";
-import { Tooltip } from "antd";
+import { Tag, Tooltip } from "antd";
 import {
   CheckCircleOutlined,
   DashboardOutlined,
@@ -188,19 +188,20 @@ function Sidebar({ open, setOpen }) {
                   </span>
                   <br />
                   <span className="text-xs flex items-center mt-1">
-                    {/* {planName?.includes("Pro") && (
-                      <TrophyOutlined className="mr-1 text-green-500" />
-                    )} */}
-
-                    <span
-                      className={`${
-                        planName?.includes("Pro")
-                          ? "text-green-600 font-semibold"
-                          : "text-gray-500"
-                      }`}
-                    >
-                      Plan: {planName?.replace(/\s*\(.*?\)/g, "")}
-                    </span>
+                    {planName?.includes("Pro") ? (
+                      <Tag
+                        // color="green"
+                        color="rgb(22 163 74)"
+                        className="flex items-center"
+                      >
+                        <TrophyOutlined className="mr-1" />
+                        {planName.replace(/\s*\(.*?\)/g, "")}
+                      </Tag>
+                    ) : (
+                      <span className="text-gray-500">
+                        {planName.replace(/\s*\(.*?\)/g, "")}
+                      </span>
+                    )}
                   </span>
                 </div>
               </div>
