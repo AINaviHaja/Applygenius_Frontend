@@ -173,7 +173,7 @@ export const Success = () => {
         transition={{ duration: 0.8, ease: "easeOut" }}
         style={{
           width: "100%",
-          maxWidth: "680px",
+          maxWidth: "540px",
           maxHeight: "calc(100vh - 48px)",
         }}
       >

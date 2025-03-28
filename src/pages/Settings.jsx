@@ -111,15 +111,13 @@ function Settings() {
     }
   }, []);
   useEffect(() => {
-    if (userProfileInfo != undefined) {
-      if (!userProfileInfo || Object.keys(userProfileInfo)?.length === 0) {
-        getAxios("getprfile-v2", "post", { userid }, false)
-          .then((res) => {
-            Cookies.set("role", res?.[0]?.role);
-            dispatch(setUserProfileInfo(res?.[0]?.Personal_info));
-          })
-          .catch((e) => console.log(e));
-      }
+    if (!userProfileInfo || Object.keys(userProfileInfo)?.length === 0) {
+      getAxios("getprfile-v2", "post", { userid }, false)
+        .then((res) => {
+          Cookies.set("role", res?.[0]?.role);
+          dispatch(setUserProfileInfo(res?.[0]?.Personal_info));
+        })
+        .catch((e) => console.log(e));
     }
     // if (Object.keys(PaymentHistory)?.length === 0) {
     //   getAxios("Gethistory", "post", { userId: userid }, false)

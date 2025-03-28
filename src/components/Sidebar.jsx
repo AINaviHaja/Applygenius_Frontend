@@ -21,6 +21,14 @@ import {
 } from "../store/slices/subscriptionSlice";
 import { setJobData } from "../store/slices/applicationKitSlice";
 import { Tooltip } from "antd";
+import {
+  CheckCircleOutlined,
+  DashboardOutlined,
+  CloseCircleOutlined,
+  CheckOutlined,
+  TrophyOutlined,
+  RocketOutlined,
+} from "@ant-design/icons";
 
 function Sidebar({ open, setOpen }) {
   const navigate = useNavigate();
@@ -179,8 +187,19 @@ function Sidebar({ open, setOpen }) {
                     {userName}
                   </span>
                   <br />
-                  <span className="text-xs text-gray-500">
-                    {planName?.replace(/\s*\(.*?\)/g, "")} Plan
+                  <span className="text-xs flex items-center mt-1">
+                    {/* {planName?.includes("Pro") && (
+                      <TrophyOutlined className="mr-1 text-green-500" />
+                    )} */}
+                    <span
+                      className={`${
+                        planName?.includes("Pro")
+                          ? "text-green-600 font-semibold"
+                          : "text-gray-500"
+                      }`}
+                    >
+                      {planName?.replace(/\s*\(.*?\)/g, "")}
+                    </span>
                   </span>
                 </div>
               </div>

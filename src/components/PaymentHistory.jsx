@@ -32,7 +32,7 @@ function PaymentHistory({ isOpen, onClose }) {
   //       });
   //   }
   // }, []);
-  // console.log(paymentHistory, "payment history");
+  console.log(paymentHistory, "payment history");
   return (
     <Transition.Root show={showPayment} as={Fragment}>
       <Dialog as="div" className="fixed inset-0 z-50" onClose={handleClose}>
@@ -150,6 +150,7 @@ function PaymentHistory({ isOpen, onClose }) {
                 <tbody className="text-sm text-gray-800">
                   {paymentHistory.map((item, index) => {
                     console.log(item, "check item");
+
                     const transactionDate =
                       item.payment_date || item.created_at;
                     const formattedDate = transactionDate
@@ -159,7 +160,10 @@ function PaymentHistory({ isOpen, onClose }) {
                           year: "numeric",
                         })
                       : "-";
-
+                    const [day, month] = formattedDate?.split(" ");
+                    const invoice_id = formattedDate
+                      ? day + " " + month + "/" + (item?.invoice_number || "")
+                      : item?.invoice_number || "";
                     const statusClass =
                       item.status === "paid"
                         ? "text-green-600 bg-green-50"
@@ -170,7 +174,7 @@ function PaymentHistory({ isOpen, onClose }) {
                         key={index}
                         className="border-t border-gray-200 hover:bg-gray-50 transition"
                       >
-                        <td className="px-4 py-3">{item.invoiceId}</td>
+                        <td className="px-4 py-3">{invoice_id}</td>
                         <td className="px-4 py-3">{formattedDate}</td>
                         <td className="px-4 py-3 font-semibold text-gray-900">
                           ${item.amount}

@@ -43,6 +43,10 @@ function Navbar() {
 
   const userid = Cookies.get("userid");
   const { user } = useSelector((state) => state.auth);
+  const { showPricing, subscriptionDetails } = useSelector(
+    (state) => state.subscription
+  );
+  const { planDetails } = useSelector((state) => state.landing);
   // const { planDetails } = useSelector((state) => state.landing);
   // const { subscriptionDetails, paymentHistory } = useSelector(
   //   (state) => state.subscription
@@ -119,6 +123,12 @@ function Navbar() {
   const userName = `${userProfileInfo?.profile?.firstName || ""} ${
     userProfileInfo?.profile?.lastName || ""
   }`.trim();
+
+  const planName =
+    (planDetails?.length > 0 &&
+      planDetails?.find((x) => x.pricingId == subscriptionDetails?.plan_id)
+        ?.pricingName) ||
+    "";
 
   return (
     <nav className="md:hidden bg-white shadow-sm sticky top-0 z-50">
@@ -276,16 +286,35 @@ function Navbar() {
               </div>
 
               <div className="border-t px-4 py-4">
-                <div className="flex items-center mb-4">
-                  <div className="h-8 w-8 rounded-full bg-primarybtn bg-opacity-10 flex items-center justify-center">
-                    <span className="text-sm font-medium text-primarybtn">
-                      {userInitial}
-                    </span>
+                {userName && (
+                  <div className="flex items-center mb-4">
+                    <div className="h-8 w-8 rounded-full bg-primarybtn bg-opacity-10 flex items-center justify-center">
+                      <span className="text-sm font-medium text-primarybtn">
+                        {userInitial}
+                      </span>
+                    </div>
+                    <div className="ml-3">
+                      <span className="text-sm font-medium text-gray-900">
+                        {userName}
+                      </span>
+                      <br />
+                      <span className="text-xs flex items-center mt-1">
+                        {/* {planName?.includes("Pro") && (
+                      <TrophyOutlined className="mr-1 text-green-500" />
+                    )} */}
+                        <span
+                          className={`${
+                            planName?.includes("Pro")
+                              ? "text-green-600 font-semibold"
+                              : "text-gray-500"
+                          }`}
+                        >
+                          {planName?.replace(/\s*\(.*?\)/g, "")}
+                        </span>
+                      </span>
+                    </div>
                   </div>
-                  <span className="ml-3 text-sm font-medium text-gray-900">
-                    {userName}
-                  </span>
-                </div>
+                )}
                 <button
                   onClick={handleSignOut}
                   className="w-full flex items-center px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50"
