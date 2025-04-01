@@ -26,6 +26,7 @@ import SelectTemplate from "./SelectTemplate";
 import checkPerformAction from "./checkPerformAction";
 import { setShowPricing } from "../store/slices/subscriptionSlice";
 import { LockClosedIcon } from "@heroicons/react/24/solid";
+import axios from "axios";
 
 function ResumeDetailsModal({ onClose }) {
   const dispatch = useDispatch();
@@ -102,6 +103,7 @@ function ResumeDetailsModal({ onClose }) {
   const templateRef = useRef(null);
   const [loadingSummary, setLoadingSummary] = useState(false);
   const [loadingIndex, setLoadingIndex] = useState(null);
+  const [pdfDownloading, setPdfDownloading] = useState(false);
 
   useEffect(() => {
     fetch(`/templates/${resumeData?.templatename || "htmltemplate"}.html`)
@@ -111,6 +113,12 @@ function ResumeDetailsModal({ onClose }) {
       })
       .catch((error) => console.error("Error loading template:", error));
   }, [resumeData]);
+
+  // useEffect(() => {
+  //   if (templateRef.current) {
+  //     templateRef.current.innerHTML = ""; // ✅ Clear previous content
+  //   }
+  // }, [template]);
 
   const fetchTemplate = async () => {
     let processedHtml = await HtmlPreview(resumeData, userProfileInfo);
@@ -448,43 +456,104 @@ function ResumeDetailsModal({ onClose }) {
   //   pdf.save("Resume.pdf");
   // };
 
+  // const handleDownloadPDF = async () => {
+  //   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+  //   if (!templateRef.current) return;
+
+  //   const content = templateRef.current;
+
+  //   // Set dimensions for a single page
+  //   const pdfWidth = 210; // A4 width in mm
+  //   const pdfHeight = 297; // A4 height in mm
+
+  //   // Convert content to canvas
+  //   const canvas = await html2canvas(content, {
+  //     scale: 3, // High resolution for clarity
+  //     useCORS: true, // Fix CORS issues for external images
+  //     width: content.scrollWidth, // Capture full width
+  //     height: content.scrollHeight, // Capture full height
+  //   });
+
+  //   const imgData = canvas.toDataURL("image/png");
+
+  //   // Auto-scale the image to fit within a single A4 page
+  //   const imgWidth = pdfWidth; // Full A4 width
+  //   const imgHeight = (canvas.height * imgWidth) / canvas.width; // Maintain aspect ratio
+
+  //   const pdf = new jsPDF("p", "mm", [imgWidth, imgHeight]); // Custom page size based on content
+
+  //   // pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
+  //   pdf.addImage(imgData, "JPEG", 0, 0, imgWidth, imgHeight, undefined, "FAST");
+
+  //   pdf.save(
+  //     resumeData?.firstName +
+  //       " " +
+  //       resumeData?.lastName +
+  //       "_Resume_" +
+  //       timestamp +
+  //       ".pdf"
+  //   );
+  // };
+
   const handleDownloadPDF = async () => {
-    const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-    if (!templateRef.current) return;
+    // setPdfDownloading(true);
+    // console.log(resumeData, "resume data");
+    // try {
+    //   const response = await axios.post(
+    //     "http://localhost:2000/pdf/resume/download-pdf",
+    //     resumeData,
+    //     { responseType: "blob" }
+    //   );
 
-    const content = templateRef.current;
+    //   const blob = new Blob([response.data], { type: "application/pdf" });
+    //   const url = window.URL.createObjectURL(blob);
 
-    // Set dimensions for a single page
-    const pdfWidth = 210; // A4 width in mm
-    const pdfHeight = 297; // A4 height in mm
+    //   // ✅ Extract filename from response header
+    //   const contentDisposition = response.headers["content-disposition"];
+    //   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+    //   const safeFirst = resumeData.firstName?.replace(/\s+/g, "_") || "User";
+    //   const safeLast = resumeData.lastName?.replace(/\s+/g, "_") || "Resume";
+    //   let filename = `${safeFirst}_${safeLast}_Resume_${timestamp}.pdf`;
+    //   // let filename = "resume.pdf";
+    //   if (contentDisposition && contentDisposition.includes("filename=")) {
+    //     filename = contentDisposition
+    //       .split("filename=")[1]
+    //       .replace(/["']/g, "")
+    //       .trim();
+    //   }
 
-    // Convert content to canvas
-    const canvas = await html2canvas(content, {
-      scale: 3, // High resolution for clarity
-      useCORS: true, // Fix CORS issues for external images
-      width: content.scrollWidth, // Capture full width
-      height: content.scrollHeight, // Capture full height
-    });
-
-    const imgData = canvas.toDataURL("image/png");
-
-    // Auto-scale the image to fit within a single A4 page
-    const imgWidth = pdfWidth; // Full A4 width
-    const imgHeight = (canvas.height * imgWidth) / canvas.width; // Maintain aspect ratio
-
-    const pdf = new jsPDF("p", "mm", [imgWidth, imgHeight]); // Custom page size based on content
-
-    // pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
-    pdf.addImage(imgData, "JPEG", 0, 0, imgWidth, imgHeight, undefined, "FAST");
-
-    pdf.save(
-      resumeData?.firstName +
-        " " +
-        resumeData?.lastName +
-        "_Resume_" +
-        timestamp +
-        ".pdf"
-    );
+    //   // ✅ Trigger file download with correct filename
+    //   const a = document.createElement("a");
+    //   a.href = url;
+    //   a.download = filename;
+    //   document.body.appendChild(a);
+    //   a.click();
+    //   document.body.removeChild(a);
+    //   window.URL.revokeObjectURL(url);
+    //   setPdfDownloading(false);
+    // } catch (error) {
+    //   console.error("Failed to download PDF:", error);
+    // }
+    setPdfDownloading(true);
+    getAxios("pdfconversion", "post", resumeData, false, true) // Set `blob = true`
+      .then((blobData) => {
+        const url = window.URL.createObjectURL(new Blob([blobData]));
+        const a = document.createElement("a");
+        a.href = url;
+        const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+        const safeFirst = resumeData.firstName?.replace(/\s+/g, "_") || "User";
+        const safeLast = resumeData.lastName?.replace(/\s+/g, "_") || "Resume";
+        let filename = `${safeFirst}_${safeLast}_Resume_${timestamp}.pdf`;
+        a.download = filename; // Change filename as needed
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setPdfDownloading(false);
+      })
+      .catch((error) => {
+        console.error("File Download Error:", error);
+        setPdfDownloading(false);
+      });
   };
 
   const openSelectTemplate = () => {
@@ -1878,7 +1947,7 @@ function ResumeDetailsModal({ onClose }) {
                   </div>
                 </div>
                 {/* Scrollable Template Content */}
-                <div className="flex-1 overflow-y-auto p-6">
+                <div className="flex-1 overflow-y-auto p-6 bg-white">
                   <div
                     ref={templateRef}
                     dangerouslySetInnerHTML={{ __html: template }}
@@ -1894,10 +1963,22 @@ function ResumeDetailsModal({ onClose }) {
               <button
                 type="button"
                 onClick={handleDownloadPDF}
-                className="flex items-center px-4 py-1 text-white bg-primarybtn rounded-md hover:bg-primarybtn mr-4"
+                className={`flex items-center px-4 py-1 text-white rounded-md mr-4 transition duration-200 ${
+                  pdfDownloading
+                    ? "bg-primarybtn opacity-50 cursor-not-allowed"
+                    : "bg-primarybtn hover:bg-primarybtn"
+                }`}
               >
-                <ArrowDownTrayIcon className="w-4 h-4 text-white" />
-                <span className="text-sm ml-2">Download PDF</span>
+                <span className="text-sm ml-2">
+                  {pdfDownloading ? (
+                    "Downloading PDF ..."
+                  ) : (
+                    <>
+                      <ArrowDownTrayIcon className="h-5 w-5 mr-2 inline-block" />
+                      Download PDF
+                    </>
+                  )}
+                </span>
               </button>
               <button
                 type="button"

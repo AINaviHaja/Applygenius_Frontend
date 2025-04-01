@@ -35,6 +35,7 @@ import {
   setRestrictEdit,
 } from "../store/slices/applicationKitSlice";
 import { Tooltip } from "antd";
+import axios from "axios";
 
 function ApplicationKitModal({ isOpen, onClose, loadingType }) {
   const { isLoading, data, error, jobData, initialPopup, restrictEdit } =
@@ -54,6 +55,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
   const dispatch = useDispatch();
   const { planDetails } = useSelector((state) => state.landing);
   const { subscriptionDetails } = useSelector((state) => state.subscription);
+  const [pdfDownloading, setPdfDownloading] = useState(false);
   // Sample data
   const sampleData = {
     coverLetter: `
@@ -412,6 +414,127 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
       );
     };
   };
+
+  const handleDownloadPdf = async () => {
+    // setPdfDownloading(true);
+    // try {
+    //   const response = await getAxios(
+    //     "pdfconversion",
+    //     "post",
+    //     resumeData,
+    //     false,
+    //     true
+    //   );
+
+    //   const blob = new Blob([response.data], { type: "application/pdf" });
+    //   const url = window.URL.createObjectURL(blob);
+
+    //   // Create dynamic filename
+    //   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+    //   const safeFirst = resumeData.firstName?.replace(/\s+/g, "_") || "User";
+    //   const safeLast = resumeData.lastName?.replace(/\s+/g, "_") || "Resume";
+    //   let filename = `${safeFirst}_${safeLast}_Resume_${timestamp}.pdf`;
+
+    //   // Optional: check for content-disposition header
+    //   const contentDisposition = response.headers["content-disposition"];
+    //   if (contentDisposition && contentDisposition.includes("filename=")) {
+    //     filename = contentDisposition
+    //       .split("filename=")[1]
+    //       .replace(/["']/g, "")
+    //       .trim();
+    //   }
+
+    //   // Trigger download
+    //   const link = document.createElement("a");
+    //   link.href = url;
+    //   link.download = filename;
+    //   document.body.appendChild(link);
+    //   link.click();
+    //   document.body.removeChild(link);
+    //   window.URL.revokeObjectURL(url);
+    // } catch (error) {
+    //   console.error("Failed to download PDF:", error);
+    // } finally {
+    //   setPdfDownloading(false);
+    // }
+    setPdfDownloading(true);
+    getAxios("pdfconversion", "post", resumeData, false, true) // Set `blob = true`
+      .then((blobData) => {
+        const url = window.URL.createObjectURL(new Blob([blobData]));
+        const a = document.createElement("a");
+        a.href = url;
+        const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+        const safeFirst = resumeData.firstName?.replace(/\s+/g, "_") || "User";
+        const safeLast = resumeData.lastName?.replace(/\s+/g, "_") || "Resume";
+        let filename = `${safeFirst}_${safeLast}_Resume_${timestamp}.pdf`;
+        a.download = filename; // Change filename as needed
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setPdfDownloading(false);
+      })
+      .catch((error) => {
+        console.error("File Download Error:", error);
+        setPdfDownloading(false);
+      });
+  };
+
+  // const handleDownloadPdf = async () => {
+  //   setPdfDownloading(true);
+  //   console.log(resumeData, "resume data");
+  //   try {
+  //     // const response = await getAxios(
+  //     //   "pdfconversion",
+  //     //   "post",
+  //     //   resumeData,
+  //     //   false,
+  //     //   true
+  //     // );
+  //     await axios.post(
+  //       "https://n8ndev.applygenius.ai/webhook/pdfconversion",
+  //       resumeData,
+  //       {
+  //         headers: {
+  //           Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2N2U0ZWYxOGYxNTVlZDliYjYyOWE2OTEiLCJlbWFpbCI6ImRpdnZpeWExOTk5QGdtYWlsLmNvbSIsImV4cCI6MTc0NDEyMzc4OCwiaWF0IjoxNzQzNTE4OTg4fQ.ly-yI6h7HtAQ5sTPDHgI7DjR6qW0-6wAcOvoXSs114c`, // Add your token here
+  //           "Content-Type": "application/json", // Optional based on API requirements
+  //         },
+  //         responseType: "blob",
+  //       }
+  //     );
+
+  //     setPdfDownloading(false);
+
+  //     console.log(response, "response data");
+  //     const blob = new Blob([response?.data], { type: "application/pdf" });
+  //     const url = window.URL.createObjectURL(blob);
+
+  //     // ✅ Extract filename from response header
+  //     const contentDisposition = response.headers["content-disposition"];
+  //     const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+  //     const safeFirst = resumeData.firstName?.replace(/\s+/g, "_") || "User";
+  //     const safeLast = resumeData.lastName?.replace(/\s+/g, "_") || "Resume";
+  //     let filename = `${safeFirst}_${safeLast}_Resume_${timestamp}.pdf`;
+  //     // let filename = "resume.pdf";
+  //     if (contentDisposition && contentDisposition.includes("filename=")) {
+  //       filename = contentDisposition
+  //         .split("filename=")[1]
+  //         .replace(/["']/g, "")
+  //         .trim();
+  //     }
+
+  //     // ✅ Trigger file download with correct filename
+  //     const a = document.createElement("a");
+  //     a.href = url;
+  //     a.download = filename;
+  //     document.body.appendChild(a);
+  //     a.click();
+  //     document.body.removeChild(a);
+  //     window.URL.revokeObjectURL(url);
+  //   } catch (error) {
+  //     console.error("Failed to download PDF:", error);
+  //   }
+  // };
+
   // console.log(resumeData, "check resume data");
   const handlePreviewInNewTab = () => {
     if (!imageSrc) {
@@ -998,15 +1121,28 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
                               </button>
 
                               <button
+                                disabled={pdfDownloading}
                                 // onClick={openImageInNewTab}
                                 onClick={() => {
-                                  handleDownloadImageAsPDF();
+                                  handleDownloadPdf();
                                 }}
-                                className={`w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white bg-primarybtn hover:bg-primarybtn transition duration-200`}
+                                className={`w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white transition duration-200
+                                  ${
+                                    pdfDownloading
+                                      ? "bg-primarybtn opacity-50 cursor-not-allowed"
+                                      : "bg-primarybtn hover:bg-primarybtn"
+                                  }
+                                `}
                               >
                                 <>
-                                  <ArrowDownTrayIcon className="h-5 w-5 mr-2 inline-block" />
-                                  Download PDF
+                                  {pdfDownloading ? (
+                                    "Downloading PDF ..."
+                                  ) : (
+                                    <>
+                                      <ArrowDownTrayIcon className="h-5 w-5 mr-2 inline-block" />
+                                      Download PDF
+                                    </>
+                                  )}
                                 </>
                               </button>
 
