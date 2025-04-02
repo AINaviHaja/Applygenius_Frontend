@@ -227,8 +227,10 @@ function ResumeUploadModal({ isOpen, onClose }) {
       const checkJDType =
         jobDescriptionType == "upload" && jdFileType == "pdf" ? "file" : "text";
       const type =
-        resumeType == "existing"
+        resumeType == "existing" && checkJDType == "text"
           ? 5
+          : resumeType == "existing" && checkJDType == "file"
+          ? 6
           : checkResumeType == "text" && checkJDType == "text"
           ? 1
           : checkResumeType == "file" && checkJDType == "text"
@@ -256,7 +258,8 @@ function ResumeUploadModal({ isOpen, onClose }) {
       }
       formData.append("type", type);
       formData.append("userid", userid);
-      getAxios("cv-store", "post", formData, true)
+      // getAxios("cv-store", "post", formData, true)
+      getAxios("Cvengine-V2", "post", formData, true)
         .then((res) => {
           // setLoading(false);
           if (jobData?.length == 2) {
