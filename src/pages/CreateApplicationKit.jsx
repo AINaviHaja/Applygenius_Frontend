@@ -16,6 +16,12 @@ import ApplicationKitModal from "../components/ApplicationKitModal";
 import Cookies from "js-cookie";
 import { message } from "antd";
 import { setUserProfileInfo } from "../store/slices/authSlice";
+import {
+  setInitCvFileType,
+  setInitextractedCVText,
+  setInitFile,
+  setInitResumeType,
+} from "../store/slices/resumeSlice";
 
 function CreateApplicationKit({
   isModal = false,
@@ -131,6 +137,13 @@ function CreateApplicationKit({
             .catch((e) => {
               console.log(e);
             });
+          setOriginalFile("");
+          dispatch(setInitFile({}));
+          // setUploadMethod("resume");
+          dispatch(setInitResumeType(""));
+          dispatch(setInitCvFileType(""));
+          dispatch(setInitextractedCVText(""));
+
           // dispatch(setUserProfileInfo(userInfo));
           dispatch(
             setData({
