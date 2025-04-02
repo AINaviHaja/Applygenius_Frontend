@@ -211,6 +211,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
     dispatch(setShowModal(false));
     setResumeType("upload");
     setJobDescriptionType("text");
+    setPrimaryResume("");
   };
 
   // Form Submission
@@ -226,7 +227,9 @@ function ResumeUploadModal({ isOpen, onClose }) {
       const checkJDType =
         jobDescriptionType == "upload" && jdFileType == "pdf" ? "file" : "text";
       const type =
-        checkResumeType == "text" && checkJDType == "text"
+        resumeType == "existing"
+          ? 5
+          : checkResumeType == "text" && checkJDType == "text"
           ? 1
           : checkResumeType == "file" && checkJDType == "text"
           ? 2
@@ -238,14 +241,19 @@ function ResumeUploadModal({ isOpen, onClose }) {
         "jobDescription",
         checkJDType == "file" ? selectedJdFile : jobDescription
       );
-      formData.append(
-        "cv",
-        checkResumeType == "file"
-          ? file
-          : resumeType == "linkedin"
-          ? linkedinURL
-          : extractedCVText
-      );
+      if (resumeType !== "existing") {
+        formData.append(
+          "cv",
+          checkResumeType == "file"
+            ? file
+            : resumeType == "linkedin"
+            ? linkedinURL
+            : extractedCVText
+        );
+      }
+      if (resumeType == "existing") {
+        formData.append("cvid", primaryResume?._id);
+      }
       formData.append("type", type);
       formData.append("userid", userid);
       getAxios("cv-store", "post", formData, true)
@@ -571,7 +579,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                                     setExpandedResumeList(false);
                                   }}
                                 >
-                                  {" "}
+                                  {console.log(primaryResume, "primary resume")}{" "}
                                   <span>
                                     {resume?.firstName + " " + resume?.lastName}
                                   </span>
@@ -718,11 +726,15 @@ function ResumeUploadModal({ isOpen, onClose }) {
                     </button>
 
                     <button
-                      className="flex items-center rounded-lg bg-primarybtn px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primarybtn disabled:bg-primarybtn"
+                      className={`flex items-center rounded-lg px-4 py-2 text-sm font-semibold  shadow-sm ${
+                        checkJdData || checkCvData
+                          ? "bg-gray-300 text-gray-500"
+                          : "bg-primarybtn hover:bg-primarybtn text-white"
+                      }`}
                       onClick={handleGenerate}
                       disabled={checkJdData || checkCvData}
                     >
-                      Generate My Tailored Application
+                      Generate My Tailored Application
                     </button>
                   </div>
                 </Dialog.Panel>

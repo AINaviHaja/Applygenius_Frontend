@@ -366,7 +366,7 @@ function UploadScreen({
       )}
 
       {/* Uploaded File Display */}
-      {initFile && (
+      {Object.keys(initFile)?.length != 0 && (
         <div className="mb-6">
           <h3 className="text-lg font-semibold mb-3">Uploaded File</h3>
           <div className="border border-gray-200 rounded-lg p-4 bg-gray-50 flex items-center justify-between">
