@@ -97,21 +97,21 @@ export function Footer() {
             <h4 className="text-lg font-semibold mb-4">Connect</h4>
             <div className="flex space-x-4">
               <a
-                href="https://linkedin.com"
+                href="https://www.linkedin.com/company/applygenius-ai/posts/?feedView=all"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-gray-400 hover:text-white transition-transform hover:scale-110"
               >
                 <Linkedin className="h-6 w-6" />
               </a>
-              <a
+              {/* <a
                 href="https://twitter.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-gray-400 hover:text-white transition-transform hover:scale-110"
               >
                 <Twitter className="h-6 w-6" />
-              </a>
+              </a> */}
             </div>
           </div>
         </div>

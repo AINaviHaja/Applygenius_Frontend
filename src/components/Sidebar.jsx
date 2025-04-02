@@ -28,6 +28,7 @@ import {
   CheckOutlined,
   TrophyOutlined,
   RocketOutlined,
+  CrownOutlined,
 } from "@ant-design/icons";
 import {
   setInitCvFileType,
@@ -196,11 +197,16 @@ function Sidebar({ open, setOpen }) {
                   <span className="text-xs flex items-center mt-1">
                     {planName?.includes("Pro") ? (
                       <Tag
-                        // color="green"
-                        color="rgb(22 163 74)"
-                        className="flex items-center"
+                        className="flex items-center gap-1 px-2 py-1 rounded-full font-semibold text-yellow-600 bg-yellow-50 border-none"
+                        style={{
+                          fontSize: "12px",
+                          display: "inline-flex",
+                          alignItems: "center",
+                        }}
                       >
-                        <TrophyOutlined className="mr-1" />
+                        <CrownOutlined
+                          style={{ fontSize: "14px", color: "#CA8A04" }}
+                        />
                         {planName.replace(/\s*\(.*?\)/g, "")}
                       </Tag>
                     ) : (
@@ -234,7 +240,7 @@ function Sidebar({ open, setOpen }) {
             </button>
 
             {/* Upgrade Button*/}
-            {console.log(subscriptionDetails, "check subscription details")}
+            {/* {console.log(subscriptionDetails, "check subscription details")} */}
             {subscriptionDetails?.is_free && (
               <Tooltip
                 overlayInnerStyle={{
