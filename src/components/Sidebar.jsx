@@ -29,6 +29,12 @@ import {
   TrophyOutlined,
   RocketOutlined,
 } from "@ant-design/icons";
+import {
+  setInitCvFileType,
+  setInitextractedCVText,
+  setInitFile,
+  setInitResumeType,
+} from "../store/slices/resumeSlice";
 
 function Sidebar({ open, setOpen }) {
   const navigate = useNavigate();
@@ -215,6 +221,10 @@ function Sidebar({ open, setOpen }) {
                 dispatch(setPaymentHistory([]));
                 dispatch(setUserProfileInfo(""));
                 dispatch(setJobData([]));
+                dispatch(setInitFile({}));
+                dispatch(setInitResumeType(""));
+                dispatch(setInitCvFileType(""));
+                dispatch(setInitextractedCVText(""));
                 navigate("/");
               }}
               className="flex items-center w-full px-4 py-2 mb-4 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 transition-colors duration-200"

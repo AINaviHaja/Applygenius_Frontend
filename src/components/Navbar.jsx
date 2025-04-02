@@ -29,6 +29,12 @@ import {
   TrophyOutlined,
   RocketOutlined,
 } from "@ant-design/icons";
+import {
+  setInitCvFileType,
+  setInitextractedCVText,
+  setInitFile,
+  setInitResumeType,
+} from "../store/slices/resumeSlice";
 
 function Navbar() {
   const dispatch = useDispatch();
@@ -120,6 +126,10 @@ function Navbar() {
     dispatch(setPaymentHistory([]));
     dispatch(setUserProfileInfo(""));
     dispatch(setJobData([]));
+    dispatch(setInitFile({}));
+    dispatch(setInitResumeType(""));
+    dispatch(setInitCvFileType(""));
+    dispatch(setInitextractedCVText(""));
     navigate("/");
   };
 
