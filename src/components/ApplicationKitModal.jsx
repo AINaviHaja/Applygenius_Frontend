@@ -1167,7 +1167,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
 
                               {!canedit && (
                                 <Tooltip
-                                  overlayInnerStyle={{
+                                  style={{
                                     backgroundColor: "#fff",
                                     color: "#28A745",
                                     fontWeight: 500,

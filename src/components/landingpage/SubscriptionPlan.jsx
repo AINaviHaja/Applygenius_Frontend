@@ -5,6 +5,7 @@ import { getAxios } from "../../../api/axiosInstance";
 import Cookies from "js-cookie";
 import { Check } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { setUserProfileInfo } from "../../store/slices/authSlice";
 
 function SubscriptionPlan({ isVisible, landingPage }) {
   const { planDetails } = useSelector((state) => state.landing);

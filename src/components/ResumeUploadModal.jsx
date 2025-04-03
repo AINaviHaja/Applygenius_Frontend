@@ -23,6 +23,7 @@ import { getAxios } from "../../api/axiosInstance";
 import * as Mammoth from "mammoth";
 import Cookies from "js-cookie";
 import { message, Tooltip } from "antd";
+import { setSubscriptionDetails } from "../store/slices/subscriptionSlice";
 
 // import SignUp_Kit from './SignUp_Kit';
 
@@ -261,6 +262,11 @@ function ResumeUploadModal({ isOpen, onClose }) {
       // getAxios("cv-store", "post", formData, true)
       getAxios("Cvengine-V2", "post", formData, true)
         .then((res) => {
+          getAxios("sub_user_details", "post", { userId: userid }, false)
+            .then((res) => {
+              dispatch(setSubscriptionDetails(res?.[0]));
+            })
+            .catch(console.log);
           // setLoading(false);
           if (jobData?.length == 2) {
             dispatch(setRestrictEdit(true));

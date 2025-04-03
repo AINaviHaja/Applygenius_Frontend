@@ -22,6 +22,7 @@ import {
   setInitFile,
   setInitResumeType,
 } from "../store/slices/resumeSlice";
+import { setSubscriptionDetails } from "../store/slices/subscriptionSlice";
 
 function CreateApplicationKit({
   isModal = false,
@@ -155,6 +156,11 @@ function CreateApplicationKit({
           );
           // handleRefresh();
           refreshJob();
+          getAxios("sub_user_details", "post", { userId: userid }, false)
+            .then((res) => {
+              dispatch(setSubscriptionDetails(res?.[0]));
+            })
+            .catch(console.log);
           onComplete();
         })
         .catch((e) => {

@@ -36,6 +36,7 @@ import {
   setInitFile,
   setInitResumeType,
 } from "../store/slices/resumeSlice";
+import { persistor } from "../store/store";
 
 function Navbar() {
   const dispatch = useDispatch();
@@ -131,6 +132,8 @@ function Navbar() {
     dispatch(setInitResumeType(""));
     dispatch(setInitCvFileType(""));
     dispatch(setInitextractedCVText(""));
+    persistor.purge(); // Clears Redux Persist storage
+    localStorage.removeItem("persist:root"); // Removes persisted state from localStorage
     navigate("/");
   };
 
@@ -351,7 +354,7 @@ function Navbar() {
 
                 {/* Upgrade Button*/}
                 <Tooltip
-                  overlayInnerStyle={{
+                  style={{
                     backgroundColor: "#fff",
                     color: "#28A745",
                     fontWeight: 500,

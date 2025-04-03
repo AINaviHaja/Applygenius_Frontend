@@ -36,6 +36,7 @@ import {
   setInitFile,
   setInitResumeType,
 } from "../store/slices/resumeSlice";
+import { persistor } from "../store/store";
 
 function Sidebar({ open, setOpen }) {
   const navigate = useNavigate();
@@ -231,6 +232,8 @@ function Sidebar({ open, setOpen }) {
                 dispatch(setInitResumeType(""));
                 dispatch(setInitCvFileType(""));
                 dispatch(setInitextractedCVText(""));
+                persistor.purge(); // Clears Redux Persist storage
+                localStorage.removeItem("persist:root"); // Removes persisted state from localStorage
                 navigate("/");
               }}
               className="flex items-center w-full px-4 py-2 mb-4 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 transition-colors duration-200"
@@ -243,7 +246,7 @@ function Sidebar({ open, setOpen }) {
             {/* {console.log(subscriptionDetails, "check subscription details")} */}
             {subscriptionDetails?.is_free && (
               <Tooltip
-                overlayInnerStyle={{
+                style={{
                   backgroundColor: "#fff",
                   color: "#28A745",
                   fontWeight: 500,

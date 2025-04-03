@@ -2,11 +2,14 @@ import { useState, Fragment, useEffect, useRef } from "react";
 import { SparklesIcon, Trash2Icon } from "lucide-react";
 import { FileOutlined, LoadingOutlined } from "@ant-design/icons";
 import { Dialog, Transition } from "@headlessui/react";
-import { message } from "antd";
+import { message, Tooltip } from "antd";
 import { getAxios } from "../../../api/axiosInstance";
 import Cookies from "js-cookie";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import Mammoth from "mammoth";
+import checkPerformAction from "../checkPerformAction";
+import { setShowPricing } from "../../store/slices/subscriptionSlice";
+import { LockClosedIcon } from "@heroicons/react/24/outline";
 
 function ResumeList() {
   const [resumes, setResumes] = useState([]);
@@ -19,6 +22,10 @@ function ResumeList() {
   const [error, setError] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [filetype, setFiletype] = useState("");
+  const { planDetails } = useSelector((state) => state.landing);
+  const { subscriptionDetails } = useSelector((state) => state.subscription);
+  const { jobData } = useSelector((state) => state.applicationKit);
+  const dispatch = useDispatch();
 
   const fileInputRef = useRef(null);
 
@@ -246,6 +253,13 @@ function ResumeList() {
     );
   }
 
+  const canCreate = checkPerformAction(
+    planDetails,
+    subscriptionDetails,
+    "create",
+    resumes.length || 0
+  );
+  // console.log(subscriptionDetails, "subscription details");
   return (
     <div className="">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4">
@@ -295,12 +309,38 @@ function ResumeList() {
       )}
 
       <div className="mt-6 flex justify-end">
-        <button
-          onClick={() => setUploadModalOpen(true)}
-          className="px-6 py-3 text-white bg-primarybtn rounded-full shadow-md hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-purple-500"
-        >
-          + Add New Resume
-        </button>
+        {canCreate && (
+          <button
+            onClick={() => setUploadModalOpen(true)}
+            className="px-6 py-3 text-white bg-primarybtn rounded-full shadow-md hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-purple-500"
+          >
+            + Add New Resume
+          </button>
+        )}
+        {!canCreate && (
+          <Tooltip
+            style={{
+              backgroundColor: "#fff",
+              color: "#28A745",
+              fontWeight: 500,
+              borderRadius: "8px",
+            }}
+            title="Unlock Pro: Get AI-optimized CVs, tailored cover letters, ATS tools, career coaching, priority support, and exclusive job-hunting bonuses."
+            placement="top"
+          >
+            <button
+              className="flex items-center justify-center px-4 py-2 rounded-full  text-sm font-medium bg-[#28A745] hover:bg-[#28A745] text-white"
+              onClick={() => {
+                dispatch(setShowPricing(true));
+              }}
+            >
+              <>
+                <LockClosedIcon className="h-5 w-5 mr-2 text-white" />
+                Upgrade
+              </>
+            </button>
+          </Tooltip>
+        )}
       </div>
 
       <Transition.Root show={uploadModalOpen} as={Fragment}>
