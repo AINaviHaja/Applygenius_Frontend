@@ -25,12 +25,26 @@ function SignUp() {
     return colors[strength];
   };
 
+  // const validatePassword = (password) => {
+  //   const strength = getPasswordStrength(password);
+  //   if (strength < 2) {
+  //     return "Password is too weak. Include uppercase, lowercase, numbers, and special characters.";
+  //   }
+  //   return "";
+  // };
+
   const validatePassword = (password) => {
-    const strength = getPasswordStrength(password);
-    if (strength < 2) {
-      return "Password is too weak. Include uppercase, lowercase, numbers, and special characters.";
+    if (password.length < 6) {
+      return "Password must be at least 6 characters long.";
     }
     return "";
+  };
+
+  const getWeakPasswordWarning = (password) => {
+    const strength = getPasswordStrength(password);
+    return strength < 2
+      ? "Your password is weak. Consider adding symbols, uppercase, and numbers."
+      : "";
   };
 
   const handleSignup = async (e) => {

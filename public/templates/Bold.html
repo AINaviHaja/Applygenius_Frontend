@@ -13,9 +13,9 @@
       	panose-1:2 4 5 3 5 4 6 3 2 4;}
       @font-face
       	{font-family:"Microsoft YaHei";
-      	panose-1:2 11 5 3 2 2 4 2 2 4;}
+      	panose-1:2 11 5 3 2 2 4 2 2 4 ;}
       @font-face
-      	{font-family:"\@Microsoft YaHei";}
+      	{font-family:"\@Microsoft YaHei" !important;}
       @font-face
       	{font-family:Tahoma;
       	panose-1:2 11 6 4 3 5 4 4 2 4;}
@@ -26,7 +26,7 @@
       	margin-bottom:9.0pt;
       	margin-left:0cm;
       	line-height:130%;
-      	font-size:10.0pt;
+      	font-size:12.0pt !important;
       	font-family:"Tahoma",sans-serif;
       	color:#7F7F7F;}
       h1
@@ -58,7 +58,7 @@
       	margin-left:10.8pt;
       	text-indent:-10.8pt;
       	line-height:130%;
-      	font-size:10.0pt;
+      	font-size:12.0pt !important;
       	font-family:"Tahoma",sans-serif;
       	color:#7F7F7F;}
       a:link, span.MsoHyperlink
@@ -82,7 +82,7 @@
       	margin-bottom:9.0pt;
       	margin-left:0cm;
       	line-height:80%;
-      	font-size:35.0pt;
+      	font-size:25.0pt;
       	font-family:"Tahoma",sans-serif;
       	color:#0E0B05;
       	text-transform:uppercase;
@@ -90,8 +90,8 @@
       p.NameCxSpFirst, li.NameCxSpFirst, div.NameCxSpFirst
       	{mso-style-name:NameCxSpFirst;
       	margin:0cm;
-      	line-height:80%;
-      	font-size:35.0pt;
+      	line-height:80% !important;
+      	font-size:35.0pt !important;
       	font-family:"Tahoma",sans-serif;
       	color:#0E0B05;
       	text-transform:uppercase;
@@ -184,7 +184,7 @@
           padding: 5pt 0cm 5pt 0cm;
         "
       >
-        <h1><span lang="EN-US">Summary</span></h1>
+        <h1><span lang="EN-US" style="text-align: start">Summary</span></h1>
       </div>
 
       <p class="MsoNormal"><span lang="EN-US">{{summary}}</span></p>

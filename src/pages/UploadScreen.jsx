@@ -41,6 +41,7 @@ function UploadScreen({
 
   // Handle file selection
   const handleFileChange = (e) => {
+    console.log("handle change called");
     const selectedFile = e.target.files?.[0];
     if (selectedFile) {
       validateAndSetFile(selectedFile);
@@ -152,16 +153,25 @@ function UploadScreen({
   const handleResumeClick = () => {
     // setUploadMethod("resume");
     dispatch(setInitResumeType("resume"));
-    if (!initFile) {
-      fileInputRef.current?.click();
+    // if (!initFile) {
+    //   fileInputRef.current?.click();
+    // }
+    if (fileInputRef.current) {
+      fileInputRef.current.value = null; // 👈 key line (already used in delete, but also use here!)
+      fileInputRef.current.click();
     }
   };
 
   // Handle file deletion
   const handleDeleteFile = (e) => {
-    e.stopPropagation(); // Prevent triggering the parent div's click event
-    dispatch(setInitFile(null));
+    e.stopPropagation();
+    dispatch(setInitFile({}));
     setOriginalFile(null);
+
+    // Clear the input value so re-upload triggers onChange again
+    if (fileInputRef.current) {
+      fileInputRef.current.value = null;
+    }
   };
 
   // Handle Next button click
@@ -366,7 +376,7 @@ function UploadScreen({
       )}
 
       {/* Uploaded File Display */}
-      {Object.keys(initFile)?.length != 0 && (
+      {initFile != null && Object.keys(initFile)?.length != 0 && (
         <div className="mb-6">
           <h3 className="text-lg font-semibold mb-3">Uploaded File</h3>
           <div className="border border-gray-200 rounded-lg p-4 bg-gray-50 flex items-center justify-between">

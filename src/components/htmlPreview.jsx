@@ -175,7 +175,7 @@ const HtmlPreview = (resumeData, userProfileInfo) => {
           ? `<p class="TextLeft"><span lang="EN-GB"><a href=${resumeData?.email}>${resumeData?.email}</a></span></p>`
           : templateName == "Bold"
           ? `<span lang="EN-US"> | <a href=${resumeData?.email}>${resumeData?.email}</a></span>`
-          : `<span class="icon">✉️</span><a>${resumeData?.email}</a>` || "";
+          : `<a>${resumeData?.email}</a>` || "";
 
       //PHONE NUMBER SECTION
       const phoneNumber =
@@ -191,7 +191,7 @@ const HtmlPreview = (resumeData, userProfileInfo) => {
           ? `<span lang="EN-GB"> | ${
               resumeData?.phoneNumber || userProfileInfo?.profile?.phoneNumber
             }  </span>`
-          : `<span class="icon">📞</span> ${
+          : `${
               resumeData?.phoneNumber || userProfileInfo?.profile?.phoneNumber
             }`) || "";
 
@@ -215,7 +215,7 @@ const HtmlPreview = (resumeData, userProfileInfo) => {
               userProfileInfo?.profile?.linkedinProfile ||
               ""
             }</span>`
-          : `<span class="icon">🔗</span>${
+          : `${
               resumeData?.linkedinProfile ||
               userProfileInfo?.profile?.linkedinProfile ||
               ""
