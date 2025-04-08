@@ -243,7 +243,7 @@ const HtmlPreview = (resumeData, userProfileInfo) => {
              ${exp.keyAchievements
                .map(
                  (item) =>
-                   `<p class="MsoNormal"><span lang="EN-GB">${item}</span></p>`
+                   `<p class="MsoNormal"><span lang="EN-GB" style="color:black;">${item}</span></p>`
                )
                .join("")}`
         )
@@ -363,7 +363,7 @@ const HtmlPreview = (resumeData, userProfileInfo) => {
                 <span lang="EN-US"><span lang="EN-GB">${
                   edu?.institution || ""
                 }</span></span></Strong></h4>
-            <p class="MsoNormal"><span lang="EN-US"><span lang="EN-GB">${
+            <p class="MsoNormal"><span lang="EN-US" style="color:black;"><span lang="EN-GB">${
               edu?.description || ""
             }</span></span></p> 
               `
@@ -442,7 +442,7 @@ ${resumeData.education
    ${resumeData.skills
      .map(
        (skill) =>
-         `<p class=MsoNormal><span lang=EN-US>${
+         `<p class=MsoNormal><span lang=EN-US style="color:black;">${
            skill?.name == undefined ? skill : skill?.name || ""
          }</span></p>`
      )
