@@ -23,10 +23,12 @@ function JobProfileScreen({
 
   // console.log(profileInfo, "profile info");
   const [formData, setFormData] = useState({
-    fullName:
-      (profileInfo?.firstName || profileInfo?.firstname || "") +
-      " " +
-      (profileInfo?.lastName || profileInfo?.lastname || ""), // Pre-filled from resume/LinkedIn
+    // fullName:
+    //   (profileInfo?.firstName || profileInfo?.firstname || "") +
+    //   " " +
+    //   (profileInfo?.lastName || profileInfo?.lastname || ""), // Pre-filled from resume/LinkedIn
+    fisrtName: profileInfo?.firstName || profileInfo?.firstname || "",
+    lastName: profileInfo?.lastName || profileInfo?.lastname || "",
     jobTitle: profileInfo?.jobTitle || profileInfo?.jobtitle || "",
     phoneNumber: profileInfo?.phoneNumber || profileInfo?.phonenumber || "",
     linkedinUrl:
@@ -102,8 +104,8 @@ function JobProfileScreen({
   };
 
   const checkdata = {
-    firstName: formData?.fullName?.split(" ")?.[0],
-    lastName: formData?.fullName?.split(" ")?.[1],
+    firstName: formData?.firstName,
+    lastName: formData?.lastName,
     jobTitle: formData?.jobTitle,
     phoneNumber: formData?.phoneNumber,
     linkedinProfile: formData?.linkedinUrl,
@@ -118,8 +120,8 @@ function JobProfileScreen({
     const postData = {
       userid: userid,
       profile: {
-        firstName: formData?.fullName?.split(" ")?.[0],
-        lastName: formData?.fullName?.split(" ")?.[1],
+        firstName: formData?.fisrtName,
+        lastName: formData?.lastName,
         jobTitle: formData?.jobTitle,
         phoneNumber: formData?.phoneNumber,
         linkedinProfile: formData?.linkedinUrl,
@@ -159,7 +161,7 @@ function JobProfileScreen({
 
   // Check if form is valid
   const isFormValid =
-    formData?.fullName?.trim() !== "" &&
+    formData?.firstName?.trim() !== "" &&
     // formData?.jobTitle?.trim() !== "" &&
     formData?.phoneNumber?.trim() !== "";
   // formData?.location?.trim() !== "" &&
@@ -237,17 +239,37 @@ function JobProfileScreen({
         {/* Full Name */}
         <div>
           <label
-            htmlFor="fullName"
+            htmlFor="firstName"
             className="block text-sm font-medium text-gray-700 mb-1"
           >
-            Full Name
+            First Name
             <span style={{ color: "red" }}>*</span>
           </label>
           <input
             type="text"
-            id="fullName"
-            name="fullName"
-            value={formData.fullName}
+            id="firstName"
+            name="firstName"
+            value={formData.firstName}
+            onChange={handleInputChange}
+            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            placeholder="Enter your full name as it should appear on applications."
+            title="Enter your full name as it should appear on applications."
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="lastName"
+            className="block text-sm font-medium text-gray-700 mb-1"
+          >
+            Last Name
+            <span style={{ color: "red" }}>*</span>
+          </label>
+          <input
+            type="text"
+            id="lastName"
+            name="lastName"
+            value={formData.lastName}
             onChange={handleInputChange}
             className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             placeholder="Enter your full name as it should appear on applications."

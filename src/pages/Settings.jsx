@@ -139,9 +139,11 @@ function Settings() {
   // }, []);
 
   const [formData, setFormData] = useState({
-    fullName: `${userProfileInfo?.profile?.firstName || ""} ${
-      userProfileInfo?.profile?.lastName || ""
-    }`.trim(),
+    // fullName: `${userProfileInfo?.profile?.firstName || ""} ${
+    //   userProfileInfo?.profile?.lastName || ""
+    // }`.trim(),
+    firstName: userProfileInfo?.profile?.firstName || "",
+    lastName: userProfileInfo?.profile?.lastName || "",
     jobTitle: userProfileInfo?.profile?.jobTitle || "",
     linkedIn: userProfileInfo?.profile?.linkedinProfile || "",
     phone: userProfileInfo?.profile?.phoneNumber || "",
@@ -150,9 +152,11 @@ function Settings() {
 
   useEffect(() => {
     setFormData({
-      fullName: `${userProfileInfo?.profile?.firstName || ""} ${
-        userProfileInfo?.profile?.lastName || ""
-      }`.trim(),
+      // fullName: `${userProfileInfo?.profile?.firstName || ""} ${
+      //   userProfileInfo?.profile?.lastName || ""
+      // }`.trim(),
+      firstName: userProfileInfo?.profile?.firstName || "",
+      lastName: userProfileInfo?.profile?.lastName || "",
       jobTitle: userProfileInfo?.profile?.jobTitle || "",
       linkedIn: userProfileInfo?.profile?.linkedinProfile || "",
       phone: userProfileInfo?.profile?.phoneNumber || "",
@@ -180,8 +184,8 @@ function Settings() {
     const postData = {
       userid: userid,
       profile: {
-        firstName: formData?.fullName?.split(" ")?.[0],
-        lastName: formData?.fullName?.split(" ")?.[1],
+        firstName: formData?.firstName,
+        lastName: formData?.lastName,
         jobTitle: formData?.jobTitle,
         phoneNumber: formData?.phone,
         linkedinProfile: formData?.linkedIn,
@@ -288,8 +292,13 @@ function Settings() {
             <form onSubmit={handleSubmit} className="space-y-5">
               {[
                 {
-                  name: "fullName",
-                  label: "Your Full Name",
+                  name: "firstName",
+                  label: "Your First Name",
+                  placeholder: "Enter your full name as shown on applications",
+                },
+                {
+                  name: "lastName",
+                  label: "Your Last Name",
                   placeholder: "Enter your full name as shown on applications",
                 },
                 {
