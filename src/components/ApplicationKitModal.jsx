@@ -415,6 +415,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
     };
   };
 
+  console.log(resumeData, "resumeData");
   const handleDownloadPdf = async () => {
     // setPdfDownloading(true);
     // try {
@@ -458,7 +459,26 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
     //   setPdfDownloading(false);
     // }
     setPdfDownloading(true);
-    getAxios("pdfconversion", "post", resumeData, false, true) // Set `blob = true`
+    const updatedResumeData = {
+      ...resumeData,
+      firstName:
+        resumeData?.firstName || userProfileInfo?.profile?.firstName || "",
+      lastName:
+        resumeData?.lastName || userProfileInfo?.profile?.lastName || "",
+      phoneNumber:
+        resumeData?.phoneNumber || userProfileInfo?.profile?.phoneNumber,
+      location: resumeData?.location || {
+        address: "",
+        city: userProfileInfo?.profile?.location?.split(",")?.[0] || "",
+        country: userProfileInfo?.profile?.location?.split(",")?.[1] || "",
+        postcode: "",
+      },
+      linkedinProfile:
+        resumeData?.linkedinProfile ||
+        userProfileInfo?.profile?.linkedinProfile ||
+        "",
+    };
+    getAxios("pdfconversion", "post", updatedResumeData, false, true) // Set `blob = true`
       .then((blobData) => {
         const url = window.URL.createObjectURL(new Blob([blobData]));
         const a = document.createElement("a");
