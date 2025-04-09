@@ -27,7 +27,7 @@ function JobProfileScreen({
     //   (profileInfo?.firstName || profileInfo?.firstname || "") +
     //   " " +
     //   (profileInfo?.lastName || profileInfo?.lastname || ""), // Pre-filled from resume/LinkedIn
-    fisrtName: profileInfo?.firstName || profileInfo?.firstname || "",
+    firstName: profileInfo?.firstName || profileInfo?.firstname || "",
     lastName: profileInfo?.lastName || profileInfo?.lastname || "",
     jobTitle: profileInfo?.jobTitle || profileInfo?.jobtitle || "",
     phoneNumber: profileInfo?.phoneNumber || profileInfo?.phonenumber || "",

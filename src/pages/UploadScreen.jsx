@@ -376,30 +376,32 @@ function UploadScreen({
       )}
 
       {/* Uploaded File Display */}
-      {/* {Object.keys(initFile)?.length != 0 && ( */}
-      <div className="mb-6">
-        <h3 className="text-lg font-semibold mb-3">Uploaded File</h3>
-        <div className="border border-gray-200 rounded-lg p-4 bg-gray-50 flex items-center justify-between">
-          <div className="flex items-center">
-            <div className="bg-green-100 p-2 rounded-lg">
-              <FileIcon className="h-6 w-6 text-green-600" />
+      {initFile != null
+        ? Object.keys(initFile)?.length != 0 && (
+            <div className="mb-6">
+              <h3 className="text-lg font-semibold mb-3">Uploaded File</h3>
+              <div className="border border-gray-200 rounded-lg p-4 bg-gray-50 flex items-center justify-between">
+                <div className="flex items-center">
+                  <div className="bg-green-100 p-2 rounded-lg">
+                    <FileIcon className="h-6 w-6 text-green-600" />
+                  </div>
+                  <div className="ml-3">
+                    <p className="font-medium text-gray-900">{initFile.name}</p>
+                    <p className="text-sm text-gray-500">
+                      {getFileExtension(initFile.name)}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={handleDeleteFile}
+                  className="text-red-500 hover:text-red-700"
+                >
+                  <Trash2Icon className="h-5 w-5" />
+                </button>
+              </div>
             </div>
-            <div className="ml-3">
-              <p className="font-medium text-gray-900">{initFile.name}</p>
-              <p className="text-sm text-gray-500">
-                {getFileExtension(initFile.name)}
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={handleDeleteFile}
-            className="text-red-500 hover:text-red-700"
-          >
-            <Trash2Icon className="h-5 w-5" />
-          </button>
-        </div>
-      </div>
-      {/* )} */}
+          )
+        : ""}
       <Transition.Root show={isLoading} as={Fragment} onClose={() => {}}>
         <Dialog
           as="div"
