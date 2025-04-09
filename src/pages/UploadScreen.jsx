@@ -232,7 +232,7 @@ function UploadScreen({
 
   // Check if Next button should be enabled
   const isNextEnabled =
-    (initResumeType === "resume" && initFile) ||
+    (initResumeType === "resume" && initFile && originalFile) ||
     (initResumeType === "linkedin" && linkedinUrl && !linkedinUrlError);
 
   // Get file extension
@@ -374,9 +374,9 @@ function UploadScreen({
           )}
         </div>
       )}
-
+      {console.log(originalFile, "original file")}
       {/* Uploaded File Display */}
-      {initFile != null
+      {initFile != null && originalFile
         ? Object.keys(initFile)?.length != 0 && (
             <div className="mb-6">
               <h3 className="text-lg font-semibold mb-3">Uploaded File</h3>
