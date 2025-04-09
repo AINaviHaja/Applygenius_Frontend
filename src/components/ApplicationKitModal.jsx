@@ -57,7 +57,6 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
   const dispatch = useDispatch();
   const { planDetails } = useSelector((state) => state.landing);
   const { subscriptionDetails } = useSelector((state) => state.subscription);
-  const [pdfDownloading, setPdfDownloading] = useState(false);
   // Sample data
   const sampleData = {
     coverLetter: `
@@ -701,70 +700,6 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
     onClose();
     dispatch(setInitialPopup(false));
     dispatch(setRestrictEdit(false));
-  };
-
-  const handleDownloadPdf = async () => {
-    // setPdfDownloading(true);
-    // try {
-    //   const response = await getAxios(
-    //     "pdfconversion",
-    //     "post",
-    //     resumeData,
-    //     false,
-    //     true
-    //   );
-
-    //   const blob = new Blob([response.data], { type: "application/pdf" });
-    //   const url = window.URL.createObjectURL(blob);
-
-    //   // Create dynamic filename
-    //   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-    //   const safeFirst = resumeData.firstName?.replace(/\s+/g, "_") || "User";
-    //   const safeLast = resumeData.lastName?.replace(/\s+/g, "_") || "Resume";
-    //   let filename = `${safeFirst}_${safeLast}_Resume_${timestamp}.pdf`;
-
-    //   // Optional: check for content-disposition header
-    //   const contentDisposition = response.headers["content-disposition"];
-    //   if (contentDisposition && contentDisposition.includes("filename=")) {
-    //     filename = contentDisposition
-    //       .split("filename=")[1]
-    //       .replace(/["']/g, "")
-    //       .trim();
-    //   }
-
-    //   // Trigger download
-    //   const link = document.createElement("a");
-    //   link.href = url;
-    //   link.download = filename;
-    //   document.body.appendChild(link);
-    //   link.click();
-    //   document.body.removeChild(link);
-    //   window.URL.revokeObjectURL(url);
-    // } catch (error) {
-    //   console.error("Failed to download PDF:", error);
-    // } finally {
-    //   setPdfDownloading(false);
-    // }
-    setPdfDownloading(true);
-    getAxios("pdfconversion", "post", resumeData, false, true) // Set `blob = true`
-      .then((blobData) => {
-        const url = window.URL.createObjectURL(new Blob([blobData]));
-        const a = document.createElement("a");
-        a.href = url;
-        const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-        const safeFirst = resumeData.firstName?.replace(/\s+/g, "_") || "User";
-        const safeLast = resumeData.lastName?.replace(/\s+/g, "_") || "Resume";
-        let filename = `${safeFirst}_${safeLast}_Resume_${timestamp}.pdf`;
-        a.download = filename; // Change filename as needed
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setPdfDownloading(false);
-      })
-      .catch((error) => {
-        console.error("File Download Error:", error);
-        setPdfDownloading(false);
-      });
   };
 
   return (
