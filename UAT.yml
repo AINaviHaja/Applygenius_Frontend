@@ -4,9 +4,9 @@ trigger:
       - v0.2-Dev
   paths:
     exclude:
-      - "*"
+      - '*'
 variables:
-  Devozy_DUMMY_VARIABLE: ID_YoSU6Blk
+  Devozy_DUMMY_VARIABLE: ID_ILKFbXD2
   IMAGE_NAME: PLN1000008_MERN_UAT
 pool:
   vmImage: ubuntu-latest
