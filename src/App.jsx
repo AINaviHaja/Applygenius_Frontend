@@ -12,7 +12,7 @@ import ButtonDemoPage from "./pages/ButtonDemoPage";
 import PrivateRoute from "./components/PrivateRoute";
 import Sidebar from "./components/Sidebar";
 import { HomePage } from "./components/landingpage/HomePage";
-import {SalesHomepage} from "./components/Saleslandingpage/SalesHomepage"
+import { SalesHomepage } from "./components/Saleslandingpage/SalesHomepage";
 import UploadScreen from "./pages/UploadScreen";
 import JobProfileScreen from "./pages/JobProfileScreen";
 import CreateApplicationKit from "./pages/CreateApplicationKit";
@@ -37,6 +37,7 @@ import Cookies from "js-cookie";
 import { getAxios } from "../api/axiosInstance";
 import { setPlanDetails } from "./store/slices/landingSlice";
 import GlobalInitializer from "./components/GlobalInitializer";
+import FallbackRedirect from "./FallbackRedirect";
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -214,14 +215,15 @@ function App() {
             </PrivateRoute>
           }
         />
-        <Route
+        {/* <Route
           path="*"
           element={
             <PrivateRoute>
               <Navigate to="/applications" replace />
             </PrivateRoute>
           }
-        />
+        /> */}
+        <Route path="*" element={<FallbackRedirect />} />
       </Routes>
     </>
   );
