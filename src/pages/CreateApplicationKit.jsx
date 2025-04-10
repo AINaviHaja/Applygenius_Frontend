@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { ArrowRightIcon, FileIcon, XIcon } from "lucide-react";
+import { ArrowRightIcon, FileIcon, Trash2Icon, XIcon } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   setData,
@@ -23,6 +23,8 @@ import {
   setInitResumeType,
 } from "../store/slices/resumeSlice";
 import { setSubscriptionDetails } from "../store/slices/subscriptionSlice";
+import { DocumentArrowUpIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import * as Mammoth from "mammoth";
 
 function CreateApplicationKit({
   isModal = false,
@@ -37,6 +39,11 @@ function CreateApplicationKit({
   const [selectedJdFile, setSelectedJdFile] = useState("");
   const [jobDescriptionType, setJobDescriptionType] = useState("text");
   const [showApplicationKit, setShowApplicationKit] = useState(false);
+  const [linkedinURL, setLinkedinURL] = useState("");
+  const [isDraggingCV, setIsDraggingCV] = useState(false);
+  const [isDraggingJD, setIsDraggingJD] = useState(false);
+  const jdFileRef = useRef(null);
+
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const location = useLocation();
@@ -60,6 +67,15 @@ function CreateApplicationKit({
     setShowApplicationKit(false);
     // dispatch(setShowModal(false));
     // handleRefresh();
+  };
+
+  const handleJobDescriptionType = (type) => {
+    if (type != jobDescriptionType) {
+      setJobDescriptionType(type);
+      setJobDescription("");
+      // setJdExtractedText("");
+      setSelectedJdFile(null);
+    }
   };
 
   const refreshJob = () => {
@@ -89,10 +105,10 @@ function CreateApplicationKit({
 
   console.log(originalFile, "original file");
   const handleGenerate = async () => {
-    if (!jobDescription.trim()) {
-      message.warning("Please enter a job description");
-      return;
-    }
+    // if (!jobDescription.trim()) {
+    //   message.warning("Please enter a job description");
+    //   return;
+    // }
 
     setShowApplicationKit(true);
     dispatch(setLoading(true));
@@ -144,6 +160,10 @@ function CreateApplicationKit({
           dispatch(setInitResumeType(""));
           dispatch(setInitCvFileType(""));
           dispatch(setInitextractedCVText(""));
+          setJobDescription("");
+          setInitextractedCVText("");
+          setJobDescriptionType("text");
+          setSelectedJdFile(null);
 
           // dispatch(setUserProfileInfo(userInfo));
           dispatch(
@@ -215,6 +235,118 @@ function CreateApplicationKit({
   //   }
   // };
 
+  const handleFileChange = (event, type) => {
+    const selectedFile = event.target.files[0];
+
+    if (!selectedFile) return;
+    setSelectedJdFile(selectedFile);
+    // Check if file is a Word document
+    if (
+      selectedFile.type ===
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    ) {
+      setJdFileType("docx");
+      // Read file as ArrayBuffer
+      const reader = new FileReader();
+      reader.readAsArrayBuffer(selectedFile);
+
+      reader.onload = (event) => {
+        const arrayBuffer = event.target.result;
+
+        // Extract text using Mammoth.js
+        Mammoth.extractRawText({ arrayBuffer })
+          .then((result) => {
+            setJobDescription(result.value);
+          })
+          .catch((error) => {
+            console.error("Error extracting text:", error);
+          });
+      };
+    } else {
+      setJdFileType("pdf");
+      setJobDescription("");
+    }
+  };
+
+  // Update handleDragOver and handleDragLeave to handle types
+  const handleDragOver = (event, type) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy"; // Visual feedback
+    if (type === "cv") setIsDraggingCV(true);
+    if (type === "jd") setIsDraggingJD(true);
+  };
+
+  const handleDragLeave = (type) => {
+    if (type === "cv") setIsDraggingCV(false);
+    if (type === "jd") setIsDraggingJD(false);
+  };
+
+  // Update handleDrop to reset the correct dragging state
+  const handleDrop = (event, type) => {
+    event.preventDefault();
+    if (type === "cv") setIsDraggingCV(false);
+    if (type === "jd") setIsDraggingJD(false);
+
+    if (!event.dataTransfer.files.length) return;
+    const droppedFile = event.dataTransfer.files[0];
+
+    setSelectedJdFile(droppedFile); // Corrected typo here
+    extractTextFromFile(droppedFile, setJobDescription, setJdFileType);
+  };
+
+  const extractTextFromFile = (file, setText, setFileType) => {
+    if (
+      file.type ===
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    ) {
+      setFileType("docx");
+      const reader = new FileReader();
+      reader.readAsArrayBuffer(file);
+      reader.onload = (event) => {
+        const arrayBuffer = event.target.result;
+        Mammoth.extractRawText({ arrayBuffer })
+          .then((result) => setText(result.value))
+          .catch((error) => console.error("Error extracting text:", error));
+      };
+    } else {
+      setFileType("pdf");
+      setText("");
+    }
+  };
+
+  const checkJdData =
+    jobDescriptionType == "upload" && jdFileType == "pdf"
+      ? !selectedJdFile
+      : !jobDescription?.trim();
+  // const checkCvData =
+  //   resumeType == "upload" && cvFileType == "pdf"
+  //     ? !file
+  //     : resumeType == "linkedin"
+  //     ? !linkedinURL?.trim()
+  //     : !extractedCVText?.trim();
+  const checkCvData =
+    initResumeType == "resume" && initCvFileType === "pdf"
+      ? !originalFile
+      : initResumeType === "linkedin"
+      ? !linkedinURL?.trim()
+      : !initextractedCVText?.trim();
+
+  console.log(
+    checkCvData,
+    "cv",
+    checkJdData,
+    "jd",
+    jobDescriptionType == "upload",
+    jdFileType == "pdf",
+    selectedJdFile,
+    jobDescription?.trim(),
+    "check cv data"
+  );
+
+  const getFileExtension = (filename) => {
+    return filename?.split(".").pop().toUpperCase();
+  };
+
   const modalContent = (
     <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-8 z-10 max-h-[90vh] overflow-y-auto scrollbar-hide">
       <h1 className="text-2xl font-bold text-gray-900 text-center">
@@ -271,29 +403,141 @@ function CreateApplicationKit({
       </div>
 
       {/* Job Description Input */}
-      <div className="mt-6">
-        <label
-          htmlFor="jobDescription"
-          className="block text-sm font-medium text-gray-700 mb-2"
+      <div className="flex space-x-2 mt-6">
+        <button
+          className={`px-4 py-2 text-sm rounded-md border-2 ${
+            jobDescriptionType === "text"
+              ? "text-primarybtn border-primarybtn"
+              : "bg-gray-200"
+          }`}
+          onClick={() => handleJobDescriptionType("text")}
         >
-          Enter the job description so we can customize your application kit for
-          a better match
-        </label>
-        <textarea
-          id="jobDescription"
-          rows={8}
-          className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
-          placeholder="Paste the job description or key job requirements here...
-"
-          value={jobDescription}
-          onChange={(e) => setJobDescription(e.target.value)}
-        />
-        <p className="mt-2 text-xs text-gray-500">
-          A detailed job description helps our AI fine-tune your application for
-          better results
-        </p>
+          Enter Text
+        </button>
+        <button
+          className={`px-4 py-2 text-sm rounded-md border-2 ${
+            jobDescriptionType === "upload"
+              ? "text-primarybtn border-primarybtn"
+              : "bg-gray-200"
+          }`}
+          onClick={() => handleJobDescriptionType("upload")}
+        >
+          Upload File
+        </button>
+        {/* <button
+                        className={`px-4 py-2 text-sm rounded-md border-2 ${
+                          jobDescriptionType === "linkedin"
+                            ? "text-primarybtn border-primarybtn"
+                            : "bg-gray-200"
+                        }`}
+                        disabled={true}
+                        onClick={() => handleJobDescriptionType("linkedin")}
+                      >
+                        Job URL
+                      </button> */}
       </div>
+      <div className="mt-2">
+        {jobDescriptionType === "text" && (
+          <div>
+            <label
+              htmlFor="jobDescription"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
+              Enter the job description so we can customize your application kit
+              for a better match
+            </label>
+            <textarea
+              id="jobDescription"
+              rows={8}
+              className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+              placeholder="Paste the job description or key job requirements here...
+"
+              value={jobDescription}
+              onChange={(e) => setJobDescription(e.target.value)}
+            />
+          </div>
+        )}
+        {jobDescriptionType === "upload" && (
+          <div
+            data-drop-target="jd"
+            className={`mt-3  bg-primarybtn rounded-lg p-6 cursor-pointer text-center transition 
+                              ${
+                                isDraggingJD
+                                  ? " bg-primarybtn bg-primarybtn"
+                                  : "border-gray-300 hover:border-primarybtn"
+                              }
+                              ${selectedJdFile ? "border-primarybtn" : ""}`}
+            onDragOver={(e) => handleDragOver(e, "jd")}
+            onDragLeave={() => handleDragLeave("jd")}
+            onDrop={(event) => handleDrop(event, "jd")}
+            onClick={() => jdFileRef.current?.click()}
+          >
+            <input
+              type="file"
+              ref={jdFileRef}
+              onChange={(e) => handleFileChange(e, "jd")}
+              accept=".pdf,.docx"
+              className="hidden"
+            />
+            <DocumentArrowUpIcon
+              className={`mx-auto h-12 w-12 ${
+                selectedJdFile ? "text-white" : "text-white"
+              }`}
+            />
 
+            <p className="mt-2 text-sm text-white text-center">
+              Drag & Drop your Job Description or <b>Click to Upload</b>
+              <br />
+              <span className="text-xs">(Supports PDF or DOCX, Max 2MB)</span>
+            </p>
+          </div>
+        )}
+        {jobDescriptionType === "linkedin" && (
+          <input
+            type="text"
+            className="mt-3 w-full px-3 py-2 border rounded-md"
+            // className={`mt-3 w-full px-3 py-2 border rounded-md
+            //   ${
+            //   jobDescription?.trim() && !isValidURL(jobDescription)
+            //     ? "border-gray-300"
+            //     : "border-red-500"
+            // }
+            // `}
+            placeholder="Enter your LinkedIn Job Description"
+            value={jobDescription}
+            onChange={(e) => setJobDescription(e.target.value)}
+          />
+        )}
+      </div>
+      {selectedJdFile && (
+        <div className="mb-6 mt-6">
+          <h3 className="text-lg font-semibold mb-3">Uploaded JD</h3>
+          <div className="border border-gray-200 rounded-lg p-4 bg-gray-50 flex items-center justify-between">
+            <div className="flex items-center">
+              <div className="bg-green-100 p-2 rounded-lg">
+                <FileIcon className="h-6 w-6 text-green-600" />
+              </div>
+              <div className="ml-3">
+                <p className="font-medium text-gray-900">
+                  {selectedJdFile.name}
+                </p>
+                <p className="text-sm text-gray-500">
+                  {getFileExtension(selectedJdFile.name)}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedJdFile(null);
+              }}
+              className="text-red-500 hover:text-red-700"
+            >
+              <Trash2Icon className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+      )}
       {/* Action Buttons */}
       <div className="mt-8 flex justify-between items-center">
         <button
@@ -306,11 +550,11 @@ function CreateApplicationKit({
 
         <button
           onClick={handleGenerate}
-          disabled={!jobDescription.trim()}
+          disabled={checkJdData || checkCvData}
           className={`
             flex items-center px-6 py-3 rounded-lg font-medium
             ${
-              jobDescription.trim()
+              !checkJdData && !checkCvData
                 ? "bg-blue-600 text-white hover:bg-blue-700"
                 : "bg-gray-200 text-gray-400 cursor-not-allowed"
             }

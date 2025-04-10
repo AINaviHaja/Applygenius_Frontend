@@ -34,6 +34,7 @@ function UploadScreen({
   const fileInputRef = useRef(null);
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
+  const [isError, setIsError] = useState(false);
   const dispatch = useDispatch();
   const { initCvFileType, initextractedCVText, initFile, initResumeType } =
     useSelector((state) => state.resume);
@@ -176,6 +177,7 @@ function UploadScreen({
 
   // Handle Next button click
   const handleNext = () => {
+    setIsError("");
     if (initResumeType === "resume" && initFile) {
       // Process file upload
       const formData = new FormData();
@@ -200,6 +202,11 @@ function UploadScreen({
           onNext();
         })
         .catch((err) => {
+          console.log(err?.response?.data?.message, "error in upload screen");
+          setIsError(
+            err?.response?.data?.message ||
+              "There is an issue in processing your cv, please try again"
+          );
           setIsLoading(false);
         });
       // console.log(isModal, onNext, "profile store");
@@ -239,7 +246,7 @@ function UploadScreen({
   const getFileExtension = (filename) => {
     return filename?.split(".").pop().toUpperCase();
   };
-
+  console.log(isError, "check is error");
   const modalContent = (
     <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-8 z-10 max-h-[90vh] overflow-y-auto scrollbar-hide">
       <h1 className="text-2xl font-bold text-gray-900 text-center">
@@ -402,6 +409,12 @@ function UploadScreen({
             </div>
           )
         : ""}
+
+      {isError && (
+        <div className="mt-4 text-center">
+          <p className="text-red-600 text-sm font-medium">{isError}</p>
+        </div>
+      )}
       <Transition.Root show={isLoading} as={Fragment} onClose={() => {}}>
         <Dialog
           as="div"

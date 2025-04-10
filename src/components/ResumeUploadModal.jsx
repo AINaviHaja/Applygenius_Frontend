@@ -51,6 +51,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
   const [resumeList, setResumeList] = useState([]);
   const [primaryResume, setPrimaryResume] = useState("");
   const [expandedResumeList, setExpandedResumeList] = useState(false);
+  const [isError, setIsError] = useState("");
   const dispatch = useDispatch();
   const { isLoading, data, jobData } = useSelector(
     (state) => state.applicationKit
@@ -217,6 +218,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
 
   // Form Submission
   const handleGenerate = async () => {
+    setIsError("");
     setShowApplicationKit(true);
     dispatch(setLoading(true));
 
@@ -244,7 +246,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
         "jobDescription",
         checkJDType == "file" ? selectedJdFile : jobDescription
       );
-      if (resumeType !== "existing") {
+      if (resumeType !== "existing" && resumeType != "linkedin") {
         formData.append(
           "cv",
           checkResumeType == "file"
@@ -257,10 +259,19 @@ function ResumeUploadModal({ isOpen, onClose }) {
       if (resumeType == "existing") {
         formData.append("cvid", primaryResume?._id);
       }
-      formData.append("type", type);
+      if (resumeType != "linkedin") {
+        formData.append("type", type);
+      } else {
+        formData.append("type", checkJDType == "file" ? 2 : 1);
+        formData.append("linkedinurl", linkedinURL);
+      }
       formData.append("userid", userid);
+
+      // const formData1 = new FormData();
+      // const postData = checkResumeType=="linkedin"?formData1:formData
+      const url = resumeType == "linkedin" ? "cv-engine-li" : "Cvengine-V2";
       // getAxios("cv-store", "post", formData, true)
-      getAxios("Cvengine-V2", "post", formData, true)
+      getAxios(url, "post", formData, true)
         .then((res) => {
           getAxios("sub_user_details", "post", { userId: userid }, false)
             .then((res) => {
@@ -287,27 +298,11 @@ function ResumeUploadModal({ isOpen, onClose }) {
           console.error("Generation error:", e);
           dispatch(setError(e.message));
           message.error(e.message);
+          setIsError(
+            e?.response?.data?.message ||
+              "There is an issue in processing your cv, please try again"
+          );
         });
-      // Create a serializable version of the file data
-
-      // const response = await api.post("cv-store", formData, {
-      //   headers: { "Content-Type": "multipart/form-data" },
-      // });
-      // console.log(response?.data?.[0]?.message?.coverletter, "check response");
-      // console.log(response?.data?.[0]?.message?.tailoredcv, "cover letter");
-      // // console.log(
-      // //   JSON.parse(response.data.message?.tailoredcv),
-      // //   "tailored data"
-      // // );
-      // // Store only serializable data
-      // dispatch(
-      //   setData({
-      //     coverLetter: response?.data?.[0]?.message?.coverletter,
-      //     templates: response?.data?.[0]?.message?.tailoredcv,
-      //     // followupEmail: response.data.followupEmail,
-      //     fileInfo: fileData, // Store file metadata instead of the File object
-      //   })
-      // );
     } catch (err) {
       console.error("Generation error:", err);
       dispatch(setError(err.message));
@@ -459,17 +454,17 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       >
                         Choose from Uploaded Resumes
                       </button>
-                      {/* <button
+                      <button
                         className={`px-4 py-2 text-sm rounded-md border-2 ${
                           resumeType === "linkedin"
                             ? "text-primarybtn border-primarybtn"
                             : "bg-gray-200"
                         }`}
                         onClick={() => handleResumeType("linkedin")}
-                        disabled={true}
+                        // disabled={true}
                       >
                         LinkedIn URL
-                      </button> */}
+                      </button>
                     </div>
 
                     {resumeType === "upload" && (
@@ -724,7 +719,13 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       />
                     )}
                   </div>
-
+                  {isError && (
+                    <div className="mt-4 text-center">
+                      <p className="text-red-600 text-sm font-medium">
+                        {isError}
+                      </p>
+                    </div>
+                  )}
                   {/* Buttons */}
                   <div className="mt-6 flex justify-between">
                     <button

@@ -22,6 +22,7 @@ function ResumeList() {
   const [error, setError] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [filetype, setFiletype] = useState("");
+  const [isError, setIsError] = useState("");
   const { planDetails } = useSelector((state) => state.landing);
   const { subscriptionDetails } = useSelector((state) => state.subscription);
   const { jobData } = useSelector((state) => state.applicationKit);
@@ -145,6 +146,7 @@ function ResumeList() {
   };
 
   const handleUpload = async (file) => {
+    setIsError("");
     setIsUploading(true);
     setUploadError(null);
     setUploadProgress(0);
@@ -171,6 +173,10 @@ function ResumeList() {
         setUploadError("Failed to upload resume. Please try again.");
         message.error("Failed to upload resume");
         setIsUploading(false);
+        setIsError(
+          error?.response?.data?.message ||
+            "There is an issue in processing your cv, please try again"
+        );
       }
     }
     // if (fileType.includes("word") || file.name.endsWith(".docx"))
@@ -424,7 +430,13 @@ function ResumeList() {
                     </div>
                   )}
                 </div>
-
+                {isError && (
+                  <div className="mt-4 text-center">
+                    <p className="text-red-600 text-sm font-medium">
+                      {isError}
+                    </p>
+                  </div>
+                )}
                 {!isUploading && (
                   <div className="mt-6 flex justify-end">
                     <button
