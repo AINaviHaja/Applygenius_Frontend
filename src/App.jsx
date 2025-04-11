@@ -12,7 +12,6 @@ import ButtonDemoPage from "./pages/ButtonDemoPage";
 import PrivateRoute from "./components/PrivateRoute";
 import Sidebar from "./components/Sidebar";
 import { HomePage } from "./components/landingpage/HomePage";
-import { SalesHomepage } from "./components/Saleslandingpage/SalesHomepage";
 import UploadScreen from "./pages/UploadScreen";
 import JobProfileScreen from "./pages/JobProfileScreen";
 import CreateApplicationKit from "./pages/CreateApplicationKit";
@@ -38,6 +37,7 @@ import { getAxios } from "../api/axiosInstance";
 import { setPlanDetails } from "./store/slices/landingSlice";
 import GlobalInitializer from "./components/GlobalInitializer";
 import FallbackRedirect from "./FallbackRedirect";
+import { SalesHomepage } from "./components/Saleslandingpage/SalesHomepage";
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
