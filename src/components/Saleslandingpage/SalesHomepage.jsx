@@ -273,21 +273,20 @@ export function SalesHomepage() {
               {/* <br />3 AI-Tailored CVs — Free. No credit card. No catch. */}
             </p>
             <div
-              className="flex flex-col sm:flex-row gap-4 fade-in-up"
+              className="flex flex-col sm:flex-row items-center gap-4 fade-in-up"
               style={{ animationDelay: "0.4s" }}
             >
               <button
                 onClick={handleSignUp}
-                className="cta-button bg-secondary text-white px-6 py-2 rounded-lg hover:bg-opacity-90 transition flex items-center justify-center text-lg font-semibold mb-3"
+                className="cta-button bg-secondary text-white px-6 py-2 rounded-lg hover:bg-opacity-90 transition flex items-center justify-center text-lg font-semibold mb-3 sm:mb-0"
               >
                 {"Optimize Your Sales CV for FREE"}
                 <ArrowRight className="ml-2 h-5 w-5" />
               </button>
+              <span className="text-white text-sm sm:text-base">
+                No Card Required
+              </span>
             </div>
-            {/* No Card Required Text */}
-            <span className="text-white text-sm sm:text-base lg:text-gray-900">
-              No Card Required
-            </span>
 
             {/* Add custom CSS */}
             {/* <style jsx>{`
