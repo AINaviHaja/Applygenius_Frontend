@@ -1,6 +1,12 @@
 import React, { useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { ArrowRightIcon, FileIcon, Trash2Icon, XIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  FileIcon,
+  LinkedinIcon,
+  Trash2Icon,
+  XIcon,
+} from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   setData,
@@ -33,13 +39,14 @@ function CreateApplicationKit({
   setOriginalFile,
   userInfo,
   setUserInfo,
+  linkedinUrl,
+  setLinkedinUrl,
 }) {
   const [jobDescription, setJobDescription] = useState("");
   const [jdFileType, setJdFileType] = useState("");
   const [selectedJdFile, setSelectedJdFile] = useState("");
   const [jobDescriptionType, setJobDescriptionType] = useState("text");
   const [showApplicationKit, setShowApplicationKit] = useState(false);
-  const [linkedinURL, setLinkedinURL] = useState("");
   const [isDraggingCV, setIsDraggingCV] = useState(false);
   const [isDraggingJD, setIsDraggingJD] = useState(false);
   const jdFileRef = useRef(null);
@@ -115,7 +122,7 @@ function CreateApplicationKit({
 
     try {
       // Create form data for API request
-      const formData = new FormData();
+
       const checkResumeType =
         initResumeType == "resume" && initCvFileType == "pdf" ? "file" : "text";
       const checkJDType =
@@ -128,22 +135,28 @@ function CreateApplicationKit({
           : checkResumeType == "file" && checkJDType == "file"
           ? 3
           : 4;
-
+      const formData = new FormData();
       formData.append(
         "jobDescription",
         checkJDType == "file" ? selectedJdFile : jobDescription
       );
-      formData.append(
-        "cv",
-        checkResumeType == "file"
-          ? originalFile
-          : // : initResumeType == 'linkedin'
-            // ? linkedinURL
-            initextractedCVText
-      );
-      formData.append("type", type);
+      if (initResumeType == "resume") {
+        formData.append(
+          "cv",
+          checkResumeType == "file"
+            ? originalFile
+            : // : initResumeType == 'linkedin'
+              // ? linkedinURL
+              initextractedCVText
+        );
+        formData.append("type", type);
+      } else if (initResumeType == "linkedin") {
+        formData.append("linkedinurl", linkedinUrl);
+        formData.append("type", checkJDType == "file" ? 2 : 1);
+      }
       formData.append("userid", userid);
-      getAxios("Cvengine-V2", "post", formData, true)
+      const url = initResumeType == "linkedin" ? "cv-engine-li" : "Cvengine-V2";
+      getAxios(url, "post", formData, true)
         .then((res) => {
           // setLoading(false);
           dispatch(setInitialPopup(true));
@@ -328,18 +341,14 @@ function CreateApplicationKit({
     initResumeType == "resume" && initCvFileType === "pdf"
       ? !originalFile
       : initResumeType === "linkedin"
-      ? !linkedinURL?.trim()
+      ? !linkedinUrl?.trim()
       : !initextractedCVText?.trim();
 
   console.log(
-    checkCvData,
-    "cv",
-    checkJdData,
-    "jd",
-    jobDescriptionType == "upload",
-    jdFileType == "pdf",
-    selectedJdFile,
-    jobDescription?.trim(),
+    initResumeType === "linkedin",
+    !linkedinUrl?.trim(),
+    linkedinUrl,
+    !initextractedCVText?.trim(),
     "check cv data"
   );
 
@@ -385,22 +394,49 @@ function CreateApplicationKit({
         </div>
       )}
 
+      {console.log(initResumeType, "check init resume type")}
       {/* Resume Preview Section */}
-      <div className="mt-8 border border-gray-200 rounded-lg p-4">
-        <div className="flex items-start">
-          <div className="bg-blue-100 p-3 rounded-lg">
-            <FileIcon className="h-6 w-6 text-blue-600" />
-          </div>
-          <div className="ml-4">
-            <h3 className="font-medium text-gray-900">Uploaded Resume</h3>
-            <p className="text-sm text-gray-500 mt-1">{resumeData.name}</p>
-            {/* <div className="mt-2 text-xs text-gray-500 flex items-center">
+      {initResumeType == "resume" && resumeData && (
+        <div className="mt-8 border border-gray-200 rounded-lg p-4">
+          <div className="flex items-start">
+            <div className="bg-blue-100 p-3 rounded-lg">
+              <FileIcon className="h-6 w-6 text-blue-600" />
+            </div>
+            <div className="ml-4">
+              <h3 className="font-medium text-gray-900">Uploaded Resume</h3>
+              <p className="text-sm text-gray-500 mt-1">{resumeData.name}</p>
+              {/* <div className="mt-2 text-xs text-gray-500 flex items-center">
               <span className="inline-block w-2 h-2 bg-green-500 rounded-full mr-2"></span>
               Ready for tailoring
             </div> */}
+            </div>
           </div>
         </div>
-      </div>
+      )}
+
+      {/* LinkedIn URL Preview Section */}
+      {initResumeType == "linkedin" && linkedinUrl && (
+        <div className="mt-8 border border-gray-200 rounded-lg p-4">
+          <div className="flex items-start">
+            <div className="bg-blue-100 p-3 rounded-lg">
+              <LinkedinIcon className="h-6 w-6 text-blue-600" />
+            </div>
+            <div className="ml-4">
+              <h3 className="font-medium text-gray-900">
+                Connected LinkedIn Profile
+              </h3>
+              <a
+                href={linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-blue-500 mt-1 underline break-all"
+              >
+                {linkedinUrl}
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Job Description Input */}
       <div className="flex space-x-2 mt-6">
@@ -547,7 +583,7 @@ function CreateApplicationKit({
         >
           Close
         </button>
-
+        {console.log(checkJdData, checkCvData, "check onclick condition")}
         <button
           onClick={handleGenerate}
           disabled={checkJdData || checkCvData}

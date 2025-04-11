@@ -120,7 +120,7 @@ function JobProfileScreen({
     const postData = {
       userid: userid,
       profile: {
-        firstName: formData?.fisrtName,
+        firstName: formData?.firstName,
         lastName: formData?.lastName,
         jobTitle: formData?.jobTitle,
         phoneNumber: formData?.phoneNumber,

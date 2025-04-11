@@ -52,6 +52,8 @@ function ResumeUploadModal({ isOpen, onClose }) {
   const [primaryResume, setPrimaryResume] = useState("");
   const [expandedResumeList, setExpandedResumeList] = useState(false);
   const [isError, setIsError] = useState("");
+  const [linkedinUrlError, setLinkedinUrlError] = useState("");
+
   const dispatch = useDispatch();
   const { isLoading, data, jobData } = useSelector(
     (state) => state.applicationKit
@@ -60,6 +62,13 @@ function ResumeUploadModal({ isOpen, onClose }) {
   // if(file.type ==="application/vnd.openxmlformats-officedocument.wordprocessingml.document"){
 
   // }
+
+  const isValidLinkedinUrl = (url) => {
+    return /^((https?:\/\/)?(www\.)?)?linkedin\.com\/in\/[a-zA-Z0-9-_%]+\/?$/.test(
+      url.trim()
+    );
+  };
+
   // Handle file selection
   const handleFileChange = (event, type) => {
     if (type != "jd") {
@@ -214,6 +223,8 @@ function ResumeUploadModal({ isOpen, onClose }) {
     setResumeType("upload");
     setJobDescriptionType("text");
     setPrimaryResume("");
+    setIsError("");
+    setLinkedinURL("");
   };
 
   // Form Submission
@@ -282,6 +293,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
           if (jobData?.length == 2) {
             dispatch(setRestrictEdit(true));
           }
+          console.log(res, "check response from an api");
           dispatch(
             setData({
               coverLetter: res?.[0]?.coverLetter,
@@ -296,10 +308,27 @@ function ResumeUploadModal({ isOpen, onClose }) {
         .catch((e) => {
           setLoading(false);
           console.error("Generation error:", e);
-          dispatch(setError(e.message));
-          message.error(e.message);
+          dispatch(
+            setError(
+              e.message ||
+                e?.response?.data?.message ||
+                "There is an issue in processing your cv, please try again"
+            )
+          );
+          // message.error(e.message);
+          // setIsError(
+          //   e?.response?.data?.message ||
+          //     "There is an issue in processing your cv, please try again"
+          // );
+          // message.error(
+          //   e?.response?.data?.message ||
+          //     e.message ||
+          //     "There is an issue in processing your cv, please try again"
+          // );
+          setShowApplicationKit(false);
           setIsError(
             e?.response?.data?.message ||
+              e.message ||
               "There is an issue in processing your cv, please try again"
           );
         });
@@ -314,6 +343,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
     setShowApplicationKit(false);
     dispatch(setShowModal(false));
     handleRefresh();
+    setIsError("");
   };
 
   const handleResumeType = (type) => {
@@ -322,6 +352,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
       setFile(null);
       setLinkedinURL("");
       setExtractedCVText("");
+      setIsError("");
     }
   };
 
@@ -355,17 +386,21 @@ function ResumeUploadModal({ isOpen, onClose }) {
     jobDescriptionType == "upload" && jdFileType == "pdf"
       ? !selectedJdFile
       : !jobDescription?.trim();
+
   // const checkCvData =
-  //   resumeType == "upload" && cvFileType == "pdf"
+  //   resumeType === "upload" && cvFileType === "pdf"
   //     ? !file
-  //     : resumeType == "linkedin"
+  //     : resumeType === "linkedin"
   //     ? !linkedinURL?.trim()
+  //     : resumeType === "existing"
+  //     ? !primaryResume
   //     : !extractedCVText?.trim();
+
   const checkCvData =
     resumeType === "upload" && cvFileType === "pdf"
       ? !file
       : resumeType === "linkedin"
-      ? !linkedinURL?.trim()
+      ? !linkedinURL?.trim() || !!linkedinUrlError
       : resumeType === "existing"
       ? !primaryResume
       : !extractedCVText?.trim();
@@ -383,10 +418,35 @@ function ResumeUploadModal({ isOpen, onClose }) {
     return !!urlPattern.test(string);
   };
 
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (resumeType === "linkedin" && linkedinURL.trim()) {
+        const isValid =
+          /^((https?:\/\/)?(www\.)?)?linkedin\.com\/in\/[a-zA-Z0-9-_%]+\/?$/.test(
+            linkedinURL.trim()
+          );
+        if (!isValid) {
+          setLinkedinUrlError("Please enter a valid LinkedIn Profile");
+        } else {
+          setLinkedinUrlError("");
+        }
+      }
+    }, 400); // Debounce duration
+
+    return () => clearTimeout(timeout); // Cleanup
+  }, [linkedinURL, resumeType]);
+
   return (
     <>
       <Transition.Root show={isOpen && !showApplicationKit} as={Fragment}>
-        <Dialog as="div" className="relative z-50" onClose={onClose}>
+        <Dialog
+          as="div"
+          className="relative z-50"
+          onClose={() => {
+            onClose();
+            handleApplicationKitClose();
+          }}
+        >
           <Transition.Child
             as="div"
             enter="ease-out duration-300"
@@ -463,7 +523,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         onClick={() => handleResumeType("linkedin")}
                         // disabled={true}
                       >
-                        LinkedIn URL
+                        LinkedIn Profile
                       </button>
                     </div>
 
@@ -521,22 +581,57 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       </div>
                     )}
 
-                    {resumeType === "linkedin" && (
+                    {/* {resumeType === "linkedin" && (
                       <>
                         <input
                           type="text"
-                          // className=`mt-3 w-full px-3 py-2 border rounded-md ${urlError ? "border-red-500" : "border-gray-300"}`
-                          // className={`mt-3 w-full px-3 py-2 border rounded-md ${
-                          //   linkedinURL?.trim() && !isValidURL(linkedinURL)
-                          //     ? "border-gray-300"
-                          //     : "border-red-500"
-                          // }`}
                           className="mt-3 w-full px-3 py-2 border rounded-md"
                           placeholder="Enter your LinkedIn profile URL"
                           value={linkedinURL}
                           onChange={(e) => setLinkedinURL(e.target.value)}
                         />
+                        <p className="text-xs text-gray-500 mt-1">
+                          Find your LinkedIn public profile URL
+                        </p>
                       </>
+                    )} */}
+                    {resumeType === "linkedin" && (
+                      <div className="mt-3">
+                        <input
+                          type="text"
+                          className={`w-full px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                            linkedinUrlError
+                              ? "border-red-500"
+                              : "border-gray-300"
+                          }`}
+                          placeholder="Enter your LinkedIn profile URL"
+                          value={linkedinURL}
+                          onChange={(e) => {
+                            setLinkedinURL(e.target.value);
+                            if (linkedinUrlError) setLinkedinUrlError(""); // clear as user types
+                          }}
+                          // onBlur={() => {
+                          //   if (
+                          //     linkedinURL.trim() &&
+                          //     !isValidLinkedinUrl(linkedinURL)
+                          //   ) {
+                          //     setLinkedinUrlError(
+                          //       "Please enter a valid LinkedIn URL"
+                          //     );
+                          //   } else {
+                          //     setLinkedinUrlError("");
+                          //   }
+                          // }}
+                        />
+                        {linkedinUrlError && (
+                          <p className="text-xs text-red-500 mt-1">
+                            {linkedinUrlError}
+                          </p>
+                        )}
+                        <p className="text-xs text-gray-500 mt-1">
+                          Find your LinkedIn public profile URL
+                        </p>
+                      </div>
                     )}
 
                     {resumeType === "existing" && (
@@ -548,21 +643,26 @@ function ResumeUploadModal({ isOpen, onClose }) {
                           </div>
                         ) : !expandedResumeList ? (
                           <div className="flex justify-between items-center bg-gray-100 p-3 rounded-md">
+                            {console.log(primaryResume, "primary resume")}
                             <span className="text-black font-small">
-                              {primaryResume?.firstName +
-                                " " +
-                                primaryResume?.lastName}
+                              {primaryResume
+                                ? (primaryResume?.firstName || "") +
+                                  " " +
+                                  (primaryResume?.lastName || "")
+                                : "Fetching resumes ..."}
                             </span>
                             {/* {console.log(primaryResume, "check primary resume")} */}
-                            <Tooltip title="Replace Resume" placement="top">
-                              <button
-                                className="text-primarybtn p-2 rounded-full hover:bg-gray-200"
-                                onClick={() => setExpandedResumeList(true)}
-                                // title="Replace Resume"
-                              >
-                                <ArrowPathRoundedSquareIcon className="h-6 w-6" />
-                              </button>
-                            </Tooltip>
+                            {primaryResume && (
+                              <Tooltip title="Replace Resume" placement="top">
+                                <button
+                                  className="text-primarybtn p-2 rounded-full hover:bg-gray-200"
+                                  onClick={() => setExpandedResumeList(true)}
+                                  // title="Replace Resume"
+                                >
+                                  <ArrowPathRoundedSquareIcon className="h-6 w-6" />
+                                </button>
+                              </Tooltip>
+                            )}
                           </div>
                         ) : (
                           <div className="bg-gray-100 p-3 rounded-md space-y-2">

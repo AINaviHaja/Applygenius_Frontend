@@ -1,5 +1,5 @@
 import { useState, Fragment, useEffect, useRef } from "react";
-import { SparklesIcon, Trash2Icon } from "lucide-react";
+import { FileIcon, LinkedinIcon, SparklesIcon, Trash2Icon } from "lucide-react";
 import { FileOutlined, LoadingOutlined } from "@ant-design/icons";
 import { Dialog, Transition } from "@headlessui/react";
 import { message, Tooltip } from "antd";
@@ -23,6 +23,9 @@ function ResumeList() {
   const [isDragging, setIsDragging] = useState(false);
   const [filetype, setFiletype] = useState("");
   const [isError, setIsError] = useState("");
+  const [selectedType, setSelectedType] = useState(null); // 'resume' or 'linkedin'
+  const [linkedinUrl, setLinkedinUrl] = useState("");
+  const [linkedinUrlError, setLinkedinUrlError] = useState("");
   const { planDetails } = useSelector((state) => state.landing);
   const { subscriptionDetails } = useSelector((state) => state.subscription);
   const { jobData } = useSelector((state) => state.applicationKit);
@@ -171,7 +174,7 @@ function ResumeList() {
         message.success("Resume uploaded successfully");
       } catch (error) {
         setUploadError("Failed to upload resume. Please try again.");
-        message.error("Failed to upload resume");
+        // message.error("Failed to upload resume");
         setIsUploading(false);
         setIsError(
           error?.response?.data?.message ||
@@ -222,7 +225,8 @@ function ResumeList() {
         };
       } catch (error) {
         setUploadError("Failed to extract text. Please try again.");
-        message.error("Failed to extract text from DOCX");
+        // message.error("Failed to extract text from DOCX");
+        setIsError("Failed to extract text. Please try again.");
         setIsUploading(false);
       }
     }
@@ -259,12 +263,67 @@ function ResumeList() {
     );
   }
 
+  const handleLinkedinSubmit = async (url) => {
+    setIsError("");
+    setIsUploading(true);
+    setUploadError(null);
+
+    const formData = new FormData();
+    formData.append("linkedinurl", url);
+    formData.append("userid", userid);
+    formData.append("new", false);
+
+    try {
+      await getAxios("profile-store-li", "post", formData, true);
+      fetchResumes();
+      setUploadModalOpen(false);
+      setIsUploading(false);
+      setLinkedinUrl("");
+      setSelectedType("resume");
+      message.success("LinkedIn profile submitted successfully");
+      setIsError("");
+    } catch (error) {
+      setUploadError("Failed to process LinkedIn URL. Please try again.");
+      // message.error("Failed to process LinkedIn URL");
+      setIsUploading(false);
+      setIsError(
+        error?.response?.data?.message ||
+          "There was an issue with your LinkedIn URL. Please try again."
+      );
+    }
+  };
+
+  const validateAndSubmitLinkedin = () => {
+    const trimmed = linkedinUrl.trim();
+    const isValid =
+      /^((https?:\/\/)?(www\.)?)?linkedin\.com\/in\/[a-zA-Z0-9-_%]+\/?$/.test(
+        trimmed
+      );
+
+    if (!isValid) {
+      setLinkedinUrlError("Please enter a valid LinkedIn URL");
+      return false;
+    }
+
+    setLinkedinUrlError("");
+    handleLinkedinSubmit(trimmed); // Call your async submission
+    return true;
+  };
+
   const canCreate = checkPerformAction(
     planDetails,
     subscriptionDetails,
     "create",
     resumes.length || 0
   );
+
+  const handleClose = () => {
+    setUploadModalOpen(false);
+    setLinkedinUrlError("");
+    setLinkedinUrl("");
+    setSelectedType("resume");
+    setIsError("");
+  };
   // console.log(subscriptionDetails, "subscription details");
   return (
     <div className="">
@@ -374,62 +433,122 @@ function ResumeList() {
                         as="h3"
                         className="text-xl font-semibold leading-6 text-gray-900 mb-2"
                       >
-                        Upload Your Resume
+                        Upload your current resume to get started
                       </Dialog.Title>
-                      <p className="text-sm text-gray-500 px-4">
-                        When generating a new resume, you can use the primary
-                        base resume or select from the list.
+                      <p className="text-sm text-gray-500">
+                        Let AI analyze your resume and auto-fill your details in
+                        seconds.
                       </p>
                     </div>
                   )}
 
                   {isUploading ? (
-                    <div className="flex flex-col items-center">
-                      <div className="relative flex items-center justify-center mb-4">
-                        <SparklesIcon className="w-10 h-10 text-primarybtn animate-blink" />
-                      </div>
-
+                    <div className="flex flex-col items-center py-12">
+                      <SparklesIcon className="w-10 h-10 text-primarybtn animate-blink" />
                       <h3 className="text-xl font-semibold pb-4 text-black">
                         Processing Your Application...
                       </h3>
-                      <p className="mt-2 text-black text-sm">
+                      <p className="text-black text-sm text-center">
                         Our AI is crafting the perfect resume for you. <br />
                         Hang tight, this takes about <b>few seconds!</b>
                       </p>
                     </div>
                   ) : (
-                    <div className="mt-8 px-4">
-                      <label className="block text-center">
-                        <span className="sr-only">Choose file</span>
-                        <input
-                          type="file"
-                          ref={fileInputRef}
-                          className="hidden"
-                          accept=".pdf,.docx"
-                          onChange={handleFileSelect}
-                        />
+                    <>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                        {/* Resume Upload Card */}
                         <div
-                          className={`mt-2 flex flex-col items-center justify-center rounded-lg ${
-                            isDragging
-                              ? "bg-blue-50 border-blue-300"
-                              : "bg-[#0C98EE]"
-                          } text-white px-6 py-10`}
+                          onClick={() => {
+                            setSelectedType("resume");
+                            setLinkedinUrl("");
+                            setLinkedinUrlError("");
+                            fileInputRef.current?.click();
+                          }}
+                          className={`cursor-pointer border rounded-lg px-4 py-6 flex flex-col items-center justify-center text-center transition-all ${
+                            selectedType === "resume"
+                              ? "bg-blue-500 text-white border-blue-500"
+                              : "bg-white text-gray-700 hover:border-gray-300"
+                          }`}
                           onDragOver={handleDragOver}
                           onDragLeave={handleDragLeave}
                           onDrop={handleDrop}
                         >
-                          <FileOutlined className="text-4xl mb-4" />
-                          <p className="text-lg font-small">
+                          <FileIcon className="w-6 h-6 mb-2" />
+                          <p className="font-semibold text-sm">
                             Drag & Drop or Click to Upload Your Resume
                           </p>
-                          <p className="text-xs">
+                          <p className="text-xs mt-1">
                             (Supports PDF or DOCX, Max 2MB)
                           </p>
+                          <input
+                            type="file"
+                            ref={fileInputRef}
+                            className="hidden"
+                            accept=".pdf,.docx"
+                            onChange={handleFileSelect}
+                          />
                         </div>
-                      </label>
-                    </div>
+
+                        {/* LinkedIn Option */}
+                        <div
+                          onClick={() => {
+                            setSelectedType("linkedin");
+                            setInitFile({});
+                            setOriginalFile(null);
+                            fileInputRef.current.value = null;
+                          }}
+                          className={`cursor-pointer border rounded-lg px-4 py-6 flex flex-col items-center justify-center text-center transition-all ${
+                            selectedType === "linkedin"
+                              ? "bg-blue-500 text-white border-blue-500"
+                              : "bg-white text-gray-700 hover:border-gray-300"
+                          }`}
+                        >
+                          <LinkedinIcon className="w-6 h-6 mb-2" />
+                          <p className="font-semibold text-sm">
+                            Connect LinkedIn
+                          </p>
+                          <p className="text-xs mt-1">
+                            ( Find your LinkedIn public profile URL )
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* LinkedIn URL Input (Only if selected) */}
+                      {selectedType === "linkedin" && (
+                        <div className="w-full mt-4">
+                          <input
+                            type="text"
+                            value={linkedinUrl}
+                            onChange={(e) => {
+                              setLinkedinUrl(e.target.value);
+                              if (linkedinUrlError) setLinkedinUrlError(""); // Clear inline error
+                            }}
+                            // onBlur={validateAndSubmitLinkedin} // ✅ Fires after paste or tab out
+                            // onKeyDown={(e) => {
+                            //   if (e.key === "Enter") {
+                            //     e.preventDefault(); // prevent accidental form submission
+                            //     validateAndSubmitLinkedin(); // ✅ Submit on Enter
+                            //   }
+                            // }}
+                            placeholder="Enter your LinkedIn profile URL"
+                            className={`w-full p-2 rounded border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                              linkedinUrlError
+                                ? "border-red-500"
+                                : "border-gray-300"
+                            }`}
+                          />
+                          {linkedinUrlError && (
+                            <p className="text-xs text-red-500 mt-1">
+                              {linkedinUrlError}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
+
+                {/* Error Message */}
                 {isError && (
                   <div className="mt-4 text-center">
                     <p className="text-red-600 text-sm font-medium">
@@ -437,14 +556,45 @@ function ResumeList() {
                     </p>
                   </div>
                 )}
-                {!isUploading && (
+
+                {/* {!isUploading && (
                   <div className="mt-6 flex justify-end">
                     <button
-                      onClick={() => setUploadModalOpen(false)}
+                      onClick={handleClose}
                       className="text-sm font-medium text-gray-500 hover:text-gray-700 transition-colors duration-200"
                     >
                       Close
                     </button>
+                  </div>
+                )} */}
+                {!isUploading && (
+                  <div
+                    className={`mt-6 flex ${
+                      selectedType === "linkedin"
+                        ? "justify-between items-center"
+                        : "justify-end"
+                    }`}
+                  >
+                    <button
+                      onClick={handleClose}
+                      className="text-sm font-medium text-gray-500 hover:text-gray-700 transition-colors duration-200"
+                    >
+                      Close
+                    </button>
+
+                    {selectedType === "linkedin" && (
+                      <button
+                        onClick={validateAndSubmitLinkedin}
+                        disabled={!linkedinUrl.trim()}
+                        className={`px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
+                          linkedinUrl.trim()
+                            ? "bg-blue-600 text-white hover:bg-blue-700"
+                            : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                        }`}
+                      >
+                        Submit
+                      </button>
+                    )}
                   </div>
                 )}
               </Dialog.Panel>

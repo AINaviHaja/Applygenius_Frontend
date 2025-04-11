@@ -55,6 +55,7 @@ function Applications() {
   const dispatch = useDispatch();
   const [loadingType, setLoadingType] = useState("");
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
+  const [linkedinUrl, setLinkedinUrl] = useState("");
   const userid = Cookies.get("userid");
   const getRole = Cookies.get("role");
   const {
@@ -175,6 +176,8 @@ function Applications() {
             onNext={handleNextStep}
             originalFile={originalFile}
             setOriginalFile={setOriginalFile}
+            linkedinUrl={linkedinUrl}
+            setLinkedinUrl={setLinkedinUrl}
           />
         );
       case 2:
@@ -197,6 +200,8 @@ function Applications() {
             setOriginalFile={setOriginalFile}
             userInfo={userInfo}
             setUserInfo={setUserInfo}
+            linkedinUrl={linkedinUrl}
+            setLinkedinUrl={setLinkedinUrl}
           />
         );
       default:

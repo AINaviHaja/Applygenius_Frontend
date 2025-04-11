@@ -98,7 +98,7 @@ function Settings() {
       )?.[0]?.unitAmount,
     "sub amount"
   );
-  console.log(userProfileInfo, "user profile info");
+
   useEffect(() => {
     if (Object?.keys(planDetails)?.length == 0) {
       getAxios("getsubscription-v2", "get", false)
@@ -150,6 +150,7 @@ function Settings() {
     location: userProfileInfo?.profile?.location || "",
   });
 
+  console.log(userProfileInfo?.profile, "user profile info");
   useEffect(() => {
     setFormData({
       // fullName: `${userProfileInfo?.profile?.firstName || ""} ${
@@ -206,6 +207,7 @@ function Settings() {
 
   const MemoizedResumeList = React.memo(ResumeList);
 
+  console.log(formData, "user profile info");
   return (
     <>
       {/* <Navbar /> Add Navbar component */}
