@@ -139,9 +139,11 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
             : skillsFormat(parsedData?.skills)
             ? parsedData?.skills?.map((s) => ({ name: s, proficiency: "1" }))
             : data.templates?.skills,
-        awardsandAcknowledgements: parsedData.awardsandAcknowledgements.map(
-          (x) => ({ achievements: x })
-        ),
+        awardsandAcknowledgements:
+          parsedData.awardsandAcknowledgements?.length > 0 &&
+          parsedData.awardsandAcknowledgements.map((x) => ({
+            achievements: x,
+          })),
         address: parsedData?.location?.address,
         experience: parsedData.experience?.map((x) => ({
           from: x.from,
