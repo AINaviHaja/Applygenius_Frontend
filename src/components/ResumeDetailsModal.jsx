@@ -26,13 +26,13 @@ import SelectTemplate from "./SelectTemplate";
 import checkPerformAction from "./checkPerformAction";
 import { setShowPricing } from "../store/slices/subscriptionSlice";
 import { LockClosedIcon } from "@heroicons/react/24/solid";
+import axios from "axios";
 
 function ResumeDetailsModal({ onClose }) {
   const dispatch = useDispatch();
   const { showFullScreenModal, jobTitle, extractedDetails, templateName } =
     useSelector((state) => state.resume);
   const { userProfileInfo } = useSelector((state) => state.auth);
-  const [pdfDownloading, setPdfDownloading] = useState(false);
   const [selectTemplate, setSelectTemplate] = useState(false);
   const { planDetails } = useSelector((state) => state.landing);
   const { subscriptionDetails } = useSelector((state) => state.subscription);
@@ -103,6 +103,7 @@ function ResumeDetailsModal({ onClose }) {
   const templateRef = useRef(null);
   const [loadingSummary, setLoadingSummary] = useState(false);
   const [loadingIndex, setLoadingIndex] = useState(null);
+  const [pdfDownloading, setPdfDownloading] = useState(false);
 
   useEffect(() => {
     fetch(`/templates/${resumeData?.templatename || "htmltemplate"}.html`)
@@ -112,6 +113,12 @@ function ResumeDetailsModal({ onClose }) {
       })
       .catch((error) => console.error("Error loading template:", error));
   }, [resumeData]);
+
+  // useEffect(() => {
+  //   if (templateRef.current) {
+  //     templateRef.current.innerHTML = ""; // ✅ Clear previous content
+  //   }
+  // }, [template]);
 
   const fetchTemplate = async () => {
     let processedHtml = await HtmlPreview(resumeData, userProfileInfo);
@@ -160,6 +167,10 @@ function ResumeDetailsModal({ onClose }) {
                 : "" || "",
             postcode: extractedDetails?.location?.postcode,
           },
+          linkedinProfile:
+            resumeData?.linkedinProfile ||
+            userProfileInfo?.profile?.linkedinProfile ||
+            "",
           templatename: extractedDetails?.templatename || "",
         });
       }, 50);
@@ -488,6 +499,7 @@ function ResumeDetailsModal({ onClose }) {
   //   );
   // };
 
+  console.log(resumeData, "resume data");
   const handleDownloadPDF = async () => {
     // setPdfDownloading(true);
     // console.log(resumeData, "resume data");
@@ -528,7 +540,27 @@ function ResumeDetailsModal({ onClose }) {
     //   console.error("Failed to download PDF:", error);
     // }
     setPdfDownloading(true);
-    getAxios("pdfconversion", "post", resumeData, false, true) // Set `blob = true`
+    const updatedResumeData = {
+      ...resumeData,
+      firstName:
+        resumeData?.firstName || userProfileInfo?.profile?.firstName || "",
+      lastName:
+        resumeData?.lastName || userProfileInfo?.profile?.lastName || "",
+      phoneNumber:
+        resumeData?.phoneNumber || userProfileInfo?.profile?.phoneNumber,
+      location: resumeData?.location || {
+        address: "",
+        city: userProfileInfo?.profile?.location?.split(",")?.[0] || "",
+        country: userProfileInfo?.profile?.location?.split(",")?.[1] || "",
+        postcode: "",
+      },
+      linkedinProfile:
+        resumeData?.linkedinProfile ||
+        userProfileInfo?.profile?.linkedinProfile ||
+        "",
+    };
+    console.log(updatedResumeData, "updated resume data");
+    getAxios("pdfconversion", "post", updatedResumeData, false, true) // Set `blob = true`
       .then((blobData) => {
         const url = window.URL.createObjectURL(new Blob([blobData]));
         const a = document.createElement("a");
@@ -1898,7 +1930,7 @@ function ResumeDetailsModal({ onClose }) {
                         !canSelectTemplate &&
                         "Unlock Pro: Get AI-optimized CVs, tailored cover letters, ATS tools, career coaching, priority support, and exclusive job-hunting bonuses."
                       }
-                      overlayInnerStyle={{
+                      style={{
                         backgroundColor: "#fff",
                         color: "#28A745",
                         fontWeight: 500,
@@ -1940,7 +1972,7 @@ function ResumeDetailsModal({ onClose }) {
                   </div>
                 </div>
                 {/* Scrollable Template Content */}
-                <div className="flex-1 overflow-y-auto p-6">
+                <div className="flex-1 overflow-y-auto p-6 bg-white">
                   <div
                     ref={templateRef}
                     dangerouslySetInnerHTML={{ __html: template }}

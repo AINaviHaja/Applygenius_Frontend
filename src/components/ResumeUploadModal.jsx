@@ -1,7 +1,12 @@
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useRef, useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Dialog, Transition } from "@headlessui/react";
-import { XMarkIcon, DocumentArrowUpIcon } from "@heroicons/react/24/outline";
+import {
+  XMarkIcon,
+  DocumentArrowUpIcon,
+  ArrowPathIcon,
+  ArrowPathRoundedSquareIcon,
+} from "@heroicons/react/24/outline";
 import axios from "axios";
 import {
   setLoading,
@@ -17,7 +22,8 @@ import ApplicationKitModal from "./ApplicationKitModal";
 import { getAxios } from "../../api/axiosInstance";
 import * as Mammoth from "mammoth";
 import Cookies from "js-cookie";
-import { message } from "antd";
+import { message, Tooltip } from "antd";
+import { setSubscriptionDetails } from "../store/slices/subscriptionSlice";
 
 // import SignUp_Kit from './SignUp_Kit';
 
@@ -42,6 +48,12 @@ function ResumeUploadModal({ isOpen, onClose }) {
   const [linkedinURL, setLinkedinURL] = useState("");
   const [isDraggingCV, setIsDraggingCV] = useState(false);
   const [isDraggingJD, setIsDraggingJD] = useState(false);
+  const [resumeList, setResumeList] = useState([]);
+  const [primaryResume, setPrimaryResume] = useState("");
+  const [expandedResumeList, setExpandedResumeList] = useState(false);
+  const [isError, setIsError] = useState("");
+  const [linkedinUrlError, setLinkedinUrlError] = useState("");
+
   const dispatch = useDispatch();
   const { isLoading, data, jobData } = useSelector(
     (state) => state.applicationKit
@@ -50,6 +62,13 @@ function ResumeUploadModal({ isOpen, onClose }) {
   // if(file.type ==="application/vnd.openxmlformats-officedocument.wordprocessingml.document"){
 
   // }
+
+  const isValidLinkedinUrl = (url) => {
+    return /^((https?:\/\/)?(www\.)?)?linkedin\.com\/in\/[a-zA-Z0-9-_%]+\/?$/.test(
+      url.trim()
+    );
+  };
+
   // Handle file selection
   const handleFileChange = (event, type) => {
     if (type != "jd") {
@@ -203,10 +222,14 @@ function ResumeUploadModal({ isOpen, onClose }) {
     dispatch(setShowModal(false));
     setResumeType("upload");
     setJobDescriptionType("text");
+    setPrimaryResume("");
+    setIsError("");
+    setLinkedinURL("");
   };
 
   // Form Submission
   const handleGenerate = async () => {
+    setIsError("");
     setShowApplicationKit(true);
     dispatch(setLoading(true));
 
@@ -218,7 +241,11 @@ function ResumeUploadModal({ isOpen, onClose }) {
       const checkJDType =
         jobDescriptionType == "upload" && jdFileType == "pdf" ? "file" : "text";
       const type =
-        checkResumeType == "text" && checkJDType == "text"
+        resumeType == "existing" && checkJDType == "text"
+          ? 5
+          : resumeType == "existing" && checkJDType == "file"
+          ? 6
+          : checkResumeType == "text" && checkJDType == "text"
           ? 1
           : checkResumeType == "file" && checkJDType == "text"
           ? 2
@@ -230,22 +257,43 @@ function ResumeUploadModal({ isOpen, onClose }) {
         "jobDescription",
         checkJDType == "file" ? selectedJdFile : jobDescription
       );
-      formData.append(
-        "cv",
-        checkResumeType == "file"
-          ? file
-          : resumeType == "linkedin"
-          ? linkedinURL
-          : extractedCVText
-      );
-      formData.append("type", type);
+      if (resumeType !== "existing" && resumeType != "linkedin") {
+        formData.append(
+          "cv",
+          checkResumeType == "file"
+            ? file
+            : resumeType == "linkedin"
+            ? linkedinURL
+            : extractedCVText
+        );
+      }
+      if (resumeType == "existing") {
+        formData.append("cvid", primaryResume?._id);
+      }
+      if (resumeType != "linkedin") {
+        formData.append("type", type);
+      } else {
+        formData.append("type", checkJDType == "file" ? 2 : 1);
+        formData.append("linkedinurl", linkedinURL);
+      }
       formData.append("userid", userid);
-      getAxios("cv-store", "post", formData, true)
+
+      // const formData1 = new FormData();
+      // const postData = checkResumeType=="linkedin"?formData1:formData
+      const url = resumeType == "linkedin" ? "cv-engine-li" : "Cvengine-V2";
+      // getAxios("cv-store", "post", formData, true)
+      getAxios(url, "post", formData, true)
         .then((res) => {
+          getAxios("sub_user_details", "post", { userId: userid }, false)
+            .then((res) => {
+              dispatch(setSubscriptionDetails(res?.[0]));
+            })
+            .catch(console.log);
           // setLoading(false);
           if (jobData?.length == 2) {
             dispatch(setRestrictEdit(true));
           }
+          console.log(res, "check response from an api");
           dispatch(
             setData({
               coverLetter: res?.[0]?.coverLetter,
@@ -260,29 +308,30 @@ function ResumeUploadModal({ isOpen, onClose }) {
         .catch((e) => {
           setLoading(false);
           console.error("Generation error:", e);
-          dispatch(setError(e.message));
-          message.error(e.message);
+          dispatch(
+            setError(
+              e.message ||
+                e?.response?.data?.message ||
+                "There is an issue in processing your cv, please try again"
+            )
+          );
+          // message.error(e.message);
+          // setIsError(
+          //   e?.response?.data?.message ||
+          //     "There is an issue in processing your cv, please try again"
+          // );
+          // message.error(
+          //   e?.response?.data?.message ||
+          //     e.message ||
+          //     "There is an issue in processing your cv, please try again"
+          // );
+          setShowApplicationKit(false);
+          setIsError(
+            e?.response?.data?.message ||
+              e.message ||
+              "There is an issue in processing your cv, please try again"
+          );
         });
-      // Create a serializable version of the file data
-
-      // const response = await api.post("cv-store", formData, {
-      //   headers: { "Content-Type": "multipart/form-data" },
-      // });
-      // console.log(response?.data?.[0]?.message?.coverletter, "check response");
-      // console.log(response?.data?.[0]?.message?.tailoredcv, "cover letter");
-      // // console.log(
-      // //   JSON.parse(response.data.message?.tailoredcv),
-      // //   "tailored data"
-      // // );
-      // // Store only serializable data
-      // dispatch(
-      //   setData({
-      //     coverLetter: response?.data?.[0]?.message?.coverletter,
-      //     templates: response?.data?.[0]?.message?.tailoredcv,
-      //     // followupEmail: response.data.followupEmail,
-      //     fileInfo: fileData, // Store file metadata instead of the File object
-      //   })
-      // );
     } catch (err) {
       console.error("Generation error:", err);
       dispatch(setError(err.message));
@@ -294,6 +343,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
     setShowApplicationKit(false);
     dispatch(setShowModal(false));
     handleRefresh();
+    setIsError("");
   };
 
   const handleResumeType = (type) => {
@@ -302,6 +352,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
       setFile(null);
       setLinkedinURL("");
       setExtractedCVText("");
+      setIsError("");
     }
   };
 
@@ -313,16 +364,45 @@ function ResumeUploadModal({ isOpen, onClose }) {
       setSelectedJdFile(null);
     }
   };
+  useEffect(() => {
+    if (resumeType === "existing") {
+      const payload = JSON.stringify({ userid });
+      getAxios("getprfile-v2", "post", payload, false)
+        .then((res) => {
+          const data = res?.[0]?.ALL_CV || [];
+          setResumeList(data);
+          if (data?.filter((x) => x.isPrimary).length > 0) {
+            setPrimaryResume(data?.find((x) => x.isPrimary));
+          }
+          // console.log(data, "test");
+        })
+        .catch(() => {
+          setResumeList([]);
+        });
+    }
+  }, [resumeType]);
 
   const checkJdData =
     jobDescriptionType == "upload" && jdFileType == "pdf"
       ? !selectedJdFile
       : !jobDescription?.trim();
+
+  // const checkCvData =
+  //   resumeType === "upload" && cvFileType === "pdf"
+  //     ? !file
+  //     : resumeType === "linkedin"
+  //     ? !linkedinURL?.trim()
+  //     : resumeType === "existing"
+  //     ? !primaryResume
+  //     : !extractedCVText?.trim();
+
   const checkCvData =
-    resumeType == "upload" && cvFileType == "pdf"
+    resumeType === "upload" && cvFileType === "pdf"
       ? !file
-      : resumeType == "linkedin"
-      ? !linkedinURL?.trim()
+      : resumeType === "linkedin"
+      ? !linkedinURL?.trim() || !!linkedinUrlError
+      : resumeType === "existing"
+      ? !primaryResume
       : !extractedCVText?.trim();
 
   const isValidURL = (string) => {
@@ -338,10 +418,35 @@ function ResumeUploadModal({ isOpen, onClose }) {
     return !!urlPattern.test(string);
   };
 
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (resumeType === "linkedin" && linkedinURL.trim()) {
+        const isValid =
+          /^((https?:\/\/)?(www\.)?)?linkedin\.com\/in\/[a-zA-Z0-9-_%]+\/?$/.test(
+            linkedinURL.trim()
+          );
+        if (!isValid) {
+          setLinkedinUrlError("Please enter a valid LinkedIn Profile");
+        } else {
+          setLinkedinUrlError("");
+        }
+      }
+    }, 400); // Debounce duration
+
+    return () => clearTimeout(timeout); // Cleanup
+  }, [linkedinURL, resumeType]);
+
   return (
     <>
       <Transition.Root show={isOpen && !showApplicationKit} as={Fragment}>
-        <Dialog as="div" className="relative z-50" onClose={onClose}>
+        <Dialog
+          as="div"
+          className="relative z-50"
+          onClose={() => {
+            onClose();
+            handleApplicationKitClose();
+          }}
+        >
           <Transition.Child
             as="div"
             enter="ease-out duration-300"
@@ -378,10 +483,9 @@ function ResumeUploadModal({ isOpen, onClose }) {
 
                   <div className="text-center">
                     <Dialog.Title className="text-xl font-semibold leading-6 text-gray-900">
-                      Generate a{" "}
-                      <span className="text-primarybtn">
-                        New Application Kit
-                      </span>
+                      Generate a {/* <span className="text-primarybtn"> */}
+                      New Application Kit
+                      {/* </span> */}
                     </Dialog.Title>
                   </div>
                   {/* Resume Input */}
@@ -400,23 +504,33 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       >
                         Upload Resume
                       </button>
-                      {/* <button
+                      <button
+                        className={`px-4 py-2 text-sm rounded-md border-2 ${
+                          resumeType === "existing"
+                            ? " text-primarybtn border-primarybtn"
+                            : "bg-gray-200"
+                        }`}
+                        onClick={() => handleResumeType("existing")}
+                      >
+                        Choose from Uploaded Resumes
+                      </button>
+                      <button
                         className={`px-4 py-2 text-sm rounded-md border-2 ${
                           resumeType === "linkedin"
                             ? "text-primarybtn border-primarybtn"
                             : "bg-gray-200"
                         }`}
                         onClick={() => handleResumeType("linkedin")}
-                        disabled={true}
+                        // disabled={true}
                       >
-                        LinkedIn URL
-                      </button> */}
+                        LinkedIn Profile
+                      </button>
                     </div>
 
                     {resumeType === "upload" && (
                       <div
                         data-drop-target="cv"
-                        className={`mt-3 border-2 border-dashed rounded-lg p-6 cursor-pointer text-center transition 
+                        className={`mt-3  bg-primarybtn rounded-lg p-6 cursor-pointer text-center transition 
                         ${
                           isDraggingCV
                             ? "border-primarybtn bg-primarybtn"
@@ -427,6 +541,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         onDragLeave={() => handleDragLeave("cv")}
                         onDrop={(event) => handleDrop(event, "cv")}
                         onClick={() => fileInputRef.current?.click()}
+                        // onClick={() => !file && fileInputRef.current?.click()}
                       >
                         <input
                           type="file"
@@ -437,41 +552,151 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         />
                         <DocumentArrowUpIcon
                           className={`mx-auto h-12 w-12 ${
-                            file ? "text-primarybtn" : "text-gray-400"
+                            file ? "text-white" : "text-white"
                           }`}
                         />
                         {file ? (
-                          <p className="mt-2 text-sm text-primarybtn">
+                          <p className="mt-2 flex items-center justify-center gap-2 text-sm text-white">
                             {file.name}
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation(); // Prevents triggering file picker
+                                setFile(null); // Clears the uploaded file
+                              }}
+                              className="hover:text-red-400"
+                              title="Remove"
+                            >
+                              <XMarkIcon className="h-4 w-4 text-white hover:text-red-400" />
+                            </button>
                           </p>
                         ) : (
-                          <p className="mt-2 text-sm text-gray-500">
-                            Drag & drop your resume here or click to upload
+                          <p className="mt-2 text-sm text-white text-center">
+                            Drag & Drop your Resume or <b>Click to Upload</b>
                             <br />
                             <span className="text-xs">
-                              (PDF or DOCX files only)
+                              (Supports PDF or DOCX, Max 2MB)
                             </span>
                           </p>
                         )}
                       </div>
                     )}
 
-                    {resumeType === "linkedin" && (
+                    {/* {resumeType === "linkedin" && (
                       <>
                         <input
                           type="text"
-                          // className=`mt-3 w-full px-3 py-2 border rounded-md ${urlError ? "border-red-500" : "border-gray-300"}`
-                          // className={`mt-3 w-full px-3 py-2 border rounded-md ${
-                          //   linkedinURL?.trim() && !isValidURL(linkedinURL)
-                          //     ? "border-gray-300"
-                          //     : "border-red-500"
-                          // }`}
                           className="mt-3 w-full px-3 py-2 border rounded-md"
                           placeholder="Enter your LinkedIn profile URL"
                           value={linkedinURL}
                           onChange={(e) => setLinkedinURL(e.target.value)}
                         />
+                        <p className="text-xs text-gray-500 mt-1">
+                          Find your LinkedIn public profile URL
+                        </p>
                       </>
+                    )} */}
+                    {resumeType === "linkedin" && (
+                      <div className="mt-3">
+                        <input
+                          type="text"
+                          className={`w-full px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                            linkedinUrlError
+                              ? "border-red-500"
+                              : "border-gray-300"
+                          }`}
+                          placeholder="Enter your LinkedIn profile URL"
+                          value={linkedinURL}
+                          onChange={(e) => {
+                            setLinkedinURL(e.target.value);
+                            if (linkedinUrlError) setLinkedinUrlError(""); // clear as user types
+                          }}
+                          // onBlur={() => {
+                          //   if (
+                          //     linkedinURL.trim() &&
+                          //     !isValidLinkedinUrl(linkedinURL)
+                          //   ) {
+                          //     setLinkedinUrlError(
+                          //       "Please enter a valid LinkedIn URL"
+                          //     );
+                          //   } else {
+                          //     setLinkedinUrlError("");
+                          //   }
+                          // }}
+                        />
+                        {linkedinUrlError && (
+                          <p className="text-xs text-red-500 mt-1">
+                            {linkedinUrlError}
+                          </p>
+                        )}
+                        <p className="text-xs text-gray-500 mt-1">
+                          Find your LinkedIn public profile URL
+                        </p>
+                      </div>
+                    )}
+
+                    {resumeType === "existing" && (
+                      <div className="mt-4 space-y-3">
+                        {resumeList.length === 0 ? (
+                          <div className="text-gray-500 text-sm bg-gray-100 p-4 rounded-md">
+                            No resumes found. Please upload a resume to get
+                            started.
+                          </div>
+                        ) : !expandedResumeList ? (
+                          <div className="flex justify-between items-center bg-gray-100 p-3 rounded-md">
+                            {console.log(primaryResume, "primary resume")}
+                            <span className="text-black font-small">
+                              {primaryResume
+                                ? (primaryResume?.firstName || "") +
+                                  " " +
+                                  (primaryResume?.lastName || "")
+                                : "Fetching resumes ..."}
+                            </span>
+                            {/* {console.log(primaryResume, "check primary resume")} */}
+                            {primaryResume && (
+                              <Tooltip title="Replace Resume" placement="top">
+                                <button
+                                  className="text-primarybtn p-2 rounded-full hover:bg-gray-200"
+                                  onClick={() => setExpandedResumeList(true)}
+                                  // title="Replace Resume"
+                                >
+                                  <ArrowPathRoundedSquareIcon className="h-6 w-6" />
+                                </button>
+                              </Tooltip>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="bg-gray-100 p-3 rounded-md space-y-2">
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                              Previously Uploaded Resumes
+                            </label>
+                            {resumeList?.length > 0 &&
+                              resumeList.map((resume, index) => (
+                                <div
+                                  key={index}
+                                  className={`flex justify-between items-center px-3 py-2 rounded cursor-pointer ${
+                                    resume?._id === primaryResume?._id
+                                      ? "font-semibold"
+                                      : "hover:bg-gray-200"
+                                  }`}
+                                  onClick={() => {
+                                    setPrimaryResume(resume);
+                                    setExpandedResumeList(false);
+                                  }}
+                                >
+                                  {console.log(primaryResume, "primary resume")}{" "}
+                                  <span>
+                                    {resume?.firstName + " " + resume?.lastName}
+                                  </span>
+                                  {resume?._id === primaryResume?._id && (
+                                    <span className="text-primarybtn text-xs">
+                                      Active Resume
+                                    </span>
+                                  )}
+                                </div>
+                              ))}
+                          </div>
+                        )}
+                      </div>
                     )}
                   </div>
 
@@ -479,7 +704,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                   {/* Job Description Input */}
                   <div className="mt-6">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Job Description
+                      Provide the Job Description
                     </label>
                     <div className="flex space-x-2">
                       <button
@@ -527,17 +752,13 @@ function ResumeUploadModal({ isOpen, onClose }) {
                     {jobDescriptionType === "upload" && (
                       <div
                         data-drop-target="jd"
-                        className={`mt-3 border-2 border-dashed rounded-lg p-6 cursor-pointer text-center transition 
+                        className={`mt-3  bg-primarybtn rounded-lg p-6 cursor-pointer text-center transition 
                         ${
                           isDraggingJD
-                            ? "border-primarybtn bg-primarybtn"
+                            ? " bg-primarybtn bg-primarybtn"
                             : "border-gray-300 hover:border-primarybtn"
                         }
-                        ${
-                          selectedJdFile
-                            ? "bg-primarybtn border-primarybtn"
-                            : ""
-                        }`}
+                        ${selectedJdFile ? "border-primarybtn" : ""}`}
                         onDragOver={(e) => handleDragOver(e, "jd")}
                         onDragLeave={() => handleDragLeave("jd")}
                         onDrop={(event) => handleDrop(event, "jd")}
@@ -552,20 +773,30 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         />
                         <DocumentArrowUpIcon
                           className={`mx-auto h-12 w-12 ${
-                            selectedJdFile ? "text-primarybtn" : "text-gray-400"
+                            selectedJdFile ? "text-white" : "text-white"
                           }`}
                         />
                         {selectedJdFile ? (
-                          <p className="mt-2 text-sm text-primarybtn">
-                            {selectedJdFile.name}
-                          </p>
+                          <div className="mt-2 flex items-center justify-center gap-2 text-white text-sm">
+                            <span>{selectedJdFile.name}</span>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedJdFile(null);
+                              }}
+                              className="hover:text-red-400"
+                              title="Remove"
+                            >
+                              <XMarkIcon className="h-4 w-4 text-white hover:text-red-400" />
+                            </button>
+                          </div>
                         ) : (
-                          <p className="mt-2 text-sm text-gray-500">
-                            Drag & drop your job description here or click to
-                            upload
+                          <p className="mt-2 text-sm text-white text-center">
+                            Drag & Drop your Job Description or{" "}
+                            <b>Click to Upload</b>
                             <br />
                             <span className="text-xs">
-                              (PDF or DOCX files only)
+                              (Supports PDF or DOCX, Max 2MB)
                             </span>
                           </p>
                         )}
@@ -588,7 +819,13 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       />
                     )}
                   </div>
-
+                  {isError && (
+                    <div className="mt-4 text-center">
+                      <p className="text-red-600 text-sm font-medium">
+                        {isError}
+                      </p>
+                    </div>
+                  )}
                   {/* Buttons */}
                   <div className="mt-6 flex justify-between">
                     <button
@@ -599,11 +836,15 @@ function ResumeUploadModal({ isOpen, onClose }) {
                     </button>
 
                     <button
-                      className="flex items-center rounded-lg bg-primarybtn px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primarybtn disabled:bg-primarybtn"
+                      className={`flex items-center rounded-lg px-4 py-2 text-sm font-semibold  shadow-sm ${
+                        checkJdData || checkCvData
+                          ? "bg-gray-300 text-gray-500"
+                          : "bg-primarybtn hover:bg-primarybtn text-white"
+                      }`}
                       onClick={handleGenerate}
                       disabled={checkJdData || checkCvData}
                     >
-                      Generate
+                      Generate My Tailored Application
                     </button>
                   </div>
                 </Dialog.Panel>

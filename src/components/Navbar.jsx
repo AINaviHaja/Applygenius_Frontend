@@ -28,6 +28,7 @@ import {
   CheckOutlined,
   TrophyOutlined,
   RocketOutlined,
+  CrownOutlined,
 } from "@ant-design/icons";
 import {
   setInitCvFileType,
@@ -35,6 +36,7 @@ import {
   setInitFile,
   setInitResumeType,
 } from "../store/slices/resumeSlice";
+import { persistor } from "../store/store";
 
 function Navbar() {
   const dispatch = useDispatch();
@@ -130,6 +132,8 @@ function Navbar() {
     dispatch(setInitResumeType(""));
     dispatch(setInitCvFileType(""));
     dispatch(setInitextractedCVText(""));
+    persistor.purge(); // Clears Redux Persist storage
+    localStorage.removeItem("persist:root"); // Removes persisted state from localStorage
     navigate("/");
   };
 
@@ -319,11 +323,16 @@ function Navbar() {
                       <span className="text-xs flex items-center mt-1">
                         {planName?.includes("Pro") ? (
                           <Tag
-                            // color="green"
-                            color="rgb(22 163 74)"
-                            className="flex items-center"
+                            className="flex items-center gap-1 px-2 py-1 rounded-full font-semibold text-yellow-600 bg-yellow-50 border-none"
+                            style={{
+                              fontSize: "12px",
+                              display: "inline-flex",
+                              alignItems: "center",
+                            }}
                           >
-                            <TrophyOutlined className="mr-1" />
+                            <CrownOutlined
+                              style={{ fontSize: "14px", color: "#CA8A04" }}
+                            />
                             {planName.replace(/\s*\(.*?\)/g, "")}
                           </Tag>
                         ) : (
@@ -345,7 +354,7 @@ function Navbar() {
 
                 {/* Upgrade Button*/}
                 <Tooltip
-                  overlayInnerStyle={{
+                  style={{
                     backgroundColor: "#fff",
                     color: "#28A745",
                     fontWeight: 500,

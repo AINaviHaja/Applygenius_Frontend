@@ -26,14 +26,16 @@ function UploadScreen({
   onNext = null,
   originalFile,
   setOriginalFile,
+  linkedinUrl,
+  setLinkedinUrl,
 }) {
   // const [uploadMethod, setUploadMethod] = useState("resume"); // Default to resume selected
-  const [linkedinUrl, setLinkedinUrl] = useState("");
   const [linkedinUrlError, setLinkedinUrlError] = useState("");
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef(null);
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
+  const [isError, setIsError] = useState("");
   const dispatch = useDispatch();
   const { initCvFileType, initextractedCVText, initFile, initResumeType } =
     useSelector((state) => state.resume);
@@ -130,7 +132,7 @@ function UploadScreen({
     setLinkedinUrl(url);
 
     if (url && !isValidLinkedinUrl(url)) {
-      setLinkedinUrlError("Please enter a valid LinkedIn URL");
+      setLinkedinUrlError("Please enter a valid LinkedIn profile");
     } else {
       setLinkedinUrlError("");
     }
@@ -147,11 +149,15 @@ function UploadScreen({
   const handleLinkedinClick = () => {
     // setUploadMethod("linkedin");
     dispatch(setInitResumeType("linkedin"));
+    dispatch(setInitFile({}));
+    setOriginalFile(null);
+    setIsError("");
   };
 
   // Handle Resume upload button click
   const handleResumeClick = () => {
     // setUploadMethod("resume");
+    setIsError("");
     dispatch(setInitResumeType("resume"));
     // if (!initFile) {
     //   fileInputRef.current?.click();
@@ -176,14 +182,10 @@ function UploadScreen({
 
   // Handle Next button click
   const handleNext = () => {
+    setIsError("");
     if (initResumeType === "resume" && initFile) {
-      // Process file upload
       const formData = new FormData();
-      // const checkResumeType = initCvFileType == "pdf" ? "file" : "text";
-      // const checkJDType =
-      //   jobDescriptionType == 'upload' && jdFileType == 'pdf' ? 'file' : 'text';
       const type = initCvFileType == "pdf" ? 2 : 1;
-
       formData.append(
         "cv",
         initCvFileType == "pdf" ? originalFile : initextractedCVText
@@ -200,28 +202,38 @@ function UploadScreen({
           onNext();
         })
         .catch((err) => {
+          console.log(err?.response?.data?.message, "error in upload screen");
+          setIsError(
+            err?.response?.data?.message ||
+              "There is an issue in processing your cv, please try again"
+          );
           setIsLoading(false);
         });
-      // console.log(isModal, onNext, "profile store");
-      // if (isModal && onNext) {
-      //   console.log("if called");
-      //   onNext();
-      // } else {
-      //   console.log("else called");
-      //   navigate("/job-profile"); // Navigate to next step
-      // }
     } else if (
       initResumeType === "linkedin" &&
       linkedinUrl &&
       !linkedinUrlError
     ) {
-      // Process LinkedIn URL
-      // console.log("LinkedIn URL:", linkedinUrl);
-      if (isModal && onNext) {
-        onNext();
-      } else {
-        navigate("/job-profile"); // Navigate to next step
-      }
+      const formData = new FormData();
+      formData.append("linkedinurl", linkedinUrl);
+      formData.append("new", true);
+      formData.append("userid", userid);
+      setIsLoading(true);
+      getAxios("profile-store-li", "post", formData, true)
+        .then(async (res) => {
+          // console.log(res?.[0]?.profile, "check res");
+          dispatch(setProfileInfo(res?.[0]?.profile));
+          setIsLoading(false);
+          onNext();
+        })
+        .catch((err) => {
+          console.log(err?.response?.data?.message, "error in upload screen");
+          setIsError(
+            err?.response?.data?.message ||
+              "There is an issue in processing your cv, please try again"
+          );
+          setIsLoading(false);
+        });
     }
   };
 
@@ -232,14 +244,14 @@ function UploadScreen({
 
   // Check if Next button should be enabled
   const isNextEnabled =
-    (initResumeType === "resume" && initFile) ||
+    (initResumeType === "resume" && initFile && originalFile) ||
     (initResumeType === "linkedin" && linkedinUrl && !linkedinUrlError);
 
   // Get file extension
   const getFileExtension = (filename) => {
     return filename?.split(".").pop().toUpperCase();
   };
-
+  console.log(isError, "check is error");
   const modalContent = (
     <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-8 z-10 max-h-[90vh] overflow-y-auto scrollbar-hide">
       <h1 className="text-2xl font-bold text-gray-900 text-center">
@@ -280,7 +292,7 @@ function UploadScreen({
       </div>
 
       {/* Upload Options */}
-      <div className="grid grid-cols-1 sm:grid-cols-1 gap-6 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
         {/* Resume Upload Button */}
         <div
           className={`
@@ -331,7 +343,7 @@ function UploadScreen({
         </div>
 
         {/* LinkedIn Button */}
-        {/* <div
+        <div
           className={`
             border rounded-lg overflow-hidden cursor-pointer transition-all
             ${
@@ -353,8 +365,11 @@ function UploadScreen({
             <div className="mt-3 text-center">
               <p className="font-semibold">Connect LinkedIn</p>
             </div>
+            <p className="text-xs mt-1">
+              ( Find your LinkedIn public profile URL )
+            </p>
           </div>
-        </div> */}
+        </div>
       </div>
 
       {/* LinkedIn URL Input */}
@@ -369,35 +384,44 @@ function UploadScreen({
               linkedinUrlError ? "border-red-500" : "border-gray-300"
             }`}
           />
+
           {linkedinUrlError && (
             <p className="mt-1 text-sm text-red-500">{linkedinUrlError}</p>
           )}
         </div>
       )}
-
+      {console.log(originalFile, "original file")}
       {/* Uploaded File Display */}
-      {initFile != null && Object.keys(initFile)?.length != 0 && (
-        <div className="mb-6">
-          <h3 className="text-lg font-semibold mb-3">Uploaded File</h3>
-          <div className="border border-gray-200 rounded-lg p-4 bg-gray-50 flex items-center justify-between">
-            <div className="flex items-center">
-              <div className="bg-green-100 p-2 rounded-lg">
-                <FileIcon className="h-6 w-6 text-green-600" />
-              </div>
-              <div className="ml-3">
-                <p className="font-medium text-gray-900">{initFile.name}</p>
-                <p className="text-sm text-gray-500">
-                  {getFileExtension(initFile.name)}
-                </p>
+      {initFile != null && originalFile && initResumeType === "resume"
+        ? Object.keys(initFile)?.length != 0 && (
+            <div className="mb-6">
+              <h3 className="text-lg font-semibold mb-3">Uploaded File</h3>
+              <div className="border border-gray-200 rounded-lg p-4 bg-gray-50 flex items-center justify-between">
+                <div className="flex items-center">
+                  <div className="bg-green-100 p-2 rounded-lg">
+                    <FileIcon className="h-6 w-6 text-green-600" />
+                  </div>
+                  <div className="ml-3">
+                    <p className="font-medium text-gray-900">{initFile.name}</p>
+                    <p className="text-sm text-gray-500">
+                      {getFileExtension(initFile.name)}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={handleDeleteFile}
+                  className="text-red-500 hover:text-red-700"
+                >
+                  <Trash2Icon className="h-5 w-5" />
+                </button>
               </div>
             </div>
-            <button
-              onClick={handleDeleteFile}
-              className="text-red-500 hover:text-red-700"
-            >
-              <Trash2Icon className="h-5 w-5" />
-            </button>
-          </div>
+          )
+        : ""}
+
+      {isError && (
+        <div className="mt-4 text-center">
+          <p className="text-red-600 text-sm font-medium">{isError}</p>
         </div>
       )}
       <Transition.Root show={isLoading} as={Fragment} onClose={() => {}}>

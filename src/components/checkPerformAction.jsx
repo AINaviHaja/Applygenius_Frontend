@@ -26,11 +26,14 @@ const checkPerformAction = (
   if (isFree) {
     switch (actionType) {
       case "create":
-        return currentCvCount < 3;
+        return subscriptionDetails?.cv_usage < 3;
       // case "download":
       //   return currentCvCount < 3;
       case "edit":
-        return currentCvCount < 3 || (currentCvCount == 3 && restrictEdit);
+        return (
+          subscriptionDetails?.cv_usage < 3 ||
+          (subscriptionDetails?.cv_usage == 3 && restrictEdit)
+        );
       case "selectTemplate":
         return false;
       default:
@@ -47,7 +50,7 @@ const checkPerformAction = (
   ) {
     switch (actionType) {
       case "create":
-        return currentCvCount < 50;
+        return subscriptionDetails?.cv_usage < 50;
       case "edit":
       case "download":
         return true;

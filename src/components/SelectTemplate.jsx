@@ -17,7 +17,7 @@ const templates = [
   },
   {
     name: "Basic",
-    image: "/templates/template_images/Basic.png",
+    image: "/templates/template_images/Basic.jpg",
     description:
       "A bold, modern template with strong red accents, perfect for corporate and leadership roles to enhance visibility and credibility.",
     fileName: "Basic",

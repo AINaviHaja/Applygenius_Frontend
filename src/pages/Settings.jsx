@@ -98,7 +98,7 @@ function Settings() {
       )?.[0]?.unitAmount,
     "sub amount"
   );
-  console.log(userProfileInfo, "user profile info");
+
   useEffect(() => {
     if (Object?.keys(planDetails)?.length == 0) {
       getAxios("getsubscription-v2", "get", false)
@@ -139,20 +139,25 @@ function Settings() {
   // }, []);
 
   const [formData, setFormData] = useState({
-    fullName: `${userProfileInfo?.profile?.firstName || ""} ${
-      userProfileInfo?.profile?.lastName || ""
-    }`.trim(),
+    // fullName: `${userProfileInfo?.profile?.firstName || ""} ${
+    //   userProfileInfo?.profile?.lastName || ""
+    // }`.trim(),
+    firstName: userProfileInfo?.profile?.firstName || "",
+    lastName: userProfileInfo?.profile?.lastName || "",
     jobTitle: userProfileInfo?.profile?.jobTitle || "",
     linkedIn: userProfileInfo?.profile?.linkedinProfile || "",
     phone: userProfileInfo?.profile?.phoneNumber || "",
     location: userProfileInfo?.profile?.location || "",
   });
 
+  console.log(userProfileInfo?.profile, "user profile info");
   useEffect(() => {
     setFormData({
-      fullName: `${userProfileInfo?.profile?.firstName || ""} ${
-        userProfileInfo?.profile?.lastName || ""
-      }`.trim(),
+      // fullName: `${userProfileInfo?.profile?.firstName || ""} ${
+      //   userProfileInfo?.profile?.lastName || ""
+      // }`.trim(),
+      firstName: userProfileInfo?.profile?.firstName || "",
+      lastName: userProfileInfo?.profile?.lastName || "",
       jobTitle: userProfileInfo?.profile?.jobTitle || "",
       linkedIn: userProfileInfo?.profile?.linkedinProfile || "",
       phone: userProfileInfo?.profile?.phoneNumber || "",
@@ -180,8 +185,8 @@ function Settings() {
     const postData = {
       userid: userid,
       profile: {
-        firstName: formData?.fullName?.split(" ")?.[0],
-        lastName: formData?.fullName?.split(" ")?.[1],
+        firstName: formData?.firstName,
+        lastName: formData?.lastName,
         jobTitle: formData?.jobTitle,
         phoneNumber: formData?.phone,
         linkedinProfile: formData?.linkedIn,
@@ -202,6 +207,7 @@ function Settings() {
 
   const MemoizedResumeList = React.memo(ResumeList);
 
+  console.log(formData, "user profile info");
   return (
     <>
       {/* <Navbar /> Add Navbar component */}
@@ -274,9 +280,9 @@ function Settings() {
       <div className="py-10 bg-gray-100 min-h-screen mx-auto px-10 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6">
           {/* Resume List Section */}
-          {/* <div className="bg-white shadow-lg rounded-xl p-8">
+          <div className="bg-white shadow-lg rounded-xl p-8">
             <MemoizedResumeList />
-          </div> */}
+          </div>
 
           {/* Profile Information Section */}
           <div className="bg-white shadow-lg rounded-xl p-8">
@@ -288,8 +294,13 @@ function Settings() {
             <form onSubmit={handleSubmit} className="space-y-5">
               {[
                 {
-                  name: "fullName",
-                  label: "Your Full Name",
+                  name: "firstName",
+                  label: "Your First Name",
+                  placeholder: "Enter your full name as shown on applications",
+                },
+                {
+                  name: "lastName",
+                  label: "Your Last Name",
                   placeholder: "Enter your full name as shown on applications",
                 },
                 {
