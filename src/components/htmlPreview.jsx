@@ -1,4 +1,5 @@
 import React from "react";
+import moment from "moment";
 
 const HtmlPreview = (resumeData, userProfileInfo) => {
   // console.log(userProfileInfo, "check template profile info data");
@@ -10,6 +11,43 @@ const HtmlPreview = (resumeData, userProfileInfo) => {
     .then((response) => response.text()) // Fetch HTML Template
     .then((html) => {
       console.log("HTML Template Loaded");
+
+      const formatDateExp = (dateString, todateString) => {
+        console.log(dateString, "date string");
+        console.log(todateString, "to date string");
+
+        if (!dateString || typeof dateString !== "string") return "";
+
+        const lower = dateString.toLowerCase().trim();
+
+        // Handle special cases like "present"
+        if (["present", "till date"].includes(lower)) {
+          return "Present";
+        }
+
+        const formats = [
+          "MMM YYYY", // e.g., "Sep 2024"
+          "MMMM YYYY", // e.g., "September 2024"
+          "MM-YYYY", // e.g., "09-2024"
+          "YYYY-MM", // e.g., "2024-09"
+          "MM/YYYY", // e.g., "09/2024"
+          "YYYY/MM", // e.g., "2024/09"
+          "YYYY", // e.g., "2024"
+        ];
+
+        const parsed = moment(dateString, formats, true); // strict parsing
+        console.log(todateString, "to date string");
+        return parsed.isValid()
+          ? (["present", "till date"].includes(
+              todateString?.toLowerCase()?.trim()
+            ) ||
+              todateString == "" ||
+              todateString == null) &&
+            todateString != undefined
+            ? parsed.format("MMM YYYY")
+            : parsed.format("YYYY")
+          : "";
+      };
 
       //CHECK VARIABLE
       const checktype = (field) => {
@@ -236,9 +274,11 @@ const HtmlPreview = (resumeData, userProfileInfo) => {
             exp?.companyName || ""
           }</span></span>
                 ${(exp?.from || exp.to) && "<span lang=EN-GB> ● </span>"}
-                <span lang="EN-US"><span lang="EN-GB">${exp?.from || ""}  ${
-            exp?.from && exp?.to && " - "
-          } ${exp?.to || "Present"}</span></span></Strong>
+                <span lang="EN-US"><span lang="EN-GB">${
+                  formatDateExp(exp?.from, exp?.to) || ""
+                }  ${exp?.from && exp?.to && " - "} ${
+            formatDateExp(exp?.to) || "Present"
+          }</span></span></Strong>
             </h4>
              ${exp.keyAchievements
                .map(
@@ -255,9 +295,11 @@ const HtmlPreview = (resumeData, userProfileInfo) => {
               .map(
                 (exp) => `
                 <div>
-                <p class="SmallText"><span lang="EN-US">${exp?.from || ""}  ${
-                  exp?.from && exp?.to && " - "
-                } ${exp?.to || "Present"}</span></p>
+                <p class="SmallText"><span lang="EN-US">${
+                  formatDateExp(exp?.from, exp?.to) || ""
+                }  ${exp?.from && exp?.to && " - "} ${
+                  formatDateExp(exp?.to) || "Present"
+                }</span></p>
             <p class="TextRight">
               <span lang="EN-US">${
                 exp.position || ""
@@ -294,9 +336,9 @@ const HtmlPreview = (resumeData, userProfileInfo) => {
       }</span></p>
         <p class="MsoNormal"><span lang="EN-US">${exp.position || ""} ${
         (exp?.from || exp?.to) && exp.position && "|"
-      } ${exp?.from || ""}  ${exp?.from && exp?.to && " to "} ${
-        exp?.to || "Present"
-      }</span></p>
+      } ${formatDateExp(exp?.from, exp?.to) || ""}  ${
+        exp?.from && exp?.to && " to "
+      } ${formatDateExp(exp?.to) || "Present"}</span></p>
 
         ${
           exp?.keyAchievements?.length
@@ -319,9 +361,15 @@ const HtmlPreview = (resumeData, userProfileInfo) => {
     <div class="experience-item"><h3><strong>${exp?.position || ""} ${
                   exp?.companyName && "|"
                 } ${exp?.companyName || ""}</strong>
-        <span class="experience-dates">${exp?.from || ""}  ${
-                  exp?.from && exp?.to && " to "
-                } ${exp?.to || "Present"}</span>
+        <span class="experience-dates">${
+          formatDateExp(exp?.from, exp?.to) || ""
+        }  ${exp?.from && exp?.to && " to "} ${
+                  exp?.to
+                    ? formatDateExp(exp?.to)
+                    : exp?.from || exp?.to != "Present"
+                    ? "to Present"
+                    : "Present"
+                }</span>
       </h3>
       <p>${exp?.description || ""}</p>
       <ul>
@@ -355,9 +403,11 @@ const HtmlPreview = (resumeData, userProfileInfo) => {
                 }</span></span>${
                   (edu.from || edu.to) && "<span lang=EN-GB> ● </span>"
                 }
-                <span lang="EN-US"><span lang="EN-GB">${edu?.from || ""} ${
-                  edu?.from && edu?.to ? " to " : ""
-                } ${edu?.to || ""}</span></span>${
+                <span lang="EN-US"><span lang="EN-GB">${
+                  formatDateExp(edu?.from) || ""
+                } ${edu?.from && edu?.to ? " to " : ""} ${
+                  formatDateExp(edu?.to) || ""
+                }</span></span>${
                   edu?.institution && "<span lang=EN-GB> ● </span>"
                 }
                 <span lang="EN-US"><span lang="EN-GB">${
@@ -382,9 +432,11 @@ const HtmlPreview = (resumeData, userProfileInfo) => {
             <p class="TextLeft"><span lang="EN-US">${
               edu?.degree || " "
             }</span></p>
-            <p class="TextLeft"><span lang="EN-US">${edu?.from || ""} ${
-                  edu?.from && edu?.to ? " to " : ""
-                } ${edu?.to || ""}</span></p>
+            <p class="TextLeft"><span lang="EN-US">${
+              formatDateExp(edu?.from) || ""
+            } ${edu?.from && edu?.to ? " to " : ""} ${
+                  formatDateExp(edu?.to) || ""
+                }</span></p>
                 <p class="TextLeft"><span lang="EN-US">${
                   edu?.description || ""
                 }</span></p>
@@ -407,9 +459,11 @@ ${resumeData.education
                 }</span></b>
                 <span lang="EN-US">${edu?.institution && "<br />"}<b>${
       edu?.degree || " "
-    }</b> ${(edu?.from || edu?.to) && edu?.degree && "|"} ${edu?.from || ""} ${
-      edu?.from && edu?.to ? " to " : ""
-    } ${edu?.to || ""}</span>
+    }</b> ${(edu?.from || edu?.to) && edu?.degree && "|"} ${
+      formatDateExp(edu?.from) || ""
+    } ${edu?.from && edu?.to ? " to " : ""} ${
+      formatDateExp(edu?.to) || ""
+    }</span>
         <span lang="EN-US">${edu?.description || ""}</span></p>
     `
   )
@@ -423,9 +477,9 @@ ${resumeData.education
       <div class="education-item">
         <div class="education-details">
           <p><strong>${edu?.degree || ""}</strong> ${edu?.institution || ""}</p>
-          <span class="education-dates">${edu?.from || ""} ${
+          <span class="education-dates">${formatDateExp(edu?.from) || ""} ${
                 edu?.from && edu?.to ? " to " : ""
-              } ${edu?.to || ""}</span>
+              } ${formatDateExp(edu?.to) || ""}</span>
         </div>
         <p>${edu?.description || ""}</p></div>`
             )
@@ -555,9 +609,9 @@ ${resumeData.education
                             "<span lang=EN-GB> ● </span>"
                           }
                           <span lang="EN-US"><span lang="EN-GB">${
-                            item?.startDate || ""
+                            formatDateExp(item?.startDate, item?.endDate) || ""
                           } ${item?.startDate && item?.endDate ? " to " : ""} ${
-                              item?.endDate || ""
+                              formatDateExp(item?.endDate) || ""
                             }</span></span>
                           ${item?.location && "<span lang=EN-GB> ● </span>"}
                           <span lang="EN-US"><span lang="EN-GB">${
@@ -594,9 +648,9 @@ ${resumeData.education
                             item?.location || ""
                           }</span></p>
                         <p class="TextRight"><span lang="EN-US">${
-                          item?.startDate || ""
+                          formatDateExp(item?.startDate, item?.endDate) || ""
                         } ${item?.startDate && item?.endDate ? "-" : ""} ${
-                            item?.endDate || ""
+                            formatDateExp(item?.endDate) || ""
                           }</span></p>
                         <p class="MsoNormal"><span lang="EN-US">${
                           item?.description || ""
@@ -635,9 +689,9 @@ ${resumeData.education
                         item?.location &&
                         (item?.startDate || item?.endDate) &&
                         "|"
-                      } ${item?.startDate || ""} 
+                      } ${formatDateExp(item?.startDate, item?.endDate) || ""} 
                       ${item?.startDate && item?.endDate ? " - " : ""} ${
-                        item?.endDate || ""
+                        formatDateExp(item?.endDate) || ""
                       }
                         </span>
                       </p>
@@ -663,9 +717,11 @@ ${resumeData.education
                       <h3><strong>${item?.name || ""} ${
                         item?.name && item?.location && "|"
                       } ${item?.location || ""}</strong></h3>
-                      <p><strong>${item?.startDate || ""} ${
-                        item?.startDate && item?.endDate && "-"
-                      } ${item?.endDate || ""}</strong></p>
+                      <p><strong>${
+                        formatDateExp(item?.startDate, item?.endDate) || ""
+                      } ${item?.startDate && item?.endDate && "-"} ${
+                        formatDateExp(item?.endDate) || ""
+                      }</strong></p>
                       <p>${item?.description || ""}</p>
                     </div>
                   `
