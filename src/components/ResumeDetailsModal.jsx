@@ -36,6 +36,7 @@ function ResumeDetailsModal({ onClose }) {
   const [selectTemplate, setSelectTemplate] = useState(false);
   const { planDetails } = useSelector((state) => state.landing);
   const { subscriptionDetails } = useSelector((state) => state.subscription);
+  const [submitDisable, setSubmitDisable] = useState(false);
   const initialData = {
     firstName: "",
     lastName: "",
@@ -364,13 +365,16 @@ function ResumeDetailsModal({ onClose }) {
   };
 
   const handleSave = () => {
+    setSubmitDisable(true);
     getAxios("patchcv", "patch", resumeData, false)
       .then((res) => {
+        setSubmitDisable(false);
         dispatch(setShowFullScreenModal(false));
         onClose();
         message.success("Cv data saved successfully");
       })
       .catch((e) => {
+        setSubmitDisable(false);
         // console.log(e);
         message.error("Error while saving");
       });
@@ -2008,6 +2012,7 @@ function ResumeDetailsModal({ onClose }) {
               <button
                 type="button"
                 onClick={handleSave}
+                disabled={submitDisable}
                 className="px-6 py-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 flex items-center"
               >
                 Save & Finish Editing
