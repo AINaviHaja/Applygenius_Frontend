@@ -4,10 +4,10 @@ trigger:
       - v0.2-Dev
   paths:
     exclude:
-      - "*"
+      - '*'
 variables:
-  Devozy_DUMMY_VARIABLE: ID_2mRZSug5
-  IMAGE_NAME: PLN1000001_MERN_Development
+  Devozy_DUMMY_VARIABLE: ID_2NHwGElM
+  IMAGE_NAME: PLN1000002_MERN_Development
 pool:
   vmImage: ubuntu-latest
 steps:
@@ -19,9 +19,9 @@ steps:
     displayName: npm
   - script: npm run build
     displayName: npm build
-  - script: cd dist;sudo tar -czvf pln1000001.tar.gz *;mv pln1000001.tar.gz ..
+  - script: cd dist;sudo tar -czvf pln1000002.tar.gz *;mv pln1000002.tar.gz ..
     displayName: Create tar.gz Archive of Build Files
   - task: PublishBuildArtifacts@1
     inputs:
-      pathtoPublish: $(System.DefaultWorkingDirectory)/pln1000001.tar.gz
+      pathtoPublish: $(System.DefaultWorkingDirectory)/pln1000002.tar.gz
       artifactName: react-build
