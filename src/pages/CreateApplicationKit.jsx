@@ -31,6 +31,7 @@ import {
 import { setSubscriptionDetails } from "../store/slices/subscriptionSlice";
 import { DocumentArrowUpIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import * as Mammoth from "mammoth";
+import ToneSlider from "../components/ToneSlider";
 
 function CreateApplicationKit({
   isModal = false,
@@ -49,6 +50,12 @@ function CreateApplicationKit({
   const [showApplicationKit, setShowApplicationKit] = useState(false);
   const [isDraggingCV, setIsDraggingCV] = useState(false);
   const [isDraggingJD, setIsDraggingJD] = useState(false);
+  const [tone, setTone] = useState(2);
+  const [toneDetails, setToneDetails] = useState({
+    label: "Neutral",
+    description:
+      "Professional but not stiff — versatile tone that works well for most industries.",
+  });
   const jdFileRef = useRef(null);
 
   const navigate = useNavigate();
@@ -91,7 +98,12 @@ function CreateApplicationKit({
     let data = JSON.stringify({
       userid: userid,
     });
-
+    setTone(2);
+    setToneDetails({
+      label: "Neutral",
+      description:
+        "Professional but not stiff — versatile tone that works well for most industries.",
+    });
     // Call API with GET method using query parameters
     getAxios("get-appkit", "post", data, false)
       .then((res) => {
@@ -155,6 +167,7 @@ function CreateApplicationKit({
         formData.append("type", checkJDType == "file" ? 2 : 1);
       }
       formData.append("userid", userid);
+      formData.append("tone", toneDetails?.label);
       const url = initResumeType == "linkedin" ? "cv-engine-li" : "Cvengine-V2";
       getAxios(url, "post", formData, true)
         .then((res) => {
@@ -354,6 +367,12 @@ function CreateApplicationKit({
 
   const getFileExtension = (filename) => {
     return filename?.split(".").pop().toUpperCase();
+  };
+
+  const onChangeTone = (details, value) => {
+    console.log(details, value, "value");
+    setTone(value);
+    setToneDetails(details);
   };
 
   const modalContent = (
@@ -574,6 +593,9 @@ function CreateApplicationKit({
           </div>
         </div>
       )}
+      <div className="mt-6">
+        <ToneSlider value={tone} onChange={onChangeTone} />
+      </div>
       {/* Action Buttons */}
       <div className="mt-8 flex justify-between items-center">
         <button

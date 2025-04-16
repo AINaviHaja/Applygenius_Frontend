@@ -24,6 +24,7 @@ import * as Mammoth from "mammoth";
 import Cookies from "js-cookie";
 import { message, Tooltip } from "antd";
 import { setSubscriptionDetails } from "../store/slices/subscriptionSlice";
+import ToneSlider from "./ToneSlider";
 
 // import SignUp_Kit from './SignUp_Kit';
 
@@ -53,6 +54,12 @@ function ResumeUploadModal({ isOpen, onClose }) {
   const [expandedResumeList, setExpandedResumeList] = useState(false);
   const [isError, setIsError] = useState("");
   const [linkedinUrlError, setLinkedinUrlError] = useState("");
+  const [tone, setTone] = useState(2);
+  const [toneDetails, setToneDetails] = useState({
+    label: "Neutral",
+    description:
+      "Professional but not stiff — versatile tone that works well for most industries.",
+  });
 
   const dispatch = useDispatch();
   const { isLoading, data, jobData } = useSelector(
@@ -190,6 +197,12 @@ function ResumeUploadModal({ isOpen, onClose }) {
   const refreshJob = () => {
     dispatch(setJobData([])); // Clear previous data before new request
     dispatch(setJobLoading(true)); // Set loading true
+    setTone(2);
+    setToneDetails({
+      label: "Neutral",
+      description:
+        "Professional but not stiff — versatile tone that works well for most industries.",
+    });
     let data = JSON.stringify({
       userid: userid,
     });
@@ -277,6 +290,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
         formData.append("linkedinurl", linkedinURL);
       }
       formData.append("userid", userid);
+      formData.append("tone", toneDetails?.label);
 
       // const formData1 = new FormData();
       // const postData = checkResumeType=="linkedin"?formData1:formData
@@ -344,6 +358,12 @@ function ResumeUploadModal({ isOpen, onClose }) {
     dispatch(setShowModal(false));
     handleRefresh();
     setIsError("");
+    setTone(2);
+    setToneDetails({
+      label: "Neutral",
+      description:
+        "Professional but not stiff — versatile tone that works well for most industries.",
+    });
   };
 
   const handleResumeType = (type) => {
@@ -364,6 +384,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
       setSelectedJdFile(null);
     }
   };
+  console.log(tone, toneDetails, "selcted tone");
   useEffect(() => {
     if (resumeType === "existing") {
       const payload = JSON.stringify({ userid });
@@ -436,6 +457,11 @@ function ResumeUploadModal({ isOpen, onClose }) {
     return () => clearTimeout(timeout); // Cleanup
   }, [linkedinURL, resumeType]);
 
+  const onChangeTone = (details, value) => {
+    console.log(details, value, "value");
+    setTone(value);
+    setToneDetails(details);
+  };
   return (
     <>
       <Transition.Root show={isOpen && !showApplicationKit} as={Fragment}>
@@ -826,6 +852,10 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       </p>
                     </div>
                   )}
+
+                  <div className="mt-6">
+                    <ToneSlider value={tone} onChange={onChangeTone} />
+                  </div>
                   {/* Buttons */}
                   <div className="mt-6 flex justify-between">
                     <button
