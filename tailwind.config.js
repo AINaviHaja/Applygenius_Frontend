@@ -8,6 +8,7 @@ export default {
     extend: {
       colors: {
         primarybtn: '#0C98EE',
+        secondarybtn: '#0978C2',
         txtgreen: "#00C851",
         secondary: '#E442FC',
         aibuttons: "#E543FC",
@@ -25,6 +26,7 @@ export default {
         flipCard: 'flipCard 0.6s ease-out forwards',
         blink: "blink 1.2s ease-in-out infinite",
         floatsparkle: "float 1.5s ease-in-out infinite",
+        'spin-slow': 'spin 2s linear infinite',
       },
       keyframes: {
         float: {

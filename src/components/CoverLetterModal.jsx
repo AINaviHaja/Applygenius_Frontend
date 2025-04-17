@@ -69,17 +69,17 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
     setRegenerateDisable(true);
 
     if (textInput.trim()) {
-      const filterationOptions = TONE_OPTIONS?.filter(
-        (x) => x.label == textInput?.trim()?.split(" ")?.pop()
-      );
-      const promptText =
-        filterationOptions?.length > 0
-          ? filterationOptions[0]?.description
-          : textInput;
+      // const filterationOptions = TONE_OPTIONS?.filter(
+      //   (x) => x.label == textInput?.trim()?.split(" ")?.pop()
+      // );
+      // const promptText =
+      //   filterationOptions?.length > 0
+      //     ? filterationOptions[0]?.description
+      //     : textInput;
       try {
         const postdata = {
           coverLetter: coverLetter,
-          improvementRequest: promptText,
+          improvementRequest: textInput,
         };
         const response = await getAxios("coverletter", "post", postdata, false);
         setRegenerateDisable(false);
@@ -341,38 +341,38 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
                 <div className="flex space-x-2 mt-3">
                   <button
                     disabled={regenerateDisable}
-                    onClick={() => handleOptionClick("Make it Informal")}
+                    onClick={() => handleOptionClick("Make more formal")}
                     className="px-3 py-1 bg-gray-200 rounded-full text-sm"
                   >
-                    Make it Informal
+                    Make more formal
                   </button>
                   <button
                     disabled={regenerateDisable}
-                    onClick={() => handleOptionClick("Make it Semi-Casual")}
+                    onClick={() => handleOptionClick("Make more catchy")}
                     className="px-3 py-1 bg-gray-200 rounded-full text-sm"
                   >
-                    Make it Semi-Casual
+                    Make more catchy
                   </button>
                   <button
                     disabled={regenerateDisable}
-                    onClick={() => handleOptionClick("Make it Neutral")}
+                    onClick={() => handleOptionClick("Make it shorter")}
                     className="px-3 py-1 bg-gray-200 rounded-full text-sm"
                   >
-                    Make it Neutral
+                    Make it shorter
                   </button>
                   <button
                     disabled={regenerateDisable}
-                    onClick={() => handleOptionClick("Make it Semi-Formal")}
+                    onClick={() => handleOptionClick("Make it creative")}
                     className="px-3 py-1 bg-gray-200 rounded-full text-sm"
                   >
-                    Make it Semi-Formal
+                    Make it creative
                   </button>
                   <button
                     disabled={regenerateDisable}
-                    onClick={() => handleOptionClick("Make it Formal")}
+                    onClick={() => handleOptionClick("Make it concise")}
                     className="px-3 py-1 bg-gray-200 rounded-full text-sm"
                   >
-                    Make it Formal
+                    Make it concise
                   </button>
                 </div>
                 <div className="flex justify-end space-x-4 mt-4">

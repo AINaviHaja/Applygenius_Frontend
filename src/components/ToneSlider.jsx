@@ -189,7 +189,7 @@ const ToneSlider = ({ value, onChange }) => {
         onChange={(e) =>
           onChange(TONE_OPTIONS?.[e.target.value], parseInt(e.target.value))
         }
-        className="w-full appearance-none h-2 rounded-full bg-gray-300 cursor-pointer"
+        className="w-full appearance-none h-2 rounded-full bg-gray-300 cursor-pointer accent-secondarybtn"
         style={{
           background: `linear-gradient(to right, #0C98EE ${
             (value / 4) * 100

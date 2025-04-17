@@ -13,7 +13,7 @@ export function Navigation() {
   };
 
   const handleSignUp = () => {
-    navigate("/signup");
+    navigate("/signin");
   };
 
   return (
@@ -59,17 +59,17 @@ export function Navigation() {
 
           {/* Buttons */}
           <div className="flex items-center space-x-2 md:space-x-8">
-            <button
+            {/* <button
               onClick={handleSignUp}
               className="px-3 py-1 text-xs md:px-6 md:py-2 md:text-base  rounded-lg bg-secondary text-white hover:bg-secondary/90 transition-all duration-300"
             >
               Sign Up
-            </button>
+            </button> */}
             <button
               onClick={handleClick}
               className="px-3 py-1 text-xs md:px-6 md:py-2 md:text-base rounded-lg bg-primarybtn text-white hover:bg-primarybtn/90 transition-all duration-300"
             >
-              Sign In
+              {isAuthenticated || token ? "Dashboard" : "Sign In"}
             </button>
           </div>
         </div>
