@@ -37,7 +37,7 @@ import { getAxios } from "../api/axiosInstance";
 import { setPlanDetails } from "./store/slices/landingSlice";
 import GlobalInitializer from "./components/GlobalInitializer";
 import FallbackRedirect from "./FallbackRedirect";
-import { SalesHomepage } from "./components/saleslandingpage/SalesHomepage";
+import { SalesHomepage } from "./components/Saleslandingpage/SalesHomepage";
 import SignIn from "./pages/SignIn";
 
 function App() {
