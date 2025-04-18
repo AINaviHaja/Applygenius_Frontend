@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { message } from "antd";
 import { getAxios } from "../../api/axiosInstance";
 import zxcvbn from "zxcvbn";
+import ReCAPTCHA from "react-google-recaptcha";
 
 function SignIn() {
   const [email, setEmail] = useState("");
@@ -12,6 +13,10 @@ function SignIn() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const recaptchaRef = useRef(null);
+  const [recaptchaToken, setRecaptchaToken] = useState(null);
+  const [isRecaptchaExecuted, setIsRecaptchaExecuted] = useState(false);
+
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
@@ -47,21 +52,54 @@ function SignIn() {
       : "";
   };
 
+  // const handleSignup = async (e) => {
+  //   e.preventDefault();
+  //   setError("");
+
+  //   // Validate password strength
+  //   // const passwordError = validatePassword(password);
+  //   // if (passwordError) {
+  //   //   setError(passwordError);
+  //   //   return;
+  //   // }
+
+  //   // if (password !== confirmPassword) {
+  //   //   setError("Passwords do not match");
+  //   //   return;
+  //   // }
+
+  //   setIsLoading(true);
+  //   const data = { email };
+
+  //   try {
+  //     await getAxios("user-getcode", "post", data, false);
+  //     message.success("Code sent to email");
+  //     navigate("/verify-code", {
+  //       state: { email },
+  //     });
+  //   } catch (error) {
+  //     const errorMessage =
+  //       error?.response?.data?.message ||
+  //       error?.response?.data?.Message ||
+  //       "Failed to create account";
+  //     message.error(errorMessage);
+  //     setError(errorMessage);
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+
   const handleSignup = async (e) => {
     e.preventDefault();
     setError("");
 
-    // Validate password strength
-    // const passwordError = validatePassword(password);
-    // if (passwordError) {
-    //   setError(passwordError);
-    //   return;
-    // }
-
-    // if (password !== confirmPassword) {
-    //   setError("Passwords do not match");
-    //   return;
-    // }
+    if (!recaptchaToken) {
+      if (!isRecaptchaExecuted) {
+        setIsRecaptchaExecuted(true);
+        recaptchaRef.current.execute(); // Trigger reCAPTCHA
+      }
+      return;
+    }
 
     setIsLoading(true);
     const data = { email };
@@ -69,9 +107,7 @@ function SignIn() {
     try {
       await getAxios("user-getcode", "post", data, false);
       message.success("Code sent to email");
-      navigate("/verify-code", {
-        state: { email },
-      });
+      navigate("/verify-code", { state: { email } });
     } catch (error) {
       const errorMessage =
         error?.response?.data?.message ||
@@ -81,6 +117,8 @@ function SignIn() {
       setError(errorMessage);
     } finally {
       setIsLoading(false);
+      setRecaptchaToken(null);
+      setIsRecaptchaExecuted(false);
     }
   };
 
@@ -262,6 +300,17 @@ function SignIn() {
             </a>
             .
           </p>
+          <ReCAPTCHA
+            ref={recaptchaRef}
+            sitekey="6LeLlfMqAAAAAMjWkcaoSqbFPj1XnW2-y31KHMkI"
+            // sitekey="6LdXA_QqAAAAALZ1uFD6J-Cyx3mxgjY7NkS9YCMl"
+            size="invisible"
+            onChange={(token) => {
+              setRecaptchaToken(token);
+              setIsRecaptchaExecuted(false);
+              handleSignup(new Event("submit")); // Auto-submit again after token
+            }}
+          />
         </form>
       </div>
     </div>
