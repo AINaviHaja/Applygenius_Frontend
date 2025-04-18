@@ -270,10 +270,10 @@ function Login() {
           <p className="text-sm text-center text-gray-600">
             Don't have an account?{" "}
             <a
-              href="/signup"
+              href="/signin"
               className="font-medium text-[#0C98EE] hover:text-[#0C98EE]/80"
             >
-              Sign up
+              Sign In
             </a>
           </p>
         </form>

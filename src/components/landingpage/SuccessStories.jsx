@@ -62,7 +62,7 @@ function SuccessStories({ isVisible, landingPage }) {
   );
   const navigate = useNavigate();
   const handleSignUp = () => {
-    navigate("/signup");
+    navigate("/signin");
   };
   return (
     <section

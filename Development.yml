@@ -4,7 +4,7 @@ trigger:
       - main
   paths:
     exclude:
-      - '*'
+      - "*"
 variables:
   Devozy_DUMMY_VARIABLE: ID_haeoX9Eh
   IMAGE_NAME: PLN1000002_MERN_Development

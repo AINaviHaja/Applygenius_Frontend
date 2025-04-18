@@ -230,7 +230,7 @@ export function HomePage() {
   }, []);
 
   const handleSignUp = () => {
-    navigate("/signup");
+    navigate("/signin");
   };
   return (
     <div className="min-h-screen overflow-hidden">
@@ -277,7 +277,7 @@ export function HomePage() {
                 onClick={handleSignUp}
                 className="cta-button bg-secondary text-white px-6 py-2 rounded-lg hover:bg-opacity-90 transition flex items-center justify-center text-lg font-semibold mb-3"
               >
-                {"Sign up for free"}
+                {"Sign In for free"}
                 <ArrowRight className="ml-2 h-5 w-5" />
               </button>
             </div>
@@ -581,7 +581,7 @@ export function HomePage() {
               onClick={handleSignUp}
               className="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary/90 transition text-lg font-semibold"
             >
-              Sign Up Free – Get 3 Tailored CVs
+              Sign In Free – Get 3 Tailored CVs
             </button>
           </div>
         </div>

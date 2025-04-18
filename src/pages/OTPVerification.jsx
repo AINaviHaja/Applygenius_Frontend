@@ -10,6 +10,7 @@ import { getAxios } from "../../api/axiosInstance";
 import Cookies from "js-cookie";
 import { message } from "antd";
 import ReCAPTCHA from "react-google-recaptcha";
+import { ArrowLeftIcon } from "lucide-react";
 
 function OTPVerification() {
   const [otp, setOtp] = useState("");
@@ -17,6 +18,8 @@ function OTPVerification() {
   const [error, setError] = useState("");
   const [countdown, setCountdown] = useState(30);
   const [isLoadingResend, setIsLoadingResend] = useState("");
+  const [isAutoVerifying, setIsAutoVerifying] = useState(false);
+
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
@@ -28,14 +31,28 @@ function OTPVerification() {
 
   // Get email from location state
   const email = location.state?.email || "";
-  const password = location.state.password || "";
-  const conformpassword = location.state.conformpassword;
+  // const password = location.state.password || "";
+  // const conformpassword = location.state.conformpassword;
 
   useEffect(() => {
     if (token) {
       navigate("/applications", { replace: true });
     }
   }, [token, navigate]);
+
+  useEffect(() => {
+    const queryParams = new URLSearchParams(location.search);
+    const emailFromQuery = queryParams.get("email");
+    const codeFromQuery = queryParams.get("code");
+
+    if (emailFromQuery && codeFromQuery) {
+      setOtp(codeFromQuery);
+      setIsAutoVerifying(true);
+      submitOTP(emailFromQuery, codeFromQuery, "redirect", () => {
+        setIsAutoVerifying(false);
+      });
+    }
+  }, []);
 
   useEffect(() => {
     // Focus the input field when component mounts
@@ -128,7 +145,7 @@ function OTPVerification() {
   const handleRecaptchaChange = (token) => {
     setRecaptchaToken(token);
     setIsRecaptchaExecuted(false);
-    submitOTP(token);
+    submitOTP(email, otp);
   };
 
   const handleLogin = async (data) => {
@@ -149,29 +166,63 @@ function OTPVerification() {
     }
   };
 
-  const submitOTP = () => {
+  // const submitOTP = (email, otp) => {
+  //   setIsLoading(true);
+
+  //   const data = { email, code: otp };
+
+  //   getAxios("verify-otp", "post", data, false)
+  //     .then((res) => {
+  //       // console.log(res, "verify otp response");
+  //       if (res && res.length > 0) {
+  //         console.log(res, "verify otp response");
+  //         const { email, userid, token, existinguser } = res[0];
+
+  //         Cookies.set("token", token, { expires: 7 });
+  //         Cookies.set("userid", userid, { expires: 7 });
+
+  //         dispatch(setUser({ email }));
+  //         dispatch(setIsNewUser(!existinguser));
+
+  //         navigate("/applications");
+  //       }
+  //       // const data = { email, password };
+  //       // handleLogin(data);
+  //     })
+  //     .catch((error) => {
+  //       message.error(
+  //         error?.response?.data?.message ||
+  //           error?.response?.data?.Message ||
+  //           "Check the code is valid or not"
+  //       );
+  //       setError(
+  //         error?.response?.data?.message ||
+  //           error?.response?.data?.Message ||
+  //           "Check the code is valid or not"
+  //       );
+  //     })
+  //     .finally(() => {
+  //       setIsLoading(false);
+  //       setRecaptchaToken(null);
+  //       setIsRecaptchaExecuted(false);
+  //     });
+  // };
+
+  const submitOTP = (email, otp, type, callback) => {
     setIsLoading(true);
 
-    const data = { email, OTP: otp };
+    const data = { email, code: otp };
 
-    getAxios("VerifyOTP", "post", data, false)
+    getAxios("verify-otp", "post", data, false)
       .then((res) => {
-        // console.log(res, "verify otp response");
-        // if (res && res.length > 0) {
-        // const { email, userid, token, existinguser } = res[0];
-
-        // Cookies.set("token", token, { expires: 7 });
-        // Cookies.set("userid", userid, { expires: 7 });
-
-        // dispatch(setUser({ email }));
-        // dispatch(setIsNewUser(!existinguser));
-
-        // navigate("/signin", {
-        //   state: { email, password },
-        // });
-        // }
-        const data = { email, password };
-        handleLogin(data);
+        if (res && res.length > 0) {
+          const { email, userid, token, existinguser } = res[0];
+          Cookies.set("token", token, { expires: 7 });
+          Cookies.set("userid", userid, { expires: 7 });
+          dispatch(setUser({ email }));
+          dispatch(setIsNewUser(!existinguser));
+          navigate("/applications");
+        }
       })
       .catch((error) => {
         message.error(
@@ -184,11 +235,15 @@ function OTPVerification() {
             error?.response?.data?.Message ||
             "Check the code is valid or not"
         );
+        if (type == "redirect") {
+          navigate("/signin", { replace: true });
+        }
       })
       .finally(() => {
         setIsLoading(false);
         setRecaptchaToken(null);
         setIsRecaptchaExecuted(false);
+        if (callback) callback(); // 👈 Call callback when finished
       });
   };
 
@@ -207,14 +262,14 @@ function OTPVerification() {
       return;
     }
 
-    submitOTP();
+    submitOTP(email, otp);
   };
 
   const handleResendOTP = () => {
     setIsLoadingResend(true);
-    const data = { email, password, conformpassword };
+    const data = { email };
 
-    getAxios("Create-account", "post", data, false)
+    getAxios("user-getcode", "post", data, false)
       .then((res) => {
         setIsLoadingResend(false);
         message.success("Code sent to email");
@@ -238,6 +293,21 @@ function OTPVerification() {
         setIsRecaptchaExecuted(false);
       });
   };
+
+  if (isAutoVerifying) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-white">
+        {/* Circular Spinner */}
+        <div className="w-12 h-12 border-4 border-blue-300 border-t-[#0C98EE] rounded-full animate-spin"></div>
+
+        {/* Label */}
+        <p className="mt-6 text-lg font-medium text-gray-700 tracking-wide">
+          Signing in to{" "}
+          <span className="font-semibold text-[#E442FC]">ApplyGenius.ai</span>
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 py-6 px-4 sm:px-6 lg:px-8">
@@ -344,7 +414,7 @@ function OTPVerification() {
               autoComplete="one-time-code"
               required
               className="appearance-none relative block w-full h-12 sm:h-10 px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 text-lg sm:text-base text-center tracking-widest"
-              placeholder="abcDE1"
+              placeholder="123456"
               value={otp}
               onChange={handleOtpChange}
               // inputMode="numeric"
@@ -377,11 +447,21 @@ function OTPVerification() {
               //     : ""
               // }`}
             >
-              {isLoading ? "Verifying..." : "Submit"}
+              {isLoading ? "Signing in ..." : "Sign In"}
             </button>
           </div>
-          <p className="text-sm text-center text-gray-600">
-            Didn't receive?{" "}
+          <div className="flex justify-between items-center w-full mt-4 text-sm text-gray-600">
+            {/* Back Button (left aligned) */}
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="flex items-center text-gray-600 hover:text-[#0C98EE] font-medium transition"
+            >
+              <ArrowLeftIcon className="w-4 h-4 mr-1" />
+              Back
+            </button>
+
+            {/* Resend Code (right aligned) */}
             <button
               type="button"
               disabled={isLoadingResend}
@@ -392,7 +472,7 @@ function OTPVerification() {
             >
               {isLoadingResend ? "Sending..." : "Resend Code"}
             </button>
-          </p>
+          </div>
         </form>
 
         {/* <div className="text-center">

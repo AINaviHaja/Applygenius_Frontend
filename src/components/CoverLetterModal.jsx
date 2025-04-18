@@ -32,6 +32,34 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
     setTextInput(option);
   };
 
+  const TONE_OPTIONS = [
+    {
+      label: "Informal",
+      description:
+        "Friendly and conversational — ideal for startups, creative teams, and companies with a casual culture.",
+    },
+    {
+      label: "Semi-Casual",
+      description:
+        "Balanced and relaxed — suitable for modern tech companies and collaborative environments.",
+    },
+    {
+      label: "Neutral",
+      description:
+        "Professional but not stiff — versatile tone that works well for most industries.",
+    },
+    {
+      label: "Semi-Formal",
+      description:
+        "More polished and structured — good for established companies or client-facing roles.",
+    },
+    {
+      label: "Formal",
+      description:
+        "Highly professional and serious — best for corporate, finance, law, or academic positions.",
+    },
+  ];
+
   const handleClose = () => {
     onClose();
     setTextInput("");
@@ -39,7 +67,15 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
   };
   const handleRegenerate = async () => {
     setRegenerateDisable(true);
+
     if (textInput.trim()) {
+      // const filterationOptions = TONE_OPTIONS?.filter(
+      //   (x) => x.label == textInput?.trim()?.split(" ")?.pop()
+      // );
+      // const promptText =
+      //   filterationOptions?.length > 0
+      //     ? filterationOptions[0]?.description
+      //     : textInput;
       try {
         const postdata = {
           coverLetter: coverLetter,
@@ -323,6 +359,20 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
                     className="px-3 py-1 bg-gray-200 rounded-full text-sm"
                   >
                     Make it shorter
+                  </button>
+                  <button
+                    disabled={regenerateDisable}
+                    onClick={() => handleOptionClick("Make it creative")}
+                    className="px-3 py-1 bg-gray-200 rounded-full text-sm"
+                  >
+                    Make it creative
+                  </button>
+                  <button
+                    disabled={regenerateDisable}
+                    onClick={() => handleOptionClick("Make it concise")}
+                    className="px-3 py-1 bg-gray-200 rounded-full text-sm"
+                  >
+                    Make it concise
                   </button>
                 </div>
                 <div className="flex justify-end space-x-4 mt-4">

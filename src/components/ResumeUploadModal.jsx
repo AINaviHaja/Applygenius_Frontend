@@ -24,6 +24,7 @@ import * as Mammoth from "mammoth";
 import Cookies from "js-cookie";
 import { message, Tooltip } from "antd";
 import { setSubscriptionDetails } from "../store/slices/subscriptionSlice";
+import ToneSlider from "./ToneSlider";
 
 // import SignUp_Kit from './SignUp_Kit';
 
@@ -53,6 +54,12 @@ function ResumeUploadModal({ isOpen, onClose }) {
   const [expandedResumeList, setExpandedResumeList] = useState(false);
   const [isError, setIsError] = useState("");
   const [linkedinUrlError, setLinkedinUrlError] = useState("");
+  const [tone, setTone] = useState(2);
+  const [toneDetails, setToneDetails] = useState({
+    label: "Neutral",
+    description:
+      "Professional but not stiff — versatile tone that works well for most industries.",
+  });
 
   const dispatch = useDispatch();
   const { isLoading, data, jobData } = useSelector(
@@ -190,6 +197,12 @@ function ResumeUploadModal({ isOpen, onClose }) {
   const refreshJob = () => {
     dispatch(setJobData([])); // Clear previous data before new request
     dispatch(setJobLoading(true)); // Set loading true
+    setTone(2);
+    setToneDetails({
+      label: "Neutral",
+      description:
+        "Professional but not stiff — versatile tone that works well for most industries.",
+    });
     let data = JSON.stringify({
       userid: userid,
     });
@@ -225,6 +238,12 @@ function ResumeUploadModal({ isOpen, onClose }) {
     setPrimaryResume("");
     setIsError("");
     setLinkedinURL("");
+    setTone(2);
+    setToneDetails({
+      label: "Neutral",
+      description:
+        "Professional but not stiff — versatile tone that works well for most industries.",
+    });
   };
 
   // Form Submission
@@ -277,6 +296,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
         formData.append("linkedinurl", linkedinURL);
       }
       formData.append("userid", userid);
+      formData.append("tone", toneDetails?.label);
 
       // const formData1 = new FormData();
       // const postData = checkResumeType=="linkedin"?formData1:formData
@@ -344,6 +364,12 @@ function ResumeUploadModal({ isOpen, onClose }) {
     dispatch(setShowModal(false));
     handleRefresh();
     setIsError("");
+    setTone(2);
+    setToneDetails({
+      label: "Neutral",
+      description:
+        "Professional but not stiff — versatile tone that works well for most industries.",
+    });
   };
 
   const handleResumeType = (type) => {
@@ -364,6 +390,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
       setSelectedJdFile(null);
     }
   };
+  console.log(tone, toneDetails, "selcted tone");
   useEffect(() => {
     if (resumeType === "existing") {
       const payload = JSON.stringify({ userid });
@@ -436,6 +463,11 @@ function ResumeUploadModal({ isOpen, onClose }) {
     return () => clearTimeout(timeout); // Cleanup
   }, [linkedinURL, resumeType]);
 
+  const onChangeTone = (details, value) => {
+    console.log(details, value, "value");
+    setTone(value);
+    setToneDetails(details);
+  };
   return (
     <>
       <Transition.Root show={isOpen && !showApplicationKit} as={Fragment}>
@@ -489,7 +521,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                     </Dialog.Title>
                   </div>
                   {/* Resume Input */}
-                  <div className="mt-6">
+                  <div className="mt-2">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Resume Input
                     </label>
@@ -551,7 +583,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                           className="hidden"
                         />
                         <DocumentArrowUpIcon
-                          className={`mx-auto h-12 w-12 ${
+                          className={`mx-auto h-10 w-10 ${
                             file ? "text-white" : "text-white"
                           }`}
                         />
@@ -635,7 +667,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                     )}
 
                     {resumeType === "existing" && (
-                      <div className="mt-4 space-y-3">
+                      <div className="mt-2 space-y-3">
                         {resumeList.length === 0 ? (
                           <div className="text-gray-500 text-sm bg-gray-100 p-4 rounded-md">
                             No resumes found. Please upload a resume to get
@@ -702,7 +734,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
 
                   {/* Job Description */}
                   {/* Job Description Input */}
-                  <div className="mt-6">
+                  <div className="mt-2">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Provide the Job Description
                     </label>
@@ -742,7 +774,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
 
                     {jobDescriptionType === "text" && (
                       <textarea
-                        rows={8}
+                        rows={6}
                         className="block mt-3 w-full rounded-md border focus:ring-primarybtn focus:border-primarybtn sm:text-sm p-3"
                         placeholder="Paste the job description here"
                         value={jobDescription}
@@ -820,14 +852,18 @@ function ResumeUploadModal({ isOpen, onClose }) {
                     )}
                   </div>
                   {isError && (
-                    <div className="mt-4 text-center">
+                    <div className="mt-2 text-center">
                       <p className="text-red-600 text-sm font-medium">
                         {isError}
                       </p>
                     </div>
                   )}
+
+                  <div className="mt-3">
+                    <ToneSlider value={tone} onChange={onChangeTone} />
+                  </div>
                   {/* Buttons */}
-                  <div className="mt-6 flex justify-between">
+                  <div className="mt-4 flex justify-between">
                     <button
                       className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-300"
                       onClick={handleApplicationKitClose}

@@ -31,6 +31,7 @@ import {
 import { setSubscriptionDetails } from "../store/slices/subscriptionSlice";
 import { DocumentArrowUpIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import * as Mammoth from "mammoth";
+import ToneSlider from "../components/ToneSlider";
 
 function CreateApplicationKit({
   isModal = false,
@@ -49,6 +50,12 @@ function CreateApplicationKit({
   const [showApplicationKit, setShowApplicationKit] = useState(false);
   const [isDraggingCV, setIsDraggingCV] = useState(false);
   const [isDraggingJD, setIsDraggingJD] = useState(false);
+  const [tone, setTone] = useState(2);
+  const [toneDetails, setToneDetails] = useState({
+    label: "Neutral",
+    description:
+      "Professional but not stiff — versatile tone that works well for most industries.",
+  });
   const jdFileRef = useRef(null);
 
   const navigate = useNavigate();
@@ -91,7 +98,12 @@ function CreateApplicationKit({
     let data = JSON.stringify({
       userid: userid,
     });
-
+    setTone(2);
+    setToneDetails({
+      label: "Neutral",
+      description:
+        "Professional but not stiff — versatile tone that works well for most industries.",
+    });
     // Call API with GET method using query parameters
     getAxios("get-appkit", "post", data, false)
       .then((res) => {
@@ -155,6 +167,7 @@ function CreateApplicationKit({
         formData.append("type", checkJDType == "file" ? 2 : 1);
       }
       formData.append("userid", userid);
+      formData.append("tone", toneDetails?.label);
       const url = initResumeType == "linkedin" ? "cv-engine-li" : "Cvengine-V2";
       getAxios(url, "post", formData, true)
         .then((res) => {
@@ -356,15 +369,21 @@ function CreateApplicationKit({
     return filename?.split(".").pop().toUpperCase();
   };
 
+  const onChangeTone = (details, value) => {
+    console.log(details, value, "value");
+    setTone(value);
+    setToneDetails(details);
+  };
+
   const modalContent = (
-    <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-8 z-10 max-h-[90vh] overflow-y-auto scrollbar-hide">
+    <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl px-8 py-4 z-10 max-h-[95vh] overflow-y-auto scrollbar-hide">
       <h1 className="text-2xl font-bold text-gray-900 text-center">
         Let’s Tailor Your Application for the Perfect Job!
       </h1>
 
       {/* Progress Steps */}
       {isModal && (
-        <div className="flex items-center justify-center my-8">
+        <div className="flex items-center justify-center my-6">
           <div className="flex flex-col items-center">
             <div className="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center font-semibold">
               ✓
@@ -397,7 +416,7 @@ function CreateApplicationKit({
       {console.log(initResumeType, "check init resume type")}
       {/* Resume Preview Section */}
       {initResumeType == "resume" && resumeData && (
-        <div className="mt-8 border border-gray-200 rounded-lg p-4">
+        <div className="mt-2 border border-gray-200 rounded-lg px-4 py-2">
           <div className="flex items-start">
             <div className="bg-blue-100 p-3 rounded-lg">
               <FileIcon className="h-6 w-6 text-blue-600" />
@@ -416,7 +435,7 @@ function CreateApplicationKit({
 
       {/* LinkedIn URL Preview Section */}
       {initResumeType == "linkedin" && linkedinUrl && (
-        <div className="mt-8 border border-gray-200 rounded-lg p-4">
+        <div className="mt-4 border border-gray-200 rounded-lg p-4">
           <div className="flex items-start">
             <div className="bg-blue-100 p-3 rounded-lg">
               <LinkedinIcon className="h-6 w-6 text-blue-600" />
@@ -439,9 +458,9 @@ function CreateApplicationKit({
       )}
 
       {/* Job Description Input */}
-      <div className="flex space-x-2 mt-6">
+      <div className="flex space-x-2 mt-4">
         <button
-          className={`px-4 py-2 text-sm rounded-md border-2 ${
+          className={`px-4 py-1 text-sm rounded-md border-2 ${
             jobDescriptionType === "text"
               ? "text-primarybtn border-primarybtn"
               : "bg-gray-200"
@@ -451,7 +470,7 @@ function CreateApplicationKit({
           Enter Text
         </button>
         <button
-          className={`px-4 py-2 text-sm rounded-md border-2 ${
+          className={`px-4 py-1 text-sm rounded-md border-2 ${
             jobDescriptionType === "upload"
               ? "text-primarybtn border-primarybtn"
               : "bg-gray-200"
@@ -484,7 +503,7 @@ function CreateApplicationKit({
             </label>
             <textarea
               id="jobDescription"
-              rows={8}
+              rows={6}
               className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
               placeholder="Paste the job description or key job requirements here...
 "
@@ -574,8 +593,11 @@ function CreateApplicationKit({
           </div>
         </div>
       )}
+      <div className="mt-4">
+        <ToneSlider value={tone} onChange={onChangeTone} />
+      </div>
       {/* Action Buttons */}
-      <div className="mt-8 flex justify-between items-center">
+      <div className="mt-4 flex justify-between items-center">
         <button
           onClick={isModal ? null : handleClose}
           className="text-gray-600 hover:text-gray-900 font-medium"

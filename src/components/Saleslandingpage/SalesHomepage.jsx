@@ -230,7 +230,7 @@ export function SalesHomepage() {
   }, []);
 
   const handleSignUp = () => {
-    navigate("/signup");
+    navigate("/signin");
   };
   return (
     <div className="min-h-screen overflow-hidden">
@@ -592,7 +592,7 @@ export function SalesHomepage() {
               onClick={handleSignUp}
               className="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary/90 transition text-lg font-semibold"
             >
-              Sign Up Free – Get 3 Tailored CVs
+              Sign In Free – Get 3 Tailored CVs
             </button>
           </div>
         </div>

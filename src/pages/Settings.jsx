@@ -363,14 +363,16 @@ function Settings() {
                     <CreditCardOutlined className="mr-2 text-gray-800 text-lg" />{" "}
                     Billing
                   </h2>
-                  {Object.keys(paymentHistory?.[0]).length > 0 && (
-                    <button
-                      onClick={() => dispatch(setShowPayment(true))}
-                      className="px-6 py-3 text-primarybtn bg-white border border-primarybtn rounded-full hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                    >
-                      Payment History
-                    </button>
-                  )}
+                  {paymentHistory != null &&
+                    paymentHistory?.length > 0 &&
+                    Object.keys(paymentHistory?.[0])?.length > 0 && (
+                      <button
+                        onClick={() => dispatch(setShowPayment(true))}
+                        className="px-6 py-3 text-primarybtn bg-white border border-primarybtn rounded-full hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      >
+                        Payment History
+                      </button>
+                    )}
                 </div>
                 <hr className="border-t border-gray-300 mb-4" />
 
