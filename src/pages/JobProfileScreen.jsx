@@ -160,10 +160,10 @@ function JobProfileScreen({
   };
 
   // Check if form is valid
-  const isFormValid =
-    formData?.firstName?.trim() !== "" &&
-    // formData?.jobTitle?.trim() !== "" &&
-    formData?.phoneNumber?.trim() !== "";
+  const isFormValid = formData?.firstName?.trim() !== "";
+  // &&
+  // formData?.jobTitle?.trim() !== "" &&
+  // formData?.phoneNumber?.trim() !== ""
   // formData?.location?.trim() !== "" &&
   // formData?.experienceLevel?.trim() !== "";
 
@@ -304,7 +304,7 @@ function JobProfileScreen({
             className="block text-sm font-medium text-gray-700 mb-1"
           >
             Phone Number
-            <span style={{ color: "red" }}>*</span>
+            {/* <span style={{ color: "red" }}>*</span> */}
           </label>
           <input
             type="tel"
@@ -313,8 +313,8 @@ function JobProfileScreen({
             value={formData.phoneNumber}
             onChange={handleInputChange}
             className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            placeholder="Enter your mobile number so recruiters can contact you. Include country code (e.g. +44)"
-            title="Enter your mobile number so recruiters can contact you. Include country code (e.g. +44)"
+            placeholder="+1 555 1234 555"
+            title="+1 555 1234 555"
           />
         </div>
 
