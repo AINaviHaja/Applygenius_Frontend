@@ -238,6 +238,12 @@ function ResumeUploadModal({ isOpen, onClose }) {
     setPrimaryResume("");
     setIsError("");
     setLinkedinURL("");
+    setTone(2);
+    setToneDetails({
+      label: "Neutral",
+      description:
+        "Professional but not stiff — versatile tone that works well for most industries.",
+    });
   };
 
   // Form Submission
