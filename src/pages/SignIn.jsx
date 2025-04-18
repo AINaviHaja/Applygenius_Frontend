@@ -124,6 +124,39 @@ function SignIn() {
 
   const passwordStrength = password ? getPasswordStrength(password) : -1;
 
+  const onFormSubmit = (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (!recaptchaToken) {
+      recaptchaRef.current.execute(); // Run reCAPTCHA
+      return;
+    }
+
+    onVerified(recaptchaToken); // Proceed if already verified
+  };
+
+  const onVerified = async (token) => {
+    setIsLoading(true);
+    const data = { email };
+
+    try {
+      await getAxios("user-getcode", "post", data, false);
+      message.success("Code sent to email");
+      navigate("/verify-code", { state: { email } });
+    } catch (error) {
+      const errorMessage =
+        error?.response?.data?.message ||
+        error?.response?.data?.Message ||
+        "Failed to create account";
+      message.error(errorMessage);
+      setError(errorMessage);
+    } finally {
+      setIsLoading(false);
+      setRecaptchaToken(null);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 py-6 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-6 bg-white p-6 sm:p-8 md:p-10 rounded-xl shadow-lg">
@@ -177,7 +210,8 @@ function SignIn() {
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSignup} className="mt-8 space-y-6">
+        {/* <form onSubmit={handleSignup} className="mt-8 space-y-6"> */}
+        <form onSubmit={onFormSubmit} className="mt-8 space-y-6">
           <div className="space-y-4">
             <div>
               <label htmlFor="email" className="sr-only">
@@ -307,10 +341,21 @@ function SignIn() {
             size="invisible"
             onChange={(token) => {
               setRecaptchaToken(token);
+              onVerified(token); // Proceed once verified
+            }}
+          />
+
+          {/* <ReCAPTCHA
+            ref={recaptchaRef}
+            // sitekey="6LeLlfMqAAAAAMjWkcaoSqbFPj1XnW2-y31KHMkI"
+            sitekey="6LdXA_QqAAAAALZ1uFD6J-Cyx3mxgjY7NkS9YCMl"
+            size="invisible"
+            onChange={(token) => {
+              setRecaptchaToken(token);
               setIsRecaptchaExecuted(false);
               handleSignup(new Event("submit")); // Auto-submit again after token
             }}
-          />
+          /> */}
         </form>
       </div>
     </div>

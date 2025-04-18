@@ -195,17 +195,17 @@ function JobProfileScreen({
   }, []);
 
   const modalContent = (
-    <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-8 z-10 max-h-[90vh] overflow-y-auto scrollbar-hide">
+    <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl px-8 py-4 z-10 max-h-[95vh] overflow-y-auto scrollbar-hide">
       <h1 className="text-2xl font-bold text-gray-900 text-center">
         Review & Confirm Your Profile
       </h1>
-      <p className="text-gray-600 text-center mt-2 mb-8">
+      <p className="text-gray-600 text-center mt-2 mb-6">
         Almost there! Review your details before we generate your application
         kit.
       </p>
 
       {/* Progress Steps */}
-      <div className="flex items-center justify-center mb-8">
+      <div className="flex items-center justify-center mb-6">
         <div className="flex flex-col items-center">
           <div className="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center font-semibold">
             ✓
@@ -235,12 +235,12 @@ function JobProfileScreen({
       </div>
 
       {/* Form */}
-      <div className="space-y-6">
+      <div className="space-y-2">
         {/* Full Name */}
         <div>
           <label
             htmlFor="firstName"
-            className="block text-sm font-medium text-gray-700 mb-1"
+            className="block text-sm font-medium text-gray-700"
           >
             First Name
             <span style={{ color: "red" }}>*</span>
@@ -251,7 +251,7 @@ function JobProfileScreen({
             name="firstName"
             value={formData.firstName}
             onChange={handleInputChange}
-            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             placeholder="Enter your full name as it should appear on applications."
             title="Enter your full name as it should appear on applications."
           />
@@ -260,7 +260,7 @@ function JobProfileScreen({
         <div>
           <label
             htmlFor="lastName"
-            className="block text-sm font-medium text-gray-700 mb-1"
+            className="block text-sm font-medium text-gray-700"
           >
             Last Name
             <span style={{ color: "red" }}>*</span>
@@ -271,7 +271,7 @@ function JobProfileScreen({
             name="lastName"
             value={formData.lastName}
             onChange={handleInputChange}
-            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             placeholder="Enter your full name as it should appear on applications."
             title="Enter your full name as it should appear on applications."
           />
@@ -281,7 +281,7 @@ function JobProfileScreen({
         <div>
           <label
             htmlFor="jobTitle"
-            className="block text-sm font-medium text-gray-700 mb-1"
+            className="block text-sm font-medium text-gray-700"
           >
             Job Title You're Looking For
           </label>
@@ -291,7 +291,7 @@ function JobProfileScreen({
             name="jobTitle"
             value={formData.jobTitle}
             onChange={handleInputChange}
-            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             placeholder="Enter the job title you’re applying for (e.g., Head of AI)."
             title="Enter the job title you’re applying for (e.g., Head of AI)."
           />
@@ -301,7 +301,7 @@ function JobProfileScreen({
         <div>
           <label
             htmlFor="phoneNumber"
-            className="block text-sm font-medium text-gray-700 mb-1"
+            className="block text-sm font-medium text-gray-700"
           >
             Phone Number
             {/* <span style={{ color: "red" }}>*</span> */}
@@ -312,7 +312,7 @@ function JobProfileScreen({
             name="phoneNumber"
             value={formData.phoneNumber}
             onChange={handleInputChange}
-            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             placeholder="+1 555 1234 555"
             title="+1 555 1234 555"
           />
@@ -322,7 +322,7 @@ function JobProfileScreen({
         <div>
           <label
             htmlFor="linkedinUrl"
-            className="block text-sm font-medium text-gray-700 mb-1"
+            className="block text-sm font-medium text-gray-700"
           >
             LinkedIn URL
           </label>
@@ -332,7 +332,7 @@ function JobProfileScreen({
             name="linkedinUrl"
             value={formData.linkedinUrl}
             onChange={handleInputChange}
-            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             placeholder="Paste your LinkedIn profile link (optional but recommended)."
             title="Paste your LinkedIn profile link (optional but recommended)."
           />
@@ -342,7 +342,7 @@ function JobProfileScreen({
         <div className="relative">
           <label
             htmlFor="location"
-            className="block text-sm font-medium text-gray-700 mb-1"
+            className="block text-sm font-medium text-gray-700"
           >
             Location
           </label>
@@ -352,7 +352,7 @@ function JobProfileScreen({
             name="location"
             value={formData.location}
             onChange={handleInputChange}
-            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             placeholder="Enter your city and country (e.g., London, UK) for job relevance."
             title="Enter your city and country (e.g., London, UK) for job relevance."
           />
@@ -503,7 +503,7 @@ function JobProfileScreen({
       </div>
 
       {/* Action Buttons */}
-      <div className="flex justify-end mt-8  bottom-0 pt-4 bg-white">
+      <div className="flex justify-end mt-4  bottom-0 pt-4 bg-white">
         <button
           onClick={handleSubmit}
           disabled={!isFormValid}

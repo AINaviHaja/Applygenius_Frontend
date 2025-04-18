@@ -640,7 +640,7 @@ function Applications() {
           )}
         </div>
       </div>
-      {console.log(
+      {/* {console.log(
         isNewUser,
         jobData,
         !jobIsLoading,
@@ -651,7 +651,7 @@ function Applications() {
         jobData == null,
         !jobIsLoading,
         "check onboard"
-      )}
+      )} */}
       {isNewUser &&
         (jobData?.length == 0 || jobData == null) &&
         !jobIsLoading &&

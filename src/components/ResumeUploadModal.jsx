@@ -521,7 +521,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                     </Dialog.Title>
                   </div>
                   {/* Resume Input */}
-                  <div className="mt-6">
+                  <div className="mt-2">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Resume Input
                     </label>
@@ -583,7 +583,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                           className="hidden"
                         />
                         <DocumentArrowUpIcon
-                          className={`mx-auto h-12 w-12 ${
+                          className={`mx-auto h-10 w-10 ${
                             file ? "text-white" : "text-white"
                           }`}
                         />
@@ -667,7 +667,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                     )}
 
                     {resumeType === "existing" && (
-                      <div className="mt-4 space-y-3">
+                      <div className="mt-2 space-y-3">
                         {resumeList.length === 0 ? (
                           <div className="text-gray-500 text-sm bg-gray-100 p-4 rounded-md">
                             No resumes found. Please upload a resume to get
@@ -734,7 +734,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
 
                   {/* Job Description */}
                   {/* Job Description Input */}
-                  <div className="mt-6">
+                  <div className="mt-2">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Provide the Job Description
                     </label>
@@ -774,7 +774,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
 
                     {jobDescriptionType === "text" && (
                       <textarea
-                        rows={8}
+                        rows={6}
                         className="block mt-3 w-full rounded-md border focus:ring-primarybtn focus:border-primarybtn sm:text-sm p-3"
                         placeholder="Paste the job description here"
                         value={jobDescription}
@@ -852,18 +852,18 @@ function ResumeUploadModal({ isOpen, onClose }) {
                     )}
                   </div>
                   {isError && (
-                    <div className="mt-4 text-center">
+                    <div className="mt-2 text-center">
                       <p className="text-red-600 text-sm font-medium">
                         {isError}
                       </p>
                     </div>
                   )}
 
-                  <div className="mt-6">
+                  <div className="mt-3">
                     <ToneSlider value={tone} onChange={onChangeTone} />
                   </div>
                   {/* Buttons */}
-                  <div className="mt-6 flex justify-between">
+                  <div className="mt-4 flex justify-between">
                     <button
                       className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-300"
                       onClick={handleApplicationKitClose}

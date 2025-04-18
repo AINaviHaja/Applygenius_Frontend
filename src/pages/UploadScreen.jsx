@@ -253,16 +253,16 @@ function UploadScreen({
   };
   console.log(isError, "check is error");
   const modalContent = (
-    <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-8 z-10 max-h-[90vh] overflow-y-auto scrollbar-hide">
+    <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl px-8 py-4 z-10 max-h-[95vh] overflow-y-auto scrollbar-hide">
       <h1 className="text-2xl font-bold text-gray-900 text-center">
         Upload your current resume to get started
       </h1>
-      <p className="text-gray-600 text-center mt-2 mb-8">
+      <p className="text-gray-600 text-center mt-2 mb-6">
         Let AI analyze your resume and auto-fill your details in seconds.
       </p>
 
       {/* Progress Steps */}
-      <div className="flex items-center justify-center mb-8">
+      <div className="flex items-center justify-center mb-6">
         <div className="flex flex-col items-center">
           <div className="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center font-semibold">
             1
@@ -292,7 +292,7 @@ function UploadScreen({
       </div>
 
       {/* Upload Options */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
         {/* Resume Upload Button */}
         <div
           className={`
@@ -473,7 +473,7 @@ function UploadScreen({
         </Dialog>
       </Transition.Root>
       {/* Action Buttons */}
-      <div className="flex justify-between mt-8">
+      <div className="flex justify-between mt-4">
         <button
           onClick={isModal ? null : handleClose}
           className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition-colors"
