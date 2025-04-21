@@ -37,6 +37,7 @@ import {
   setInitResumeType,
 } from "../store/slices/resumeSlice";
 import { persistor } from "../store/store";
+import { logoutAndReset } from "../logoutAndReset";
 
 function Sidebar({ open, setOpen }) {
   const navigate = useNavigate();
@@ -223,18 +224,19 @@ function Sidebar({ open, setOpen }) {
             {/* Sign Out Button */}
             <button
               onClick={() => {
-                dispatch(logout());
-                dispatch(setSubscriptionDetails([]));
-                dispatch(setPaymentHistory([]));
-                dispatch(setUserProfileInfo(""));
-                dispatch(setJobData([]));
-                dispatch(setInitFile({}));
-                dispatch(setInitResumeType(""));
-                dispatch(setInitCvFileType(""));
-                dispatch(setInitextractedCVText(""));
-                persistor.purge(); // Clears Redux Persist storage
-                localStorage.removeItem("persist:root"); // Removes persisted state from localStorage
-                navigate("/");
+                // dispatch(logout());
+                // dispatch(setSubscriptionDetails([]));
+                // dispatch(setPaymentHistory([]));
+                // dispatch(setUserProfileInfo(""));
+                // dispatch(setJobData([]));
+                // dispatch(setInitFile({}));
+                // dispatch(setInitResumeType(""));
+                // dispatch(setInitCvFileType(""));
+                // dispatch(setInitextractedCVText(""));
+                // persistor.purge(); // Clears Redux Persist storage
+                // localStorage.removeItem("persist:root"); // Removes persisted state from localStorage
+                // navigate("/");
+                logoutAndReset();
               }}
               className="flex items-center w-full px-4 py-2 mb-4 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 transition-colors duration-200"
             >

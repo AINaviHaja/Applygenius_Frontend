@@ -37,6 +37,7 @@ import {
   setInitResumeType,
 } from "../store/slices/resumeSlice";
 import { persistor } from "../store/store";
+import { logoutAndReset } from "../logoutAndReset";
 
 function Navbar() {
   const dispatch = useDispatch();
@@ -123,18 +124,19 @@ function Navbar() {
   // }, []);
   console.log("useeffect called");
   const handleSignOut = () => {
-    dispatch(logout());
-    dispatch(setSubscriptionDetails([]));
-    dispatch(setPaymentHistory([]));
-    dispatch(setUserProfileInfo(""));
-    dispatch(setJobData([]));
-    dispatch(setInitFile({}));
-    dispatch(setInitResumeType(""));
-    dispatch(setInitCvFileType(""));
-    dispatch(setInitextractedCVText(""));
-    persistor.purge(); // Clears Redux Persist storage
-    localStorage.removeItem("persist:root"); // Removes persisted state from localStorage
-    navigate("/");
+    // dispatch(logout());
+    // dispatch(setSubscriptionDetails([]));
+    // dispatch(setPaymentHistory([]));
+    // dispatch(setUserProfileInfo(""));
+    // dispatch(setJobData([]));
+    // dispatch(setInitFile({}));
+    // dispatch(setInitResumeType(""));
+    // dispatch(setInitCvFileType(""));
+    // dispatch(setInitextractedCVText(""));
+    // persistor.purge(); // Clears Redux Persist storage
+    // localStorage.removeItem("persist:root"); // Removes persisted state from localStorage
+    // navigate("/");
+    logoutAndReset();
   };
 
   const userInitial =
