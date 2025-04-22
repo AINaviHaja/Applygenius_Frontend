@@ -66,6 +66,10 @@ const resumeSlice = createSlice({
     setTemplateName: (state, action) => {
       state.templateName = action.payload;
     },
+    resetResume: (state) => {
+      state.showFullScreenModal = false;
+    },
+
   },
   extraReducers: (builder) => {
     builder
@@ -97,7 +101,8 @@ export const {
   setInitextractedCVText,
   setInitFile,
   setInitResumeType,
-  setTemplateName
+  setTemplateName,
+  resetResume
 } = resumeSlice.actions;
 
 export default resumeSlice.reducer;
