@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import Login from "./pages/Login";
 import OTPVerification from "./pages/OTPVerification";
 import Dashboard from "./pages/Dashboard";
@@ -42,6 +48,8 @@ import { SalesHomepage } from "./components/Saleslandingpage/SalesHomepage";
 import SignIn from "./pages/SignIn";
 import { resetApplicationKit } from "./store/slices/applicationKitSlice";
 import { resetResume } from "./store/slices/resumeSlice";
+import { logoutAndReset } from "./logoutAndReset";
+import { isTokenValid } from "./validateToken";
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -56,6 +64,7 @@ function App() {
   const location = useLocation();
   const userid = Cookies.get("userid");
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   // console.log(subscriptionDetails, "subscriptionDetails");
   useEffect(() => {
     appInsights.trackPageView({ name: location.pathname });
@@ -67,6 +76,24 @@ function App() {
     dispatch(resetResume());
     dispatch(resetSubscription());
   }, [dispatch]);
+
+  useEffect(() => {
+    getAxios("getprfile-v2", "post", { userid }, false)
+      .then((res) => {
+        console.log("getting user data");
+      })
+      .catch((e) => console.log(e));
+  }, []);
+
+  useEffect(() => {
+    const token = Cookies.get("token");
+    const valid = isTokenValid();
+
+    if (token && !valid) {
+      logoutAndReset(); // Clears cookies + Redux
+      navigate("/signin"); // Redirect to sign-in
+    }
+  }, []);
 
   // useEffect(() => {
   //   // if (Object.keys(subscriptionDetails)?.length == 0) {
