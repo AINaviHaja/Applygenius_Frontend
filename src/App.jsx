@@ -29,6 +29,7 @@ import { useDispatch, useSelector } from "react-redux";
 import PricingScreen from "./components/PricingScreen";
 import { Success } from "./pages/Success";
 import {
+  resetSubscription,
   setPaymentHistory,
   setSubscriptionDetails,
 } from "./store/slices/subscriptionSlice";
@@ -39,6 +40,8 @@ import GlobalInitializer from "./components/GlobalInitializer";
 import FallbackRedirect from "./FallbackRedirect";
 import { SalesHomepage } from "./components/Saleslandingpage/SalesHomepage";
 import SignIn from "./pages/SignIn";
+import { resetApplicationKit } from "./store/slices/applicationKitSlice";
+import { resetResume } from "./store/slices/resumeSlice";
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -57,6 +60,13 @@ function App() {
   useEffect(() => {
     appInsights.trackPageView({ name: location.pathname });
   }, [location]);
+
+  useEffect(() => {
+    // Reset all modal-related states when app loads
+    dispatch(resetApplicationKit());
+    dispatch(resetResume());
+    dispatch(resetSubscription());
+  }, [dispatch]);
 
   // useEffect(() => {
   //   // if (Object.keys(subscriptionDetails)?.length == 0) {

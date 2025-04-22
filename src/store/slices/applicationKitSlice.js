@@ -69,7 +69,12 @@ const applicationKitSlice = createSlice({
     },
     setRestrictEdit: (state, action) => {
       state.restrictEdit = action.payload
-    }
+    },
+    resetApplicationKit: (state) => {
+      state.showModal = false;
+      state.initialPopup = false;
+    },
+
   },
 });
 
@@ -83,6 +88,7 @@ export const {
   setJobError,
   setJobLoading,
   setInitialPopup,
-  setRestrictEdit
+  setRestrictEdit,
+  resetApplicationKit
 } = applicationKitSlice.actions;
 export default applicationKitSlice.reducer;

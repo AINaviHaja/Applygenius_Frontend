@@ -23,11 +23,15 @@ const subscriptionSlice = createSlice({
         },
         setShowPayment: (state, action) => {
             state.showPayment = action.payload;
-        }
+        },
+        resetSubscription: (state) => {
+            state.showPayment = false;
+        },
+
     },
 });
 
 export const {
-    setShowPricing, setSubscriptionDetails, setPaymentHistory, setShowPayment
+    setShowPricing, setSubscriptionDetails, setPaymentHistory, setShowPayment, resetSubscription
 } = subscriptionSlice.actions;
 export default subscriptionSlice.reducer;
