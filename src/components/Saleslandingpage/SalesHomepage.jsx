@@ -21,6 +21,7 @@ import { setPlanDetails } from "../../store/slices/landingSlice";
 import { getAxios } from "../../../api/axiosInstance";
 import SuccessStories from "../../components/landingpage/SuccessStories";
 import SubscriptionPlan from "../../components/landingpage/SubscriptionPlan";
+import { Helmet } from "react-helmet-async";
 
 const StatusCard = () => {
   const [steps, setSteps] = useState([
@@ -233,97 +234,123 @@ export function SalesHomepage() {
     navigate("/signin");
   };
   return (
-    <div className="min-h-screen overflow-hidden">
-      <Navigation />
-      {/* Hero Section */}
-      <section className="hero-gradient relative min-h-[90vh] flex items-center pt-0 md:pt-10 ">
-        <div className="absolute inset-0 parallax">
-          <div
-            className="absolute inset-0 opacity-20"
-            style={{
-              backgroundImage:
-                "radial-gradient(circle at 50% 50%, white 1px, transparent 1px)",
-              backgroundSize: "50px 50px",
-              transform: `translateY(${scrollY * 0.5}px)`,
-            }}
-          />
-        </div>
-        {/* Main Content Container */}
-        <div className="container mx-auto px-4  lg:px-8 relative z-10 flex flex-col lg:flex-row items-center justify-between ">
-          {/* Left Content */}
-          <div className="w-full lg:w-7/12 text-left space-y-6 md:mt-0 mt-[5rem] sm:mt-0">
-            <h1 className="text-2xl md:text-3xl lg:text-13xl font-bold text-white tracking-tight leading-tight fade-in-up">
-              Land More Sales Interviews with an Optimized Resume!
-              <span className="block mt-4 bg-clip-text text-transparent bg-gradient-to-r from-white to-blue-200">
-                Instantly optimize your CV to impress recruiters, pass ATS
-                screening, and land more sales interviews.
-              </span>
-            </h1>
-            <p
-              className="text-base md:text-md text-blue-100 max-w-1xl fade-in-up"
-              style={{ animationDelay: "0.2s", lineHeight: "2" }}
-            >
-              ✅ ATS-Ready: Your CV optimized specifically for sales keywords
-              (CRM, Lead Generation, Account Management).
-              <br />
-              ⏱️ Time Saver: Get your tailored resume in less than a minute.{" "}
-              <br />
-              🎯 More Interviews: Clear, persuasive language that boosts
-              responses from hiring managers.
-              {/* <br />3 AI-Tailored CVs — Free. No credit card. No catch. */}
-            </p>
+    <>
+      <Helmet>
+        <title>ApplyGenius.ai – Tailor Your Sales Resume</title>
+        <meta
+          name="description"
+          content="AI‑powered tool to instantly tailor your sales CV, pass ATS, and land interviews. No credit card required."
+        />
+      </Helmet>
+      <div className="min-h-screen overflow-hidden">
+        <Navigation />
+        {/* Hero Section */}
+        <section className="hero-gradient relative min-h-[90vh] flex items-center justify-center pt-0 md:pt-10">
+          {/* Background pattern */}
+          <div className="absolute inset-0 parallax">
             <div
-              className="flex flex-col gap-1 fade-in-up"
-              style={{ animationDelay: "0.4s" }}
-            >
-              <div className="flex flex-col items-start">
+              className="absolute inset-0 opacity-20"
+              style={{
+                backgroundImage:
+                  "radial-gradient(circle at 50% 50%, white 1px, transparent 1px)",
+                backgroundSize: "50px 50px",
+                transform: `translateY(${scrollY * 0.5}px)`,
+              }}
+            />
+          </div>
+
+          {/* Main Content */}
+          <div className="container mx-auto px-4 lg:px-8 relative z-10 flex flex-col lg:flex-row items-center justify-between">
+            {/* Left Content */}
+            <div className="w-full lg:w-6/12 text-left space-y-6 mt-[5rem] md:mt-0">
+              <h1 className="text-white text-4xl md:text-5xl lg:text-6xl font-normal leading-tight">
+                Pass ATS
+                <br />
+                <span className="font-bold text-white lg:whitespace-nowrap">
+                  Get Sales Interviews
+                </span>
+              </h1>
+              <p className="text-blue-100 text-base md:text-lg leading-relaxed">
+                Tailor your sales resume in seconds with AI.
+                <br />
+                No card required
+              </p>
+
+              {/* CTA Button */}
+              <div className="flex flex-col sm:flex-row gap-4">
                 <button
                   onClick={handleSignUp}
-                  className="cta-button bg-secondary text-white px-6 py-2 rounded-lg hover:bg-opacity-90 transition flex items-center justify-center text-lg font-semibold"
+                  className="bg-[#D946EF] hover:bg-[#c137dc] text-white px-6 py-3 rounded-lg text-lg font-semibold flex items-center justify-center transition"
                 >
-                  {"Optimize Your Sales CV for FREE"}
-                  <ArrowRight className="ml-2 h-5 w-5" />
+                  Optimize Your Sales CV for FREE
+                  <ArrowRight className="ml-2 w-5 h-5" />
                 </button>
-                <span
-                  className="text-white text-sm w-full mt-1"
-                  style={{ marginLeft: "120px" }}
-                >
-                  No Card Required
-                </span>
+              </div>
+
+              {/* Star Section - Exact Match */}
+              <div className="flex items-center gap-3 mt-4">
+                {/* User Avatars (4 Gray Circles) */}
+                <div className="flex -space-x-1.5">
+                  {[
+                    "https://mighty.tools/mockmind-api/content/human/91.jpg", // 👨 with glasses, analyst vibe
+                    "https://mighty.tools/mockmind-api/content/human/54.jpg", // 👩 young female
+                    "https://mighty.tools/mockmind-api/content/human/73.jpg", // 👨 mature Indian male
+                    "https://mighty.tools/mockmind-api/content/human/68.jpg", // 👩 Indian female, confident smile
+                  ].map((src, i) => (
+                    <img
+                      key={i}
+                      src={src}
+                      alt={`user-${i}`}
+                      className="w-7 h-7 rounded-full border border-white object-cover"
+                    />
+                  ))}
+                </div>
+
+                {/* Stars and Text */}
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-1">
+                    {/* 4 Full Stars with #FFAE42 */}
+                    {[...Array(5)].map((_, i) => (
+                      <svg
+                        key={i}
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="w-4 h-4 text-[#FFAE42] fill-[#FFAE42]"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                      >
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.189 3.675a1 1 0 00.95.69h3.862c.969 0 1.371 1.24.588 1.81l-3.124 2.27a1 1 0 00-.364 1.118l1.19 3.675c.3.921-.755 1.688-1.54 1.118l-3.125-2.27a1 1 0 00-1.176 0l-3.125 2.27c-.784.57-1.838-.197-1.539-1.118l1.19-3.675a1 1 0 00-.364-1.118L2.4 9.102c-.783-.57-.38-1.81.588-1.81h3.862a1 1 0 00.95-.69l1.189-3.675z" />
+                      </svg>
+                    ))}
+                  </div>
+                  {/* Rating Text */}
+                  <span className="text-xs text-[#D9D9D9] mt-1">
+                    Used by 3,500+ job seekers in sales
+                  </span>
+                </div>
               </div>
             </div>
 
-            {/* Add custom CSS */}
-            {/* <style jsx>{`
-              @media screen and (width: 375px) and (height: 667px) {
-                div {
-                  margin-top: 2rem;
-                }
-              }
-            `}</style> */}
+            {/* Right Card */}
+            <div className="hidden lg:block w-full max-w-sm">
+              <StatusCard />
+            </div>
           </div>
 
-          {/* Right Content - Status Card */}
-          <div className="hidden lg:block w-4/12 mt-8 lg:mt-0">
-            <StatusCard />
-          </div>
-        </div>
-        {/* Wave SVG */}
-        <svg
-          className="absolute left-0 right-0 bottom-0 w-full"
-          viewBox="0 0 1440 100"
-          preserveAspectRatio="none"
-        >
-          <path
-            fill="#fff"
-            fillOpacity="1"
-            d="M0,32L48,37.3C96,43,192,53,288,58.7C384,64,480,64,576,58.7C672,53,768,43,864,42.7C960,43,1056,53,1152,53.3C1248,53,1344,43,1392,37.3L1440,32L1440,100L1392,100C1344,100,1248,100,1152,100C1056,100,960,100,864,100C768,100,672,100,576,100C480,100,384,100,288,100C192,100,96,100,48,100L0,100Z"
-          ></path>
-        </svg>
-      </section>
+          {/* Bottom Wave SVG */}
+          <svg
+            className="absolute left-0 right-0 bottom-0 w-full"
+            viewBox="0 0 1440 100"
+            preserveAspectRatio="none"
+          >
+            <path
+              fill="#fff"
+              d="M0,32L48,37.3C96,43,192,53,288,58.7C384,64,480,64,576,58.7C672,53,768,43,864,42.7C960,43,1056,53,1152,53.3C1248,53,1344,43,1392,37.3L1440,32L1440,100L0,100Z"
+            />
+          </svg>
+        </section>
 
-      {/* How It Works Section */}
-      {/* <section
+        {/* How It Works Section */}
+        {/* <section
         id="howItWorks"
         className={`py-16 md:py-20 bg-white transition-all duration-500 transform ${
           isVisible.howItWorks
@@ -389,77 +416,77 @@ export function SalesHomepage() {
           </div>
         </div>
       </section> */}
-      {/* How It Works Section */}
-      <section
-        id="howItWorks"
-        className={`py-16 md:py-20 bg-white transition-all duration-500 transform ${
-          isVisible.howItWorks
-            ? "translate-y-0 opacity-100"
-            : "translate-y-10 opacity-0"
-        }`}
-      >
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
-              How It Works
-            </h2>
-            <p className="mt-4 text-lg md:text-xl text-gray-600">
-              Three simple steps to your perfectly tailored CV
-            </p>
-          </div>
+        {/* How It Works Section */}
+        <section
+          id="howItWorks"
+          className={`py-16 md:py-20 bg-white transition-all duration-500 transform ${
+            isVisible.howItWorks
+              ? "translate-y-0 opacity-100"
+              : "translate-y-10 opacity-0"
+          }`}
+        >
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center">
+              <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
+                How It Works
+              </h2>
+              <p className="mt-4 text-lg md:text-xl text-gray-600">
+                Three simple steps to your perfectly tailored CV
+              </p>
+            </div>
 
-          <div className="mt-12 md:mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              {
-                icon: <Upload className="h-8 w-8 text-blue-600" />,
-                title: "Upload Current CV",
-                description: "No complex forms, just drag and drop",
-              },
-              {
-                icon: <FileText className="h-8 w-8 text-blue-600" />,
-                title: "Paste Job Description",
-                description: "Show us the role you want",
-              },
-              {
-                icon: <Zap className="h-8 w-8 text-blue-600" />,
-                title: "Get Your Optimized CV",
-                description: "AI rewrites it to match the job perfectly",
-              },
-            ].map((step, index) => (
-              <div
-                key={index}
-                className="relative bg-white p-6 md:p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+            <div className="mt-12 md:mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+              {[
+                {
+                  icon: <Upload className="h-8 w-8 text-blue-600" />,
+                  title: "Upload Current CV",
+                  description: "No complex forms, just drag and drop",
+                },
+                {
+                  icon: <FileText className="h-8 w-8 text-blue-600" />,
+                  title: "Paste Job Description",
+                  description: "Show us the role you want",
+                },
+                {
+                  icon: <Zap className="h-8 w-8 text-blue-600" />,
+                  title: "Get Your Optimized CV",
+                  description: "AI rewrites it to match the job perfectly",
+                },
+              ].map((step, index) => (
+                <div
+                  key={index}
+                  className="relative bg-white p-6 md:p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+                >
+                  <div className="flex justify-center">{step.icon}</div>
+                  <h3 className="mt-4 text-lg md:text-xl font-semibold text-gray-900 text-center">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-sm md:text-base text-gray-600 text-center">
+                    {step.description}
+                  </p>
+                  {index < 2 && (
+                    <div className="hidden md:block absolute top-1/2 -right-4 transform -translate-y-1/2">
+                      <ArrowRight className="h-6 w-6 text-gray-300" />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Centered Button */}
+            <div className="flex justify-center items-center mt-12">
+              <button
+                onClick={handleSignUp}
+                className="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary/90 transition text-lg font-semibold"
               >
-                <div className="flex justify-center">{step.icon}</div>
-                <h3 className="mt-4 text-lg md:text-xl font-semibold text-gray-900 text-center">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-sm md:text-base text-gray-600 text-center">
-                  {step.description}
-                </p>
-                {index < 2 && (
-                  <div className="hidden md:block absolute top-1/2 -right-4 transform -translate-y-1/2">
-                    <ArrowRight className="h-6 w-6 text-gray-300" />
-                  </div>
-                )}
-              </div>
-            ))}
+                Try It Free – No Credit Card Required
+              </button>
+            </div>
           </div>
+        </section>
 
-          {/* Centered Button */}
-          <div className="flex justify-center items-center mt-12">
-            <button
-              onClick={handleSignUp}
-              className="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary/90 transition text-lg font-semibold"
-            >
-              Try It Free – No Credit Card Required
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      {/* <section
+        {/* Features Section */}
+        {/* <section
         id="features"
         className={`py-20 bg-white transition-all duration-500 transform ${
           isVisible.features
@@ -520,88 +547,90 @@ export function SalesHomepage() {
           </div>
         </div>
       </section> */}
-      <section
-        id="features"
-        className={`py-20 bg-white transition-all duration-500 transform ${
-          isVisible.features
-            ? "translate-y-0 opacity-100"
-            : "translate-y-10 opacity-0"
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center fade-in-up">
-            <h2 className="text-3xl font-bold text-gray-900">
-              Why Choose ApplyGenius.ai?
-            </h2>
-            <p className="mt-4 text-xl text-gray-600">
-              Hiring systems filter out most CVs before they’re seen.
-              ApplyGenius.ai tailors yours instantly, helping you land
-              interviews faster.
-            </p>
-            {/* <p className="mt-4 text-gray-500" style={{ fontSize: "14px" }}>
+        <section
+          id="features"
+          className={`py-20 bg-white transition-all duration-500 transform ${
+            isVisible.features
+              ? "translate-y-0 opacity-100"
+              : "translate-y-10 opacity-0"
+          }`}
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center fade-in-up">
+              <h2 className="text-3xl font-bold text-gray-900">
+                Why Choose ApplyGenius.ai?
+              </h2>
+              <p className="mt-4 text-xl text-gray-600">
+                Hiring systems filter out most CVs before they’re seen.
+                ApplyGenius.ai tailors yours instantly, helping you land
+                interviews faster.
+              </p>
+              {/* <p className="mt-4 text-gray-500" style={{ fontSize: "14px" }}>
               That’s not your fault—hiring systems filter out most CVs before a
               human even sees them. <br />
               ApplyGenius.ai fixes that instantly, tailoring your CV for every
               job so you finally get noticed and land interviews faster.
             </p> */}
-          </div>
+            </div>
 
-          <div className="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {[
-              {
-                icon: <Target className="h-8 w-8 text-blue-600" />,
-                title: "AI Precision",
-                description:
-                  "Perfect alignment with job requirements using advanced AI.",
-              },
-              {
-                icon: <Clock className="h-8 w-8 text-blue-600" />,
-                title: "Save Time",
-                description: "Get a tailored CV in seconds, not hours.",
-              },
-              {
-                icon: <Shield className="h-8 w-8 text-blue-600" />,
-                title: "ATS-Optimized",
-                description: "Beat automated recruitment systems consistently.",
-              },
-              {
-                icon: <Award className="h-8 w-8 text-blue-600" />,
-                title: "For Professionals",
-                description:
-                  "Specifically designed for experienced career moves.",
-              },
-            ].map((feature, index) => (
-              <div
-                key={index}
-                className="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+            <div className="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+              {[
+                {
+                  icon: <Target className="h-8 w-8 text-blue-600" />,
+                  title: "AI Precision",
+                  description:
+                    "Perfect alignment with job requirements using advanced AI.",
+                },
+                {
+                  icon: <Clock className="h-8 w-8 text-blue-600" />,
+                  title: "Save Time",
+                  description: "Get a tailored CV in seconds, not hours.",
+                },
+                {
+                  icon: <Shield className="h-8 w-8 text-blue-600" />,
+                  title: "ATS-Optimized",
+                  description:
+                    "Beat automated recruitment systems consistently.",
+                },
+                {
+                  icon: <Award className="h-8 w-8 text-blue-600" />,
+                  title: "For Professionals",
+                  description:
+                    "Specifically designed for experienced career moves.",
+                },
+              ].map((feature, index) => (
+                <div
+                  key={index}
+                  className="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+                >
+                  <div className="flex justify-center">{feature.icon}</div>
+                  <h3 className="mt-4 text-lg font-semibold text-gray-900 text-center">
+                    {feature.title}
+                  </h3>
+                  <p className="mt-2 text-gray-600 text-center text-sm">
+                    {feature.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {/* Centered Button */}
+            <div className="flex justify-center items-center mt-12">
+              <button
+                onClick={handleSignUp}
+                className="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary/90 transition text-lg font-semibold"
               >
-                <div className="flex justify-center">{feature.icon}</div>
-                <h3 className="mt-4 text-lg font-semibold text-gray-900 text-center">
-                  {feature.title}
-                </h3>
-                <p className="mt-2 text-gray-600 text-center text-sm">
-                  {feature.description}
-                </p>
-              </div>
-            ))}
+                Sign In Free – Get 3 Tailored CVs
+              </button>
+            </div>
           </div>
+        </section>
 
-          {/* Centered Button */}
-          <div className="flex justify-center items-center mt-12">
-            <button
-              onClick={handleSignUp}
-              className="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary/90 transition text-lg font-semibold"
-            >
-              Sign In Free – Get 3 Tailored CVs
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Success Stories Section */}
-      <SuccessStories isVisible={isVisible} landingPage={true} />
-      <SubscriptionPlan isVisible={isVisible} landingPage={true} />
-      <Footer />
-    </div>
+        {/* Success Stories Section */}
+        <SuccessStories isVisible={isVisible} landingPage={true} />
+        <SubscriptionPlan isVisible={isVisible} landingPage={true} />
+        <Footer />
+      </div>
+    </>
   );
 }

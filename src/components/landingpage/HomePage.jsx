@@ -25,22 +25,22 @@ import SubscriptionPlan from "./SubscriptionPlan";
 const StatusCard = () => {
   const [steps, setSteps] = useState([
     {
-      text: "Smart Resume Analysis – Fix weak spots instantly",
+      text: "Resume Analysis – Quickly find and fix weak points in your CV",
       status: "active",
       visible: false,
     },
     {
-      text: "Job Matching – Align CVs with role you are applying for",
+      text: "Role Matching – Align your resume perfectly with any job description",
       status: "pending",
       visible: false,
     },
     {
-      text: "Content Optimization – Use recruiter-preferred, ATS boosting keywords",
+      text: " ATS Keyword Optimization – Include the right terms to pass recruiter screenings",
       status: "pending",
       visible: false,
     },
     {
-      text: "AI Application Kit – CV & cover letter, ready in seconds",
+      text: "AI Application Kit – Get a resume & cover letter tailored to your role in seconds",
       status: "pending",
       visible: false,
     },
@@ -236,7 +236,8 @@ export function HomePage() {
     <div className="min-h-screen overflow-hidden">
       <Navigation />
       {/* Hero Section */}
-      <section className="hero-gradient relative min-h-[90vh] flex items-center pt-0 md:pt-10">
+      <section className="hero-gradient relative min-h-[90vh] flex items-center justify-center pt-0 md:pt-10">
+        {/* Background pattern */}
         <div className="absolute inset-0 parallax">
           <div
             className="absolute inset-0 opacity-20"
@@ -248,56 +249,85 @@ export function HomePage() {
             }}
           />
         </div>
-        {/* Main Content Container */}
-        <div className="container mx-auto px-4  lg:px-8 relative z-10 flex flex-col lg:flex-row items-center justify-between ">
+
+        {/* Main Content */}
+        <div className="container mx-auto px-4 lg:px-8 relative z-10 flex flex-col lg:flex-row items-center justify-between">
           {/* Left Content */}
-          <div className="w-full lg:w-7/12 text-left space-y-6 md:mt-0 mt-[5rem] sm:mt-0">
-            <h1 className="text-2xl md:text-3xl lg:text-13xl font-bold text-white tracking-tight leading-tight fade-in-up">
-              Applying for Jobs But Getting Ignored?
-              <span className="block mt-4 bg-clip-text text-transparent bg-gradient-to-r from-white to-blue-200">
-                Get Noticed & Hired – ApplyGenius.AI Tailors Your CV in seconds
+          <div className="w-full lg:w-6/12 text-left space-y-6 mt-[5rem] md:mt-0">
+            <h1 className="text-white text-4xl md:text-5xl lg:text-6xl font-normal leading-tight">
+              Pass ATS
+              <br />
+              <span className="font-bold text-white lg:whitespace-nowrap">
+                Get More Interviews
               </span>
             </h1>
-            <p
-              className="text-base md:text-md text-blue-100 max-w-1xl fade-in-up"
-              style={{ animationDelay: "0.2s", lineHeight: "2" }}
-            >
-              ✅ Get Seen – Beat the ATS and make your CV job-ready
+            <p className="text-blue-100 text-base md:text-lg leading-relaxed">
+              Tailor your resume in seconds with Al.
               <br />
-              ⏱️ Save Hours – No more manual edits. Tailor your CV instantly for
-              every role <br />
-              🎯 Land More Interviews – More callbacks, more confidence, faster
-              results <br />3 AI-Tailored CVs — Free. No credit card. No catch.
+              No card required
             </p>
-            <div
-              className="flex flex-col sm:flex-row gap-4 fade-in-up"
-              style={{ animationDelay: "0.4s" }}
-            >
+
+            {/* CTA Button */}
+            <div className="flex flex-col sm:flex-row gap-4">
               <button
                 onClick={handleSignUp}
-                className="cta-button bg-secondary text-white px-6 py-2 rounded-lg hover:bg-opacity-90 transition flex items-center justify-center text-lg font-semibold mb-3"
+                className="bg-[#D946EF] hover:bg-[#c137dc] text-white px-6 py-3 rounded-lg text-lg font-semibold flex items-center justify-center transition"
               >
-                {"Sign In for free"}
-                <ArrowRight className="ml-2 h-5 w-5" />
+                Optimize Your CV for FREE
+                <ArrowRight className="ml-2 w-5 h-5" />
               </button>
             </div>
 
-            {/* Add custom CSS */}
-            {/* <style jsx>{`
-              @media screen and (width: 375px) and (height: 667px) {
-                div {
-                  margin-top: 2rem;
-                }
-              }
-            `}</style> */}
+            {/* Star Section - Exact Match */}
+            <div className="flex items-center gap-3 mt-4">
+              {/* User Avatars (4 Gray Circles) */}
+              <div className="flex -space-x-1.5">
+                {[
+                  "https://mighty.tools/mockmind-api/content/human/91.jpg", // 👨 with glasses, analyst vibe
+                  "https://mighty.tools/mockmind-api/content/human/54.jpg", // 👩 young female
+                  "https://mighty.tools/mockmind-api/content/human/73.jpg", // 👨 mature Indian male
+                  "https://mighty.tools/mockmind-api/content/human/68.jpg", // 👩 Indian female, confident smile
+                ].map((src, i) => (
+                  <img
+                    key={i}
+                    src={src}
+                    alt={`user-${i}`}
+                    className="w-7 h-7 rounded-full border border-white object-cover"
+                  />
+                ))}
+              </div>
+
+              {/* Stars and Text */}
+              <div className="flex flex-col">
+                <div className="flex items-center gap-1">
+                  {/* 4 Full Stars with #FFAE42 */}
+                  {[...Array(5)].map((_, i) => (
+                    <svg
+                      key={i}
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="w-4 h-4 text-[#FFAE42] fill-[#FFAE42]"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.189 3.675a1 1 0 00.95.69h3.862c.969 0 1.371 1.24.588 1.81l-3.124 2.27a1 1 0 00-.364 1.118l1.19 3.675c.3.921-.755 1.688-1.54 1.118l-3.125-2.27a1 1 0 00-1.176 0l-3.125 2.27c-.784.57-1.838-.197-1.539-1.118l1.19-3.675a1 1 0 00-.364-1.118L2.4 9.102c-.783-.57-.38-1.81.588-1.81h3.862a1 1 0 00.95-.69l1.189-3.675z" />
+                    </svg>
+                  ))}
+                </div>
+                {/* Rating Text */}
+                <span className="text-xs text-[#D9D9D9] mt-1">
+                  Used by 3,500+ job seekers in sales
+                </span>
+              </div>
+            </div>
           </div>
 
-          {/* Right Content - Status Card */}
-          <div className="hidden lg:block w-4/12 mt-8 lg:mt-0">
+          {/* Right Card */}
+          <div className="hidden lg:block w-full max-w-sm">
             <StatusCard />
           </div>
         </div>
-        {/* Wave SVG */}
+
+        {/* Bottom Wave SVG */}
         <svg
           className="absolute left-0 right-0 bottom-0 w-full"
           viewBox="0 0 1440 100"
@@ -305,9 +335,8 @@ export function HomePage() {
         >
           <path
             fill="#fff"
-            fillOpacity="1"
-            d="M0,32L48,37.3C96,43,192,53,288,58.7C384,64,480,64,576,58.7C672,53,768,43,864,42.7C960,43,1056,53,1152,53.3C1248,53,1344,43,1392,37.3L1440,32L1440,100L1392,100C1344,100,1248,100,1152,100C1056,100,960,100,864,100C768,100,672,100,576,100C480,100,384,100,288,100C192,100,96,100,48,100L0,100Z"
-          ></path>
+            d="M0,32L48,37.3C96,43,192,53,288,58.7C384,64,480,64,576,58.7C672,53,768,43,864,42.7C960,43,1056,53,1152,53.3C1248,53,1344,43,1392,37.3L1440,32L1440,100L0,100Z"
+          />
         </svg>
       </section>
 

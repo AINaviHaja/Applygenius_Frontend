@@ -50,6 +50,7 @@ import { resetApplicationKit } from "./store/slices/applicationKitSlice";
 import { resetResume } from "./store/slices/resumeSlice";
 import { logoutAndReset } from "./logoutAndReset";
 import { isTokenValid } from "./validateToken";
+import { MarketingHomePage } from "./components/landingpage/MarketingHomePage";
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -158,6 +159,7 @@ function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/sales-resume" element={<SalesHomepage />} />
+        <Route path="/marketing-resume" element={<MarketingHomePage />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<TermsOfService />} />
         <Route path="/blog" element={<Blog />} />
