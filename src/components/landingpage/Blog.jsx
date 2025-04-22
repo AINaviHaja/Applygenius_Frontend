@@ -106,7 +106,7 @@ export function Blog() {
               Subscribe for Weekly Updates!
             </h2>
             <p className="text-gray-600 mb-6">
-              Never miss an update! Sign up for our newsletter to get exclusive
+              Never miss an update! Sign in for our newsletter to get exclusive
               career insights delivered straight to your inbox.
             </p>
             <form

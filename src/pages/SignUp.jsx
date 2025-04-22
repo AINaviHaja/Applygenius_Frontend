@@ -134,7 +134,7 @@ function SignUp() {
             Create your account
           </h2>
           <p className="mt-2 text-sm text-gray-600">
-            Sign up and get started in seconds!
+            Sign in and get started in seconds!
           </p>
         </div>
 
