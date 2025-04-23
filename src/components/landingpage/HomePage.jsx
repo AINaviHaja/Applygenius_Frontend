@@ -254,7 +254,7 @@ export function HomePage() {
         <div className="container mx-auto px-4 lg:px-8 relative z-10 flex flex-col lg:flex-row items-center justify-between">
           {/* Left Content */}
           <div className="w-full lg:w-6/12 text-left space-y-6 mt-[5rem] md:mt-0">
-            <h1 className="text-white text-4xl md:text-5xl lg:text-6xl font-normal leading-tight">
+            <h1 className="text-white text-4xl md:text-5xl lg:text-5xl font-normal leading-tight">
               Pass ATS
               <br />
               <span className="font-bold text-white lg:whitespace-nowrap">
