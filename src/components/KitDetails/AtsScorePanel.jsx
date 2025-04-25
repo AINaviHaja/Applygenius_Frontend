@@ -87,14 +87,14 @@ const AtsScorePanel = ({
             <h4 className="text-sm font-semibold text-gray-800 mb-2">
               Keywords Added
             </h4>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-2 text-sm text-gray-700">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2 text-sm text-gray-700">
               {keywords.map((keyword, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center space-x-1 text-gray-600"
+                  className="flex items-start space-x-1 text-gray-700 min-w-0 break-words"
                 >
-                  <span className="text-green-500 font-bold">✔</span>
-                  <span>{keyword}</span>
+                  <span className="text-green-500 font-bold mt-0.5">✔</span>
+                  <span className="break-words">{keyword}</span>
                 </div>
               ))}
             </div>
