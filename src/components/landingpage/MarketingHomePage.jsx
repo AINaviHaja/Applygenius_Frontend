@@ -231,7 +231,7 @@ export function MarketingHomePage() {
   }, []);
 
   const handleSignUp = () => {
-    navigate("/signin");
+    navigate(isAuthenticated || token ? "/applications" : "/signin");
   };
   return (
     <>

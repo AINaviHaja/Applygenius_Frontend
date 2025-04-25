@@ -230,8 +230,9 @@ export function HomePage() {
   }, []);
 
   const handleSignUp = () => {
-    navigate("/signin");
+    navigate(isAuthenticated || token ? "/applications" : "/signin");
   };
+
   return (
     <div className="min-h-screen overflow-hidden">
       <Navigation />

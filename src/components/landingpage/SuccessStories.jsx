@@ -1,8 +1,14 @@
 import { Star } from "lucide-react";
 import React from "react";
+import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import Cookies from "js-cookie";
 
 function SuccessStories({ isVisible, landingPage }) {
+  const { isAuthenticated, userProfileInfo } = useSelector(
+    (state) => state.auth
+  );
+  const token = Cookies.get("token");
   const testimonialCard = (testimonial, index) => (
     <div
       key={index}
@@ -62,7 +68,7 @@ function SuccessStories({ isVisible, landingPage }) {
   );
   const navigate = useNavigate();
   const handleSignUp = () => {
-    navigate("/signin");
+    navigate(isAuthenticated || token ? "/applications" : "/signin");
   };
   return (
     <section

@@ -30,7 +30,11 @@ import axios from "axios";
 import Docxtemplater from "docxtemplater";
 import PizZip from "pizzip";
 import CoverLetter from "./CoverLetter";
-import { setData, setJobLoading } from "../store/slices/applicationKitSlice";
+import {
+  setData,
+  setJobData,
+  setJobLoading,
+} from "../store/slices/applicationKitSlice";
 import Cookies from "js-cookie";
 import AtsScorePanel from "./KitDetails/AtsScorePanel";
 
@@ -1032,7 +1036,7 @@ function ResumeDetailsModal({ onClose }) {
                   </div>
                 </div>
                 {/* <p className="text-center text-sm font-semibold text-black-500">
-                US English
+                US Englishf
               </p> */}
                 <AtsScorePanel keywords={resumeData?.missing_keywords} />
                 {/* <div className="mt-3 mb-6 bg-white p-5 rounded-xl shadow-sm">

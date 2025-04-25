@@ -266,7 +266,7 @@ const CoverLetter = ({
           className="w-full p-3 resize-none outline-none focus:ring-0 overflow-hidden"
           rows={1} // Initial number of rows
           value={coverLetter.join("\n")}
-          disabled={!edit}
+          // disabled={edit}
           onChange={(e) => {
             setCoverLetter(e.target.value.split("\n"));
             setHasChanges(true);
