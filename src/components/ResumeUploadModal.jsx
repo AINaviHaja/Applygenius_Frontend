@@ -25,6 +25,10 @@ import Cookies from "js-cookie";
 import { message, Tooltip } from "antd";
 import { setSubscriptionDetails } from "../store/slices/subscriptionSlice";
 import ToneSlider from "./ToneSlider";
+import {
+  setShowFullScreenModal,
+  updateExtractedDetails,
+} from "../store/slices/resumeSlice";
 
 // import SignUp_Kit from './SignUp_Kit';
 
@@ -249,7 +253,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
   // Form Submission
   const handleGenerate = async () => {
     setIsError("");
-    setShowApplicationKit(true);
+    // setShowApplicationKit(true);
     dispatch(setLoading(true));
 
     try {
@@ -314,6 +318,41 @@ function ResumeUploadModal({ isOpen, onClose }) {
             dispatch(setRestrictEdit(true));
           }
           console.log(res, "check response from an api");
+          dispatch(setShowFullScreenModal(true));
+          let parsedData =
+            typeof res?.[0] == "string" ? JSON.parse(res?.[0]) : res?.[0];
+          // Clone parsedData before modifying
+          const skillsFormat = (data) => {
+            return (
+              Array.isArray(data) &&
+              data.every((item) => typeof item === "string")
+            );
+          };
+          console.log(parsedData, "parsed data");
+          let modifiedData = {
+            ...parsedData,
+            skills:
+              typeof res?.[0] == "string"
+                ? parsedData.skills.map((skill1) => ({ skill: skill1 }))
+                : skillsFormat(parsedData?.skills)
+                ? parsedData?.skills?.map((s) => ({
+                    name: s,
+                    proficiency: "1",
+                  }))
+                : res?.[0]?.skills,
+            awardsandAcknowledgements: parsedData.awardsandAcknowledgements.map(
+              (x) => ({ achievements: x })
+            ),
+            address: parsedData?.location?.address,
+            experience: parsedData.experience?.map((x) => ({
+              from: x.from,
+              companyName: x.companyName,
+              to: x.to,
+              position: x.position,
+              keyAchievements: x.keyAchievements,
+            })),
+          };
+          dispatch(updateExtractedDetails(modifiedData));
           dispatch(
             setData({
               coverLetter: res?.[0]?.coverLetter,

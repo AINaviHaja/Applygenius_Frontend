@@ -29,12 +29,17 @@ import { LockClosedIcon } from "@heroicons/react/24/solid";
 import axios from "axios";
 import Docxtemplater from "docxtemplater";
 import PizZip from "pizzip";
+import CoverLetter from "./CoverLetter";
+import { setData, setJobLoading } from "../store/slices/applicationKitSlice";
+import Cookies from "js-cookie";
+import AtsScorePanel from "./KitDetails/AtsScorePanel";
 
 function ResumeDetailsModal({ onClose }) {
   const dispatch = useDispatch();
   const { showFullScreenModal, jobTitle, extractedDetails, templateName } =
     useSelector((state) => state.resume);
   const { userProfileInfo } = useSelector((state) => state.auth);
+  const { data } = useSelector((state) => state.applicationKit);
   const [selectTemplate, setSelectTemplate] = useState(false);
   const { planDetails } = useSelector((state) => state.landing);
   const { subscriptionDetails } = useSelector((state) => state.subscription);
@@ -107,6 +112,13 @@ function ResumeDetailsModal({ onClose }) {
   const [loadingSummary, setLoadingSummary] = useState(false);
   const [loadingIndex, setLoadingIndex] = useState(null);
   const [pdfDownloading, setPdfDownloading] = useState(false);
+  const [activeTab, setActiveTab] = useState("resume");
+  const [textInput, setTextInput] = useState("");
+  const [hasChanges, setHasChanges] = useState(false);
+  const [regenerateDisable, setRegenerateDisable] = useState(false);
+  const [coverLetter, setCoverLetter] = useState(
+    Array.isArray(data?.coverLetter) ? data?.coverLetter : []
+  );
 
   useEffect(() => {
     fetch(`/templates/${resumeData?.templatename || "htmltemplate"}.html`)
@@ -551,6 +563,141 @@ function ResumeDetailsModal({ onClose }) {
     }));
   };
 
+  const generateDocxCoverLetter = async () => {
+    try {
+      const templateName = "CoverLetter";
+      const response = await fetch(`/templates/${templateName}.docx`);
+
+      const updatedCoverLetter = {
+        name:
+          (selectedCV?.firstName || userProfileInfo?.profile?.firstName || "") +
+          " " +
+          (selectedCV?.lastName || userProfileInfo?.profile?.lastName || ""),
+        phoneNumber:
+          selectedCV?.phoneNumber || userProfileInfo?.profile?.phoneNumber,
+        email: selectedCV?.email || userProfileInfo?.profile?.email,
+        coverLetter: coverLetter.join("\n"),
+      };
+      console.log(updatedCoverLetter, "updatedCoverLetter");
+      if (!response.ok) throw new Error("Failed to load DOCX template.");
+
+      const templateBlob = await response.blob();
+      const arrayBuffer = await templateBlob.arrayBuffer();
+
+      const zip = new PizZip(arrayBuffer);
+      const doc = new Docxtemplater(zip, {
+        paragraphLoop: true,
+        linebreaks: true,
+      });
+      await doc.resolveData(updatedCoverLetter);
+      doc.render();
+
+      const docxBlob = new Blob(
+        [doc.getZip().generate({ type: "arraybuffer" })],
+        {
+          type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        }
+      );
+      return docxBlob;
+    } catch (error) {
+      console.error("Error generating DOCX:", error);
+      throw error;
+    }
+  };
+  const handleDownloadDocxCoverLetter = async () => {
+    try {
+      const docxBlob = await generateDocxCoverLetter();
+      // Create download link and trigger download
+      const url = URL.createObjectURL(docxBlob);
+      const a = document.createElement("a");
+
+      const firstName =
+        selectedCV?.firstName || userProfileInfo?.profile?.firstName || "Cover";
+      const lastName =
+        selectedCV?.lastName || userProfileInfo?.profile?.lastNam || "Letter";
+      const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const safeFirst = firstName?.replace(/\s+/g, "_");
+      const safeLast = lastName?.replace(/\s+/g, "_");
+      const filename = `${safeFirst}_${safeLast}_Coverletter_${timestamp}.docx`;
+
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url); // cleanup
+    } catch (error) {
+      console.error("Error generating DOCX:", error);
+      throw error;
+    }
+  };
+
+  const handleDownloadPDFCoverLetter = () => {
+    const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+    const doc = new jsPDF("p", "mm", "a4"); // A4 size in portrait mode
+
+    const marginLeft = 10;
+    const marginTop = 20;
+    const maxWidth = 190; // Maximum text width
+    const lineHeight = 8; // Line spacing
+    let cursorY = marginTop; // Initial cursor position
+
+    // Title
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(18);
+    doc.text(
+      (selectedCV?.firstName || userProfileInfo?.profile?.firstName || "") +
+        " " +
+        (selectedCV?.lastName || userProfileInfo?.profile?.lastName || ""),
+      marginLeft,
+      cursorY
+    );
+    cursorY += 10; // Move cursor down
+
+    // Contact Info
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(12);
+    doc.text(
+      `${selectedCV?.phoneNumber || ""}  •   ${selectedCV?.email || ""}`,
+      marginLeft,
+      cursorY
+    );
+    cursorY += 10;
+
+    // Horizontal line separator
+    doc.setDrawColor(150, 150, 150);
+    doc.line(marginLeft, cursorY, 200, cursorY);
+    cursorY += 10;
+
+    // Add Cover Letter Content
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(12);
+
+    coverLetter?.forEach((paragraph, index) => {
+      let splitText = doc.splitTextToSize(
+        paragraph.replace(/<\/?[^>]+(>|$)/g, ""),
+        maxWidth
+      );
+
+      if (cursorY + splitText.length * lineHeight > 280) {
+        doc.addPage(); // Add new page if text exceeds page height
+        cursorY = marginTop; // Reset cursor for new page
+      }
+
+      doc.text(splitText, marginLeft, cursorY);
+      cursorY += splitText.length * lineHeight;
+    });
+
+    doc.save(
+      (selectedCV?.firstName || userProfileInfo?.profile?.firstName || "") +
+        " " +
+        (selectedCV?.lastName || userProfileInfo?.profile?.lastName || "") +
+        "_cover_letter_" +
+        timestamp +
+        ".pdf"
+    );
+  };
+
   // const handleDownloadPDF = async () => {
   //   if (!templateRef.current) return;
 
@@ -774,6 +921,75 @@ function ResumeDetailsModal({ onClose }) {
     subscriptionDetails,
     "selectTemplate"
   );
+
+  const userid = Cookies.get("userid");
+
+  const handleSaveCoverLetter = async () => {
+    setSubmitDisable(true);
+    try {
+      const postData = {
+        appkitid: data?.application_kit_id,
+        coverLetter: coverLetter,
+      };
+      await getAxios("patchCL", "patch", postData, false)
+        .then(async (res) => {
+          await refreshApplications();
+          setSubmitDisable(false);
+          // await handleClose();
+          dispatch(
+            setData({
+              ...data, // Spread the current state
+              coverLetter: res?.[0]?.coverLetter, // Update only coverLetter
+            })
+          );
+          message.success("Cover letter saved successfully!");
+          setHasChanges(false);
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+    } catch (error) {
+      console.error("Error saving cover letter:", error);
+    }
+  };
+
+  const selectedCV = {
+    coverLetter: data?.coverLetter,
+    firstName:
+      data?.templates?.firstName || userProfileInfo?.profile?.firstName || "",
+    lastName:
+      data?.templates?.lastName || userProfileInfo?.profile?.lastName || "",
+    phoneNumber:
+      data?.templates?.phoneNumber ||
+      userProfileInfo?.profile?.phoneNumber ||
+      "",
+    email: data?.templates?.email,
+    application_kit_id: data?.application_kit_id,
+  };
+
+  const refreshApplications = () => {
+    let data = {
+      userid: userid,
+    };
+
+    // Call API with GET method using query parameters
+    getAxios("get-appkit", "post", data, false)
+      .then((res1) => {
+        if (res1?.length > 0 && Object.keys(res1[0]).length > 0) {
+          dispatch(setJobData(res1));
+          dispatch(setJobLoading(false));
+        } else {
+          dispatch(setJobLoading(false));
+          // dispatch(setJobError(e?.message || "Something went wrong"));
+        }
+      })
+      .catch((err) => {
+        dispatch(setJobLoading(false));
+        dispatch(setJobError(err?.message || "Something went wrong"));
+        // message.error("Error on getting application kit data");
+      });
+  };
+  console.log(resumeData, "resume missing keyword");
   return (
     <>
       <Transition.Root show={showFullScreenModal} as={Fragment} unmount={false}>
@@ -798,7 +1014,7 @@ function ResumeDetailsModal({ onClose }) {
             {/* Main Section: Left (Form) & Right (Preview) */}
             <div className="flex flex-col sm:flex-row flex-1">
               {/* Left Side: Editable Form */}
-              <div className="w-full sm:w-[53%] p-6 shadow-sm overflow-y-auto">
+              <div className="w-full sm:w-[50%] p-6 shadow-sm overflow-y-auto ">
                 {/* Header Section */}
                 <div className="px-6 py-4 bg-gray-100 flex items-center justify-between">
                   <div className="flex items-center space-x-4">
@@ -815,24 +1031,61 @@ function ResumeDetailsModal({ onClose }) {
                     </h2>
                   </div>
                 </div>
-
                 {/* <p className="text-center text-sm font-semibold text-black-500">
                 US English
               </p> */}
+                <AtsScorePanel keywords={resumeData?.missing_keywords} />
+                {/* <div className="mt-3 mb-6 bg-white p-5 rounded-xl shadow-sm">
+                  <div className="text-center text-base font-semibold text-gray-800">
+                    ATS Score
+                  </div>
+                  <div className="flex items-center justify-between text-sm font-medium text-gray-800">
+                    <div className="text-center">
+                      <p className="text-2xl font-bold text-black">45%</p>
+                      <p className="text-xs text-gray-600">Initial score</p>
+                    </div>
 
-                <div className="mt-3 mb-3 bg-white p-3 rounded-lg shadow-sm">
+                    <div className="text-center">
+                      <p className="text-2xl font-bold text-black">100%</p>
+                      <p className="text-xs text-gray-600">Tailored</p>
+                    </div>
+                  </div>
+
+                  <div className="w-full h-[2px] bg-green-500 my-3"></div>
+
+                  <div>
+                    <h3 className="text-sm font-medium text-gray-800 mb-2">
+                      Keywords added
+                    </h3>
+                    <div className="grid grid-cols-3 gap-y-2 text-sm text-gray-700">
+                      {[
+                        "Keyword 1",
+                        "Longest Keyword 5",
+                        "Keyword 23",
+                        "Keyword 2",
+                        "Keyword 3",
+                        "Keyword 2223",
+                        "Longest Keyword 5",
+                        "Keyword 56",
+                        "Keyword 4",
+                        "Keyword 4",
+                      ].map((keyword, idx) => (
+                        <div key={idx} className="flex items-center space-x-1">
+                          <span className="text-green-500">✔</span>
+                          <span>{keyword}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div> */}
+                {/* <div className="mt-3 mb-3 bg-white p-3 rounded-lg shadow-sm">
                   <div className="flex items-center justify-between">
                     <Tooltip title="Your resume meets ATS and recruiter standards">
                       <span className="text-sm font-semibold text-gray-700">
                         100% Resume Score
                       </span>
                     </Tooltip>
-                    {/* <button
-                    type="button"
-                    className="text-gray-500 hover:text-gray-700 text-sm"
-                  >
-                    ❓ Tips
-                  </button> */}
+                    
                   </div>
                   <div className="w-full bg-gray-300 rounded-full h-2 mt-2">
                     <div
@@ -840,8 +1093,7 @@ function ResumeDetailsModal({ onClose }) {
                       style={{ width: "100%" }}
                     ></div>
                   </div>
-                </div>
-
+                </div> */}
                 <div className="bg-white px-6 py-4">
                   <h3 className="text-lg font-semibold text-gray-900">
                     Personal Details
@@ -2041,119 +2293,179 @@ function ResumeDetailsModal({ onClose }) {
               </div>
 
               {/* Right Side: Resume Preview */}
-              <div className="w-full sm:w-[47%] bg-gray-100 sticky top-0 h-screen flex flex-col pb-20">
-                <div className="px-6 py-4 bg-gray-100 flex items-center justify-between">
-                  <div className="flex items-center space-x-4 mt-2">
-                    {/* <button
-                    type="button"
-                    className="flex items-center border border-black px-4 py-1 rounded-full text-black hover:bg-gray-100"
-                  >
-                    <span className="text-sm ml-2">Select Template</span>
-                  </button> */}
-                  </div>
-                  <div className="flex space-x-2">
-                    <Tooltip
-                      title={
-                        !canSelectTemplate &&
-                        "Unlock Pro: Get AI-optimized CVs, tailored cover letters, ATS tools, career coaching, priority support, and exclusive job-hunting bonuses."
-                      }
-                      style={{
-                        backgroundColor: "#fff",
-                        color: "#28A745",
-                        fontWeight: 500,
-                        borderRadius: "8px",
+              <div className="w-full sm:w-[50%] bg-gray-100 sticky top-0 h-screen flex flex-col pt-10 pb-20">
+                {/* Top: Header & Tabs */}
+                {/* Template Select (unchanged) */}
+
+                {/* Resume / Cover Letter Tabs */}
+                <div className="bg-gray-200 rounded-full p-1 flex w-fit mx-auto mb-4">
+                  {["Resume", "Cover Letter"].map((tab) => (
+                    <button
+                      key={tab}
+                      onClick={() => {
+                        setActiveTab(tab.toLowerCase());
+                        setTextInput("");
                       }}
-                      placement="top"
+                      className={`px-5 py-1.5 text-sm rounded-full transition-all duration-200 font-medium ${
+                        activeTab === tab.toLowerCase()
+                          ? "bg-white text-primarybtn shadow"
+                          : "text-gray-600 hover:text-primarybtn"
+                      }`}
                     >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (canSelectTemplate) {
-                            openSelectTemplate();
-                          } else {
-                            dispatch(setShowPricing(true));
-                          }
-                        }}
-                        className={`flex items-center px-4 py-1  rounded-full 
-                      ${
-                        canSelectTemplate
-                          ? "text-black border border-gray-600"
-                          : "bg-[#28A745] text-white"
-                      } hover:${canSelectTemplate ? "bg-gray-200" : ""}`}
-                      >
-                        {canSelectTemplate ? (
-                          <>
-                            <Squares2X2Icon className="w-4 h-4 text-black cursor-pointer" />
-                            <span className="text-sm ml-2">
-                              Select Template
-                            </span>
-                          </>
-                        ) : (
-                          <>
-                            <LockClosedIcon className="h-5 w-5 mr-2 text-white" />
-                            Upgrade to Select Template
-                          </>
-                        )}
-                      </button>
-                    </Tooltip>
-                  </div>
+                      {tab}
+                    </button>
+                  ))}
                 </div>
-                {/* Scrollable Template Content */}
-                <div className="flex-1 overflow-y-auto p-6 bg-white">
-                  <div
-                    ref={templateRef}
-                    dangerouslySetInnerHTML={{ __html: template }}
-                    // className="border p-5 max-w-2xl mx-auto"
-                  />
+
+                {/* Main Preview Content (Resume or Cover Letter) */}
+                <div className="flex-1 overflow-y-auto px-6 py-2 bg-white">
+                  {activeTab === "resume" ? (
+                    <>
+                      <div className="flex justify-end">
+                        <Tooltip
+                          title={
+                            !canSelectTemplate &&
+                            "Unlock Pro: Get AI-optimized CVs, tailored cover letters, ATS tools, and more."
+                          }
+                          placement="top"
+                          overlayInnerStyle={{
+                            color: "#28A745",
+                            fontWeight: 500,
+                          }}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (canSelectTemplate) openSelectTemplate();
+                              else dispatch(setShowPricing(true));
+                            }}
+                            className={`flex items-center px-4 py-1 rounded-full ${
+                              canSelectTemplate
+                                ? "text-black border border-gray-600"
+                                : "bg-[#28A745] text-white"
+                            } hover:${canSelectTemplate ? "bg-gray-200" : ""}`}
+                          >
+                            {canSelectTemplate ? (
+                              <>
+                                <Squares2X2Icon className="w-4 h-4 text-black" />
+                                <span className="text-sm ml-2">
+                                  Select Template
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <LockClosedIcon className="h-5 w-5 mr-2 text-white" />
+                                Upgrade to Select Template
+                              </>
+                            )}
+                          </button>
+                        </Tooltip>
+                      </div>
+                      <div
+                        ref={templateRef}
+                        dangerouslySetInnerHTML={{ __html: template }}
+                      />
+                    </>
+                  ) : (
+                    <div className="flex flex-col h-full">
+                      <CoverLetter
+                        selectedCV={selectedCV}
+                        textInput={textInput}
+                        setTextInput={setTextInput}
+                        hasChanges={hasChanges}
+                        setHasChanges={setHasChanges}
+                        regenerateDisable={regenerateDisable}
+                        setRegenerateDisable={setRegenerateDisable}
+                        coverLetter={coverLetter}
+                        setCoverLetter={setCoverLetter}
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
 
             {/* Footer */}
             {/* Footer - Fixed at Bottom of Right Section Only */}
-            <div className="fixed bottom-0 right-0 w-[47%] p-4 flex justify-end pr-12 ">
-              <button
-                type="button"
-                onClick={handleDownloadPDF}
-                className={`flex items-center px-4 py-1 text-white rounded-md mr-4 transition duration-200 ${
-                  pdfDownloading
-                    ? "bg-primarybtn opacity-50 cursor-not-allowed"
-                    : "bg-primarybtn hover:bg-primarybtn"
-                }`}
-              >
-                <span className="text-sm ml-2">
-                  {pdfDownloading ? (
-                    "Downloading PDF ..."
-                  ) : (
+            {activeTab === "resume" ? (
+              <div className="fixed bottom-0 right-0 w-[47%] p-4 flex justify-end pr-12 ">
+                <button
+                  type="button"
+                  onClick={handleDownloadPDF}
+                  className={`flex items-center px-4 py-1 text-white rounded-md mr-4 transition duration-200 ${
+                    pdfDownloading
+                      ? "bg-primarybtn opacity-50 cursor-not-allowed"
+                      : "bg-primarybtn hover:bg-primarybtn"
+                  }`}
+                >
+                  <span className="text-sm ml-2">
+                    {pdfDownloading ? (
+                      "Downloading PDF ..."
+                    ) : (
+                      <>
+                        <ArrowDownTrayIcon className="h-5 w-5 mr-2 inline-block" />
+                        Download PDF
+                      </>
+                    )}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={generateandDownloadDocx}
+                  className={`flex items-center px-4 py-1 rounded-md mr-4 transition duration-200 border border-primarybtn text-primarybtn`}
+                >
+                  <span className="text-sm ml-2">
+                    <>
+                      <ArrowDownTrayIcon className="h-5 w-5 mr-2 inline-block" />
+                      Download DOCX
+                    </>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  disabled={submitDisable}
+                  className="px-6 py-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 flex items-center"
+                >
+                  Save & Finish Editing
+                  <span className="ml-2">↪</span> {/* Icon for better UX */}
+                </button>
+              </div>
+            ) : (
+              <div className="fixed bottom-0 right-0 w-[47%] p-4 flex justify-end pr-12 ">
+                <div className="flex space-x-3">
+                  <button
+                    onClick={handleDownloadPDFCoverLetter}
+                    className="px-4 py-2 bg-primarybtn text-white rounded-lg"
+                  >
                     <>
                       <ArrowDownTrayIcon className="h-5 w-5 mr-2 inline-block" />
                       Download PDF
                     </>
+                  </button>
+                  <button
+                    onClick={handleDownloadDocxCoverLetter}
+                    className={`flex items-center px-4 py-1 rounded-md mr-4 transition duration-200 border border-primarybtn text-primarybtn`}
+                  >
+                    <>
+                      <ArrowDownTrayIcon className="h-5 w-5 mr-2 inline-block" />
+                      Download DOCX
+                    </>
+                  </button>
+                  {hasChanges && (
+                    <button
+                      type="button"
+                      onClick={handleSaveCoverLetter}
+                      disabled={submitDisable}
+                      className="px-6 py-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 flex items-center"
+                    >
+                      Save
+                      <span className="ml-2">↪</span> {/* Icon for better UX */}
+                    </button>
                   )}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={generateandDownloadDocx}
-                className={`flex items-center px-4 py-1 text-white rounded-md mr-4 transition duration-200 ${"bg-primarybtn hover:bg-primarybtn"}`}
-              >
-                <span className="text-sm ml-2">
-                  <>
-                    <ArrowDownTrayIcon className="h-5 w-5 mr-2 inline-block" />
-                    Download DOCX
-                  </>
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={submitDisable}
-                className="px-6 py-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 flex items-center"
-              >
-                Save & Finish Editing
-                <span className="ml-2">↪</span> {/* Icon for better UX */}
-              </button>
-            </div>
+                </div>
+              </div>
+            )}
           </Dialog.Panel>
         </Dialog>
       </Transition.Root>
