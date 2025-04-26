@@ -219,6 +219,13 @@ function ResumeDetailsModal({ onClose }) {
         const lastInitial = lastName?.charAt(0)?.toUpperCase() || "";
         return firstInitial + lastInitial;
       };
+      console.log(
+        getInitials(
+          resumeData?.firstName || userProfileInfo?.profile?.firstName || "",
+          resumeData?.lastName || userProfileInfo?.profile?.lastName || ""
+        ),
+        "get initials"
+      );
       const updatedResumeData = {
         ...resumeData,
         firstName:
@@ -238,7 +245,10 @@ function ResumeDetailsModal({ onClose }) {
           userProfileInfo?.profile?.linkedinProfile ||
           "",
         skills: normalizeSkills(resumeData?.skills),
-        init: getInitials(resumeData?.firstName, resumeData?.lastName),
+        init: getInitials(
+          resumeData?.firstName || userProfileInfo?.profile?.firstName || "",
+          resumeData?.lastName || userProfileInfo?.profile?.lastName || ""
+        ),
         location:
           resumeData?.location?.city +
             (resumeData?.location?.city &&
