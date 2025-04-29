@@ -26,6 +26,7 @@ const subscriptionSlice = createSlice({
         },
         resetSubscription: (state) => {
             state.showPayment = false;
+            state.showPricing = false;
         },
 
     },
