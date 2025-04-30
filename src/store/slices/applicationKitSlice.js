@@ -9,7 +9,8 @@ const initialState = {
   jobIsLoading: false,
   jobError: null,
   initialPopup: false,
-  restrictEdit: false
+  restrictEdit: false,
+  selectedApplicationKit: null,
 };
 
 const applicationKitSlice = createSlice({
@@ -64,15 +65,23 @@ const applicationKitSlice = createSlice({
       state.isLoading = false;
       state.showModal = false;
     },
+    setJobIsLoading: (state, action) => {
+      state.isLoading = action.payload;
+    },
     setInitialPopup: (state, action) => {
       state.initialPopup = action.payload
     },
     setRestrictEdit: (state, action) => {
       state.restrictEdit = action.payload
     },
+    setSelectedApplicationKit: (state, action) => {
+      state.selectedApplicationKit = action.payload
+    },
     resetApplicationKit: (state) => {
       state.showModal = false;
       state.initialPopup = false;
+      state.isLoading = false;
+      state.jobData = null
     },
 
   },
@@ -89,6 +98,8 @@ export const {
   setJobLoading,
   setInitialPopup,
   setRestrictEdit,
-  resetApplicationKit
+  resetApplicationKit,
+  setJobIsLoading,
+  setSelectedApplicationKit
 } = applicationKitSlice.actions;
 export default applicationKitSlice.reducer;

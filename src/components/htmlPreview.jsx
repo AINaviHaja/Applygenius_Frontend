@@ -1,7 +1,7 @@
 import React from "react";
 import moment from "moment";
 
-const HtmlPreview = (resumeData, userProfileInfo) => {
+const HtmlPreview = (resumeData, userProfileInfo, appliedJob) => {
   // console.log(userProfileInfo, "check template profile info data");
   // console.log(resumeData, "check resume data preview");
   // const name = templateName ? templateName : "htmltemplate";
@@ -68,12 +68,18 @@ const HtmlPreview = (resumeData, userProfileInfo) => {
       //JOB TITLE SECTION
       const jobTitle =
         templateName == "Basic"
-          ? `<span lang="EN-US"><span lang="EN-GB"> | <Strong>${resumeData?.appliedJobTitle}</Strong></span></span>`
+          ? `<span lang="EN-US"><span lang="EN-GB"> | <Strong>${
+              resumeData?.appliedJobTitle || appliedJob
+            }</Strong></span></span>`
           : templateName == "Modern"
-          ? `<span lang="EN-GB">${resumeData?.appliedJobTitle}</span>`
+          ? `<span lang="EN-GB">${
+              resumeData?.appliedJobTitle || appliedJob
+            }</span>`
           : templateName == "Bold"
-          ? `<span lang="EN-US"> | <Strong>${resumeData?.appliedJobTitle}</Strong></span>`
-          : `${resumeData?.appliedJobTitle}` || "";
+          ? `<span lang="EN-US"> | <Strong>${
+              resumeData?.appliedJobTitle || appliedJob
+            }</Strong></span>`
+          : `${resumeData?.appliedJobTitle || appliedJob}` || "";
       //LOCATION SECTION
       const islocationString = checktype(userProfileInfo?.profile?.location);
       const location =

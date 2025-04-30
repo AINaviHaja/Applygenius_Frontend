@@ -18,6 +18,7 @@ import {
   setJobError,
   setLoading,
   setError,
+  setSelectedApplicationKit,
 } from "../store/slices/applicationKitSlice";
 import {
   setIsNewUser,
@@ -33,7 +34,7 @@ import CreateApplicationKit from "./CreateApplicationKit";
 import Cookies from "js-cookie";
 import HtmlPreview from "../components/htmlPreview";
 import html2canvas from "html2canvas";
-import { message } from "antd";
+import { message, Progress } from "antd";
 import Button from "../components/ui/Button";
 import Navbar from "../components/Navbar";
 import checkPerformAction from "../components/checkPerformAction";
@@ -44,9 +45,14 @@ import {
 import { LockClosedIcon } from "@heroicons/react/24/solid";
 import { setPlanDetails } from "../store/slices/landingSlice";
 import {
+  setAnalyzedData,
+  setShowAnalyzeScreenModal,
   setShowFullScreenModal,
   updateExtractedDetails,
 } from "../store/slices/resumeSlice";
+import CVAnalyzeModal from "../components/CVAnalyzeModal";
+import SuggestionsPanel from "../components/KitDetails/SuggestionPanel";
+import { X } from "lucide-react";
 
 function Applications() {
   const [viewModalOpen, setViewModalOpen] = useState(false);
@@ -60,6 +66,8 @@ function Applications() {
   const [loadingType, setLoadingType] = useState("");
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [linkedinUrl, setLinkedinUrl] = useState("");
+  const [openReport, setOpenReport] = useState(false);
+  const [reportData, setReportData] = useState(null);
   const userid = Cookies.get("userid");
   const getRole = Cookies.get("role");
   const {
@@ -72,13 +80,16 @@ function Applications() {
     userProfileInfo,
     planDetails,
     subscriptionDetails,
+    selectedApplicationKit,
   } = useSelector((state) => ({
     ...state.applicationKit,
     ...state.auth,
     ...state.landing,
     ...state.subscription,
   }));
-
+  const { showFullScreenModal, showAnalyzeScreenModal } = useSelector(
+    (state) => state.resume
+  );
   useEffect(() => {
     console.log("useeffect called Applications.jsx");
 
@@ -99,7 +110,8 @@ function Applications() {
       getAxios("get-appkit", "post", data, false)
         .then((res) => {
           if (res?.length > 0 && Object.keys(res[0]).length > 0) {
-            dispatch(setJobData(res));
+            const reversedRes = [...res].reverse(); // ✅ make a shallow copy and reverse
+            dispatch(setJobData(reversedRes)); // ✅ dispatch reversed data
             dispatch(setJobLoading(false));
           } else {
             dispatch(setJobLoading(false));
@@ -116,66 +128,80 @@ function Applications() {
   console.log(jobData, "check job data");
   useEffect(() => {
     getJobApplicationData();
-  }, []);
+  }, [jobData]);
 
   const handleViewApplication = (application) => {
-    dispatch(setData(null));
-    dispatch(setLoading(true));
-    setLoadingType("view");
-    const data = {
-      application_kit_id: application._id,
-    };
-    // setOpenView(true);
-    getAxios("cvdata", "post", data, false)
-      .then((res) => {
-        dispatch(setShowFullScreenModal(true));
-        let parsedData =
-          typeof res?.[0] == "string" ? JSON.parse(res?.[0]) : res?.[0];
-        // Clone parsedData before modifying
-        const skillsFormat = (data) => {
-          return (
-            Array.isArray(data) &&
-            data.every((item) => typeof item === "string")
+    console.log(application, "check application data");
+    if (application?.is_tailored == undefined || application?.is_tailored) {
+      dispatch(setSelectedApplicationKit(application));
+      dispatch(setData(null));
+      dispatch(setLoading(true));
+      setLoadingType("view");
+      const data = {
+        application_kit_id: application._id,
+      };
+      // setOpenView(true);
+      getAxios("cvdata", "post", data, false)
+        .then((res) => {
+          dispatch(setShowFullScreenModal(true));
+          let parsedData =
+            typeof res?.[0] == "string" ? JSON.parse(res?.[0]) : res?.[0];
+          // Clone parsedData before modifying
+          const skillsFormat = (data) => {
+            return (
+              Array.isArray(data) &&
+              data.every((item) => typeof item === "string")
+            );
+          };
+          console.log(parsedData, "parsed data");
+          let modifiedData = {
+            ...parsedData,
+            skills:
+              typeof res?.[0] == "string"
+                ? parsedData.skills.map((skill1) => ({ skill: skill1 }))
+                : skillsFormat(parsedData?.skills)
+                ? parsedData?.skills?.map((s) => ({
+                    name: s,
+                    proficiency: "1",
+                  }))
+                : res?.[0]?.skills,
+            awardsandAcknowledgements: parsedData.awardsandAcknowledgements.map(
+              (x) => ({ achievements: x })
+            ),
+            address: parsedData?.location?.address,
+            experience: parsedData.experience?.map((x) => ({
+              from: x.from,
+              companyName: x.companyName,
+              to: x.to,
+              position: x.position,
+              keyAchievements: x.keyAchievements,
+            })),
+            appliedJobTitle:
+              parsedData?.appliedJobTitle ||
+              selectedApplicationKit?.appliedjobtitle,
+          };
+          dispatch(updateExtractedDetails(modifiedData));
+          console.log(res?.[0], "check resume data");
+          dispatch(
+            setData({
+              coverLetter: application?.coverLetter,
+              templates: res?.[0],
+              followUp: application?.followUp,
+              application_kit_id: application._id,
+              appliedjobtitle: application.appliedjobtitle,
+            })
           );
-        };
-        console.log(parsedData, "parsed data");
-        let modifiedData = {
-          ...parsedData,
-          skills:
-            typeof res?.[0] == "string"
-              ? parsedData.skills.map((skill1) => ({ skill: skill1 }))
-              : skillsFormat(parsedData?.skills)
-              ? parsedData?.skills?.map((s) => ({ name: s, proficiency: "1" }))
-              : res?.[0]?.skills,
-          awardsandAcknowledgements: parsedData.awardsandAcknowledgements.map(
-            (x) => ({ achievements: x })
-          ),
-          address: parsedData?.location?.address,
-          experience: parsedData.experience?.map((x) => ({
-            from: x.from,
-            companyName: x.companyName,
-            to: x.to,
-            position: x.position,
-            keyAchievements: x.keyAchievements,
-          })),
-        };
-        dispatch(updateExtractedDetails(modifiedData));
-        console.log(res?.[0], "check resume data");
-        dispatch(
-          setData({
-            coverLetter: application?.coverLetter,
-            templates: res?.[0],
-            followUp: application?.followUp,
-            application_kit_id: application._id,
-          })
-        );
-      })
-      .catch((e) => {
-        dispatch(setLoading(false));
-        dispatch(setError(e?.message || "Something went wrong"));
-        dispatch(setData(null));
-        message.error("Error on getting application kit data");
-      });
+        })
+        .catch((e) => {
+          dispatch(setLoading(false));
+          dispatch(setError(e?.message || "Something went wrong"));
+          dispatch(setData(null));
+          message.error("Error on getting application kit data");
+        });
+    } else {
+      dispatch(setShowAnalyzeScreenModal(true));
+      dispatch(setAnalyzedData(application));
+    }
   };
 
   const handleOpenCoverLetter = (application) => {
@@ -426,7 +452,11 @@ function Applications() {
       const resumeData = response?.[0];
 
       // Step 4: Generate HTML from Resume Data
-      let processedHtml = await HtmlPreview(resumeData, userProfileInfo);
+      let processedHtml = await HtmlPreview(
+        resumeData,
+        userProfileInfo,
+        application?.appliedjobtitle
+      );
       if (!processedHtml) {
         message.warning("Failed to generate resume preview!");
         newTab.document.write(
@@ -535,6 +565,24 @@ function Applications() {
     // }
   }, []);
 
+  console.log(jobData, "check job data");
+  const formattedSuggestions = Object.entries(
+    reportData?.suggestions || {}
+  ).map(([type, description]) => ({
+    title:
+      type === "summary"
+        ? "Improve Summary"
+        : type === "experience"
+        ? "Showcase Experience"
+        : type === "skills"
+        ? "Highlight Skills"
+        : type === "education"
+        ? "Highlight Education"
+        : "Suggestion",
+    type,
+    description,
+  }));
+  console.log(formattedSuggestions, "check formatted suggestions");
   return (
     <>
       <div className="pt-14 px-4 bg-gray-100 min-h-screen">
@@ -622,6 +670,10 @@ function Applications() {
                         Cover Letter
                       </th>
                       <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
+                        Analysis Report
+                      </th>
+
+                      <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
                         Application Kit
                       </th>
                     </tr>
@@ -644,28 +696,81 @@ function Applications() {
                           </div>
                         </td>
                         <td className="px-6 py-4">
-                          <button
-                            className="px-4 py-1.5 text-sm text-gray-700 border rounded-full hover:bg-gray-50"
-                            onClick={() => handleOpenResume(application)}
-                          >
-                            Preview
-                          </button>
+                          {application?.is_tailored === undefined ||
+                          application?.is_tailored ? (
+                            <button
+                              className="px-4 py-1.5 text-sm text-gray-700 border rounded-full hover:bg-gray-50"
+                              onClick={() => handleOpenResume(application)}
+                            >
+                              Preview
+                            </button>
+                          ) : (
+                            <span
+                              className="inline-block px-3 py-1 text-sm font-medium text-gray-400 bg-gray-100 rounded-full cursor-not-allowed"
+                              title="Resume is analyzed but not tailored"
+                            >
+                              CV Analyzed
+                            </span>
+                          )}
                         </td>
-                        <td className="px-6 py-4">
-                          <button
-                            onClick={() => handleOpenCoverLetter(application)}
-                            className="px-4 py-1.5 text-sm text-gray-700 border rounded-full hover:bg-gray-50"
-                          >
-                            Open
-                          </button>
+                        <td className="px-6 py-4 text-center">
+                          {application?.is_tailored === undefined ||
+                          application?.is_tailored ? (
+                            <button
+                              onClick={() => handleOpenCoverLetter(application)}
+                              className="px-4 py-1.5 text-sm text-gray-700 border rounded-full hover:bg-gray-50 transition focus:outline-none focus:ring-2 focus:ring-primarybtn"
+                              title="View the tailored cover letter"
+                            >
+                              Open
+                            </button>
+                          ) : (
+                            <span
+                              className="inline-block px-3 py-1 text-sm font-medium text-gray-400 bg-gray-100 rounded-full cursor-not-allowed"
+                              title="Resume is analyzed but not tailored"
+                            >
+                              CV Analyzed
+                            </span>
+                          )}
                         </td>
+                        <td className="px-6 py-4 text-center">
+                          {application?.analyze ? (
+                            <button
+                              onClick={() => {
+                                setOpenReport(true);
+                                setReportData(application);
+                              }}
+                              className="px-4 py-1.5 text-sm text-gray-700 border rounded-full hover:bg-gray-50 transition focus:outline-none focus:ring-2 focus:ring-primarybtn"
+                              title="View the tailored cover letter"
+                            >
+                              View
+                            </button>
+                          ) : (
+                            <span
+                              className="inline-block px-3 py-1 text-sm font-medium text-gray-400 bg-gray-100 rounded-full cursor-not-allowed"
+                              title="Resume is analyzed but not tailored"
+                            >
+                              N/A
+                            </span>
+                          )}
+                          {/* <button
+                            // onClick={() => handleViewAnalysis(application)}
+                            className="px-4 py-1.5 text-sm text-gray-700 border rounded-full hover:bg-gray-50 transition focus:outline-none focus:ring-2 focus:ring-primarybtn"
+                            title="View resume analysis and JD match insights"
+                          >
+                            View
+                          </button> */}
+                        </td>
+
                         <td className="px-6 py-4">
                           <button
                             onClick={() => handleViewApplication(application)}
                             className="flex items-center px-4 py-1.5 text-sm bg-primarybtn text-white rounded-full hover:bg-primarybtn/90"
                           >
                             <EyeIcon className="h-4 w-4 mr-2" />
-                            View
+                            {application?.is_tailored == undefined ||
+                            application?.is_tailored
+                              ? "View"
+                              : "Analyzed"}
                           </button>
                         </td>
                       </tr>
@@ -689,6 +794,7 @@ function Applications() {
         !jobIsLoading,
         "check onboard"
       )} */}
+      {console.log(jobData, "check job data")}
       {isNewUser &&
         (jobData?.length == 0 || jobData == null) &&
         !jobIsLoading &&
@@ -713,7 +819,11 @@ function Applications() {
           setLoadingType("");
         }}
       />
-
+      {showAnalyzeScreenModal && (
+        <CVAnalyzeModal
+        // onClose={handleClose}
+        />
+      )}
       <Transition.Root show={upgradeModalOpen} as={Fragment}>
         <Dialog
           as="div"
@@ -754,6 +864,112 @@ function Applications() {
                 >
                   <LockClosedIcon className="h-5 w-5 mr-2 text-white" /> Upgrade
                   Now
+                </button>
+              </div>
+            </Dialog.Panel>
+          </div>
+        </Dialog>
+      </Transition.Root>
+      <Transition.Root show={openReport} as={Fragment}>
+        <Dialog
+          as="div"
+          className="relative z-50"
+          onClose={() => setOpenReport(false)}
+        >
+          <div className="fixed inset-0 bg-gray-900 bg-opacity-50 transition-opacity" />
+
+          <div className="fixed inset-0 flex items-center justify-center p-4">
+            <Dialog.Panel className="relative bg-white w-full max-w-4xl p-8 rounded-xl shadow-xl overflow-y-auto max-h-[90vh] transition-all">
+              {/* Close Icon Button */}
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold text-gray-900">
+                  CV Analysis Report
+                </h2>
+                <button
+                  type="button"
+                  className="rounded-full p-2 text-gray-400 hover:text-gray-500 focus:outline-none transition-transform duration-300 hover:rotate-180"
+                  onClick={() => setOpenReport(false)}
+                >
+                  <span className="sr-only">Close</span>
+                  <XMarkIcon className="h-6 w-6" aria-hidden="true" />
+                </button>
+                {/* <button
+                  onClick={() => setOpenReport(false)}
+                  className="text-gray-500 hover:text-gray-800 transition"
+                  aria-label="Close"
+                >
+                  <X className="w-5 h-5" />
+                </button> */}
+              </div>
+
+              {/* Content */}
+              <div className="space-y-8">
+                {/* ATS Score Section */}
+                <div className="mb-6">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xl font-semibold text-gray-800">
+                      ATS Score
+                    </h3>
+                    <p className="text-3xl font-bold text-gray-900">
+                      {reportData?.atsScore || 0}%
+                    </p>
+                  </div>
+
+                  <div className="mt-4">
+                    <Progress
+                      percent={reportData?.atsScore || 0}
+                      strokeColor={
+                        (reportData?.atsScore || 0) >= 75
+                          ? "#22c55e"
+                          : (reportData?.atsScore || 0) >= 50
+                          ? "#facc15"
+                          : "#ef4444"
+                      }
+                      showInfo={false}
+                      strokeWidth={12}
+                      trailColor="#e5e7eb"
+                    />
+                  </div>
+                </div>
+
+                {/* Missed Keywords Section */}
+                {reportData?.missingKeywords?.length > 0 && (
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-800 mb-3">
+                      Missed Keywords
+                    </h3>
+
+                    <div className="flex flex-wrap gap-2 text-sm">
+                      {reportData?.missingKeywords.map((keyword, index) => (
+                        <span
+                          key={index}
+                          className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-red-100 text-red-700 font-medium"
+                        >
+                          {keyword}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Suggestions */}
+                <div>
+                  <SuggestionsPanel
+                    suggestions={formattedSuggestions}
+                    checkedList={[]}
+                    setCheckedList={[]}
+                    type="view"
+                  />
+                </div>
+              </div>
+
+              {/* Action Footer */}
+              <div className="flex justify-end mt-8 border-t pt-4">
+                <button
+                  onClick={() => setOpenReport(false)}
+                  className="px-5 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition"
+                >
+                  Close
                 </button>
               </div>
             </Dialog.Panel>

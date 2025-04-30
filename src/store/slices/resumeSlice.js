@@ -26,7 +26,9 @@ const initialState = {
   initextractedCVText: "",
   initFile: "",
   initResumeType: "",
-  templateName: ""
+  templateName: "",
+  showAnalyzeScreenModal: false,
+  analyzedData: null
 };
 
 const resumeSlice = createSlice({
@@ -41,6 +43,9 @@ const resumeSlice = createSlice({
     },
     setShowFullScreenModal: (state, action) => {
       state.showFullScreenModal = action.payload;
+    },
+    setShowAnalyzeScreenModal: (state, action) => {
+      state.showAnalyzeScreenModal = action.payload;
     },
     resetState: (state) => {
       return initialState;
@@ -66,8 +71,12 @@ const resumeSlice = createSlice({
     setTemplateName: (state, action) => {
       state.templateName = action.payload;
     },
+    setAnalyzedData: (state, action) => {
+      state.analyzedData = action.payload;
+    },
     resetResume: (state) => {
       state.showFullScreenModal = false;
+      state.showAnalyzeScreenModal = false;
     },
 
   },
@@ -102,7 +111,9 @@ export const {
   setInitFile,
   setInitResumeType,
   setTemplateName,
-  resetResume
+  resetResume,
+  setShowAnalyzeScreenModal,
+  setAnalyzedData
 } = resumeSlice.actions;
 
 export default resumeSlice.reducer;

@@ -108,7 +108,8 @@ function CreateApplicationKit({
     getAxios("get-appkit", "post", data, false)
       .then((res) => {
         if (res?.length > 0 && Object.keys(res[0]).length > 0) {
-          dispatch(setJobData(res));
+          const reversedRes = [...res].reverse(); // ✅ make a shallow copy and reverse
+          dispatch(setJobData(reversedRes)); // ✅ dispatch reversed data
           dispatch(setJobLoading(false));
         } else {
           dispatch(setJobLoading(false));

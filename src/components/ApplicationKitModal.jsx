@@ -36,11 +36,21 @@ import {
 } from "../store/slices/applicationKitSlice";
 import { Tooltip } from "antd";
 import axios from "axios";
+import CVAnalyzeModal from "./CVAnalyzeModal";
 
 function ApplicationKitModal({ isOpen, onClose, loadingType }) {
-  const { isLoading, data, error, jobData, initialPopup, restrictEdit } =
-    useSelector((state) => state.applicationKit);
-  const { showFullScreenModal } = useSelector((state) => state.resume);
+  const {
+    isLoading,
+    data,
+    error,
+    jobData,
+    initialPopup,
+    restrictEdit,
+    selectedApplicationKit,
+  } = useSelector((state) => state.applicationKit);
+  const { showFullScreenModal, showAnalyzeScreenModal } = useSelector(
+    (state) => state.resume
+  );
   const { userProfileInfo } = useSelector((state) => state.auth);
   const [showPreview, setShowPreview] = useState(false);
   const [editMode, setEditMode] = useState(false);
@@ -154,6 +164,9 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
           //   ? x.keyAchievements
           //   : x.keyAchievements?.join(""),
         })),
+        appliedJobTitle:
+          parsedData?.appliedJobTitle ||
+          selectedApplicationKit?.appliedjobtitle,
       };
       setResumeData(modifiedData);
     } else {
@@ -1414,6 +1427,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
       </Transition.Root>
       {/* Include ResumeDetailsModal */}
       {showFullScreenModal && <ResumeDetailsModal onClose={handleClose} />}
+      {showAnalyzeScreenModal && <CVAnalyzeModal onClose={handleClose} />}
     </>
   );
 }

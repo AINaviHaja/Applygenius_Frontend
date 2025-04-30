@@ -233,7 +233,8 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
     getAxios("get-appkit", "post", data, false)
       .then((res1) => {
         if (res1?.length > 0 && Object.keys(res1[0]).length > 0) {
-          dispatch(setJobData(res1));
+          const reversedRes = [...res1].reverse(); // ✅ make a shallow copy and reverse
+          dispatch(setJobData(reversedRes)); // ✅ dispatch reversed data
           dispatch(setJobLoading(false));
         } else {
           dispatch(setJobLoading(false));

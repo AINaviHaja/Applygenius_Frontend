@@ -43,7 +43,9 @@ function ResumeDetailsModal({ onClose }) {
   const { showFullScreenModal, jobTitle, extractedDetails, templateName } =
     useSelector((state) => state.resume);
   const { userProfileInfo } = useSelector((state) => state.auth);
-  const { data } = useSelector((state) => state.applicationKit);
+  const { data, selectedApplicationKit } = useSelector(
+    (state) => state.applicationKit
+  );
   const [selectTemplate, setSelectTemplate] = useState(false);
   const { planDetails } = useSelector((state) => state.landing);
   const { subscriptionDetails } = useSelector((state) => state.subscription);
@@ -153,12 +155,16 @@ function ResumeDetailsModal({ onClose }) {
     // console.log("html preview fetch called");
   }, [baseTemplate, resumeData]);
 
+  console.log(resumeData, "resume data 118", selectedApplicationKit);
   useEffect(() => {
     if (extractedDetails) {
       const location = userProfileInfo?.profile?.location;
       setTimeout(() => {
         setResumeData({
           ...extractedDetails,
+          appliedJobTitle:
+            extractedDetails?.appliedJobTitle ||
+            selectedApplicationKit?.appliedjobtitle,
           currentposition: extractedDetails?.jobTitle,
           firstName:
             extractedDetails?.firstName ||
@@ -990,7 +996,8 @@ function ResumeDetailsModal({ onClose }) {
     getAxios("get-appkit", "post", data, false)
       .then((res1) => {
         if (res1?.length > 0 && Object.keys(res1[0]).length > 0) {
-          dispatch(setJobData(res1));
+          const reversedRes = [...res1].reverse(); // ✅ make a shallow copy and reverse
+          dispatch(setJobData(reversedRes)); // ✅ dispatch reversed data
           dispatch(setJobLoading(false));
         } else {
           dispatch(setJobLoading(false));
