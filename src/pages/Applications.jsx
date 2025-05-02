@@ -7,6 +7,7 @@ import {
   XMarkIcon,
   DocumentIcon,
   DocumentTextIcon,
+  ExclamationTriangleIcon,
 } from "@heroicons/react/24/outline";
 import ResumeUploadModal from "../components/ResumeUploadModal";
 import ApplicationKitModal from "../components/ApplicationKitModal";
@@ -174,7 +175,7 @@ function Applications() {
               companyName: x.companyName,
               to: x.to,
               position: x.position,
-              keyAchievements: x.keyAchievements,
+              keyAchievements: x.keyAchievements || x.responsibilities,
             })),
             appliedJobTitle:
               parsedData?.appliedJobTitle ||
@@ -879,12 +880,12 @@ function Applications() {
           <div className="fixed inset-0 bg-gray-900 bg-opacity-50 transition-opacity" />
 
           <div className="fixed inset-0 flex items-center justify-center p-4">
-            <Dialog.Panel className="relative bg-white w-full max-w-4xl p-8 rounded-xl shadow-xl overflow-y-auto max-h-[90vh] transition-all">
-              {/* Close Icon Button */}
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-gray-900">
+            <Dialog.Panel className="relative bg-white w-full max-w-4xl rounded-xl shadow-xl flex flex-col max-h-[90vh] transition-all">
+              {/* Fixed Header */}
+              <div className="sticky top-0 z-10 bg-white px-8 py-6 border-b border-gray-200 rounded-t-xl flex items-center justify-between">
+                <Dialog.Title className="text-2xl font-bold text-gray-900">
                   CV Analysis Report
-                </h2>
+                </Dialog.Title>
                 <button
                   type="button"
                   className="rounded-full p-2 text-gray-400 hover:text-gray-500 focus:outline-none transition-transform duration-300 hover:rotate-180"
@@ -893,84 +894,76 @@ function Applications() {
                   <span className="sr-only">Close</span>
                   <XMarkIcon className="h-6 w-6" aria-hidden="true" />
                 </button>
-                {/* <button
-                  onClick={() => setOpenReport(false)}
-                  className="text-gray-500 hover:text-gray-800 transition"
-                  aria-label="Close"
-                >
-                  <X className="w-5 h-5" />
-                </button> */}
               </div>
 
-              {/* Content */}
-              <div className="space-y-8">
-                {/* ATS Score Section */}
-                <div className="mb-6">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-xl font-semibold text-gray-800">
-                      ATS Score
-                    </h3>
-                    <p className="text-3xl font-bold text-gray-900">
-                      {reportData?.atsScore || 0}%
-                    </p>
-                  </div>
+              {/* Scrollable Content */}
+              <div className="flex-1 overflow-y-auto p-8">
+                <Dialog.Description as="div" className="space-y-8">
+                  {/* ATS Score Section */}
+                  <div className="mb-6">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-xl font-bold text-gray-800">
+                        ATS Score
+                      </h2>
+                      <p className="text-3xl font-bold text-gray-900">
+                        {reportData?.atsScore || 0}%
+                      </p>
+                    </div>
 
-                  <div className="mt-4">
-                    <Progress
-                      percent={reportData?.atsScore || 0}
-                      strokeColor={
-                        (reportData?.atsScore || 0) >= 75
-                          ? "#22c55e"
-                          : (reportData?.atsScore || 0) >= 50
-                          ? "#facc15"
-                          : "#ef4444"
-                      }
-                      showInfo={false}
-                      strokeWidth={12}
-                      trailColor="#e5e7eb"
-                    />
-                  </div>
-                </div>
-
-                {/* Missed Keywords Section */}
-                {reportData?.missingKeywords?.length > 0 && (
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-3">
-                      Missed Keywords
-                    </h3>
-
-                    <div className="flex flex-wrap gap-2 text-sm">
-                      {reportData?.missingKeywords.map((keyword, index) => (
-                        <span
-                          key={index}
-                          className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-red-100 text-red-700 font-medium"
-                        >
-                          {keyword}
-                        </span>
-                      ))}
+                    <div className="mt-4">
+                      <Progress
+                        percent={reportData?.atsScore || 0}
+                        strokeColor={
+                          (reportData?.atsScore || 0) >= 75
+                            ? "#22c55e"
+                            : (reportData?.atsScore || 0) >= 50
+                            ? "#facc15"
+                            : "#ef4444"
+                        }
+                        showInfo={false}
+                        strokeWidth={12}
+                        trailColor="#e5e7eb"
+                      />
                     </div>
                   </div>
-                )}
 
-                {/* Suggestions */}
-                <div>
-                  <SuggestionsPanel
-                    suggestions={formattedSuggestions}
-                    checkedList={[]}
-                    setCheckedList={[]}
-                    type="view"
-                  />
-                </div>
-              </div>
+                  {reportData?.missingKeywords?.length > 0 && (
+                    <div className="bg-white rounded-xl shadow-sm p-6 mb-6 border border-gray-200">
+                      <div className="flex items-center mb-4">
+                        <div className="rounded-lg mr-3">
+                          <ExclamationTriangleIcon className="h-6 w-6 text-amber-700" />
+                        </div>
+                        <h3 className="text-lg font-semibold text-gray-800">
+                          Missing Keywords
+                        </h3>
+                      </div>
 
-              {/* Action Footer */}
-              <div className="flex justify-end mt-8 border-t pt-4">
-                <button
-                  onClick={() => setOpenReport(false)}
-                  className="px-5 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition"
-                >
-                  Close
-                </button>
+                      <div className="flex flex-wrap gap-2">
+                        {reportData?.missingKeywords.map((keyword, index) => (
+                          <div
+                            key={index}
+                            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-50 border border-red-100"
+                          >
+                            {/* <TagIcon className="h-4 w-4 text-red-500" /> */}
+                            <span className="text-sm font-medium text-red-700">
+                              {keyword}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Suggestions */}
+                  <div>
+                    <SuggestionsPanel
+                      suggestions={formattedSuggestions}
+                      checkedList={[]}
+                      setCheckedList={[]}
+                      type="view"
+                    />
+                  </div>
+                </Dialog.Description>
               </div>
             </Dialog.Panel>
           </div>

@@ -42,6 +42,7 @@ function ResumeDetailsModal({ onClose }) {
   const dispatch = useDispatch();
   const { showFullScreenModal, jobTitle, extractedDetails, templateName } =
     useSelector((state) => state.resume);
+
   const { userProfileInfo } = useSelector((state) => state.auth);
   const { data, selectedApplicationKit } = useSelector(
     (state) => state.applicationKit
