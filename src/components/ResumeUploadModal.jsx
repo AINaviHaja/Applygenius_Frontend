@@ -18,6 +18,7 @@ import {
   setJobError,
   setRestrictEdit,
   setJobIsLoading,
+  setIsAnalyze,
 } from "../store/slices/applicationKitSlice";
 import ApplicationKitModal from "./ApplicationKitModal";
 import { getAxios } from "../../api/axiosInstance";
@@ -411,6 +412,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
     setIsError("");
     // setShowApplicationKit(true);
     dispatch(setLoading(true));
+    dispatch(setIsAnalyze(true));
 
     try {
       // Create form data for API request
@@ -465,6 +467,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
       getAxios(url, "post", formData, true)
         .then((res) => {
           dispatch(setShowAnalyzeScreenModal(true));
+          dispatch(setIsAnalyze(false));
           // let parsedData =
           //   typeof res?.[0] == "string" ? JSON.parse(res?.[0]) : res?.[0];
           // const skillsFormat = (data) => {

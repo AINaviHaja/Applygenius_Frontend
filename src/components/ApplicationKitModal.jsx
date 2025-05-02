@@ -47,6 +47,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
     initialPopup,
     restrictEdit,
     selectedApplicationKit,
+    isAnalyze,
   } = useSelector((state) => state.applicationKit);
   const { showFullScreenModal, showAnalyzeScreenModal } = useSelector(
     (state) => state.resume
@@ -1402,11 +1403,19 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
                   </div>
 
                   <h3 className="text-xl font-semibold pb-4 text-black">
-                    {loadingType == "view"
+                    {isAnalyze
+                      ? "Our AI is Analyzing your Resume"
+                      : loadingType == "view"
                       ? "Fetching Your Application..."
                       : "Our Resume Expert AI is at work…"}
                   </h3>
-                  {loadingType == "view" ? (
+                  {isAnalyze ? (
+                    <p className="mt-2 text-gray-500 text-sm">
+                      Our AI is evaluating your ATS score, identifying missing
+                      keywords, and generating personalized suggestions to
+                      improve your CV.
+                    </p>
+                  ) : loadingType == "view" ? (
                     <p className="mt-2 text-gray-500 text-sm">
                       Our AI is retrieving and optimizing your tailored CV.{" "}
                       <br />

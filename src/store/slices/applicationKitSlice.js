@@ -11,6 +11,7 @@ const initialState = {
   initialPopup: false,
   restrictEdit: false,
   selectedApplicationKit: null,
+  isAnalyze: false
 };
 
 const applicationKitSlice = createSlice({
@@ -77,6 +78,9 @@ const applicationKitSlice = createSlice({
     setSelectedApplicationKit: (state, action) => {
       state.selectedApplicationKit = action.payload
     },
+    setIsAnalyze: (state, action) => {
+      state.isAnalyze = action.payload
+    },
     resetApplicationKit: (state) => {
       state.showModal = false;
       state.initialPopup = false;
@@ -100,6 +104,7 @@ export const {
   setRestrictEdit,
   resetApplicationKit,
   setJobIsLoading,
-  setSelectedApplicationKit
+  setSelectedApplicationKit,
+  setIsAnalyze
 } = applicationKitSlice.actions;
 export default applicationKitSlice.reducer;
