@@ -14,8 +14,26 @@ import {
   CheckBadgeIcon,
 } from "@heroicons/react/24/outline";
 import { motion } from "framer-motion";
+// utils/highlightDiff.js
+import { diff_match_patch, DIFF_INSERT, DIFF_EQUAL } from "diff-match-patch";
 
-const ResumeDisplay = ({ resumeData }) => {
+const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
+  function highlightTextDiff(originalText = "", tailoredText = "") {
+    const dmp = new diff_match_patch();
+    const diffs = dmp.diff_main(originalText, tailoredText);
+    dmp.diff_cleanupSemantic(diffs);
+
+    return diffs
+      .map(([op, text]) => {
+        if (op === DIFF_INSERT) {
+          return `<span style="background-color: yellow;">${text}</span>`;
+        } else if (op === DIFF_EQUAL) {
+          return text;
+        }
+        return "";
+      })
+      .join("");
+  }
   if (!resumeData) return null;
 
   // Animation variants
@@ -38,7 +56,22 @@ const ResumeDisplay = ({ resumeData }) => {
       transition: { duration: 0.5 },
     },
   };
+  const educationdata = istailored
+    ? previewApplication?.alldata?.Teducation
+    : resumeData?.education;
+  const experiencedata = istailored
+    ? previewApplication?.alldata?.Texperience?.map((x) => ({
+        companyName: x.companyName,
+        from: x.from,
+        position: x.position,
+        responsibilities: x.keyAchievements,
+      }))
+    : resumeData?.experience;
+  const skillsdata = istailored
+    ? previewApplication?.alldata?.Tskills
+    : resumeData?.skills;
 
+  console.log(previewApplication?.alldata?.Texperience, "check experience 69");
   return (
     <motion.div
       className="bg-white p-6 rounded-xl shadow-md space-y-6 text-gray-800 max-w-4xl mx-auto"
@@ -128,7 +161,7 @@ const ResumeDisplay = ({ resumeData }) => {
           )}
         </div>
       </motion.section>
-
+      {console.log(previewApplication, "previewed data")}
       {/* Summary */}
       {resumeData?.summary && (
         <motion.section
@@ -142,15 +175,22 @@ const ResumeDisplay = ({ resumeData }) => {
             Professional Summary
           </h2>
           <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-            <p className="text-sm leading-relaxed text-gray-700">
-              {resumeData.summary}
-            </p>
+            <div
+              dangerouslySetInnerHTML={{
+                __html: istailored
+                  ? highlightTextDiff(
+                      resumeData.summary,
+                      previewApplication?.alldata?.Tsummary || ""
+                    )
+                  : resumeData.summary,
+              }}
+            />
           </div>
         </motion.section>
       )}
 
       {/* Experience */}
-      {resumeData?.experience?.length > 0 && (
+      {experiencedata?.length > 0 && (
         <motion.section
           className="bg-white rounded-xl p-5 border border-gray-200"
           variants={itemVariants}
@@ -163,54 +203,91 @@ const ResumeDisplay = ({ resumeData }) => {
           </h2>
 
           <div className="space-y-5">
-            {resumeData.experience.map((exp, i) => (
-              <div
-                key={i}
-                className="relative pl-8 pb-5 border-l-2 border-gray-200 last:border-0 last:pb-0"
-              >
-                {/* Timeline dot */}
-                <div className="absolute left-[-9px] top-0 w-4 h-4 rounded-full bg-gray-500 border-2 border-white shadow-sm"></div>
+            {experiencedata?.map((exp, i) => {
+              const originalExp = resumeData?.experience?.[i] || {};
 
-                <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-                  <div className="flex flex-wrap justify-between items-start gap-2">
-                    <h3 className="font-bold text-gray-800 text-base">
-                      {exp.position}
-                    </h3>
-                    <div className="flex items-center text-xs font-medium text-gray-600 bg-gray-100 px-3 py-1 rounded-full">
-                      <CalendarIcon className="w-3 h-3 mr-1" />
-                      {exp.from} - {exp.to || "Present"}
+              const positionHTML = istailored
+                ? highlightTextDiff(
+                    originalExp?.position || "",
+                    exp.position || ""
+                  )
+                : exp.position;
+
+              const companyHTML = istailored
+                ? highlightTextDiff(
+                    originalExp?.companyName || "",
+                    exp.companyName || ""
+                  )
+                : exp.companyName;
+
+              return (
+                <div
+                  key={i}
+                  className="relative pl-8 pb-5 border-l-2 border-gray-200 last:border-0 last:pb-0"
+                >
+                  <div className="absolute left-[-9px] top-0 w-4 h-4 rounded-full bg-gray-500 border-2 border-white shadow-sm"></div>
+
+                  <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                    <div className="flex flex-wrap justify-between items-start gap-2">
+                      <h3
+                        className="font-bold text-gray-800 text-base"
+                        dangerouslySetInnerHTML={{ __html: positionHTML }}
+                      />
+                      <div className="flex items-center text-xs font-medium text-gray-600 bg-gray-100 px-3 py-1 rounded-full">
+                        <CalendarIcon className="w-3 h-3 mr-1" />
+                        {exp.from} - {exp.to || "Present"}
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="flex items-center mt-2 text-sm text-gray-700">
-                    <BuildingOfficeIcon className="w-4 h-4 mr-1.5 text-gray-600" />
-                    <span className="font-medium">{exp.companyName}</span>
-                  </div>
-
-                  {exp.responsibilities?.length > 0 && (
-                    <div className="mt-3 space-y-2">
-                      <h4 className="text-sm font-semibold text-gray-700">
-                        Key Achievements:
-                      </h4>
-                      <ul className="space-y-2">
-                        {exp.responsibilities.map((ach, idx) => (
-                          <li key={idx} className="flex items-start text-sm">
-                            <CheckBadgeIcon className="w-5 h-5 text-gray-600 mr-2 flex-shrink-0 mt-0.5" />
-                            <span className="text-gray-700">{ach}</span>
-                          </li>
-                        ))}
-                      </ul>
+                    <div className="flex items-center mt-2 text-sm text-gray-700">
+                      <BuildingOfficeIcon className="w-4 h-4 mr-1.5 text-gray-600" />
+                      <span
+                        className="font-medium"
+                        dangerouslySetInnerHTML={{ __html: companyHTML }}
+                      />
                     </div>
-                  )}
+
+                    {exp.responsibilities?.length > 0 && (
+                      <div className="mt-3 space-y-2">
+                        <h4 className="text-sm font-semibold text-gray-700">
+                          Key Achievements:
+                        </h4>
+                        <ul className="space-y-2">
+                          {exp.responsibilities.map((ach, idx) => {
+                            const originalAch =
+                              resumeData?.experience?.[i]?.responsibilities?.[
+                                idx
+                              ] || "";
+                            const achHTML = istailored
+                              ? highlightTextDiff(originalAch, ach)
+                              : ach;
+
+                            return (
+                              <li
+                                key={idx}
+                                className="flex items-start text-sm"
+                              >
+                                <CheckBadgeIcon className="w-5 h-5 text-gray-600 mr-2 flex-shrink-0 mt-0.5" />
+                                <span
+                                  className="text-gray-700"
+                                  dangerouslySetInnerHTML={{ __html: achHTML }}
+                                />
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </motion.section>
       )}
 
       {/* Education */}
-      {resumeData?.education?.length > 0 && (
+      {educationdata?.length > 0 && (
         <motion.section
           className="bg-white rounded-xl p-5 border border-gray-200"
           variants={itemVariants}
@@ -223,37 +300,66 @@ const ResumeDisplay = ({ resumeData }) => {
           </h2>
 
           <div className="space-y-4">
-            {resumeData.education.map((edu, i) => (
-              <div
-                key={i}
-                className="bg-gray-50 p-4 rounded-lg border border-gray-200"
-              >
-                <div className="flex flex-wrap justify-between items-start gap-2">
-                  <h3 className="font-bold text-gray-800">{edu.degree}</h3>
-                  <div className="flex items-center text-xs font-medium text-gray-600 bg-gray-100 px-3 py-1 rounded-full">
-                    <CalendarIcon className="w-3 h-3 mr-1" />
-                    {edu.from} - {edu.to || "Present"}
+            {educationdata.map((edu, i) => {
+              const originalEdu = resumeData?.education?.[i] || {};
+
+              const degreeHTML = istailored
+                ? highlightTextDiff(originalEdu?.degree || "", edu.degree || "")
+                : edu.degree;
+
+              const institutionHTML = istailored
+                ? highlightTextDiff(
+                    originalEdu?.institution || "",
+                    edu.institution || ""
+                  )
+                : edu.institution;
+
+              const descriptionHTML = istailored
+                ? highlightTextDiff(
+                    originalEdu?.description || "",
+                    edu.description || ""
+                  )
+                : edu.description;
+
+              return (
+                <div
+                  key={i}
+                  className="bg-gray-50 p-4 rounded-lg border border-gray-200"
+                >
+                  <div className="flex flex-wrap justify-between items-start gap-2">
+                    <h3
+                      className="font-bold text-gray-800"
+                      dangerouslySetInnerHTML={{ __html: degreeHTML }}
+                    />
+                    <div className="flex items-center text-xs font-medium text-gray-600 bg-gray-100 px-3 py-1 rounded-full">
+                      <CalendarIcon className="w-3 h-3 mr-1" />
+                      {edu.from} - {edu.to || "Present"}
+                    </div>
                   </div>
-                </div>
 
-                <div className="flex items-center mt-2 text-sm text-gray-700">
-                  <BuildingOfficeIcon className="w-4 h-4 mr-1.5 text-gray-600" />
-                  <span className="font-medium">{edu.institution}</span>
-                </div>
+                  <div className="flex items-center mt-2 text-sm text-gray-700">
+                    <BuildingOfficeIcon className="w-4 h-4 mr-1.5 text-gray-600" />
+                    <span
+                      className="font-medium"
+                      dangerouslySetInnerHTML={{ __html: institutionHTML }}
+                    />
+                  </div>
 
-                {edu.description && (
-                  <p className="text-gray-600 mt-2 text-sm">
-                    {edu.description}
-                  </p>
-                )}
-              </div>
-            ))}
+                  {edu.description && (
+                    <p
+                      className="text-gray-600 mt-2 text-sm"
+                      dangerouslySetInnerHTML={{ __html: descriptionHTML }}
+                    />
+                  )}
+                </div>
+              );
+            })}
           </div>
         </motion.section>
       )}
 
       {/* Skills */}
-      {resumeData?.skills?.length > 0 && (
+      {skillsdata?.length > 0 && (
         <motion.section
           className="bg-white rounded-xl p-5 border border-gray-200"
           variants={itemVariants}
@@ -265,8 +371,8 @@ const ResumeDisplay = ({ resumeData }) => {
             Skills
           </h2>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-            {resumeData.skills.map((skill, i) => {
+          {/* <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+            {skillsdata.map((skill, i) => {
               const skillName =
                 typeof skill === "string"
                   ? skill
@@ -280,6 +386,37 @@ const ResumeDisplay = ({ resumeData }) => {
                   <span className="text-sm font-medium text-gray-700">
                     {skillName}
                   </span>
+                </div>
+              );
+            })}
+          </div> */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+            {skillsdata.map((skill, i) => {
+              const tailoredSkill =
+                typeof skill === "string"
+                  ? skill
+                  : skill?.name || skill?.skill || JSON.stringify(skill);
+
+              const originalSkill =
+                typeof resumeData.skills?.[i] === "string"
+                  ? resumeData.skills[i]
+                  : resumeData.skills?.[i]?.name ||
+                    resumeData.skills?.[i]?.skill ||
+                    "";
+
+              const skillContent = istailored
+                ? highlightTextDiff(originalSkill, tailoredSkill)
+                : tailoredSkill;
+
+              return (
+                <div
+                  key={i}
+                  className="px-4 py-3 rounded-lg border border-gray-200 bg-gray-50 flex items-center justify-center text-center"
+                >
+                  <span
+                    className="text-sm font-medium text-gray-700"
+                    dangerouslySetInnerHTML={{ __html: skillContent }}
+                  />
                 </div>
               );
             })}
@@ -367,7 +504,7 @@ const ResumeDisplay = ({ resumeData }) => {
                   )}
                 </div>
 
-                {cert.description && (
+                {cert?.description && (
                   <p className="text-gray-600 mt-2 text-sm border-t border-gray-200 pt-2">
                     {cert.description}
                   </p>

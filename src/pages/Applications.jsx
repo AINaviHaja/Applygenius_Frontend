@@ -7,7 +7,8 @@ import {
   XMarkIcon,
   DocumentIcon,
   DocumentTextIcon,
-  ExclamationTriangleIcon,
+  DocumentMagnifyingGlassIcon,
+  ArrowsUpDownIcon,
 } from "@heroicons/react/24/outline";
 import ResumeUploadModal from "../components/ResumeUploadModal";
 import ApplicationKitModal from "../components/ApplicationKitModal";
@@ -54,6 +55,8 @@ import {
 import CVAnalyzeModal from "../components/CVAnalyzeModal";
 import SuggestionsPanel from "../components/KitDetails/SuggestionPanel";
 import { X } from "lucide-react";
+import ResumeDisplay from "../components/KitDetails/ResumeDisplay";
+import ComparisonModal from "../components/KitDetails/ComparisonModal";
 
 function Applications() {
   const [viewModalOpen, setViewModalOpen] = useState(false);
@@ -69,6 +72,12 @@ function Applications() {
   const [linkedinUrl, setLinkedinUrl] = useState("");
   const [openReport, setOpenReport] = useState(false);
   const [reportData, setReportData] = useState(null);
+  const [previewApplication, setPreviewApplication] = useState(null);
+  const [showBeforeAfterModal, setShowBeforeAfterModal] = useState(false);
+  const [beforeAfterData, setBeforeAfterData] = useState({
+    before: null,
+    after: null,
+  });
   const userid = Cookies.get("userid");
   const getRole = Cookies.get("role");
   const {
@@ -175,7 +184,7 @@ function Applications() {
               companyName: x.companyName,
               to: x.to,
               position: x.position,
-              keyAchievements: x.keyAchievements || x.responsibilities,
+              keyAchievements: x.keyAchievements,
             })),
             appliedJobTitle:
               parsedData?.appliedJobTitle ||
@@ -272,96 +281,6 @@ function Applications() {
         return null;
     }
   };
-
-  // const handleOpenResume = async (application) => {
-  //   try {
-  //     const data = { application_kit_id: application._id };
-  //     const response = await getAxios("cvdata", "post", data, false);
-
-  //     if (!response || response.length === 0) {
-  //       message.warning("No resume data found!");
-  //       return;
-  //     }
-  //     const resumeData = response?.[0];
-
-  //     let processedHtml = await HtmlPreview(resumeData, userProfileInfo);
-
-  //     if (!processedHtml) {
-  //       message.warning("Failed to generate resume preview!");
-  //       return;
-  //     }
-
-  //     const tempDiv = document.createElement("div");
-  //     tempDiv.innerHTML = processedHtml;
-
-  //     tempDiv.style.position = "absolute";
-  //     tempDiv.style.left = "-9999px";
-  //     tempDiv.style.width = "fit-content";
-
-  //     document.body.appendChild(tempDiv);
-
-  //     const canvas = await html2canvas(tempDiv, {
-  //       scale: 3,
-  //       useCORS: true,
-  //       scrollX: 0,
-  //       scrollY: 0,
-  //       windowWidth: tempDiv.scrollWidth,
-  //       windowHeight: tempDiv.scrollHeight,
-  //     });
-
-  //     document.body.removeChild(tempDiv);
-  //     const imageUrl = canvas.toDataURL("image/png");
-
-  //     const newTab = window.open("", "_blank");
-  //     if (!newTab) {
-  //       alert("Popup blocked! Please allow pop-ups.");
-  //       return;
-  //     }
-
-  //     setTimeout(() => {
-  //       newTab.document.write(`
-  //         <html>
-  //           <head>
-  //             <title>${
-  //               resumeData?.firstName + " " + resumeData?.lastName
-  //             }</title>
-  //             <style>
-  //               body {
-  //                 margin: 0;
-  //                 display: flex;
-  //                 justify-content: center;
-  //                 align-items: center;
-  //                 background: #f5f5f5;
-  //               }
-  //               .resume-container {
-  //                 display: flex;
-  //                 justify-content: center;
-  //                 align-items: center;
-  //                 width: 50vw;
-  //                 height: auto;
-  //                 padding: 20px;
-  //                 background: white;
-  //                 border-radius: 10px;
-  //                 box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
-  //               }
-  //               img {
-  //                 width: 100%;
-  //               }
-  //             </style>
-  //           </head>
-  //           <body>
-  //             <div class="resume-container">
-  //               <img src="${imageUrl}" alt="Resume Preview">
-  //             </div>
-  //           </body>
-  //         </html>
-  //       `);
-  //     }, 500);
-  //   } catch (error) {
-  //     console.error("Error loading resume:", error);
-  //     message.error("Failed to load resume.");
-  //   }
-  // };
 
   const handleOpenResume = async (application) => {
     try {
@@ -530,6 +449,156 @@ function Applications() {
     }
   };
 
+  const handleBeforeAfterPreview = async (application) => {
+    console.log(application?.Cv_data, "application data 453", application);
+    try {
+      const data = {
+        application_kit_id: application._id,
+      };
+      // setOpenView(true);
+      getAxios("cvdata", "post", data, false)
+        .then((res) => {
+          let parsedData =
+            typeof res?.[0] == "string" ? JSON.parse(res?.[0]) : res?.[0];
+          // Clone parsedData before modifying
+          const skillsFormat = (data) => {
+            return (
+              Array.isArray(data) &&
+              data.every((item) => typeof item === "string")
+            );
+          };
+          console.log(parsedData, "parsed data");
+          let modifiedData = {
+            ...parsedData,
+            skills:
+              typeof res?.[0] == "string"
+                ? parsedData.skills.map((skill1) => ({ skill: skill1 }))
+                : skillsFormat(parsedData?.skills)
+                ? parsedData?.skills?.map((s) => ({
+                    name: s,
+                    proficiency: "1",
+                  }))
+                : res?.[0]?.skills,
+            awardsandAcknowledgements: parsedData.awardsandAcknowledgements.map(
+              (x) => ({ achievements: x })
+            ),
+            address: parsedData?.location?.address,
+            experience: parsedData.experience?.map((x) => ({
+              from: x.from,
+              companyName: x.companyName,
+              to: x.to,
+              position: x.position,
+              keyAchievements: x.keyAchievements,
+            })),
+            appliedJobTitle:
+              parsedData?.appliedJobTitle ||
+              selectedApplicationKit?.appliedjobtitle,
+          };
+          dispatch(updateExtractedDetails(modifiedData));
+          dispatch(
+            setData({
+              coverLetter: application?.coverLetter,
+              templates: res?.[0],
+              followUp: application?.followUp,
+              application_kit_id: application._id,
+              appliedjobtitle: application.appliedjobtitle,
+            })
+          );
+          setShowBeforeAfterModal(true);
+        })
+        .catch((e) => {
+          dispatch(setError(e?.message || "Something went wrong"));
+          dispatch(setData(null));
+          message.error("Error on getting application kit data");
+          setShowBeforeAfterModal(false);
+          // let existingData = {
+          //   application?.
+          // }
+        });
+      const location = userProfileInfo?.profile?.location;
+      const skillsFormat = (data) => {
+        return (
+          Array.isArray(data) && data.every((item) => typeof item === "string")
+        );
+      };
+      let updatedData = {
+        ...application?.Cv_data,
+        appliedJobTitle:
+          application?.Cv_data?.appliedJobTitle || application?.appliedjobtitle,
+        currentposition: application?.Cv_data?.jobTitle,
+        firstName:
+          application?.Cv_data?.firstName ||
+          userProfileInfo?.profile?.firstName ||
+          "",
+        lastName:
+          application?.Cv_data?.lastName ||
+          userProfileInfo?.profile?.lastName ||
+          "",
+        phoneNumber:
+          application?.Cv_data?.phoneNumber ||
+          userProfileInfo?.profile?.phoneNumber ||
+          "",
+        customSections: application?.Cv_data?.customSections ?? [],
+        location: {
+          address: application?.Cv_data?.location?.address,
+          city:
+            application?.Cv_data?.location?.city || typeof location === "string"
+              ? location.split(",")?.[0]
+              : "" || "",
+          country:
+            application?.Cv_data?.location?.country ||
+            typeof location === "string"
+              ? location.split(",")?.[1]
+              : "" || "",
+          postcode: application?.Cv_data?.location?.postcode,
+        },
+        linkedinProfile:
+          application?.Cv_data?.linkedinProfile ||
+          userProfileInfo?.profile?.linkedinProfile ||
+          "",
+        templatename: application?.Cv_data?.templatename || "",
+        // skills:
+        //   typeof data.templates == "string"
+        //     ? parsedData.skills.map((skill1) => ({ skill: skill1 }))
+        //     : skillsFormat(parsedData?.skills)
+        //     ? parsedData?.skills?.map((s) => ({ name: s, proficiency: "1" }))
+        //     : data.templates?.skills,
+        experience: application?.Cv_data?.experience?.map((x) => ({
+          from: x.from,
+          companyName: x.companyName,
+          to: x.to,
+          position: x.position,
+          responsibilities: Array.isArray(x.responsibilities)
+            ? x.responsibilities
+            : Array.isArray(x.keyAchievements)
+            ? x.keyAchievements
+            : typeof x.responsibilities === "string"
+            ? x.responsibilities
+                .split(".")
+                .map((s) => s.trim())
+                .filter(Boolean)
+            : typeof x.keyAchievements === "string"
+            ? x.keyAchievements
+                .split(".")
+                .map((s) => s.trim())
+                .filter(Boolean)
+            : [],
+          // typeof x.keyAchievements == "string"
+          //   ? x.keyAchievements
+          //   : x.keyAchievements?.join(""),
+        })),
+      };
+
+      setPreviewApplication({
+        alldata: application,
+        previewApplication: updatedData,
+      });
+    } catch (error) {
+      console.error("Error preparing before/after preview:", error);
+      message.error("Failed to prepare before/after comparison.");
+    }
+  };
+
   const getStatusBadgeClass = (status) => {
     switch (status) {
       case "Interested":
@@ -600,14 +669,6 @@ function Applications() {
             {jobData?.length !== 0 && (
               <div className="flex sm:justify-end justify-center">
                 <button
-                  // onClick={() => {
-                  //   if (getRole === "free" && jobData?.length < 3) {
-
-                  //     dispatch(setShowModal(true));
-                  //   } else {
-                  //     setUpgradeModalOpen(true);
-                  //   }
-                  // }}
                   onClick={() => {
                     const canCreate = checkPerformAction(
                       planDetails,
@@ -673,7 +734,9 @@ function Applications() {
                       <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
                         Analysis Report
                       </th>
-
+                      <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
+                        Before/After
+                      </th>
                       <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
                         Application Kit
                       </th>
@@ -753,15 +816,29 @@ function Applications() {
                               N/A
                             </span>
                           )}
-                          {/* <button
-                            // onClick={() => handleViewAnalysis(application)}
-                            className="px-4 py-1.5 text-sm text-gray-700 border rounded-full hover:bg-gray-50 transition focus:outline-none focus:ring-2 focus:ring-primarybtn"
-                            title="View resume analysis and JD match insights"
-                          >
-                            View
-                          </button> */}
                         </td>
 
+                        <td className="px-6 py-4">
+                          {application?.is_tailored ? (
+                            <button
+                              onClick={() =>
+                                handleBeforeAfterPreview(application)
+                              }
+                              className="px-4 py-1.5 text-sm text-gray-700 border rounded-full hover:bg-gray-50 transition focus:outline-none focus:ring-2 focus:ring-primarybtn"
+                              title="Compare before and after versions"
+                            >
+                              <ArrowsUpDownIcon className="h-4 w-4 inline mr-1" />
+                              Compare
+                            </button>
+                          ) : (
+                            <span
+                              className="inline-block px-3 py-1 text-sm font-medium text-gray-400 bg-gray-100 rounded-full cursor-not-allowed"
+                              title="Resume is analyzed but not tailored"
+                            >
+                              N/A
+                            </span>
+                          )}
+                        </td>
                         <td className="px-6 py-4">
                           <button
                             onClick={() => handleViewApplication(application)}
@@ -783,19 +860,6 @@ function Applications() {
           )}
         </div>
       </div>
-      {/* {console.log(
-        isNewUser,
-        jobData,
-        !jobIsLoading,
-        isNewUser && jobData?.length == 0 && jobData == null && !jobIsLoading,
-        "test condition",
-        isNewUser,
-        jobData?.length == 0,
-        jobData == null,
-        !jobIsLoading,
-        "check onboard"
-      )} */}
-      {console.log(jobData, "check job data")}
       {isNewUser &&
         (jobData?.length == 0 || jobData == null) &&
         !jobIsLoading &&
@@ -853,11 +917,6 @@ function Applications() {
                 </button>
                 <button
                   onClick={() => {
-                    // replace this with your upgrade flow (open pricing, navigate, etc.)
-                    // window.scrollTo({
-                    //   top: document.getElementById("pricing")?.offsetTop || 0,
-                    //   behavior: "smooth",
-                    // });
                     setUpgradeModalOpen(false);
                     dispatch(setShowPricing(true));
                   }}
@@ -902,9 +961,9 @@ function Applications() {
                   {/* ATS Score Section */}
                   <div className="mb-6">
                     <div className="flex items-center justify-between">
-                      <h2 className="text-xl font-bold text-gray-800">
+                      <h3 className="text-xl font-semibold text-gray-800">
                         ATS Score
-                      </h2>
+                      </h3>
                       <p className="text-3xl font-bold text-gray-900">
                         {reportData?.atsScore || 0}%
                       </p>
@@ -927,28 +986,21 @@ function Applications() {
                     </div>
                   </div>
 
+                  {/* Missed Keywords Section */}
                   {reportData?.missingKeywords?.length > 0 && (
-                    <div className="bg-white rounded-xl shadow-sm p-6 mb-6 border border-gray-200">
-                      <div className="flex items-center mb-4">
-                        <div className="rounded-lg mr-3">
-                          <ExclamationTriangleIcon className="h-6 w-6 text-amber-700" />
-                        </div>
-                        <h3 className="text-lg font-semibold text-gray-800">
-                          Missing Keywords
-                        </h3>
-                      </div>
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-800 mb-3">
+                        Missed Keywords
+                      </h3>
 
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap gap-2 text-sm">
                         {reportData?.missingKeywords.map((keyword, index) => (
-                          <div
+                          <span
                             key={index}
-                            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-50 border border-red-100"
+                            className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-red-100 text-red-700 font-medium"
                           >
-                            {/* <TagIcon className="h-4 w-4 text-red-500" /> */}
-                            <span className="text-sm font-medium text-red-700">
-                              {keyword}
-                            </span>
-                          </div>
+                            {keyword}
+                          </span>
                         ))}
                       </div>
                     </div>
@@ -965,10 +1017,170 @@ function Applications() {
                   </div>
                 </Dialog.Description>
               </div>
+
+              {/* Fixed Footer */}
+              <div className="sticky bottom-0 bg-white px-8 py-4 border-t border-gray-200 rounded-b-xl">
+                <div className="flex justify-end">
+                  <button
+                    onClick={() => setOpenReport(false)}
+                    className="px-5 py-2 bg-white border border-gray-300 text-black rounded-full hover:bg-gray-100"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
             </Dialog.Panel>
           </div>
         </Dialog>
       </Transition.Root>
+
+      {/* Before/After Comparison Modal */}
+      <Transition.Root
+        show={showBeforeAfterModal}
+        as={Fragment}
+        unmount={false}
+      >
+        <Dialog
+          as="div"
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          // initialFocus={templateRef} // Try focusing on an element inside the modal
+          onClose={() => setShowBeforeAfterModal(false)}
+        >
+          <Transition.Child
+            as="div"
+            enter="ease-out duration-300"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-200"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <div className="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" />
+          </Transition.Child>
+          <Dialog.Panel className="fixed inset-0 w-full min-h-screen flex flex-col bg-gray-100 overflow-y-auto">
+            {/* Main Section: Left (Form) & Right (Preview) */}
+            <div className="flex flex-col sm:flex-row flex-1">
+              {/* Left Side: Editable Form */}
+              <div className="w-full sm:w-[50%] p-6 shadow-sm overflow-y-auto ">
+                <ResumeDisplay resumeData={previewApplication} />
+              </div>
+
+              {/* Right Side: Resume Preview */}
+              <div className="w-full sm:w-[50%] bg-gray-100 sticky top-0 h-screen flex flex-col pt-10 pb-20">
+                <div
+                  className="bg-white rounded-xl shadow-md p-6"
+                  dangerouslySetInnerHTML={{
+                    __html: beforeAfterData.after,
+                  }}
+                />
+              </div>
+            </div>
+          </Dialog.Panel>
+        </Dialog>
+      </Transition.Root>
+      {/* <Transition.Root show={false} as={Fragment}>
+        <Dialog
+          as="div"
+          className="relative z-50"
+          onClose={() => setShowBeforeAfterModal(false)}
+        >
+          <Transition.Child
+            as={Fragment}
+            enter="ease-out duration-300"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-200"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <div className="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" />
+          </Transition.Child>
+
+          <div className="fixed inset-0 z-10 overflow-hidden">
+            <div className="absolute inset-0 overflow-hidden">
+              <Transition.Child
+                as={Fragment}
+                enter="ease-out duration-300"
+                enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                enterTo="opacity-100 translate-y-0 sm:scale-100"
+                leave="ease-in duration-200"
+                leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+                leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+              >
+                <Dialog.Panel className="fixed inset-0 w-full min-h-screen flex flex-col bg-gray-100 overflow-y-auto">
+                  <div className="flex h-full flex-col bg-white shadow-xl">
+                    <div className="sticky top-0 z-10 bg-white px-8 py-6 border-b border-gray-200 rounded-t-xl flex items-center justify-between">
+                      <Dialog.Title className="text-2xl font-bold text-gray-900">
+                        Resume Comparison
+                      </Dialog.Title>
+                      <button
+                        type="button"
+                        className="rounded-full p-2 text-gray-400 hover:text-gray-500 focus:outline-none transition-transform duration-300 hover:rotate-180"
+                        onClick={() => setShowBeforeAfterModal(false)}
+                      >
+                        <span className="sr-only">Close panel</span>
+                        <XMarkIcon className="h-6 w-6" aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    <div className="flex flex-1 overflow-hidden">
+                      <div className="w-1/2 overflow-y-auto border-r border-gray-200">
+                        <div className="sticky top-0 z-10 bg-gray-100 px-6 py-4 border-b border-gray-200">
+                          <h3 className="text-lg font-semibold text-gray-800 flex items-center justify-center">
+                            <DocumentIcon className="w-5 h-5 mr-2 text-gray-600" />
+                            Original Resume
+                          </h3>
+                        </div>
+                        <div className="p-6">
+                          <div className="bg-white rounded-xl shadow-md">
+                            <ResumeDisplay resumeData={previewApplication} />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="w-1/2 overflow-y-auto">
+                        <div className="sticky top-0 z-10 bg-gradient-to-r from-green-50 to-green-100 px-6 py-4 border-b border-green-200">
+                          <h3 className="text-lg font-semibold text-green-800 flex items-center justify-center">
+                            <DocumentMagnifyingGlassIcon className="w-5 h-5 mr-2 text-green-600" />
+                            AI-Tailored Resume
+                          </h3>
+                        </div>
+                        <div className="p-6">
+                          <div
+                            className="bg-white rounded-xl shadow-md p-6"
+                            dangerouslySetInnerHTML={{
+                              __html: beforeAfterData.after,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="sticky bottom-0 bg-white px-8 py-4 border-t border-gray-200">
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          className="px-5 py-2 bg-white border border-gray-300 text-black rounded-full hover:bg-gray-100"
+                          onClick={() => setShowBeforeAfterModal(false)}
+                        >
+                          Close
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </Dialog.Panel>
+              </Transition.Child>
+            </div>
+          </div>
+        </Dialog>
+      </Transition.Root> */}
+      {showBeforeAfterModal && (
+        <ComparisonModal
+          showBeforeAfterModal={showBeforeAfterModal}
+          setShowBeforeAfterModal={setShowBeforeAfterModal}
+          previewApplication={previewApplication}
+        />
+      )}
     </>
   );
 }

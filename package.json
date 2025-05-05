@@ -19,6 +19,7 @@
     "@reduxjs/toolkit": "^2.2.1",
     "antd": "^5.24.3",
     "axios": "^1.6.7",
+    "diff-match-patch": "^1.0.5",
     "docx-preview": "^0.1.20",
     "docxtemplater": "^3.42.1",
     "file-saver": "^2.0.5",
