@@ -79,6 +79,7 @@ import {
   EyeOutlined,
   BarChartOutlined,
 } from "@ant-design/icons";
+import "./customMenuStyle.css";
 
 function Applications() {
   const [viewModalOpen, setViewModalOpen] = useState(false);
@@ -184,66 +185,299 @@ function Applications() {
     getJobApplicationData();
   }, [jobData]);
 
+  // const getMenuItems = (application) => (
+  //   <Menu style={{ minWidth: 240 }}>
+  //     {/* Reports Section */}
+  //     <Menu.ItemGroup
+  //       key="reports"
+  //       title={<span style={{ fontWeight: 600, color: "#555" }}>Reports</span>}
+  //     >
+  //       {application?.analyze && (
+  //         <Menu.Item
+  //           key="analysis"
+  //           icon={<FileSearchOutlined />}
+  //           onClick={() => {
+  //             setOpenReport(true);
+  //             setReportData(application);
+  //           }}
+  //         >
+  //           CV Analysis
+  //         </Menu.Item>
+  //       )}
+  //       <Menu.Item
+  //         key="compare"
+  //         icon={<SwapOutlined />}
+  //         onClick={() => handleBeforeAfterPreview(application)}
+  //         disabled={!application?.is_tailored}
+  //       >
+  //         CV Comparison
+  //       </Menu.Item>
+  //     </Menu.ItemGroup>
+
+  //     <Menu.Divider />
+
+  //     {/* Cover Letter Section */}
+  //     <Menu.ItemGroup
+  //       key="coverletter"
+  //       title={
+  //         <span style={{ fontWeight: 600, color: "#555" }}>Cover Letter</span>
+  //       }
+  //     >
+  //       <Menu.Item
+  //         key="coverPdf"
+  //         icon={<FilePdfOutlined />}
+  //         onClick={() => handleDownloadPDFCoverLetter(application)}
+  //         disabled={!application?.is_tailored}
+  //       >
+  //         Download (PDF)
+  //       </Menu.Item>
+  //       <Menu.Item
+  //         key="coverDocx"
+  //         icon={<FileWordOutlined />}
+  //         onClick={() => handleDownloadDocxCoverLetter(application)}
+  //         disabled={!application?.is_tailored}
+  //       >
+  //         Download (DOCX)
+  //       </Menu.Item>
+  //     </Menu.ItemGroup>
+
+  //     <Menu.Divider />
+
+  //     {/* Resume Section */}
+  //     <Menu.ItemGroup
+  //       key="resume"
+  //       title={<span style={{ fontWeight: 600, color: "#555" }}>Resume</span>}
+  //     >
+  //       <Menu.Item
+  //         key="resumePdf"
+  //         icon={<FilePdfOutlined />}
+  //         onClick={() => getDataAndDownload(application, "pdf")}
+  //         disabled={!application?.is_tailored}
+  //       >
+  //         Download (PDF)
+  //       </Menu.Item>
+  //       <Menu.Item
+  //         key="resumeDocx"
+  //         icon={<FileWordOutlined />}
+  //         onClick={() => getDataAndDownload(application, "docx")}
+  //         disabled={!application?.is_tailored}
+  //       >
+  //         Download (DOCX)
+  //       </Menu.Item>
+  //     </Menu.ItemGroup>
+  //   </Menu>
+  // );
+
+  // const getMenuItems = (application) => (
+  //   <Menu style={{ minWidth: 260, padding: "4px 0" }}>
+  //     {/* Reports */}
+  //     <Menu.ItemGroup
+  //       key="reports"
+  //       title={
+  //         <span style={{ fontWeight: 600, fontSize: "13px", color: "#777" }}>
+  //           Reports
+  //         </span>
+  //       }
+  //     >
+  //       {application?.analyze && (
+  //         <Menu.Item
+  //           key="analysis"
+  //           icon={<FileSearchOutlined style={{ color: "#1677ff" }} />}
+  //           onClick={() => {
+  //             setOpenReport(true);
+  //             setReportData(application);
+  //           }}
+  //         >
+  //           CV Analysis
+  //           {/* <div>
+  //             <div className="font-medium text-sm">CV Analysis</div> */}
+  //           {/* <div className="text-xs text-gray-500">
+  //               View tailored recommendations
+  //             </div> */}
+  //           {/* </div> */}
+  //         </Menu.Item>
+  //       )}
+  //       <Menu.Item
+  //         key="compare"
+  //         icon={<SwapOutlined style={{ color: "#13c2c2" }} />}
+  //         onClick={() => handleBeforeAfterPreview(application)}
+  //         disabled={!application?.is_tailored}
+  //       >
+  //         CV Comparison
+  //         {/* <div>
+  //           <div className="font-medium text-sm">CV Comparison</div> */}
+  //         {/* <div className="text-xs text-gray-500">
+  //             Compare original vs tailored
+  //           </div> */}
+  //         {/* </div> */}
+  //       </Menu.Item>
+  //     </Menu.ItemGroup>
+
+  //     <Menu.Divider />
+
+  //     {/* Cover Letter */}
+  //     <Menu.ItemGroup
+  //       key="coverletter"
+  //       title={
+  //         <span style={{ fontWeight: 600, fontSize: "13px", color: "#777" }}>
+  //           Cover Letter
+  //         </span>
+  //       }
+  //     >
+  //       <Menu.Item
+  //         key="coverPdf"
+  //         icon={<FilePdfOutlined style={{ color: "#ff4d4f" }} />}
+  //         onClick={() => handleDownloadPDFCoverLetter(application)}
+  //         disabled={!application?.is_tailored}
+  //       >
+  //         Download (PDF)
+  //       </Menu.Item>
+  //       <Menu.Item
+  //         key="coverDocx"
+  //         icon={<FileWordOutlined style={{ color: "#2f54eb" }} />}
+  //         onClick={() => handleDownloadDocxCoverLetter(application)}
+  //         disabled={!application?.is_tailored}
+  //       >
+  //         Download (DOCX)
+  //       </Menu.Item>
+  //     </Menu.ItemGroup>
+
+  //     <Menu.Divider />
+
+  //     {/* Resume */}
+  //     <Menu.ItemGroup
+  //       key="resume"
+  //       title={
+  //         <span style={{ fontWeight: 600, fontSize: "13px", color: "#777" }}>
+  //           Resume
+  //         </span>
+  //       }
+  //     >
+  //       <Menu.Item
+  //         key="resumePdf"
+  //         icon={<FilePdfOutlined style={{ color: "#ff4d4f" }} />}
+  //         onClick={() => getDataAndDownload(application, "pdf")}
+  //         disabled={!application?.is_tailored}
+  //       >
+  //         Download (PDF)
+  //       </Menu.Item>
+  //       <Menu.Item
+  //         key="resumeDocx"
+  //         icon={<FileWordOutlined style={{ color: "#2f54eb" }} />}
+  //         onClick={() => getDataAndDownload(application, "docx")}
+  //         disabled={!application?.is_tailored}
+  //       >
+  //         Download (DOCX)
+  //       </Menu.Item>
+  //     </Menu.ItemGroup>
+  //   </Menu>
+  // );
+
   const getMenuItems = (application) => (
-    <Menu style={{ minWidth: 240 }}>
-      <Menu.Item disabled style={{ fontWeight: 600, color: "#555" }}>
-        Application Actions
-      </Menu.Item>
+    <Menu
+      style={{
+        minWidth: 260,
+        padding: "4px 0",
+        backgroundColor: "#f9fbff", // subtle background highlight
+        borderRadius: 10,
+        boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
+      }}
+      className="custom-dropdown-menu"
+    >
+      {/* Reports */}
+      <Menu.ItemGroup
+        key="reports"
+        title={
+          <span style={{ fontWeight: 600, fontSize: "13px", color: "#777" }}>
+            Reports
+          </span>
+        }
+      >
+        {application?.analyze && (
+          <Menu.Item
+            key="analysis"
+            icon={<FileSearchOutlined style={{ color: "#1677ff" }} />}
+            onClick={() => {
+              setOpenReport(true);
+              setReportData(application);
+            }}
+            className="highlight-on-hover"
+          >
+            CV Analysis
+          </Menu.Item>
+        )}
+        <Menu.Item
+          key="compare"
+          icon={<SwapOutlined style={{ color: "#13c2c2" }} />}
+          onClick={() => handleBeforeAfterPreview(application)}
+          disabled={!application?.is_tailored}
+          className="highlight-on-hover"
+        >
+          CV Comparison
+        </Menu.Item>
+      </Menu.ItemGroup>
+
       <Menu.Divider />
 
-      {application?.analyze && (
+      {/* Cover Letter */}
+      <Menu.ItemGroup
+        key="coverletter"
+        title={
+          <span style={{ fontWeight: 600, fontSize: "13px", color: "#777" }}>
+            Cover Letter
+          </span>
+        }
+      >
         <Menu.Item
-          key="analysis"
-          icon={<FileSearchOutlined />}
-          onClick={() => {
-            setOpenReport(true);
-            setReportData(application);
-          }}
+          key="coverPdf"
+          icon={<FilePdfOutlined style={{ color: "#ff4d4f" }} />}
+          onClick={() => handleDownloadPDFCoverLetter(application)}
+          disabled={!application?.is_tailored}
+          className="highlight-on-hover"
         >
-          Analysis Report
+          Download (PDF)
         </Menu.Item>
-      )}
-      {(application?.is_tailored || application?.is_tailored === undefined) && (
-        <>
-          <Menu.Item
-            key="compare"
-            icon={<SwapOutlined />}
-            onClick={() => handleBeforeAfterPreview(application)}
-          >
-            Compare Before/After
-          </Menu.Item>
-          <Menu.Divider />
-          <Menu.Item
-            key="coverPdf"
-            icon={<FilePdfOutlined />}
-            onClick={() => handleDownloadPDFCoverLetter(application)}
-          >
-            Cover Letter (PDF)
-          </Menu.Item>
-          <Menu.Item
-            key="coverDocx"
-            icon={<FileWordOutlined />}
-            onClick={() => handleDownloadDocxCoverLetter(application)}
-          >
-            Cover Letter (DOCX)
-          </Menu.Item>
-          <Menu.Divider />
-          <Menu.Item
-            key="resumePdf"
-            icon={<DownloadOutlined />}
-            onClick={() => getDataAndDownload(application, "pdf")}
-          >
-            Resume (PDF)
-          </Menu.Item>
-          <Menu.Item
-            key="resumeDocx"
-            icon={<FileTextOutlined />}
-            onClick={() => getDataAndDownload(application, "docx")}
-          >
-            Resume (DOCX)
-          </Menu.Item>
-        </>
-      )}
+        <Menu.Item
+          key="coverDocx"
+          icon={<FileWordOutlined style={{ color: "#2f54eb" }} />}
+          onClick={() => handleDownloadDocxCoverLetter(application)}
+          disabled={!application?.is_tailored}
+          className="highlight-on-hover"
+        >
+          Download (DOCX)
+        </Menu.Item>
+      </Menu.ItemGroup>
+
+      <Menu.Divider />
+
+      {/* Resume */}
+      <Menu.ItemGroup
+        key="resume"
+        title={
+          <span style={{ fontWeight: 600, fontSize: "13px", color: "#777" }}>
+            Resume
+          </span>
+        }
+      >
+        <Menu.Item
+          key="resumePdf"
+          icon={<FilePdfOutlined style={{ color: "#ff4d4f" }} />}
+          onClick={() => getDataAndDownload(application, "pdf")}
+          disabled={!application?.is_tailored}
+          className="highlight-on-hover"
+        >
+          Download (PDF)
+        </Menu.Item>
+        <Menu.Item
+          key="resumeDocx"
+          icon={<FileWordOutlined style={{ color: "#2f54eb" }} />}
+          onClick={() => getDataAndDownload(application, "docx")}
+          disabled={!application?.is_tailored}
+          className="highlight-on-hover"
+        >
+          Download (DOCX)
+        </Menu.Item>
+      </Menu.ItemGroup>
     </Menu>
   );
 

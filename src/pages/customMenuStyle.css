@@ -1,0 +1,22 @@
+.custom-dropdown-menu {
+  backdrop-filter: blur(5px);
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+.highlight-on-hover:hover {
+  background-color: #e6f7ff !important;
+  font-weight: 500;
+  color: #1677ff !important;
+  border-radius: 6px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
