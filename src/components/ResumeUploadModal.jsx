@@ -1063,10 +1063,10 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         onClick={handleAnalyze}
                         disabled={checkJdData || checkCvData}
                       >
-                        Analyze CV
+                        Analyze to Generate Application
                       </button>
 
-                      <button
+                      {/* <button
                         className={`flex items-center rounded-lg px-4 py-2 text-sm font-semibold  shadow-sm ${
                           checkJdData || checkCvData
                             ? "bg-gray-300 text-gray-500"
@@ -1076,7 +1076,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         disabled={checkJdData || checkCvData}
                       >
                         Generate My Tailored Application
-                      </button>
+                      </button> */}
                     </div>
                   </div>
                 </Dialog.Panel>

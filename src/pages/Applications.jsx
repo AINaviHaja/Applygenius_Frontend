@@ -9,6 +9,7 @@ import {
   DocumentTextIcon,
   DocumentMagnifyingGlassIcon,
   ArrowsUpDownIcon,
+  ArrowDownTrayIcon,
 } from "@heroicons/react/24/outline";
 import ResumeUploadModal from "../components/ResumeUploadModal";
 import ApplicationKitModal from "../components/ApplicationKitModal";
@@ -36,7 +37,14 @@ import CreateApplicationKit from "./CreateApplicationKit";
 import Cookies from "js-cookie";
 import HtmlPreview from "../components/htmlPreview";
 import html2canvas from "html2canvas";
-import { message, Progress } from "antd";
+import {
+  message,
+  Progress,
+  Spin,
+  Dropdown,
+  Menu,
+  Button as Button1,
+} from "antd";
 import Button from "../components/ui/Button";
 import Navbar from "../components/Navbar";
 import checkPerformAction from "../components/checkPerformAction";
@@ -57,6 +65,20 @@ import SuggestionsPanel from "../components/KitDetails/SuggestionPanel";
 import { X } from "lucide-react";
 import ResumeDisplay from "../components/KitDetails/ResumeDisplay";
 import ComparisonModal from "../components/KitDetails/ComparisonModal";
+import { EllipsisVerticalIcon } from "@heroicons/react/24/outline";
+import jsPDF from "jspdf";
+import PizZip from "pizzip";
+import Docxtemplater from "docxtemplater";
+import {
+  FileSearchOutlined,
+  FilePdfOutlined,
+  FileWordOutlined,
+  FileTextOutlined,
+  DownloadOutlined,
+  SwapOutlined,
+  EyeOutlined,
+  BarChartOutlined,
+} from "@ant-design/icons";
 
 function Applications() {
   const [viewModalOpen, setViewModalOpen] = useState(false);
@@ -78,8 +100,17 @@ function Applications() {
     before: null,
     after: null,
   });
+  const [openMenuIndex, setOpenMenuIndex] = useState(null);
+  const [downloadLoading, setDownloadLoading] = useState({
+    isLoading: false,
+    type: "",
+    message: "",
+  });
+
   const userid = Cookies.get("userid");
   const getRole = Cookies.get("role");
+  const menuRef = useRef(null);
+
   const {
     showModal,
     jobData,
@@ -100,6 +131,19 @@ function Applications() {
   const { showFullScreenModal, showAnalyzeScreenModal } = useSelector(
     (state) => state.resume
   );
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setOpenMenuIndex(null);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
   useEffect(() => {
     console.log("useeffect called Applications.jsx");
 
@@ -139,6 +183,69 @@ function Applications() {
   useEffect(() => {
     getJobApplicationData();
   }, [jobData]);
+
+  const getMenuItems = (application) => (
+    <Menu style={{ minWidth: 240 }}>
+      <Menu.Item disabled style={{ fontWeight: 600, color: "#555" }}>
+        Application Actions
+      </Menu.Item>
+      <Menu.Divider />
+
+      {application?.analyze && (
+        <Menu.Item
+          key="analysis"
+          icon={<FileSearchOutlined />}
+          onClick={() => {
+            setOpenReport(true);
+            setReportData(application);
+          }}
+        >
+          Analysis Report
+        </Menu.Item>
+      )}
+      {(application?.is_tailored || application?.is_tailored === undefined) && (
+        <>
+          <Menu.Item
+            key="compare"
+            icon={<SwapOutlined />}
+            onClick={() => handleBeforeAfterPreview(application)}
+          >
+            Compare Before/After
+          </Menu.Item>
+          <Menu.Divider />
+          <Menu.Item
+            key="coverPdf"
+            icon={<FilePdfOutlined />}
+            onClick={() => handleDownloadPDFCoverLetter(application)}
+          >
+            Cover Letter (PDF)
+          </Menu.Item>
+          <Menu.Item
+            key="coverDocx"
+            icon={<FileWordOutlined />}
+            onClick={() => handleDownloadDocxCoverLetter(application)}
+          >
+            Cover Letter (DOCX)
+          </Menu.Item>
+          <Menu.Divider />
+          <Menu.Item
+            key="resumePdf"
+            icon={<DownloadOutlined />}
+            onClick={() => getDataAndDownload(application, "pdf")}
+          >
+            Resume (PDF)
+          </Menu.Item>
+          <Menu.Item
+            key="resumeDocx"
+            icon={<FileTextOutlined />}
+            onClick={() => getDataAndDownload(application, "docx")}
+          >
+            Resume (DOCX)
+          </Menu.Item>
+        </>
+      )}
+    </Menu>
+  );
 
   const handleViewApplication = (application) => {
     console.log(application, "check application data");
@@ -184,7 +291,7 @@ function Applications() {
               companyName: x.companyName,
               to: x.to,
               position: x.position,
-              keyAchievements: x.keyAchievements,
+              keyAchievements: x.keyAchievements || x.responsibilities,
             })),
             appliedJobTitle:
               parsedData?.appliedJobTitle ||
@@ -449,6 +556,449 @@ function Applications() {
     }
   };
 
+  const generateDocxCoverLetter = async (application) => {
+    try {
+      // setDownloadLoading({
+      //   isLoading: true,
+      //   type: "coverLetterDOCX",
+      //   message: "Preparing cover letter DOCX...",
+      // });
+
+      const templateName = "CoverLetter";
+      const response = await fetch(`/templates/${templateName}.docx`);
+
+      const updatedCoverLetter = {
+        name:
+          (application?.Cv_data?.firstName ||
+            userProfileInfo?.profile?.firstName ||
+            "") +
+          " " +
+          (application?.Cv_data?.lastName ||
+            userProfileInfo?.profile?.lastName ||
+            ""),
+        phoneNumber:
+          application?.Cv_data?.phoneNumber ||
+          userProfileInfo?.profile?.phoneNumber,
+        email: application?.Cv_data?.email || userProfileInfo?.profile?.email,
+        coverLetter: application?.coverLetter.join("\n"),
+      };
+      console.log(updatedCoverLetter, "updatedCoverLetter");
+      if (!response.ok) throw new Error("Failed to load DOCX template.");
+
+      const templateBlob = await response.blob();
+      const arrayBuffer = await templateBlob.arrayBuffer();
+
+      const zip = new PizZip(arrayBuffer);
+      const doc = new Docxtemplater(zip, {
+        paragraphLoop: true,
+        linebreaks: true,
+      });
+      await doc.resolveData(updatedCoverLetter);
+      doc.render();
+
+      const docxBlob = new Blob(
+        [doc.getZip().generate({ type: "arraybuffer" })],
+        {
+          type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        }
+      );
+      return docxBlob;
+    } catch (error) {
+      console.error("Error generating DOCX:", error);
+      throw error;
+    } finally {
+      setDownloadLoading({
+        isLoading: false,
+        type: "",
+        message: "",
+      });
+    }
+  };
+
+  const handleDownloadDocxCoverLetter = async (application) => {
+    try {
+      // setDownloadLoading({
+      //   isLoading: true,
+      //   type: "coverLetterDOCX",
+      //   message: "Preparing cover letter DOCX...",
+      // });
+
+      const docxBlob = await generateDocxCoverLetter(application);
+      // Create download link and trigger download
+      const url = URL.createObjectURL(docxBlob);
+      const a = document.createElement("a");
+
+      const firstName =
+        application?.Cv_data?.firstName ||
+        userProfileInfo?.profile?.firstName ||
+        "Cover";
+      const lastName =
+        application?.Cv_data?.lastName ||
+        userProfileInfo?.profile?.lastNam ||
+        "Letter";
+      const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const safeFirst = firstName?.replace(/\s+/g, "_");
+      const safeLast = lastName?.replace(/\s+/g, "_");
+      const filename = `${safeFirst}_${safeLast}_Coverletter_${timestamp}.docx`;
+
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url); // cleanup
+
+      // message.success("Cover letter DOCX downloaded successfully");
+    } catch (error) {
+      console.error("Error generating DOCX:", error);
+      message.error("Failed to download cover letter DOCX");
+    } finally {
+      setDownloadLoading({
+        isLoading: false,
+        type: "",
+        message: "",
+      });
+    }
+  };
+
+  const handleDownloadPDFCoverLetter = async (application) => {
+    try {
+      // setDownloadLoading({
+      //   isLoading: true,
+      //   type: "coverLetterPDF",
+      //   message: "Preparing cover letter PDF...",
+      // });
+
+      console.log(application, "application data");
+      const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const doc = new jsPDF("p", "mm", "a4"); // A4 size in portrait mode
+
+      const marginLeft = 10;
+      const marginTop = 20;
+      const maxWidth = 190; // Maximum text width
+      const lineHeight = 8; // Line spacing
+      let cursorY = marginTop; // Initial cursor position
+
+      // Title
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(18);
+      doc.text(
+        (application?.Cv_data?.firstName ||
+          userProfileInfo?.profile?.firstName ||
+          "") +
+          " " +
+          (application?.Cv_data?.lastName ||
+            userProfileInfo?.profile?.lastName ||
+            ""),
+        marginLeft,
+        cursorY
+      );
+      cursorY += 10; // Move cursor down
+
+      // Contact Info
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(12);
+      doc.text(
+        `${application?.Cv_data?.phoneNumber || ""}  •   ${
+          selectedCV?.email || ""
+        }`,
+        marginLeft,
+        cursorY
+      );
+      cursorY += 10;
+
+      // Horizontal line separator
+      doc.setDrawColor(150, 150, 150);
+      doc.line(marginLeft, cursorY, 200, cursorY);
+      cursorY += 10;
+
+      // Add Cover Letter Content
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(12);
+
+      application?.coverLetter?.forEach((paragraph, index) => {
+        let splitText = doc.splitTextToSize(
+          paragraph.replace(/<\/?[^>]+(>|$)/g, ""),
+          maxWidth
+        );
+
+        if (cursorY + splitText.length * lineHeight > 280) {
+          doc.addPage(); // Add new page if text exceeds page height
+          cursorY = marginTop; // Reset cursor for new page
+        }
+
+        doc.text(splitText, marginLeft, cursorY);
+        cursorY += splitText.length * lineHeight;
+      });
+
+      doc.save(
+        (application?.Cv_data?.firstName ||
+          userProfileInfo?.profile?.firstName ||
+          "") +
+          " " +
+          (application?.Cv_data?.lastName ||
+            userProfileInfo?.profile?.lastName ||
+            "") +
+          "_cover_letter_" +
+          timestamp +
+          ".pdf"
+      );
+
+      // message.success("Cover letter PDF downloaded successfully");
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+      message.error("Failed to download cover letter PDF");
+    } finally {
+      setDownloadLoading({
+        isLoading: false,
+        type: "",
+        message: "",
+      });
+    }
+  };
+
+  const getDataAndDownload = async (application, type) => {
+    try {
+      setDownloadLoading({
+        isLoading: true,
+        type: type === "pdf" ? "resumePDF" : "resumeDOCX",
+        message: `Preparing resume ${type.toUpperCase()}...`,
+      });
+
+      const data = {
+        application_kit_id: application._id,
+      };
+      const res = await getAxios("cvdata", "post", data, false);
+
+      let parsedData =
+        typeof res?.[0] == "string" ? JSON.parse(res?.[0]) : res?.[0];
+      // Clone parsedData before modifying
+      const skillsFormat = (data) => {
+        return (
+          Array.isArray(data) && data.every((item) => typeof item === "string")
+        );
+      };
+      let modifiedData = {
+        ...parsedData,
+        skills:
+          typeof res?.[0] == "string"
+            ? parsedData.skills.map((skill1) => ({ skill: skill1 }))
+            : skillsFormat(parsedData?.skills)
+            ? parsedData?.skills?.map((s) => ({
+                name: s,
+                proficiency: "1",
+              }))
+            : res?.[0]?.skills,
+        awardsandAcknowledgements: parsedData.awardsandAcknowledgements.map(
+          (x) => ({ achievements: x })
+        ),
+        address: parsedData?.location?.address,
+        experience: parsedData.experience?.map((x) => ({
+          from: x.from,
+          companyName: x.companyName,
+          to: x.to,
+          position: x.position,
+          keyAchievements: x.keyAchievements,
+        })),
+        appliedJobTitle:
+          parsedData?.appliedJobTitle ||
+          selectedApplicationKit?.appliedjobtitle,
+      };
+
+      if (type === "pdf") {
+        await handleDownloadPDF(modifiedData);
+      } else {
+        await generateandDownloadDocx(modifiedData);
+      }
+
+      // message.success(`Resume ${type.toUpperCase()} downloaded successfully`);
+    } catch (error) {
+      console.error(`Error downloading resume ${type}:`, error);
+      dispatch(setError(error?.message || "Something went wrong"));
+      message.error(`Failed to download resume ${type.toUpperCase()}`);
+    } finally {
+      setDownloadLoading({
+        isLoading: false,
+        type: "",
+        message: "",
+      });
+    }
+  };
+
+  const handleDownloadPDF = async (resumeData) => {
+    try {
+      const updatedResumeData = {
+        ...resumeData,
+        firstName:
+          resumeData?.firstName || userProfileInfo?.profile?.firstName || "",
+        lastName:
+          resumeData?.lastName || userProfileInfo?.profile?.lastName || "",
+        phoneNumber:
+          resumeData?.phoneNumber || userProfileInfo?.profile?.phoneNumber,
+        location: resumeData?.location || {
+          address: "",
+          city: userProfileInfo?.profile?.location?.split(",")?.[0] || "",
+          country: userProfileInfo?.profile?.location?.split(",")?.[1] || "",
+          postcode: "",
+        },
+        linkedinProfile:
+          resumeData?.linkedinProfile ||
+          userProfileInfo?.profile?.linkedinProfile ||
+          "",
+      };
+
+      const blobData = await getAxios(
+        "pdfconversion",
+        "post",
+        updatedResumeData,
+        false,
+        true
+      );
+
+      const url = window.URL.createObjectURL(new Blob([blobData]));
+      const a = document.createElement("a");
+      a.href = url;
+      const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const safeFirst = resumeData.firstName?.replace(/\s+/g, "_") || "User";
+      const safeLast = resumeData.lastName?.replace(/\s+/g, "_") || "Resume";
+      let filename = `${safeFirst}_${safeLast}_Resume_${timestamp}.pdf`;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error("File Download Error:", error);
+      throw error;
+    }
+  };
+
+  const generateDocx = async (resumeData) => {
+    const normalizeSkills = (input) => {
+      if (!Array.isArray(input)) return [];
+
+      // Check if the input is in array of strings format
+      const isArrayOfStrings = input.every((item) => typeof item === "string");
+
+      // Convert to [{ name: "skill1" }, ...]
+      if (isArrayOfStrings) {
+        return input.map((name) => ({ name }));
+      }
+
+      // Already in object format: remove other keys, keep only `name`
+      return input.map((item) => ({
+        name: item?.name || "",
+      }));
+    };
+    try {
+      const getInitials = (firstName, lastName) => {
+        const firstInitial = firstName?.charAt(0)?.toUpperCase() || "";
+        const lastInitial = lastName?.charAt(0)?.toUpperCase() || "";
+        return firstInitial + lastInitial;
+      };
+
+      const updatedResumeData = {
+        ...resumeData,
+        firstName:
+          resumeData?.firstName || userProfileInfo?.profile?.firstName || "",
+        lastName:
+          resumeData?.lastName || userProfileInfo?.profile?.lastName || "",
+        phoneNumber:
+          resumeData?.phoneNumber || userProfileInfo?.profile?.phoneNumber,
+        // location: resumeData?.location || {
+        //   address: "",
+        //   city: userProfileInfo?.profile?.location?.split(",")?.[0] || "",
+        //   country: userProfileInfo?.profile?.location?.split(",")?.[1] || "",
+        //   postcode: "",
+        // },
+        linkedinProfile:
+          resumeData?.linkedinProfile ||
+          userProfileInfo?.profile?.linkedinProfile ||
+          "",
+        skills: normalizeSkills(resumeData?.skills),
+        init: getInitials(
+          resumeData?.firstName || userProfileInfo?.profile?.firstName || "",
+          resumeData?.lastName || userProfileInfo?.profile?.lastName || ""
+        ),
+        location:
+          resumeData?.location?.city +
+            (resumeData?.location?.city &&
+              resumeData?.location?.country &&
+              ", ") +
+            resumeData?.location?.country || userProfileInfo?.profile?.location,
+        experience: resumeData.experience?.map((x) => ({
+          from: x.from,
+          companyName: x.companyName,
+          to: x.to,
+          position: x.position,
+          keyAchievements: x.keyAchievements?.map((x) => ({
+            keyAchievements: x,
+          })),
+
+          // typeof x.keyAchievements == "string"
+          //   ? x.keyAchievements
+          //   : x.keyAchievements?.join(""),
+        })),
+      };
+      console.log(
+        updatedResumeData,
+        "updated resume data",
+        Object.keys(resumeData?.skills),
+        normalizeSkills(resumeData?.skills)
+      );
+      const templateName = resumeData?.templatename || "Harvard";
+      const response = await fetch(`/templates/${templateName}.docx`);
+      if (!response.ok) throw new Error("Failed to load DOCX template.");
+
+      const templateBlob = await response.blob();
+      const arrayBuffer = await templateBlob.arrayBuffer();
+
+      const zip = new PizZip(arrayBuffer);
+      const doc = new Docxtemplater(zip, {
+        paragraphLoop: true,
+        linebreaks: true,
+      });
+      await doc.resolveData(updatedResumeData);
+      doc.render();
+
+      const docxBlob = new Blob(
+        [doc.getZip().generate({ type: "arraybuffer" })],
+        {
+          type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        }
+      );
+      return docxBlob;
+    } catch (error) {
+      console.error("Error generating DOCX:", error);
+      throw error;
+    }
+  };
+
+  const generateandDownloadDocx = async (resumeData) => {
+    try {
+      const docxBlob = await generateDocx(resumeData);
+      // Create download link and trigger download
+      const url = URL.createObjectURL(docxBlob);
+      const a = document.createElement("a");
+
+      const firstName = resumeData?.firstName || "User";
+      const lastName = resumeData?.lastName || "Resume";
+      const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const safeFirst = firstName?.replace(/\s+/g, "_") || "User";
+      const safeLast = lastName?.replace(/\s+/g, "_") || "Resume";
+      const filename = `${safeFirst}_${safeLast}_Resume_${timestamp}.docx`;
+
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url); // cleanup
+    } catch (error) {
+      console.error("Error generating DOCX:", error);
+      throw error;
+    }
+  };
+
   const handleBeforeAfterPreview = async (application) => {
     console.log(application?.Cv_data, "application data 453", application);
     try {
@@ -456,65 +1006,65 @@ function Applications() {
         application_kit_id: application._id,
       };
       // setOpenView(true);
-      getAxios("cvdata", "post", data, false)
-        .then((res) => {
-          let parsedData =
-            typeof res?.[0] == "string" ? JSON.parse(res?.[0]) : res?.[0];
-          // Clone parsedData before modifying
-          const skillsFormat = (data) => {
-            return (
-              Array.isArray(data) &&
-              data.every((item) => typeof item === "string")
-            );
-          };
-          console.log(parsedData, "parsed data");
-          let modifiedData = {
-            ...parsedData,
-            skills:
-              typeof res?.[0] == "string"
-                ? parsedData.skills.map((skill1) => ({ skill: skill1 }))
-                : skillsFormat(parsedData?.skills)
-                ? parsedData?.skills?.map((s) => ({
-                    name: s,
-                    proficiency: "1",
-                  }))
-                : res?.[0]?.skills,
-            awardsandAcknowledgements: parsedData.awardsandAcknowledgements.map(
-              (x) => ({ achievements: x })
-            ),
-            address: parsedData?.location?.address,
-            experience: parsedData.experience?.map((x) => ({
-              from: x.from,
-              companyName: x.companyName,
-              to: x.to,
-              position: x.position,
-              keyAchievements: x.keyAchievements,
-            })),
-            appliedJobTitle:
-              parsedData?.appliedJobTitle ||
-              selectedApplicationKit?.appliedjobtitle,
-          };
-          dispatch(updateExtractedDetails(modifiedData));
-          dispatch(
-            setData({
-              coverLetter: application?.coverLetter,
-              templates: res?.[0],
-              followUp: application?.followUp,
-              application_kit_id: application._id,
-              appliedjobtitle: application.appliedjobtitle,
-            })
-          );
-          setShowBeforeAfterModal(true);
-        })
-        .catch((e) => {
-          dispatch(setError(e?.message || "Something went wrong"));
-          dispatch(setData(null));
-          message.error("Error on getting application kit data");
-          setShowBeforeAfterModal(false);
-          // let existingData = {
-          //   application?.
-          // }
-        });
+      // getAxios("cvdata", "post", data, false)
+      //   .then((res) => {
+      //     let parsedData =
+      //       typeof res?.[0] == "string" ? JSON.parse(res?.[0]) : res?.[0];
+      //     // Clone parsedData before modifying
+      //     const skillsFormat = (data) => {
+      //       return (
+      //         Array.isArray(data) &&
+      //         data.every((item) => typeof item === "string")
+      //       );
+      //     };
+      //     console.log(parsedData, "parsed data");
+      //     let modifiedData = {
+      //       ...parsedData,
+      //       skills:
+      //         typeof res?.[0] == "string"
+      //           ? parsedData.skills.map((skill1) => ({ skill: skill1 }))
+      //           : skillsFormat(parsedData?.skills)
+      //           ? parsedData?.skills?.map((s) => ({
+      //               name: s,
+      //               proficiency: "1",
+      //             }))
+      //           : res?.[0]?.skills,
+      //       awardsandAcknowledgements: parsedData.awardsandAcknowledgements.map(
+      //         (x) => ({ achievements: x })
+      //       ),
+      //       address: parsedData?.location?.address,
+      //       experience: parsedData.experience?.map((x) => ({
+      //         from: x.from,
+      //         companyName: x.companyName,
+      //         to: x.to,
+      //         position: x.position,
+      //         keyAchievements: x.keyAchievements,
+      //       })),
+      //       appliedJobTitle:
+      //         parsedData?.appliedJobTitle ||
+      //         selectedApplicationKit?.appliedjobtitle,
+      //     };
+      //     dispatch(updateExtractedDetails(modifiedData));
+      //     dispatch(
+      //       setData({
+      //         coverLetter: application?.coverLetter,
+      //         templates: res?.[0],
+      //         followUp: application?.followUp,
+      //         application_kit_id: application._id,
+      //         appliedjobtitle: application.appliedjobtitle,
+      //       })
+      //     );
+      //     setShowBeforeAfterModal(true);
+      //   })
+      //   .catch((e) => {
+      //     dispatch(setError(e?.message || "Something went wrong"));
+      //     dispatch(setData(null));
+      //     message.error("Error on getting application kit data");
+      //     setShowBeforeAfterModal(false);
+      //     // let existingData = {
+      //     //   application?.
+      //     // }
+      //   });
       const location = userProfileInfo?.profile?.location;
       const skillsFormat = (data) => {
         return (
@@ -588,7 +1138,7 @@ function Applications() {
           //   : x.keyAchievements?.join(""),
         })),
       };
-
+      setShowBeforeAfterModal(true);
       setPreviewApplication({
         alldata: application,
         previewApplication: updatedData,
@@ -653,6 +1203,11 @@ function Applications() {
     description,
   }));
   console.log(formattedSuggestions, "check formatted suggestions");
+
+  const handleActionClick = (index) => {
+    setOpenMenuIndex(openMenuIndex === index ? null : index);
+  };
+
   return (
     <>
       <div className="pt-14 px-4 bg-gray-100 min-h-screen">
@@ -731,14 +1286,17 @@ function Applications() {
                       <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
                         Cover Letter
                       </th>
-                      <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
+                      {/* <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
                         Analysis Report
                       </th>
                       <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
                         Before/After
-                      </th>
+                      </th> */}
                       <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
                         Application Kit
+                      </th>
+                      <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
+                        Action
                       </th>
                     </tr>
                   </thead>
@@ -760,43 +1318,47 @@ function Applications() {
                           </div>
                         </td>
                         <td className="px-6 py-4">
-                          {application?.is_tailored === undefined ||
-                          application?.is_tailored ? (
-                            <button
-                              className="px-4 py-1.5 text-sm text-gray-700 border rounded-full hover:bg-gray-50"
-                              onClick={() => handleOpenResume(application)}
-                            >
-                              Preview
-                            </button>
-                          ) : (
-                            <span
-                              className="inline-block px-3 py-1 text-sm font-medium text-gray-400 bg-gray-100 rounded-full cursor-not-allowed"
-                              title="Resume is analyzed but not tailored"
-                            >
-                              CV Analyzed
-                            </span>
-                          )}
+                          {/* {application?.is_tailored === undefined ||
+                          application?.is_tailored ? ( */}
+                          <button
+                            className={
+                              application?.is_tailored === undefined ||
+                              application?.is_tailored
+                                ? "px-4 py-1.5 text-sm text-gray-700 border rounded-full hover:bg-gray-50"
+                                : "px-4 py-1.5 text-sm border rounded-full text-gray-400 bg-gray-100 rounded-full cursor-not-allowed"
+                            }
+                            title={
+                              application?.is_tailored === undefined ||
+                              application?.is_tailored
+                                ? "Preview the tailored CV"
+                                : "Resume is analyzed but not tailored"
+                            }
+                            onClick={() => handleOpenResume(application)}
+                            disabled={!application?.is_tailored}
+                          >
+                            Preview
+                          </button>
                         </td>
                         <td className="px-6 py-4 text-center">
-                          {application?.is_tailored === undefined ||
-                          application?.is_tailored ? (
-                            <button
-                              onClick={() => handleOpenCoverLetter(application)}
-                              className="px-4 py-1.5 text-sm text-gray-700 border rounded-full hover:bg-gray-50 transition focus:outline-none focus:ring-2 focus:ring-primarybtn"
-                              title="View the tailored cover letter"
-                            >
-                              Open
-                            </button>
-                          ) : (
-                            <span
-                              className="inline-block px-3 py-1 text-sm font-medium text-gray-400 bg-gray-100 rounded-full cursor-not-allowed"
-                              title="Resume is analyzed but not tailored"
-                            >
-                              CV Analyzed
-                            </span>
-                          )}
+                          <button
+                            className={
+                              application?.is_tailored === undefined ||
+                              application?.is_tailored
+                                ? "px-4 py-1.5 text-sm text-gray-700 border rounded-full hover:bg-gray-50"
+                                : "px-4 py-1.5 text-sm border rounded-full text-gray-400 bg-gray-100 rounded-full cursor-not-allowed"
+                            }
+                            title={
+                              application?.is_tailored === undefined ||
+                              application?.is_tailored
+                                ? "Preview the tailored CV"
+                                : "Resume is analyzed but not tailored"
+                            }
+                            onClick={() => handleOpenCoverLetter(application)}
+                          >
+                            Open
+                          </button>
                         </td>
-                        <td className="px-6 py-4 text-center">
+                        {/* <td className="px-6 py-4 text-center">
                           {application?.analyze ? (
                             <button
                               onClick={() => {
@@ -838,7 +1400,7 @@ function Applications() {
                               N/A
                             </span>
                           )}
-                        </td>
+                        </td> */}
                         <td className="px-6 py-4">
                           <button
                             onClick={() => handleViewApplication(application)}
@@ -850,6 +1412,20 @@ function Applications() {
                               ? "View"
                               : "Analyzed"}
                           </button>
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          <Dropdown
+                            overlay={getMenuItems(application)}
+                            trigger={["click"]}
+                            placement="bottomRight"
+                          >
+                            <button
+                              onClick={() => handleActionClick(index)} // You can track which row is open
+                              className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-gray-100"
+                            >
+                              <EllipsisVerticalIcon className="w-5 h-5 text-gray-600" />
+                            </button>
+                          </Dropdown>
                         </td>
                       </tr>
                     ))}
@@ -1035,55 +1611,17 @@ function Applications() {
       </Transition.Root>
 
       {/* Before/After Comparison Modal */}
-      <Transition.Root
-        show={showBeforeAfterModal}
-        as={Fragment}
-        unmount={false}
-      >
-        <Dialog
-          as="div"
-          className="fixed inset-0 z-50 flex items-center justify-center"
-          // initialFocus={templateRef} // Try focusing on an element inside the modal
-          onClose={() => setShowBeforeAfterModal(false)}
-        >
-          <Transition.Child
-            as="div"
-            enter="ease-out duration-300"
-            enterFrom="opacity-0"
-            enterTo="opacity-100"
-            leave="ease-in duration-200"
-            leaveFrom="opacity-100"
-            leaveTo="opacity-0"
-          >
-            <div className="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" />
-          </Transition.Child>
-          <Dialog.Panel className="fixed inset-0 w-full min-h-screen flex flex-col bg-gray-100 overflow-y-auto">
-            {/* Main Section: Left (Form) & Right (Preview) */}
-            <div className="flex flex-col sm:flex-row flex-1">
-              {/* Left Side: Editable Form */}
-              <div className="w-full sm:w-[50%] p-6 shadow-sm overflow-y-auto ">
-                <ResumeDisplay resumeData={previewApplication} />
-              </div>
+      {showBeforeAfterModal && (
+        <ComparisonModal
+          showBeforeAfterModal={showBeforeAfterModal}
+          setShowBeforeAfterModal={setShowBeforeAfterModal}
+          previewApplication={previewApplication}
+        />
+      )}
 
-              {/* Right Side: Resume Preview */}
-              <div className="w-full sm:w-[50%] bg-gray-100 sticky top-0 h-screen flex flex-col pt-10 pb-20">
-                <div
-                  className="bg-white rounded-xl shadow-md p-6"
-                  dangerouslySetInnerHTML={{
-                    __html: beforeAfterData.after,
-                  }}
-                />
-              </div>
-            </div>
-          </Dialog.Panel>
-        </Dialog>
-      </Transition.Root>
-      {/* <Transition.Root show={false} as={Fragment}>
-        <Dialog
-          as="div"
-          className="relative z-50"
-          onClose={() => setShowBeforeAfterModal(false)}
-        >
+      {/* Download Loading Dialog */}
+      <Transition.Root show={downloadLoading.isLoading} as={Fragment}>
+        <Dialog as="div" className="relative z-50" onClose={() => {}}>
           <Transition.Child
             as={Fragment}
             enter="ease-out duration-300"
@@ -1093,11 +1631,11 @@ function Applications() {
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
-            <div className="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" />
+            <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
           </Transition.Child>
 
-          <div className="fixed inset-0 z-10 overflow-hidden">
-            <div className="absolute inset-0 overflow-hidden">
+          <div className="fixed inset-0 z-10 overflow-y-auto">
+            <div className="flex min-h-full items-center justify-center p-4 text-center sm:items-center sm:p-0">
               <Transition.Child
                 as={Fragment}
                 enter="ease-out duration-300"
@@ -1107,64 +1645,24 @@ function Applications() {
                 leaveFrom="opacity-100 translate-y-0 sm:scale-100"
                 leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
               >
-                <Dialog.Panel className="fixed inset-0 w-full min-h-screen flex flex-col bg-gray-100 overflow-y-auto">
-                  <div className="flex h-full flex-col bg-white shadow-xl">
-                    <div className="sticky top-0 z-10 bg-white px-8 py-6 border-b border-gray-200 rounded-t-xl flex items-center justify-between">
-                      <Dialog.Title className="text-2xl font-bold text-gray-900">
-                        Resume Comparison
-                      </Dialog.Title>
-                      <button
-                        type="button"
-                        className="rounded-full p-2 text-gray-400 hover:text-gray-500 focus:outline-none transition-transform duration-300 hover:rotate-180"
-                        onClick={() => setShowBeforeAfterModal(false)}
+                <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-4 pb-4 pt-5 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-sm sm:p-6">
+                  <div>
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full ">
+                      <Spin size="large" />
+                    </div>
+                    <div className="mt-3 text-center sm:mt-5">
+                      <Dialog.Title
+                        as="h3"
+                        className="text-base font-semibold leading-6 text-gray-900"
                       >
-                        <span className="sr-only">Close panel</span>
-                        <XMarkIcon className="h-6 w-6" aria-hidden="true" />
-                      </button>
-                    </div>
-
-                    <div className="flex flex-1 overflow-hidden">
-                      <div className="w-1/2 overflow-y-auto border-r border-gray-200">
-                        <div className="sticky top-0 z-10 bg-gray-100 px-6 py-4 border-b border-gray-200">
-                          <h3 className="text-lg font-semibold text-gray-800 flex items-center justify-center">
-                            <DocumentIcon className="w-5 h-5 mr-2 text-gray-600" />
-                            Original Resume
-                          </h3>
-                        </div>
-                        <div className="p-6">
-                          <div className="bg-white rounded-xl shadow-md">
-                            <ResumeDisplay resumeData={previewApplication} />
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="w-1/2 overflow-y-auto">
-                        <div className="sticky top-0 z-10 bg-gradient-to-r from-green-50 to-green-100 px-6 py-4 border-b border-green-200">
-                          <h3 className="text-lg font-semibold text-green-800 flex items-center justify-center">
-                            <DocumentMagnifyingGlassIcon className="w-5 h-5 mr-2 text-green-600" />
-                            AI-Tailored Resume
-                          </h3>
-                        </div>
-                        <div className="p-6">
-                          <div
-                            className="bg-white rounded-xl shadow-md p-6"
-                            dangerouslySetInnerHTML={{
-                              __html: beforeAfterData.after,
-                            }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="sticky bottom-0 bg-white px-8 py-4 border-t border-gray-200">
-                      <div className="flex justify-end">
-                        <button
-                          type="button"
-                          className="px-5 py-2 bg-white border border-gray-300 text-black rounded-full hover:bg-gray-100"
-                          onClick={() => setShowBeforeAfterModal(false)}
-                        >
-                          Close
-                        </button>
+                        {downloadLoading.message ||
+                          "Preparing your download..."}
+                      </Dialog.Title>
+                      <div className="mt-2">
+                        <p className="text-sm text-gray-500">
+                          Please wait while we prepare your file for download.
+                          This may take a few moments.
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -1173,14 +1671,7 @@ function Applications() {
             </div>
           </div>
         </Dialog>
-      </Transition.Root> */}
-      {showBeforeAfterModal && (
-        <ComparisonModal
-          showBeforeAfterModal={showBeforeAfterModal}
-          setShowBeforeAfterModal={setShowBeforeAfterModal}
-          previewApplication={previewApplication}
-        />
-      )}
+      </Transition.Root>
     </>
   );
 }

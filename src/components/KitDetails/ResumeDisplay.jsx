@@ -64,14 +64,21 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
         companyName: x.companyName,
         from: x.from,
         position: x.position,
-        responsibilities: x.keyAchievements,
+        responsibilities: x.keyAchievements || x.responsibilities,
       }))
     : resumeData?.experience;
   const skillsdata = istailored
     ? previewApplication?.alldata?.Tskills
     : resumeData?.skills;
 
-  console.log(previewApplication?.alldata?.Texperience, "check experience 69");
+  console.log(
+    educationdata,
+    experiencedata,
+    skillsdata,
+    resumeData,
+    "check experience 69",
+    istailored
+  );
   return (
     <motion.div
       className="bg-white p-6 rounded-xl shadow-md space-y-6 text-gray-800 max-w-4xl mx-auto"
@@ -84,9 +91,9 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
         className="bg-gray-50 border border-gray-200 p-6 rounded-xl"
         variants={itemVariants}
       >
-        <h1 className="text-2xl font-bold text-gray-800">
+        <h2 className="text-2xl font-bold text-gray-800">
           {resumeData?.firstName} {resumeData?.lastName}
-        </h1>
+        </h2>
         {resumeData?.appliedJobTitle && (
           <div className="mt-2 flex items-center text-gray-700">
             <BriefcaseIcon className="w-5 h-5 mr-2 text-gray-500" />
@@ -188,7 +195,7 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
           </div>
         </motion.section>
       )}
-
+      {console.log(experiencedata, "check experiece data")}
       {/* Experience */}
       {experiencedata?.length > 0 && (
         <motion.section
@@ -247,17 +254,28 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
                       />
                     </div>
 
-                    {exp.responsibilities?.length > 0 && (
+                    {exp.responsibilities && (
                       <div className="mt-3 space-y-2">
                         <h4 className="text-sm font-semibold text-gray-700">
                           Key Achievements:
                         </h4>
                         <ul className="space-y-2">
-                          {exp.responsibilities.map((ach, idx) => {
-                            const originalAch =
-                              resumeData?.experience?.[i]?.responsibilities?.[
-                                idx
-                              ] || "";
+                          {(Array.isArray(exp.responsibilities)
+                            ? exp.responsibilities
+                            : exp.responsibilities
+                                ?.split(/\. (?=[A-Z])/)
+                                ?.map((s) => s.trim())
+                                .filter(Boolean)
+                          ).map((ach, idx) => {
+                            const originalAch = Array.isArray(
+                              resumeData?.experience?.[i]?.responsibilities
+                            )
+                              ? resumeData?.experience?.[i]?.responsibilities?.[
+                                  idx
+                                ] || ""
+                              : resumeData?.experience?.[i]?.responsibilities ||
+                                "";
+
                             const achHTML = istailored
                               ? highlightTextDiff(originalAch, ach)
                               : ach;
@@ -371,26 +389,7 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
             Skills
           </h2>
 
-          {/* <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-            {skillsdata.map((skill, i) => {
-              const skillName =
-                typeof skill === "string"
-                  ? skill
-                  : skill?.name || skill?.skill || JSON.stringify(skill);
-
-              return (
-                <div
-                  key={i}
-                  className="px-4 py-3 rounded-lg border border-gray-200 bg-gray-50 flex items-center justify-center text-center"
-                >
-                  <span className="text-sm font-medium text-gray-700">
-                    {skillName}
-                  </span>
-                </div>
-              );
-            })}
-          </div> */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+          <div className="flex flex-wrap gap-2">
             {skillsdata.map((skill, i) => {
               const tailoredSkill =
                 typeof skill === "string"
@@ -409,15 +408,11 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
                 : tailoredSkill;
 
               return (
-                <div
+                <span
                   key={i}
-                  className="px-4 py-3 rounded-lg border border-gray-200 bg-gray-50 flex items-center justify-center text-center"
-                >
-                  <span
-                    className="text-sm font-medium text-gray-700"
-                    dangerouslySetInnerHTML={{ __html: skillContent }}
-                  />
-                </div>
+                  className="inline-block text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 px-4 py-2 rounded-full hover:bg-gray-200 transition-all duration-200"
+                  dangerouslySetInnerHTML={{ __html: skillContent }}
+                />
               );
             })}
           </div>

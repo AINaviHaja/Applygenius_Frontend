@@ -812,6 +812,7 @@ function CVAnalyzeModal({ onClose }) {
       suggestions: checkedList.map(
         (index) => formattedSuggestions[index]?.type
       ),
+      tone: analyzedData?.tone || "Neutral",
     };
     setSubmitDisable(true);
     dispatch(setJobIsLoading(true));
@@ -857,7 +858,7 @@ function CVAnalyzeModal({ onClose }) {
             companyName: x?.companyName,
             to: x?.to,
             position: x?.position,
-            keyAchievements: x?.keyAchievements,
+            keyAchievements: x?.keyAchievements || x?.responsibilities,
           })),
         };
         dispatch(updateExtractedDetails(modifiedData));
