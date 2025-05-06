@@ -419,37 +419,6 @@ function Applications() {
 
       <Menu.Divider />
 
-      {/* Cover Letter */}
-      <Menu.ItemGroup
-        key="coverletter"
-        title={
-          <span style={{ fontWeight: 600, fontSize: "13px", color: "#777" }}>
-            Cover Letter
-          </span>
-        }
-      >
-        <Menu.Item
-          key="coverPdf"
-          icon={<FilePdfOutlined style={{ color: "#ff4d4f" }} />}
-          onClick={() => handleDownloadPDFCoverLetter(application)}
-          disabled={!application?.is_tailored}
-          className="highlight-on-hover"
-        >
-          Download (PDF)
-        </Menu.Item>
-        <Menu.Item
-          key="coverDocx"
-          icon={<FileWordOutlined style={{ color: "#2f54eb" }} />}
-          onClick={() => handleDownloadDocxCoverLetter(application)}
-          disabled={!application?.is_tailored}
-          className="highlight-on-hover"
-        >
-          Download (DOCX)
-        </Menu.Item>
-      </Menu.ItemGroup>
-
-      <Menu.Divider />
-
       {/* Resume */}
       <Menu.ItemGroup
         key="resume"
@@ -472,6 +441,35 @@ function Applications() {
           key="resumeDocx"
           icon={<FileWordOutlined style={{ color: "#2f54eb" }} />}
           onClick={() => getDataAndDownload(application, "docx")}
+          disabled={!application?.is_tailored}
+          className="highlight-on-hover"
+        >
+          Download (DOCX)
+        </Menu.Item>
+      </Menu.ItemGroup>
+      <Menu.Divider />
+      {/* Cover Letter */}
+      <Menu.ItemGroup
+        key="coverletter"
+        title={
+          <span style={{ fontWeight: 600, fontSize: "13px", color: "#777" }}>
+            Cover Letter
+          </span>
+        }
+      >
+        <Menu.Item
+          key="coverPdf"
+          icon={<FilePdfOutlined style={{ color: "#ff4d4f" }} />}
+          onClick={() => handleDownloadPDFCoverLetter(application)}
+          disabled={!application?.is_tailored}
+          className="highlight-on-hover"
+        >
+          Download (PDF)
+        </Menu.Item>
+        <Menu.Item
+          key="coverDocx"
+          icon={<FileWordOutlined style={{ color: "#2f54eb" }} />}
+          onClick={() => handleDownloadDocxCoverLetter(application)}
           disabled={!application?.is_tailored}
           className="highlight-on-hover"
         >
@@ -1643,7 +1641,7 @@ function Applications() {
                             <EyeIcon className="h-4 w-4 mr-2" />
                             {application?.is_tailored == undefined ||
                             application?.is_tailored
-                              ? "View"
+                              ? "Open"
                               : "Analyzed"}
                           </button>
                         </td>
