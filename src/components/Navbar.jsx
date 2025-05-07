@@ -311,53 +311,56 @@ function Navbar() {
 
               <div className="border-t px-4 py-4">
                 {userName && (
-                  <div className="py-3 rounded-lg mb-2">
-                    {/* Avatar + Name + Email in a flex row */}
-                    <div className="flex items-center space-x-3">
+                  <div className="py-3 rounded-lg mb-2 px-2">
+                    <div className="flex items-start space-x-3">
+                      {/* Avatar */}
                       <Avatar
-                        size={30}
+                        size={32}
                         style={{
                           backgroundColor: "#E0F2FE",
                           color: "#0EA5E9",
-                          fontWeight: "600",
+                          fontWeight: 600,
+                          fontSize: "14px",
                         }}
                       >
                         {userInitial}
                       </Avatar>
 
-                      <div className="flex flex-col">
+                      {/* Name, Email and Plan stacked */}
+                      <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-gray-900 leading-tight">
                           {userName}
                         </p>
                         <p
-                          className="text-xs text-gray-500 truncate max-w-[160px]"
+                          className="text-xs text-gray-500 truncate"
                           title={userProfileInfo?.email}
                         >
                           {userProfileInfo?.email}
                         </p>
-                      </div>
-                    </div>
 
-                    {/* Plan Tag aligned with avatar group */}
-                    {planName && (
-                      <div className="mt-2 ml-10">
-                        {" "}
-                        {/* aligns neatly under email line */}
-                        {planName.includes("Pro") ? (
-                          <Tag
-                            icon={<CrownOutlined />}
-                            color="gold"
-                            className="rounded-full px-3 py-1 text-xs font-semibold"
-                          >
-                            {planName.replace(/\s*\(.*?\)/g, "")}
-                          </Tag>
-                        ) : (
-                          <Tag className="text-xs" color="default">
-                            {planName.replace(/\s*\(.*?\)/g, "")}
-                          </Tag>
+                        {/* Plan Tag */}
+                        {planName && (
+                          <div className="mt-1">
+                            {planName.includes("Pro") ? (
+                              <Tag
+                                icon={<CrownOutlined />}
+                                color="gold"
+                                className="rounded-full px-3 py-0.5 text-xs font-semibold"
+                              >
+                                {planName.replace(/\s*\(.*?\)/g, "")}
+                              </Tag>
+                            ) : (
+                              <Tag
+                                className="text-xs rounded-full px-3 py-0.5 font-medium"
+                                color="default"
+                              >
+                                {planName.replace(/\s*\(.*?\)/g, "")}
+                              </Tag>
+                            )}
+                          </div>
                         )}
                       </div>
-                    )}
+                    </div>
                   </div>
                 )}
                 <button

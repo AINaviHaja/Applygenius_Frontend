@@ -62,7 +62,7 @@ import {
 } from "../store/slices/resumeSlice";
 import CVAnalyzeModal from "../components/CVAnalyzeModal";
 import SuggestionsPanel from "../components/KitDetails/SuggestionPanel";
-import { X } from "lucide-react";
+import { ChevronDownIcon, ChevronUpIcon, X } from "lucide-react";
 import ResumeDisplay from "../components/KitDetails/ResumeDisplay";
 import ComparisonModal from "../components/KitDetails/ComparisonModal";
 import { EllipsisVerticalIcon } from "@heroicons/react/24/outline";
@@ -80,6 +80,8 @@ import {
   BarChartOutlined,
 } from "@ant-design/icons";
 import "./customMenuStyle.css";
+import moment from "moment";
+import { motion } from "framer-motion";
 
 function Applications() {
   const [viewModalOpen, setViewModalOpen] = useState(false);
@@ -111,7 +113,7 @@ function Applications() {
   const userid = Cookies.get("userid");
   const getRole = Cookies.get("role");
   const menuRef = useRef(null);
-
+  const [isExpanded, setIsExpanded] = useState(false);
   const {
     showModal,
     jobData,
@@ -393,24 +395,27 @@ function Applications() {
           </span>
         }
       >
-        {application?.analyze && (
-          <Menu.Item
-            key="analysis"
-            icon={<FileSearchOutlined style={{ color: "#1677ff" }} />}
-            onClick={() => {
-              setOpenReport(true);
-              setReportData(application);
-            }}
-            className="highlight-on-hover"
-          >
-            CV Analysis
-          </Menu.Item>
-        )}
+        {/* {application?.analyze && ( */}
+        <Menu.Item
+          key="analysis"
+          icon={<FileSearchOutlined style={{ color: "#1677ff" }} />}
+          onClick={() => {
+            setOpenReport(true);
+            setReportData(application);
+          }}
+          className="highlight-on-hover"
+          disabled={application?.analyze == undefined || !application?.analyze}
+        >
+          CV Analysis
+        </Menu.Item>
+        {/* )} */}
         <Menu.Item
           key="compare"
           icon={<SwapOutlined style={{ color: "#13c2c2" }} />}
           onClick={() => handleBeforeAfterPreview(application)}
-          disabled={!application?.is_tailored}
+          disabled={
+            !application?.is_tailored && application?.is_tailored != undefined
+          }
           className="highlight-on-hover"
         >
           CV Comparison
@@ -432,7 +437,9 @@ function Applications() {
           key="resumePdf"
           icon={<FilePdfOutlined style={{ color: "#ff4d4f" }} />}
           onClick={() => getDataAndDownload(application, "pdf")}
-          disabled={!application?.is_tailored}
+          disabled={
+            !application?.is_tailored && application?.is_tailored != undefined
+          }
           className="highlight-on-hover"
         >
           Download (PDF)
@@ -441,7 +448,9 @@ function Applications() {
           key="resumeDocx"
           icon={<FileWordOutlined style={{ color: "#2f54eb" }} />}
           onClick={() => getDataAndDownload(application, "docx")}
-          disabled={!application?.is_tailored}
+          disabled={
+            !application?.is_tailored && application?.is_tailored != undefined
+          }
           className="highlight-on-hover"
         >
           Download (DOCX)
@@ -461,7 +470,9 @@ function Applications() {
           key="coverPdf"
           icon={<FilePdfOutlined style={{ color: "#ff4d4f" }} />}
           onClick={() => handleDownloadPDFCoverLetter(application)}
-          disabled={!application?.is_tailored}
+          disabled={
+            !application?.is_tailored && application?.is_tailored != undefined
+          }
           className="highlight-on-hover"
         >
           Download (PDF)
@@ -470,7 +481,9 @@ function Applications() {
           key="coverDocx"
           icon={<FileWordOutlined style={{ color: "#2f54eb" }} />}
           onClick={() => handleDownloadDocxCoverLetter(application)}
-          disabled={!application?.is_tailored}
+          disabled={
+            !application?.is_tailored && application?.is_tailored != undefined
+          }
           className="highlight-on-hover"
         >
           Download (DOCX)
@@ -1518,14 +1531,11 @@ function Applications() {
                       <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
                         Cover Letter
                       </th>
-                      {/* <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
-                        Analysis Report
-                      </th>
-                      <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
-                        Before/After
-                      </th> */}
                       <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
                         Application Kit
+                      </th>
+                      <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
+                        Last Updated
                       </th>
                       <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
                         Action
@@ -1550,8 +1560,6 @@ function Applications() {
                           </div>
                         </td>
                         <td className="px-6 py-4">
-                          {/* {application?.is_tailored === undefined ||
-                          application?.is_tailored ? ( */}
                           <button
                             className={
                               application?.is_tailored === undefined ||
@@ -1590,49 +1598,6 @@ function Applications() {
                             Open
                           </button>
                         </td>
-                        {/* <td className="px-6 py-4 text-center">
-                          {application?.analyze ? (
-                            <button
-                              onClick={() => {
-                                setOpenReport(true);
-                                setReportData(application);
-                              }}
-                              className="px-4 py-1.5 text-sm text-gray-700 border rounded-full hover:bg-gray-50 transition focus:outline-none focus:ring-2 focus:ring-primarybtn"
-                              title="View the tailored cover letter"
-                            >
-                              View
-                            </button>
-                          ) : (
-                            <span
-                              className="inline-block px-3 py-1 text-sm font-medium text-gray-400 bg-gray-100 rounded-full cursor-not-allowed"
-                              title="Resume is analyzed but not tailored"
-                            >
-                              N/A
-                            </span>
-                          )}
-                        </td>
-
-                        <td className="px-6 py-4">
-                          {application?.is_tailored ? (
-                            <button
-                              onClick={() =>
-                                handleBeforeAfterPreview(application)
-                              }
-                              className="px-4 py-1.5 text-sm text-gray-700 border rounded-full hover:bg-gray-50 transition focus:outline-none focus:ring-2 focus:ring-primarybtn"
-                              title="Compare before and after versions"
-                            >
-                              <ArrowsUpDownIcon className="h-4 w-4 inline mr-1" />
-                              Compare
-                            </button>
-                          ) : (
-                            <span
-                              className="inline-block px-3 py-1 text-sm font-medium text-gray-400 bg-gray-100 rounded-full cursor-not-allowed"
-                              title="Resume is analyzed but not tailored"
-                            >
-                              N/A
-                            </span>
-                          )}
-                        </td> */}
                         <td className="px-6 py-4">
                           <button
                             onClick={() => handleViewApplication(application)}
@@ -1644,6 +1609,20 @@ function Applications() {
                               ? "Open"
                               : "Analyzed"}
                           </button>
+                        </td>
+                        <td className="px-6 py-4 text-sm text-gray-500">
+                          {application?.LastupdatedAt ? (
+                            <span
+                              title={moment(application.LastupdatedAt).format(
+                                "DD MMM YYYY, hh:mm A"
+                              )}
+                            >
+                              {moment(application.LastupdatedAt).fromNow()}{" "}
+                              {/* e.g., "2 days ago" */}
+                            </span>
+                          ) : (
+                            "-"
+                          )}
                         </td>
                         <td className="px-6 py-4 text-right">
                           <Dropdown
@@ -1751,8 +1730,17 @@ function Applications() {
               {/* Fixed Header */}
               <div className="sticky top-0 z-10 bg-white px-8 py-6 border-b border-gray-200 rounded-t-xl flex items-center justify-between">
                 <Dialog.Title className="text-2xl font-bold text-gray-900">
-                  CV Analysis Report
+                  CV Analysis Report{" "}
+                  <span className="text-sm font-medium text-primarybtn mt-1">
+                    ( Based on the uploaded CV and JD )
+                  </span>
                 </Dialog.Title>
+                {/* <Dialog.Title className="text-2xl font-bold text-gray-900 leading-tight">
+                  CV Match Insights
+                  <div className="text-sm font-medium text-primarybtn mt-1">
+                    Based on your uploaded CV and Job Description
+                  </div>
+                </Dialog.Title> */}
                 <button
                   type="button"
                   className="rounded-full p-2 text-gray-400 hover:text-gray-500 focus:outline-none transition-transform duration-300 hover:rotate-180"
@@ -1793,6 +1781,68 @@ function Applications() {
                       />
                     </div>
                   </div>
+                  {console.log(reportData, "check report data")}
+                  {reportData?.jobDescription != null &&
+                    reportData?.jobDescription != undefined &&
+                    reportData?.jobDescription && (
+                      <div>
+                        <h3 className="text-lg font-semibold text-gray-800 mb-3">
+                          Uploaded Job Description
+                        </h3>
+
+                        <motion.div
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.3, delay: 0.1 }}
+                          className="border rounded-xl bg-white overflow-hidden shadow-sm transition-all duration-300"
+                        >
+                          <div className="flex items-start p-4 hover:bg-gray-50 transition">
+                            {/* Icon */}
+                            <div className="mr-3 mt-0.5 p-2 rounded-full bg-gray-100 shadow-sm">
+                              <DocumentTextIcon className="w-6 h-6 text-gray-600" />
+                            </div>
+
+                            {/* Content */}
+                            <div className="flex-1">
+                              <div className="flex justify-between">
+                                <h3 className="text-lg font-semibold text-gray-800">
+                                  {reportData?.appliedjobtitle || ""}
+                                </h3>
+                                {reportData.jobDescription.split(" ").length >
+                                  40 && (
+                                  <button
+                                    onClick={() =>
+                                      setIsExpanded((prev) => !prev)
+                                    }
+                                    className="text-sm text-primarybtn mt-2 hover:underline"
+                                  >
+                                    {isExpanded ? (
+                                      <span className="flex items-center">
+                                        Show less{" "}
+                                        <ChevronUpIcon className="w-4 h-4 mr-1" />
+                                      </span>
+                                    ) : (
+                                      <span className="flex items-center">
+                                        {" "}
+                                        Show more{" "}
+                                        <ChevronDownIcon className="w-4 h-4 ml-1" />
+                                      </span>
+                                    )}
+                                  </button>
+                                )}
+                              </div>
+                              <p
+                                className={`text-gray-700 text-sm leading-relaxed mt-1.5 p-1 transition-all duration-300 ${
+                                  isExpanded ? "" : "line-clamp-4"
+                                }`}
+                              >
+                                {reportData.jobDescription}
+                              </p>
+                            </div>
+                          </div>
+                        </motion.div>
+                      </div>
+                    )}
 
                   {/* Missed Keywords Section */}
                   {reportData?.missingKeywords?.length > 0 && (

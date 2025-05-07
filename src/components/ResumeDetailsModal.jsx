@@ -528,6 +528,7 @@ function ResumeDetailsModal({ onClose }) {
       .then((res) => {
         setSubmitDisable(false);
         dispatch(setShowFullScreenModal(false));
+        refreshApplications();
         onClose();
         message.success("Cv data saved successfully");
       })
@@ -1237,7 +1238,7 @@ function ResumeDetailsModal({ onClose }) {
                 </div>
                 <div>
                   <label className="block text-sm text-gray-500 mb-1">
-                    Your linkedin profile (optional, but recommended)
+                    LinkedIn Profile
                   </label>
                   <input
                     type="text"
