@@ -1610,14 +1610,16 @@ function Applications() {
                               : "Analyzed"}
                           </button>
                         </td>
-                        <td className="px-6 py-4 text-sm text-gray-500">
+                        <td className="px-6 py-4 text-xs text-gray-500">
                           {application?.LastupdatedAt ? (
                             <span
-                              title={moment(application.LastupdatedAt).format(
-                                "DD MMM YYYY, hh:mm A"
-                              )}
+                              title={moment(
+                                application.LastupdatedAt
+                              ).fromNow()}
                             >
-                              {moment(application.LastupdatedAt).fromNow()}{" "}
+                              {moment(application.LastupdatedAt).format(
+                                "MMM DD YYYY, hh:mm A"
+                              )}{" "}
                               {/* e.g., "2 days ago" */}
                             </span>
                           ) : (
