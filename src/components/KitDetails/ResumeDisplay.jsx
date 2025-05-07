@@ -71,14 +71,6 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
     ? previewApplication?.alldata?.Tskills
     : resumeData?.skills;
 
-  console.log(
-    educationdata,
-    experiencedata,
-    skillsdata,
-    resumeData,
-    "check experience 69",
-    istailored
-  );
   return (
     <motion.div
       className="bg-white p-6 rounded-xl shadow-md space-y-6 text-gray-800 max-w-4xl mx-auto"
@@ -195,7 +187,7 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
           </div>
         </motion.section>
       )}
-      {console.log(experiencedata, "check experiece data")}
+      {console.log(educationdata, "check experiece data")}
       {/* Experience */}
       {experiencedata?.length > 0 && (
         <motion.section
@@ -242,7 +234,8 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
                       />
                       <div className="flex items-center text-xs font-medium text-gray-600 bg-gray-100 px-3 py-1 rounded-full">
                         <CalendarIcon className="w-3 h-3 mr-1" />
-                        {exp.from} - {exp.to || "Present"}
+                        {exp.from} {exp.from && exp.to && "-"}{" "}
+                        {exp.to || "Present"}
                       </div>
                     </div>
 
@@ -254,48 +247,50 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
                       />
                     </div>
 
-                    {exp.responsibilities && (
-                      <div className="mt-3 space-y-2">
-                        <h4 className="text-sm font-semibold text-gray-700">
-                          Key Achievements:
-                        </h4>
-                        <ul className="space-y-2">
-                          {(Array.isArray(exp.responsibilities)
-                            ? exp.responsibilities
-                            : exp.responsibilities
-                                ?.split(/\. (?=[A-Z])/)
-                                ?.map((s) => s.trim())
-                                .filter(Boolean)
-                          ).map((ach, idx) => {
-                            const originalAch = Array.isArray(
-                              resumeData?.experience?.[i]?.responsibilities
-                            )
-                              ? resumeData?.experience?.[i]?.responsibilities?.[
-                                  idx
-                                ] || ""
-                              : resumeData?.experience?.[i]?.responsibilities ||
-                                "";
+                    {exp.responsibilities &&
+                      exp.responsibilities?.length > 0 && (
+                        <div className="mt-3 space-y-2">
+                          <h4 className="text-sm font-semibold text-gray-700">
+                            Key Achievements:
+                          </h4>
+                          <ul className="space-y-2">
+                            {(Array.isArray(exp.responsibilities)
+                              ? exp.responsibilities
+                              : exp.responsibilities
+                                  ?.split(/\. (?=[A-Z])/)
+                                  ?.map((s) => s.trim())
+                                  .filter(Boolean)
+                            ).map((ach, idx) => {
+                              const originalAch = Array.isArray(
+                                resumeData?.experience?.[i]?.responsibilities
+                              )
+                                ? resumeData?.experience?.[i]
+                                    ?.responsibilities?.[idx] || ""
+                                : resumeData?.experience?.[i]
+                                    ?.responsibilities || "";
 
-                            const achHTML = istailored
-                              ? highlightTextDiff(originalAch, ach)
-                              : ach;
+                              const achHTML = istailored
+                                ? highlightTextDiff(originalAch, ach)
+                                : ach;
 
-                            return (
-                              <li
-                                key={idx}
-                                className="flex items-start text-sm"
-                              >
-                                <CheckBadgeIcon className="w-5 h-5 text-gray-600 mr-2 flex-shrink-0 mt-0.5" />
-                                <span
-                                  className="text-gray-700"
-                                  dangerouslySetInnerHTML={{ __html: achHTML }}
-                                />
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      </div>
-                    )}
+                              return (
+                                <li
+                                  key={idx}
+                                  className="flex items-start text-sm"
+                                >
+                                  <CheckBadgeIcon className="w-5 h-5 text-gray-600 mr-2 flex-shrink-0 mt-0.5" />
+                                  <span
+                                    className="text-gray-700"
+                                    dangerouslySetInnerHTML={{
+                                      __html: achHTML,
+                                    }}
+                                  />
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </div>
+                      )}
                   </div>
                 </div>
               );
@@ -351,7 +346,8 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
                     />
                     <div className="flex items-center text-xs font-medium text-gray-600 bg-gray-100 px-3 py-1 rounded-full">
                       <CalendarIcon className="w-3 h-3 mr-1" />
-                      {edu.from} - {edu.to || "Present"}
+                      {edu.from || ""} {edu.to && edu.from && "-"}{" "}
+                      {edu.to || ""}
                     </div>
                   </div>
 
