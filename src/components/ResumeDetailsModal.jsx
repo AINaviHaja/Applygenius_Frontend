@@ -51,6 +51,7 @@ function ResumeDetailsModal({ onClose }) {
   const { planDetails } = useSelector((state) => state.landing);
   const { subscriptionDetails } = useSelector((state) => state.subscription);
   const [submitDisable, setSubmitDisable] = useState(false);
+  const [originalResumeData, setOriginalResumeData] = useState(null);
   const initialData = {
     firstName: "",
     lastName: "",
@@ -162,8 +163,9 @@ function ResumeDetailsModal({ onClose }) {
   useEffect(() => {
     if (extractedDetails) {
       const location = userProfileInfo?.profile?.location;
+
       setTimeout(() => {
-        setResumeData({
+        let updatedData = {
           ...extractedDetails,
           appliedJobTitle:
             extractedDetails?.appliedJobTitle ||
@@ -200,7 +202,9 @@ function ResumeDetailsModal({ onClose }) {
             userProfileInfo?.profile?.linkedinProfile ||
             "",
           templatename: extractedDetails?.templatename || "",
-        });
+        };
+        setResumeData(updatedData);
+        setOriginalResumeData(updatedData);
       }, 50);
     }
   }, [extractedDetails]);
@@ -522,14 +526,25 @@ function ResumeDetailsModal({ onClose }) {
     setExpandedSkill(expandedSkill === index ? null : index);
   };
 
+  const getChangedFields = (original, updated) => {
+    const changes = {};
+    Object.keys(updated).forEach((key) => {
+      if (JSON.stringify(original[key]) !== JSON.stringify(updated[key])) {
+        changes[key] = updated[key];
+      }
+    });
+    return changes;
+  };
+  // const changes = getChangedFields(originalResumeData, resumeData);
+
   const handleSave = () => {
     setSubmitDisable(true);
     getAxios("patchcv", "patch", resumeData, false)
       .then((res) => {
         setSubmitDisable(false);
-        dispatch(setShowFullScreenModal(false));
+        // dispatch(setShowFullScreenModal(false));
         refreshApplications();
-        onClose();
+        // onClose();
         message.success("Cv data saved successfully");
       })
       .catch((e) => {
@@ -1014,6 +1029,7 @@ function ResumeDetailsModal({ onClose }) {
         // message.error("Error on getting application kit data");
       });
   };
+
   console.log(resumeData, "resume missing keyword");
   return (
     <>
@@ -2476,10 +2492,11 @@ function ResumeDetailsModal({ onClose }) {
             <button
               type="button"
               onClick={handleSave}
+              // disabled={submitDisable || Object.keys(changes).length === 0}
               disabled={submitDisable}
               className="px-6 py-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 flex items-center"
             >
-              Save & Finish Editing
+              Save
               {/* <span className="pl-2">↪</span>  */}
             </button>
           </div>

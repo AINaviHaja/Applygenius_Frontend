@@ -12,8 +12,10 @@ import {
   setData,
   setError,
   setInitialPopup,
+  setIsAnalyze,
   setJobData,
   setJobError,
+  setJobIsLoading,
   setJobLoading,
   setLoading,
 } from "../store/slices/applicationKitSlice";
@@ -23,6 +25,7 @@ import Cookies from "js-cookie";
 import { message } from "antd";
 import { setUserProfileInfo } from "../store/slices/authSlice";
 import {
+  setAnalyzedData,
   setInitCvFileType,
   setInitextractedCVText,
   setInitFile,
@@ -124,14 +127,153 @@ function CreateApplicationKit({
   };
 
   console.log(originalFile, "original file");
-  const handleGenerate = async () => {
+  // const handleGenerate = async () => {
+  //   // if (!jobDescription.trim()) {
+  //   //   message.warning("Please enter a job description");
+  //   //   return;
+  //   // }
+
+  //   setShowApplicationKit(true);
+  //   dispatch(setLoading(true));
+
+  //   try {
+  //     // Create form data for API request
+
+  //     const checkResumeType =
+  //       initResumeType == "resume" && initCvFileType == "pdf" ? "file" : "text";
+  //     const checkJDType =
+  //       jobDescriptionType == "upload" && jdFileType == "pdf" ? "file" : "text";
+  //     const type =
+  //       checkResumeType == "text" && checkJDType == "text"
+  //         ? 1
+  //         : checkResumeType == "file" && checkJDType == "text"
+  //         ? 2
+  //         : checkResumeType == "file" && checkJDType == "file"
+  //         ? 3
+  //         : 4;
+  //     const formData = new FormData();
+  //     formData.append(
+  //       "jobDescription",
+  //       checkJDType == "file" ? selectedJdFile : jobDescription
+  //     );
+  //     if (initResumeType == "resume") {
+  //       formData.append(
+  //         "cv",
+  //         checkResumeType == "file"
+  //           ? originalFile
+  //           : // : initResumeType == 'linkedin'
+  //             // ? linkedinURL
+  //             initextractedCVText
+  //       );
+  //       formData.append("type", type);
+  //     } else if (initResumeType == "linkedin") {
+  //       formData.append("linkedinurl", linkedinUrl);
+  //       formData.append("type", checkJDType == "file" ? 2 : 1);
+  //     }
+  //     formData.append("userid", userid);
+  //     formData.append("tone", toneDetails?.label);
+  //     const url = initResumeType == "linkedin" ? "cv-engine-li" : "Cvengine-V2";
+  //     getAxios(url, "post", formData, true)
+  //       .then((res) => {
+  //         // setLoading(false);
+  //         dispatch(setInitialPopup(true));
+  //         getAxios("getprfile-v2", "post", { userid: userid }, false)
+  //           .then((res) => {
+  //             dispatch(setUserProfileInfo(res?.[0]?.Personal_info));
+  //           })
+  //           .catch((e) => {
+  //             console.log(e);
+  //           });
+  //         setOriginalFile("");
+  //         dispatch(setInitFile({}));
+  //         // setUploadMethod("resume");
+  //         dispatch(setInitResumeType(""));
+  //         dispatch(setInitCvFileType(""));
+  //         dispatch(setInitextractedCVText(""));
+  //         setJobDescription("");
+  //         setInitextractedCVText("");
+  //         setJobDescriptionType("text");
+  //         setSelectedJdFile(null);
+
+  //         // dispatch(setUserProfileInfo(userInfo));
+  //         dispatch(
+  //           setData({
+  //             coverLetter: res?.[0]?.coverLetter,
+  //             templates: res?.[0],
+  //             application_kit_id: res?.[0]?.Application_id,
+  //             followUp: res?.[0]?.followUp,
+  //           })
+  //         );
+  //         // handleRefresh();
+  //         refreshJob();
+  //         getAxios("sub_user_details", "post", { userId: userid }, false)
+  //           .then((res) => {
+  //             dispatch(setSubscriptionDetails(res?.[0]));
+  //           })
+  //           .catch(console.log);
+  //         onComplete();
+  //       })
+  //       .catch((e) => {
+  //         setLoading(false);
+  //         console.error("Generation error:", e);
+  //         dispatch(setError(e.message));
+  //         message.error("Error on generating tailored cv");
+  //       });
+  //     // Create a serializable version of the file data
+
+  //     // const response = await api.post("cv-store", formData, {
+  //     //   headers: { "Content-Type": "multipart/form-data" },
+  //     // });
+  //     // console.log(response?.data?.[0]?.message?.coverletter, "check response");
+  //     // console.log(response?.data?.[0]?.message?.tailoredcv, "cover letter");
+  //     // // console.log(
+  //     // //   JSON.parse(response.data.message?.tailoredcv),
+  //     // //   "tailored data"
+  //     // // );
+  //     // // Store only serializable data
+  //     // dispatch(
+  //     //   setData({
+  //     //     coverLetter: response?.data?.[0]?.message?.coverletter,
+  //     //     templates: response?.data?.[0]?.message?.tailoredcv,
+  //     //     // followupEmail: response.data.followupEmail,
+  //     //     fileInfo: fileData, // Store file metadata instead of the File object
+  //     //   })
+  //     // );
+  //   } catch (err) {
+  //     console.error("Generation error:", err);
+  //     dispatch(setError(err.message));
+  //     // dispatch(setData(null));
+  //   }
+  // };
+
+  // const handleGenerate = () => {
+  //   if (!jobDescription.trim()) {
+  //     alert("Please enter a job description");
+  //     return;
+  //   }
+
+  //   if (isModal && onComplete) {
+  //     onComplete();
+  //   } else {
+  //     // Navigate to the Applications page with the job description and resume data
+  //     navigate("/applications", {
+  //       state: {
+  //         jobDescription,
+  //         resumeData,
+  //       },
+  //     });
+  //   }
+  // };
+
+  const handleAnalyze = async () => {
     // if (!jobDescription.trim()) {
     //   message.warning("Please enter a job description");
     //   return;
     // }
 
-    setShowApplicationKit(true);
+    // setShowApplicationKit(true);
     dispatch(setLoading(true));
+    dispatch(setIsAnalyze(true));
 
     try {
       // Create form data for API request
@@ -169,11 +311,15 @@ function CreateApplicationKit({
       }
       formData.append("userid", userid);
       formData.append("tone", toneDetails?.label);
-      const url = initResumeType == "linkedin" ? "cv-engine-li" : "Cvengine-V2";
+      // const url = initResumeType == "linkedin" ? "cv-engine-li" : "Cvengine-V2";
+      const url = initResumeType == "linkedin" ? "analyze-li" : "analyze";
+
       getAxios(url, "post", formData, true)
         .then((res) => {
           // setLoading(false);
-          dispatch(setInitialPopup(true));
+          dispatch(setShowAnalyzeScreenModal(true));
+          dispatch(setIsAnalyze(false));
+          // dispatch(setInitialPopup(true));
           getAxios("getprfile-v2", "post", { userid: userid }, false)
             .then((res) => {
               dispatch(setUserProfileInfo(res?.[0]?.Personal_info));
@@ -183,6 +329,8 @@ function CreateApplicationKit({
             });
           setOriginalFile("");
           dispatch(setInitFile({}));
+          dispatch(setAnalyzedData(res?.[0]));
+          dispatch(setJobIsLoading(false));
           // setUploadMethod("resume");
           dispatch(setInitResumeType(""));
           dispatch(setInitCvFileType(""));
@@ -193,14 +341,14 @@ function CreateApplicationKit({
           setSelectedJdFile(null);
 
           // dispatch(setUserProfileInfo(userInfo));
-          dispatch(
-            setData({
-              coverLetter: res?.[0]?.coverLetter,
-              templates: res?.[0],
-              application_kit_id: res?.[0]?.Application_id,
-              followUp: res?.[0]?.followUp,
-            })
-          );
+          // dispatch(
+          //   setData({
+          //     coverLetter: res?.[0]?.coverLetter,
+          //     templates: res?.[0],
+          //     application_kit_id: res?.[0]?.Application_id,
+          //     followUp: res?.[0]?.followUp,
+          //   })
+          // );
           // handleRefresh();
           refreshJob();
           getAxios("sub_user_details", "post", { userId: userid }, false)
@@ -211,6 +359,7 @@ function CreateApplicationKit({
           onComplete();
         })
         .catch((e) => {
+          dispatch(setShowAnalyzeScreenModal(false));
           setLoading(false);
           console.error("Generation error:", e);
           dispatch(setError(e.message));
@@ -239,28 +388,12 @@ function CreateApplicationKit({
     } catch (err) {
       console.error("Generation error:", err);
       dispatch(setError(err.message));
+      dispatch(setLoading(true));
+      dispatch(setIsAnalyze(true));
+
       // dispatch(setData(null));
     }
   };
-
-  // const handleGenerate = () => {
-  //   if (!jobDescription.trim()) {
-  //     alert("Please enter a job description");
-  //     return;
-  //   }
-
-  //   if (isModal && onComplete) {
-  //     onComplete();
-  //   } else {
-  //     // Navigate to the Applications page with the job description and resume data
-  //     navigate("/applications", {
-  //       state: {
-  //         jobDescription,
-  //         resumeData,
-  //       },
-  //     });
-  //   }
-  // };
 
   const handleFileChange = (event, type) => {
     const selectedFile = event.target.files[0];
@@ -608,7 +741,7 @@ function CreateApplicationKit({
         </button>
         {console.log(checkJdData, checkCvData, "check onclick condition")}
         <button
-          onClick={handleGenerate}
+          onClick={handleAnalyze}
           disabled={checkJdData || checkCvData}
           className={`
             flex items-center px-6 py-3 rounded-lg font-medium
