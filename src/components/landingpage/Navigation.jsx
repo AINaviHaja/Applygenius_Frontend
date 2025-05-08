@@ -9,7 +9,11 @@ export function Navigation() {
   const token = Cookies.get("token");
 
   const handleClick = () => {
-    navigate(isAuthenticated || token ? "/applications" : "/signin");
+    navigate(
+      isAuthenticated || (token != undefined && token != null)
+        ? "/applications"
+        : "/signin"
+    );
   };
 
   const handleSignUp = () => {
@@ -75,7 +79,9 @@ export function Navigation() {
               onClick={handleClick}
               className="px-3 py-1 text-xs md:px-6 md:py-2 md:text-base rounded-lg border border-black text-black bg-transparent hover:bg-black hover:text-white transition-all duration-300"
             >
-              {isAuthenticated || token ? "Dashboard" : "Sign In"}
+              {isAuthenticated || (token != undefined && token != null)
+                ? "Dashboard"
+                : "Sign Up / Sign In"}
             </button>
           </div>
         </div>

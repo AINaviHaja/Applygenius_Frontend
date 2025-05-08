@@ -17,6 +17,8 @@ import {
   setJobLoading,
   setJobError,
   setRestrictEdit,
+  setJobIsLoading,
+  setIsAnalyze,
 } from "../store/slices/applicationKitSlice";
 import ApplicationKitModal from "./ApplicationKitModal";
 import { getAxios } from "../../api/axiosInstance";
@@ -25,6 +27,13 @@ import Cookies from "js-cookie";
 import { message, Tooltip } from "antd";
 import { setSubscriptionDetails } from "../store/slices/subscriptionSlice";
 import ToneSlider from "./ToneSlider";
+import {
+  setShowFullScreenModal,
+  updateExtractedDetails,
+  setShowAnalyzeScreenModal,
+  setAnalyzedData,
+} from "../store/slices/resumeSlice";
+import CVAnalyzeModal from "./CVAnalyzeModal";
 
 // import SignUp_Kit from './SignUp_Kit';
 
@@ -62,7 +71,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
   });
 
   const dispatch = useDispatch();
-  const { isLoading, data, jobData } = useSelector(
+  const { isLoading, data, jobData, selectedApplicationKit } = useSelector(
     (state) => state.applicationKit
   );
   const userid = Cookies.get("userid");
@@ -211,7 +220,8 @@ function ResumeUploadModal({ isOpen, onClose }) {
     getAxios("get-appkit", "post", data, false)
       .then((res) => {
         if (res?.length > 0 && Object.keys(res[0]).length > 0) {
-          dispatch(setJobData(res));
+          const reversedRes = [...res].reverse(); // ✅ make a shallow copy and reverse
+          dispatch(setJobData(reversedRes)); // ✅ dispatch reversed data
           dispatch(setJobLoading(false));
         } else {
           dispatch(setJobLoading(false));
@@ -249,7 +259,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
   // Form Submission
   const handleGenerate = async () => {
     setIsError("");
-    setShowApplicationKit(true);
+    // setShowApplicationKit(true);
     dispatch(setLoading(true));
 
     try {
@@ -314,6 +324,44 @@ function ResumeUploadModal({ isOpen, onClose }) {
             dispatch(setRestrictEdit(true));
           }
           console.log(res, "check response from an api");
+          dispatch(setShowFullScreenModal(true));
+          let parsedData =
+            typeof res?.[0] == "string" ? JSON.parse(res?.[0]) : res?.[0];
+          // Clone parsedData before modifying
+          const skillsFormat = (data) => {
+            return (
+              Array.isArray(data) &&
+              data.every((item) => typeof item === "string")
+            );
+          };
+          console.log(parsedData, "parsed data");
+          let modifiedData = {
+            ...parsedData,
+            skills:
+              typeof res?.[0] == "string"
+                ? parsedData.skills.map((skill1) => ({ skill: skill1 }))
+                : skillsFormat(parsedData?.skills)
+                ? parsedData?.skills?.map((s) => ({
+                    name: s,
+                    proficiency: "1",
+                  }))
+                : res?.[0]?.skills,
+            awardsandAcknowledgements: parsedData.awardsandAcknowledgements.map(
+              (x) => ({ achievements: x })
+            ),
+            address: parsedData?.location?.address,
+            experience: parsedData.experience?.map((x) => ({
+              from: x.from,
+              companyName: x.companyName,
+              to: x.to,
+              position: x.position,
+              keyAchievements: x.keyAchievements,
+            })),
+            appliedJobTitle:
+              parsedData?.appliedJobTitle ||
+              selectedApplicationKit?.appliedjobtitle,
+          };
+          dispatch(updateExtractedDetails(modifiedData));
           dispatch(
             setData({
               coverLetter: res?.[0]?.coverLetter,
@@ -324,6 +372,141 @@ function ResumeUploadModal({ isOpen, onClose }) {
           );
           // handleRefresh();
           refreshJob();
+        })
+        .catch((e) => {
+          setLoading(false);
+          console.error("Generation error:", e);
+          dispatch(
+            setError(
+              e.message ||
+                e?.response?.data?.message ||
+                "There is an issue in processing your cv, please try again"
+            )
+          );
+          // message.error(e.message);
+          // setIsError(
+          //   e?.response?.data?.message ||
+          //     "There is an issue in processing your cv, please try again"
+          // );
+          // message.error(
+          //   e?.response?.data?.message ||
+          //     e.message ||
+          //     "There is an issue in processing your cv, please try again"
+          // );
+          setShowApplicationKit(false);
+          setIsError(
+            e?.response?.data?.message ||
+              e.message ||
+              "There is an issue in processing your cv, please try again"
+          );
+        });
+    } catch (err) {
+      console.error("Generation error:", err);
+      dispatch(setError(err.message));
+      // dispatch(setData(null));
+    }
+  };
+
+  // Form Submission
+  const handleAnalyze = async () => {
+    setIsError("");
+    // setShowApplicationKit(true);
+    dispatch(setLoading(true));
+    dispatch(setIsAnalyze(true));
+
+    try {
+      // Create form data for API request
+      const formData = new FormData();
+      const checkResumeType =
+        resumeType == "upload" && cvFileType == "pdf" ? "file" : "text";
+      const checkJDType =
+        jobDescriptionType == "upload" && jdFileType == "pdf" ? "file" : "text";
+      const type =
+        resumeType == "existing" && checkJDType == "text"
+          ? 5
+          : resumeType == "existing" && checkJDType == "file"
+          ? 6
+          : checkResumeType == "text" && checkJDType == "text"
+          ? 1
+          : checkResumeType == "file" && checkJDType == "text"
+          ? 2
+          : checkResumeType == "file" && checkJDType == "file"
+          ? 3
+          : 4;
+
+      formData.append(
+        "jobDescription",
+        checkJDType == "file" ? selectedJdFile : jobDescription
+      );
+      if (resumeType !== "existing" && resumeType != "linkedin") {
+        formData.append(
+          "cv",
+          checkResumeType == "file"
+            ? file
+            : resumeType == "linkedin"
+            ? linkedinURL
+            : extractedCVText
+        );
+      }
+      if (resumeType == "existing") {
+        formData.append("cvid", primaryResume?._id);
+      }
+      if (resumeType != "linkedin") {
+        formData.append("type", type);
+      } else {
+        formData.append("type", checkJDType == "file" ? 2 : 1);
+        formData.append("linkedinurl", linkedinURL);
+      }
+      formData.append("userid", userid);
+      formData.append("tone", toneDetails?.label);
+
+      // const formData1 = new FormData();
+      // const postData = checkResumeType=="linkedin"?formData1:formData
+      const url = resumeType == "linkedin" ? "analyze-li" : "analyze";
+      // getAxios("cv-store", "post", formData, true)
+      getAxios(url, "post", formData, true)
+        .then((res) => {
+          dispatch(setShowAnalyzeScreenModal(true));
+          dispatch(setIsAnalyze(false));
+          // let parsedData =
+          //   typeof res?.[0] == "string" ? JSON.parse(res?.[0]) : res?.[0];
+          // const skillsFormat = (data) => {
+          //   return (
+          //     Array.isArray(data) &&
+          //     data.every((item) => typeof item === "string")
+          //   );
+          // };
+          // let modifiedData = {
+          //   ...parsedData,
+          //   skills:
+          //     typeof res?.[0] == "string"
+          //       ? parsedData.skills.map((skill1) => ({ skill: skill1 }))
+          //       : skillsFormat(parsedData?.skills)
+          //       ? parsedData?.skills?.map((s) => ({
+          //           name: s,
+          //           proficiency: "1",
+          //         }))
+          //       : res?.[0]?.skills,
+          //   awardsandAcknowledgements: parsedData.awardsandAcknowledgements.map(
+          //     (x) => ({ achievements: x })
+          //   ),
+          //   address: parsedData?.location?.address,
+          //   experience: parsedData.experience?.map((x) => ({
+          //     from: x.from,
+          //     companyName: x.companyName,
+          //     to: x.to,
+          //     position: x.position,
+          //     keyAchievements: x.keyAchievements,
+          //   })),
+          // };
+          // dispatch(updateExtractedDetails(modifiedData));
+          console.log(res, "check response from an api");
+          dispatch(setAnalyzedData(res?.[0]));
+          dispatch(setJobIsLoading(false));
+          refreshJob();
+          console.log(res?.[0], "check analyzed response");
+          // handleRefresh();
+          // refreshJob();
         })
         .catch((e) => {
           setLoading(false);
@@ -870,18 +1053,31 @@ function ResumeUploadModal({ isOpen, onClose }) {
                     >
                       Close
                     </button>
+                    <div style={{ display: "flex", gap: "10px" }}>
+                      <button
+                        className={`flex items-center rounded-lg px-4 py-2 text-sm font-semibold  shadow-sm ${
+                          checkJdData || checkCvData
+                            ? "bg-gray-300 text-gray-500"
+                            : "bg-primarybtn hover:bg-primarybtn text-white"
+                        }`}
+                        onClick={handleAnalyze}
+                        disabled={checkJdData || checkCvData}
+                      >
+                        Analyze to Generate Application
+                      </button>
 
-                    <button
-                      className={`flex items-center rounded-lg px-4 py-2 text-sm font-semibold  shadow-sm ${
-                        checkJdData || checkCvData
-                          ? "bg-gray-300 text-gray-500"
-                          : "bg-primarybtn hover:bg-primarybtn text-white"
-                      }`}
-                      onClick={handleGenerate}
-                      disabled={checkJdData || checkCvData}
-                    >
-                      Generate My Tailored Application
-                    </button>
+                      {/* <button
+                        className={`flex items-center rounded-lg px-4 py-2 text-sm font-semibold  shadow-sm ${
+                          checkJdData || checkCvData
+                            ? "bg-gray-300 text-gray-500"
+                            : "bg-primarybtn hover:bg-primarybtn text-white"
+                        }`}
+                        onClick={handleGenerate}
+                        disabled={checkJdData || checkCvData}
+                      >
+                        Generate My Tailored Application
+                      </button> */}
+                    </div>
                   </div>
                 </Dialog.Panel>
               </Transition.Child>
@@ -894,7 +1090,6 @@ function ResumeUploadModal({ isOpen, onClose }) {
         isOpen={showApplicationKit}
         onClose={handleApplicationKitClose}
       />
-      {/* <SignUp_Kit /> */}
     </>
   );
 }

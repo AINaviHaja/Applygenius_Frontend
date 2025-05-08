@@ -17,6 +17,9 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { message } from "antd";
 import Cookies from "js-cookie";
+import PizZip from "pizzip";
+import Docxtemplater from "docxtemplater";
+import { saveAs } from "file-saver";
 
 const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
   const [coverLetter, setCoverLetter] = useState(
@@ -59,6 +62,129 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
         "Highly professional and serious — best for corporate, finance, law, or academic positions.",
     },
   ];
+
+  const generateDocx = async () => {
+    try {
+      const templateName = "CoverLetter";
+      const response = await fetch(`/templates/${templateName}.docx`);
+
+      const updatedCoverLetter = {
+        name:
+          (selectedCV?.firstName || userProfileInfo?.profile?.firstName || "") +
+          " " +
+          (selectedCV?.lastName || userProfileInfo?.profile?.lastName || ""),
+        phoneNumber:
+          selectedCV?.phoneNumber || userProfileInfo?.profile?.phoneNumber,
+        email: selectedCV?.email || userProfileInfo?.profile?.email,
+        coverLetter: coverLetter.join("\n"),
+      };
+      console.log(updatedCoverLetter, "updatedCoverLetter");
+      if (!response.ok) throw new Error("Failed to load DOCX template.");
+
+      const templateBlob = await response.blob();
+      const arrayBuffer = await templateBlob.arrayBuffer();
+
+      const zip = new PizZip(arrayBuffer);
+      const doc = new Docxtemplater(zip, {
+        paragraphLoop: true,
+        linebreaks: true,
+      });
+      await doc.resolveData(updatedCoverLetter);
+      doc.render();
+
+      const docxBlob = new Blob(
+        [doc.getZip().generate({ type: "arraybuffer" })],
+        {
+          type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        }
+      );
+      return docxBlob;
+    } catch (error) {
+      console.error("Error generating DOCX:", error);
+      throw error;
+    }
+  };
+  const handleDownloadDocx = async () => {
+    try {
+      const docxBlob = await generateDocx();
+      // Create download link and trigger download
+      const url = URL.createObjectURL(docxBlob);
+      const a = document.createElement("a");
+
+      const firstName =
+        selectedCV?.firstName || userProfileInfo?.profile?.firstName || "Cover";
+      const lastName =
+        selectedCV?.lastName || userProfileInfo?.profile?.lastNam || "Letter";
+      const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const safeFirst = firstName?.replace(/\s+/g, "_");
+      const safeLast = lastName?.replace(/\s+/g, "_");
+      const filename = `${safeFirst}_${safeLast}_Resume_${timestamp}.docx`;
+
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url); // cleanup
+    } catch (error) {
+      console.error("Error generating DOCX:", error);
+      throw error;
+    }
+  };
+
+  // const handleDownloadDocx = () => {
+  //   const fullName =
+  //     (selectedCV?.firstName || userProfileInfo?.profile?.firstName || "") +
+  //     " " +
+  //     (selectedCV?.lastName || userProfileInfo?.profile?.lastName || "");
+
+  //   const paragraphs = downloaddata.map(
+  //     (para) => para.replace(/<\/?[^>]+(>|$)/g, "") // strip HTML tags
+  //   );
+
+  //   // Construct basic document XML (can be improved with template if needed)
+  //   const docContent = `
+  //     <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  //       <w:body>
+  //         ${paragraphs
+  //           .map(
+  //             (p) => `
+  //           <w:p>
+  //             <w:r><w:t>${p}</w:t></w:r>
+  //           </w:p>`
+  //           )
+  //           .join("")}
+  //       </w:body>
+  //     </w:document>
+  //   `;
+
+  //   // Create a zip and generate .docx
+  //   const zip = new PizZip();
+  //   zip.file("word/document.xml", docContent);
+
+  //   // Add minimal required files for .docx structure
+  //   zip.file(
+  //     "[Content_Types].xml",
+  //     `<?xml version="1.0" encoding="UTF-8"?>
+  //     <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  //       <Default Extension="xml" ContentType="application/xml"/>
+  //       <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  //     </Types>`
+  //   );
+
+  //   zip.file(
+  //     "_rels/.rels",
+  //     `<?xml version="1.0" encoding="UTF-8"?>
+  //     <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  //       <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+  //     </Relationships>`
+  //   );
+
+  //   // Create and download .docx
+  //   const blob = zip.generate({ type: "blob" });
+  //   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+  //   saveAs(blob, `${fullName}_cover_letter_${timestamp}.docx`);
+  // };
 
   const handleClose = () => {
     onClose();
@@ -107,7 +233,8 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
     getAxios("get-appkit", "post", data, false)
       .then((res1) => {
         if (res1?.length > 0 && Object.keys(res1[0]).length > 0) {
-          dispatch(setJobData(res1));
+          const reversedRes = [...res1].reverse(); // ✅ make a shallow copy and reverse
+          dispatch(setJobData(reversedRes)); // ✅ dispatch reversed data
           dispatch(setJobLoading(false));
         } else {
           dispatch(setJobLoading(false));
@@ -245,6 +372,12 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
                   Download PDF
                 </button>
                 <button
+                  onClick={handleDownloadDocx}
+                  className="px-4 py-2 bg-primarybtn text-white rounded-lg"
+                >
+                  Download DOCX
+                </button>
+                <button
                   onClick={handleCopyText}
                   className="px-4 py-2 bg-purple-600 text-white rounded-lg"
                 >
@@ -327,14 +460,48 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
                   <button
                     onClick={handleRegenerate}
                     disabled={regenerateDisable || !textInput}
-                    className={`px-4 py-2 rounded-lg text-sm flex items-center justify-center gap-2 
-                  ${
-                    regenerateDisable
-                      ? "bg-gray-400 cursor-not-allowed"
-                      : "bg-purple-600 text-white"
-                  }`}
+                    className={`px-4 py-2 rounded-lg text-sm text-white flex items-center justify-center gap-2 bg-purple-600 "
+                      ${regenerateDisable ? "cursor-not-allowed" : ""}
+                  
+                  `}
                   >
-                    {regenerateDisable ? "Processing..." : "Regenerate"}
+                    {regenerateDisable ? (
+                      <>
+                        <svg
+                          className="animate-spin h-6 w-6 mr-2"
+                          viewBox="0 0 50 50"
+                        >
+                          <defs>
+                            <linearGradient
+                              id="spinner-white-gradient"
+                              x1="0%"
+                              y1="0%"
+                              x2="100%"
+                              y2="0%"
+                            >
+                              <stop offset="0%" stopColor="white" />
+                              <stop
+                                offset="100%"
+                                stopColor="white"
+                                stopOpacity="0"
+                              />
+                            </linearGradient>
+                          </defs>
+                          <circle
+                            cx="25"
+                            cy="25"
+                            r="20"
+                            fill="none"
+                            stroke="url(#spinner-white-gradient)"
+                            strokeWidth="5"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                        Processing...
+                      </>
+                    ) : (
+                      "Regenerate"
+                    )}
                   </button>
                 </div>
 

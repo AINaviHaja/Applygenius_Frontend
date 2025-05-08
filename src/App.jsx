@@ -79,6 +79,7 @@ function App() {
   }, [dispatch]);
 
   useEffect(() => {
+    // if (userid != "undefined" && userid != null) {
     getAxios("getprfile-v2", "post", { userid }, false)
       .then((res) => {
         console.log("getting user data");

@@ -459,12 +459,12 @@ function UploadScreen({
                   </div>
 
                   <h3 className="text-xl font-semibold pb-4 text-black">
-                    Processing Your Application...
+                    Generating Your ApplyGenius.ai Profile
                   </h3>
                   <p className="mt-2 text-black text-sm">
-                    Our AI is crafting the perfect job application for you.{" "}
-                    <br />
-                    Hang tight, this takes about <b>30 seconds!</b>
+                    We’re analyzing your resume to create a personalized,
+                    job-ready profile. <br />
+                    Hang tight — this usually takes about <b>30 seconds</b>.
                   </p>
                 </div>
               </Dialog.Panel>

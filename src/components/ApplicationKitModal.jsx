@@ -36,11 +36,22 @@ import {
 } from "../store/slices/applicationKitSlice";
 import { Tooltip } from "antd";
 import axios from "axios";
+import CVAnalyzeModal from "./CVAnalyzeModal";
 
 function ApplicationKitModal({ isOpen, onClose, loadingType }) {
-  const { isLoading, data, error, jobData, initialPopup, restrictEdit } =
-    useSelector((state) => state.applicationKit);
-  const { showFullScreenModal } = useSelector((state) => state.resume);
+  const {
+    isLoading,
+    data,
+    error,
+    jobData,
+    initialPopup,
+    restrictEdit,
+    selectedApplicationKit,
+    isAnalyze,
+  } = useSelector((state) => state.applicationKit);
+  const { showFullScreenModal, showAnalyzeScreenModal } = useSelector(
+    (state) => state.resume
+  );
   const { userProfileInfo } = useSelector((state) => state.auth);
   const [showPreview, setShowPreview] = useState(false);
   const [editMode, setEditMode] = useState(false);
@@ -156,15 +167,10 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
           //   ? x.keyAchievements
           //   : x.keyAchievements?.join(""),
         })),
+        appliedJobTitle:
+          parsedData?.appliedJobTitle ||
+          selectedApplicationKit?.appliedjobtitle,
       };
-
-      // modifiedData.experience = parsedData.experience?.map((x) => ({
-      //   duration: x.duration,
-      //   company: x.company,
-      //   role: x.role,
-      //   responsibilities: x.responsibilities?.map((x1) => ({ resp: x1 })),
-      // }));
-      // Set the updated state
       setResumeData(modifiedData);
     } else {
       setResumeData(sampleData?.resumeData);
@@ -190,9 +196,78 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
     }
   }, [showPreview, resumeData]);
 
+  console.log(resumeData, "resume data");
   const generateDocx = async () => {
+    const normalizeSkills = (input) => {
+      if (!Array.isArray(input)) return [];
+
+      // Check if the input is in array of strings format
+      const isArrayOfStrings = input.every((item) => typeof item === "string");
+
+      // Convert to [{ name: "skill1" }, ...]
+      if (isArrayOfStrings) {
+        return input.map((name) => ({ name }));
+      }
+
+      // Already in object format: remove other keys, keep only `name`
+      return input.map((item) => ({
+        name: item?.name || "",
+      }));
+    };
     try {
-      const response = await fetch("/templates/CV_Template_Basic_Modern.docx");
+      const getInitials = (firstName, lastName) => {
+        const firstInitial = firstName?.charAt(0)?.toUpperCase() || "";
+        const lastInitial = lastName?.charAt(0)?.toUpperCase() || "";
+        return firstInitial + lastInitial;
+      };
+      const updatedResumeData = {
+        ...resumeData,
+        firstName:
+          resumeData?.firstName || userProfileInfo?.profile?.firstName || "",
+        lastName:
+          resumeData?.lastName || userProfileInfo?.profile?.lastName || "",
+        phoneNumber:
+          resumeData?.phoneNumber || userProfileInfo?.profile?.phoneNumber,
+        // location: resumeData?.location || {
+        //   address: "",
+        //   city: userProfileInfo?.profile?.location?.split(",")?.[0] || "",
+        //   country: userProfileInfo?.profile?.location?.split(",")?.[1] || "",
+        //   postcode: "",
+        // },
+        linkedinProfile:
+          resumeData?.linkedinProfile ||
+          userProfileInfo?.profile?.linkedinProfile ||
+          "",
+        skills: normalizeSkills(resumeData?.skills),
+        init: getInitials(resumeData?.firstName, resumeData?.lastName),
+        location:
+          resumeData?.location?.city +
+            (resumeData?.location?.city &&
+              resumeData?.location?.country &&
+              ", ") +
+            resumeData?.location?.country || userProfileInfo?.profile?.location,
+        experience: resumeData.experience?.map((x) => ({
+          from: x.from,
+          companyName: x.companyName,
+          to: x.to,
+          position: x.position,
+          keyAchievements: x.keyAchievements?.map((x) => ({
+            keyAchievements: x,
+          })),
+
+          // typeof x.keyAchievements == "string"
+          //   ? x.keyAchievements
+          //   : x.keyAchievements?.join(""),
+        })),
+      };
+      console.log(
+        updatedResumeData,
+        "updated resume data",
+        Object.keys(resumeData?.skills),
+        normalizeSkills(resumeData?.skills)
+      );
+      const templateName = resumeData?.templatename || "Harvard";
+      const response = await fetch(`/templates/${templateName}.docx`);
       if (!response.ok) throw new Error("Failed to load DOCX template.");
 
       const templateBlob = await response.blob();
@@ -203,7 +278,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
         paragraphLoop: true,
         linebreaks: true,
       });
-      await doc.resolveData(resumeData);
+      await doc.resolveData(updatedResumeData);
       doc.render();
 
       const docxBlob = new Blob(
@@ -213,6 +288,56 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
         }
       );
       return docxBlob;
+    } catch (error) {
+      console.error("Error generating DOCX:", error);
+      throw error;
+    }
+  };
+
+  console.log(resumeData, "resume data");
+  const generateandDownloadDocx = async () => {
+    try {
+      // const response = await fetch("/templates/CV_Template_Basic_Modern.docx");
+      // if (!response.ok) throw new Error("Failed to load DOCX template.");
+
+      // const templateBlob = await response.blob();
+      // const arrayBuffer = await templateBlob.arrayBuffer();
+
+      // const zip = new PizZip(arrayBuffer);
+      // const doc = new Docxtemplater(zip, {
+      //   paragraphLoop: true,
+      //   linebreaks: true,
+      // });
+
+      // // Set the dynamic data
+      // doc.setData(resumeData); // use setData instead of resolveData for sync template
+
+      // doc.render(); // compile the doc
+
+      // const docxBlob = new Blob(
+      //   [doc.getZip().generate({ type: "arraybuffer" })],
+      //   {
+      //     type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      //   }
+      // );
+      const docxBlob = await generateDocx();
+      // Create download link and trigger download
+      const url = URL.createObjectURL(docxBlob);
+      const a = document.createElement("a");
+
+      const firstName = resumeData?.firstName || "User";
+      const lastName = resumeData?.lastName || "Resume";
+      const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const safeFirst = firstName?.replace(/\s+/g, "_") || "User";
+      const safeLast = lastName?.replace(/\s+/g, "_") || "Resume";
+      const filename = `${safeFirst}_${safeLast}_Resume_${timestamp}.docx`;
+
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url); // cleanup
     } catch (error) {
       console.error("Error generating DOCX:", error);
       throw error;
@@ -1169,7 +1294,19 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
                                   )}
                                 </>
                               </button>
-
+                              <button
+                                onClick={() => {
+                                  generateandDownloadDocx();
+                                }}
+                                className={`w-full flex items-center justify-center px-4 py-2 rounded-full text-sm font-semibold text-white transition duration-200
+                                  bg-primarybtn hover:bg-primarybtn
+                                `}
+                              >
+                                <>
+                                  <ArrowDownTrayIcon className="h-5 w-5 mr-2 inline-block" />
+                                  Download DOCX
+                                </>
+                              </button>
                               {canedit && (
                                 <button
                                   onClick={() => {
@@ -1268,11 +1405,19 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
                   </div>
 
                   <h3 className="text-xl font-semibold pb-4 text-black">
-                    {loadingType == "view"
+                    {isAnalyze
+                      ? "Our AI is Analyzing your Resume"
+                      : loadingType == "view"
                       ? "Fetching Your Application..."
                       : "Our Resume Expert AI is at work…"}
                   </h3>
-                  {loadingType == "view" ? (
+                  {isAnalyze ? (
+                    <p className="mt-2 text-gray-500 text-sm">
+                      Our AI is evaluating your ATS score, identifying missing
+                      keywords, and generating personalized suggestions to
+                      improve your CV.
+                    </p>
+                  ) : loadingType == "view" ? (
                     <p className="mt-2 text-gray-500 text-sm">
                       Our AI is retrieving and optimizing your tailored CV.{" "}
                       <br />
@@ -1293,6 +1438,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
       </Transition.Root>
       {/* Include ResumeDetailsModal */}
       {showFullScreenModal && <ResumeDetailsModal onClose={handleClose} />}
+      {showAnalyzeScreenModal && <CVAnalyzeModal onClose={handleClose} />}
     </>
   );
 }

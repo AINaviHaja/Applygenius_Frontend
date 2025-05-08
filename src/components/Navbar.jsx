@@ -20,7 +20,7 @@ import PricingScreen from "./PricingScreen";
 import { setPlanDetails } from "../store/slices/landingSlice";
 import { LockClosedIcon } from "@heroicons/react/24/solid";
 import { setJobData } from "../store/slices/applicationKitSlice";
-import { Tag, Tooltip } from "antd";
+import { Avatar, Tag, Tooltip } from "antd";
 import {
   CheckCircleOutlined,
   DashboardOutlined,
@@ -311,38 +311,55 @@ function Navbar() {
 
               <div className="border-t px-4 py-4">
                 {userName && (
-                  <div className="flex items-center mb-4">
-                    <div className="h-8 w-8 rounded-full bg-primarybtn bg-opacity-10 flex items-center justify-center">
-                      <span className="text-sm font-medium text-primarybtn">
+                  <div className="py-3 rounded-lg mb-2 px-2">
+                    <div className="flex items-start space-x-3">
+                      {/* Avatar */}
+                      <Avatar
+                        size={32}
+                        style={{
+                          backgroundColor: "#E0F2FE",
+                          color: "#0EA5E9",
+                          fontWeight: 600,
+                          fontSize: "14px",
+                        }}
+                      >
                         {userInitial}
-                      </span>
-                    </div>
-                    <div className="ml-3">
-                      <span className="text-sm font-medium text-gray-900">
-                        {userName}
-                      </span>
-                      <br />
-                      <span className="text-xs flex items-center mt-1">
-                        {planName?.includes("Pro") ? (
-                          <Tag
-                            className="flex items-center gap-1 px-2 py-1 rounded-full font-semibold text-yellow-600 bg-yellow-50 border-none"
-                            style={{
-                              fontSize: "12px",
-                              display: "inline-flex",
-                              alignItems: "center",
-                            }}
-                          >
-                            <CrownOutlined
-                              style={{ fontSize: "14px", color: "#CA8A04" }}
-                            />
-                            {planName.replace(/\s*\(.*?\)/g, "")}
-                          </Tag>
-                        ) : (
-                          <span className="text-gray-500">
-                            {planName.replace(/\s*\(.*?\)/g, "")}
-                          </span>
+                      </Avatar>
+
+                      {/* Name, Email and Plan stacked */}
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-gray-900 leading-tight">
+                          {userName}
+                        </p>
+                        <p
+                          className="text-xs text-gray-500 truncate"
+                          title={userProfileInfo?.email}
+                        >
+                          {userProfileInfo?.email}
+                        </p>
+
+                        {/* Plan Tag */}
+                        {planName && (
+                          <div className="mt-1">
+                            {planName.includes("Pro") ? (
+                              <Tag
+                                icon={<CrownOutlined />}
+                                color="gold"
+                                className="rounded-full px-3 py-0.5 text-xs font-semibold"
+                              >
+                                {planName.replace(/\s*\(.*?\)/g, "")}
+                              </Tag>
+                            ) : (
+                              <Tag
+                                className="text-xs rounded-full px-3 py-0.5 font-medium"
+                                color="default"
+                              >
+                                {planName.replace(/\s*\(.*?\)/g, "")}
+                              </Tag>
+                            )}
+                          </div>
                         )}
-                      </span>
+                      </div>
                     </div>
                   </div>
                 )}
