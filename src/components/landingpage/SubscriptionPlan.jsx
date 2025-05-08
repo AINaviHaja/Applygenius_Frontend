@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setPlanDetails } from "../../store/slices/landingSlice";
 import { getAxios } from "../../../api/axiosInstance";
@@ -16,6 +16,8 @@ function SubscriptionPlan({ isVisible, landingPage }) {
   const token = Cookies.get("token");
   const { subscriptionDetails } = useSelector((state) => state.subscription);
   const navigate = useNavigate();
+  const [loadingPlanId, setLoadingPlanId] = useState(null);
+
   // console.log(planDetails, subscriptionDetails, "plan details");
 
   const userid = Cookies.get("userid");
@@ -51,6 +53,8 @@ function SubscriptionPlan({ isVisible, landingPage }) {
   console.log(userProfileInfo, "userProfileInfo?.email");
   const handleClick = async (plan) => {
     if (token != undefined) {
+      setLoadingPlanId(plan?.pricingId); // start loading spinner
+
       const postdata = {
         userid: userid,
         plan_id: plan?.pricingId,
@@ -59,20 +63,22 @@ function SubscriptionPlan({ isVisible, landingPage }) {
 
       try {
         const response = await getAxios("checkout", "post", postdata, false);
-
         if (response && response[0].checkoutUrl) {
-          window.location.href = response[0].checkoutUrl; // Redirect to Stripe checkout URL
+          window.location.href = response[0].checkoutUrl;
         } else {
           alert("Failed to get checkout URL");
         }
       } catch (error) {
         console.error("Error:", error);
         alert("Something went wrong. Please try again.");
+      } finally {
+        setLoadingPlanId(null); // stop loading
       }
     } else {
       navigate("/signin");
     }
   };
+
   const currentPlanAmount =
     (planDetails?.length > 0 &&
       planDetails?.filter(
@@ -222,27 +228,58 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                 <button
                   onClick={() => handleClick(plan)}
                   disabled={
+                    loadingPlanId === plan.pricingId ||
                     plan?.disable ||
                     parseInt(currentPlanAmount) > parseInt(plan.price)
                   }
-                  className={`mt-8 w-full px-4 py-2 rounded-lg transition ${
+                  className={`mt-8 w-full px-4 py-2 rounded-lg transition flex items-center justify-center gap-2 ${
                     plan.popular
                       ? "bg-gradient-to-r from-[#0C98EE] to-[#E442FC] text-white hover:opacity-90"
                       : "bg-primarybtn text-white hover:bg-primarybtn/90"
+                  } ${
+                    loadingPlanId === plan.pricingId
+                      ? "cursor-not-allowed opacity-70"
+                      : ""
                   }`}
                 >
-                  {
-                    // plan.price === "0" &&
-                    plan?.pricingId == subscriptionDetails?.plan_id
-                      ? "Active Plan"
-                      : plan.btnname
-                    // : parseInt(currentPlanAmount) > parseInt(plan.price)
-                    // ? "Subscribe Now"
-                    // : token != undefined && plan.price != "0"
-                    // ? "Upgrade"
-                    // : "Claim Your Free CVs Now"
-                  }
+                  {loadingPlanId === plan.pricingId ? (
+                    <>
+                      <svg className="animate-spin h-5 w-5" viewBox="0 0 50 50">
+                        <defs>
+                          <linearGradient
+                            id="spinner-gradient"
+                            x1="0%"
+                            y1="0%"
+                            x2="100%"
+                            y2="0%"
+                          >
+                            <stop offset="0%" stopColor="white" />
+                            <stop
+                              offset="100%"
+                              stopColor="white"
+                              stopOpacity="0"
+                            />
+                          </linearGradient>
+                        </defs>
+                        <circle
+                          cx="25"
+                          cy="25"
+                          r="20"
+                          fill="none"
+                          stroke="url(#spinner-gradient)"
+                          strokeWidth="5"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                      Hold Tight, Upgrading...
+                    </>
+                  ) : plan?.pricingId == subscriptionDetails?.plan_id ? (
+                    "Active Plan"
+                  ) : (
+                    plan.btnname
+                  )}
                 </button>
+
                 {/* {console.log(token, "check is authenticated")} */}
               </div>
             </div>
