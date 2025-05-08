@@ -460,14 +460,48 @@ const CoverLetterModal = ({ isOpen, onClose, selectedCV, edit }) => {
                   <button
                     onClick={handleRegenerate}
                     disabled={regenerateDisable || !textInput}
-                    className={`px-4 py-2 rounded-lg text-sm flex items-center justify-center gap-2 
-                  ${
-                    regenerateDisable
-                      ? "bg-gray-400 cursor-not-allowed"
-                      : "bg-purple-600 text-white"
-                  }`}
+                    className={`px-4 py-2 rounded-lg text-sm text-white flex items-center justify-center gap-2 bg-purple-600 "
+                      ${regenerateDisable ? "cursor-not-allowed" : ""}
+                  
+                  `}
                   >
-                    {regenerateDisable ? "Processing..." : "Regenerate"}
+                    {regenerateDisable ? (
+                      <>
+                        <svg
+                          className="animate-spin h-6 w-6 mr-2"
+                          viewBox="0 0 50 50"
+                        >
+                          <defs>
+                            <linearGradient
+                              id="spinner-white-gradient"
+                              x1="0%"
+                              y1="0%"
+                              x2="100%"
+                              y2="0%"
+                            >
+                              <stop offset="0%" stopColor="white" />
+                              <stop
+                                offset="100%"
+                                stopColor="white"
+                                stopOpacity="0"
+                              />
+                            </linearGradient>
+                          </defs>
+                          <circle
+                            cx="25"
+                            cy="25"
+                            r="20"
+                            fill="none"
+                            stroke="url(#spinner-white-gradient)"
+                            strokeWidth="5"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                        Processing...
+                      </>
+                    ) : (
+                      "Regenerate"
+                    )}
                   </button>
                 </div>
 

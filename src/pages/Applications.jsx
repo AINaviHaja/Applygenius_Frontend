@@ -1492,11 +1492,12 @@ function Applications() {
             )}
           </div>
           <hr className="border-t border-gray-200 my-4" />
+          {console.log(jobData, "check job data")}
           {jobIsLoading ? (
             <LoadingSkeleton />
           ) : jobError ? (
             <div className="text-red-600 text-center py-4">{jobError}</div>
-          ) : jobData?.length === 0 ? (
+          ) : jobData?.length === 0 || jobData == null ? (
             <div className="flex flex-col items-center justify-center min-h-[40vh] bg-gray-100">
               <DocumentTextIcon className="w-16 h-16 text-gray-500" />
               <h2 className="text-gray-600 text-2xl font-semibold mt-4">

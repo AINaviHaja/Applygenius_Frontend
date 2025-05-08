@@ -545,7 +545,7 @@ function ResumeDetailsModal({ onClose }) {
         // dispatch(setShowFullScreenModal(false));
         refreshApplications();
         // onClose();
-        message.success("Cv data saved successfully");
+        message.success("Cv data updated successfully");
       })
       .catch((e) => {
         setSubmitDisable(false);
@@ -981,7 +981,7 @@ function ResumeDetailsModal({ onClose }) {
               coverLetter: res?.[0]?.coverLetter, // Update only coverLetter
             })
           );
-          message.success("Cover letter saved successfully!");
+          message.success("Cover letter updated successfully!");
           setHasChanges(false);
         })
         .catch((e) => {
@@ -2466,9 +2466,41 @@ function ResumeDetailsModal({ onClose }) {
                   : "bg-primarybtn hover:bg-primarybtn"
               }`}
             >
-              <span className="text-sm ml-2">
+              <span className="text-sm flex ml-2">
                 {pdfDownloading ? (
-                  "Downloading PDF ..."
+                  <>
+                    <svg
+                      className="animate-spin h-6 w-6 mr-2"
+                      viewBox="0 0 50 50"
+                    >
+                      <defs>
+                        <linearGradient
+                          id="spinner-white-gradient"
+                          x1="0%"
+                          y1="0%"
+                          x2="100%"
+                          y2="0%"
+                        >
+                          <stop offset="0%" stopColor="white" />
+                          <stop
+                            offset="100%"
+                            stopColor="white"
+                            stopOpacity="0"
+                          />
+                        </linearGradient>
+                      </defs>
+                      <circle
+                        cx="25"
+                        cy="25"
+                        r="20"
+                        fill="none"
+                        stroke="url(#spinner-white-gradient)"
+                        strokeWidth="5"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    Downloading PDF ...
+                  </>
                 ) : (
                   <>
                     <ArrowDownTrayIcon className="h-5 w-5 mr-2 inline-block" />
@@ -2492,12 +2524,42 @@ function ResumeDetailsModal({ onClose }) {
             <button
               type="button"
               onClick={handleSave}
-              // disabled={submitDisable || Object.keys(changes).length === 0}
               disabled={submitDisable}
               className="px-6 py-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 flex items-center"
             >
-              Save
-              {/* <span className="pl-2">↪</span>  */}
+              {submitDisable ? (
+                <>
+                  <svg
+                    className="animate-spin h-6 w-6 mr-2"
+                    viewBox="0 0 50 50"
+                  >
+                    <defs>
+                      <linearGradient
+                        id="spinner-white-gradient"
+                        x1="0%"
+                        y1="0%"
+                        x2="100%"
+                        y2="0%"
+                      >
+                        <stop offset="0%" stopColor="white" />
+                        <stop offset="100%" stopColor="white" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
+                    <circle
+                      cx="25"
+                      cy="25"
+                      r="20"
+                      fill="none"
+                      stroke="url(#spinner-white-gradient)"
+                      strokeWidth="5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  Saving...
+                </>
+              ) : (
+                "Save"
+              )}
             </button>
           </div>
         ) : (
@@ -2528,7 +2590,43 @@ function ResumeDetailsModal({ onClose }) {
                   disabled={submitDisable}
                   className="px-6 py-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 flex items-center"
                 >
-                  Save
+                  {submitDisable ? (
+                    <>
+                      <svg
+                        className="animate-spin h-6 w-6 mr-2"
+                        viewBox="0 0 50 50"
+                      >
+                        <defs>
+                          <linearGradient
+                            id="spinner-white-gradient"
+                            x1="0%"
+                            y1="0%"
+                            x2="100%"
+                            y2="0%"
+                          >
+                            <stop offset="0%" stopColor="white" />
+                            <stop
+                              offset="100%"
+                              stopColor="white"
+                              stopOpacity="0"
+                            />
+                          </linearGradient>
+                        </defs>
+                        <circle
+                          cx="25"
+                          cy="25"
+                          r="20"
+                          fill="none"
+                          stroke="url(#spinner-white-gradient)"
+                          strokeWidth="5"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                      Saving...
+                    </>
+                  ) : (
+                    "Save"
+                  )}
                 </button>
               )}
             </div>
