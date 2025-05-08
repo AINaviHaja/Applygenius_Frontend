@@ -330,220 +330,220 @@ function CreateApplicationKit({
             });
           setOriginalFile("");
           dispatch(setInitFile({}));
-          // dispatch(setAnalyzedData(res?.[0]));
-          dispatch(
-            setAnalyzedData({
-              _id: "681484a1bdb537082ce764eb",
-              userId: "6801079ecd6ec8655ab8a1c4",
-              Jd_data: {
-                jobtitle: "Frontend Web Developer - React/Node.js",
-                required_experience:
-                  "4+ years of experience in development in web technology or framework with Javascript or Typescript and experience in React and Node js with Typescript.",
-                essential_hard_skills: [
-                  "Proficiency in React, Redux, Saga, emotion or styled components, and related libraries",
-                  "Strong in HTML, CSS and libraries like bootstrap or tailwind",
-                  "Experience with unit testing frameworks like Jest, Enzyme, or React Testing Library",
-                  "Familiarity with Agile development methodologies and related tools such as JIRA and Git",
-                ],
-                industry_knowledge:
-                  "Frontend development using Typescript, React, NodeJS, and Cloud (AWS)",
-                job_winning_attributes: [
-                  "Excellent problem-solving skills",
-                  "Strong communication skills",
-                  "Ability to work collaboratively in a team environment",
-                ],
-                expected_seniority: "Mid to Senior level",
-                hiring_manager_expectations:
-                  "Candidates with strong experience in frontend web development using React and Node.js, proficiency in essential frontend technologies, strong problem-solving skills, and ability to communicate and collaborate effectively in a team.",
-                standout_factors:
-                  "Experience with front-end development using Typescript with React and familiarity with Cloud services like AWS",
-                responsibility: [
-                  "Design, develop, test, and maintain high-quality web UI",
-                  "Collaborate with project managers, business analysts, and other developers to understand project requirements and develop software solutions",
-                  "Write clean, well-documented, and efficient code following industry best practices",
-                  "Debug and troubleshoot software issues, implement fixes, and maintain unit tests and integration tests",
-                  "Participate in code reviews and provide constructive feedback to other developers",
-                ],
-                industry: "Technology",
-                senioritylevel: "Mid to Senior",
-              },
-              Cv_data: {
-                firstName: "DIVVIYA",
-                lastName: "C",
-                email: "divviya1999@gmail.com",
-                phoneNumber: "7339446790",
-                linkedinProfile: "",
-                location: {
-                  address:
-                    "Plot No-1, Ambaal Colony, R.M.S Colony Extension, Karumandapam",
-                  city: "Trichy",
-                  country: "",
-                  postcode: "1",
-                },
-                blog: "",
-                portfolio: "",
-                currentPosition: "Software Engineer",
-                summary:
-                  "Forward-thinking Software Engineer with background working productively in dynamic environments. Fluent in React Js, MongoDB, NodeJS, ExpressJS (MERN) and React Native programming languages used to develop software within IT. Proud team player focused on achieving project objectives with speed and accuracy",
-                skills: [
-                  "React Native",
-                  "React",
-                  "Mongo DB",
-                  "HTML",
-                  "CSS",
-                  "Express",
-                  "Node",
-                ],
-                education: [
-                  {
-                    degree: "Bachelor Of IT",
-                    institution:
-                      "Saranathan College Of Engineering (Anna University)",
-                    from: "2016",
-                    to: "2020",
-                    city: "",
-                    region: "",
-                    description: "",
-                  },
-                ],
-                certifications: [],
-                projects: [],
-                communication: "",
-                leadership: "",
-                references: "",
-                awardsandAcknowledgements: [],
-                interests: [],
-                experience: [
-                  {
-                    from: "04/2021",
-                    to: "Present",
-                    companyName: "Yozy Technologies LLP",
-                    position: "Software Engineer",
-                    responsibilities: [
-                      "Analyzed business requirement to translate functional requirements into technical requirements and developed web application using MongoDB, Express, Node.js, React.js/Redux and React Native (Mobile App)",
-                      "Develop multiple Mobile applications responsively using React Native with camera access, Microsoft login integration and other features",
-                      "Develop number of React websites with the help of Reactrap, Bootstrap and Material UI frameworks",
-                      "Used React Axios to call web APIs to fetch data from backend and update the states in the store of Redux",
-                      "Adopted MongoDB for data Storage, designed different schemas and data access services to communicate with MongoDB",
-                      "Used NodeJS and Express framework to build server-side logic, and applied with middleware’s to handle http requests",
-                      "Experience with versioning tools like Git-hub and Jira",
-                    ],
-                  },
-                  {
-                    from: "08/2020",
-                    to: "04/2021",
-                    companyName: "Pagelightprime Solutions Prvt Ltd.",
-                    position: "Software Engineer",
-                    responsibilities: [
-                      "Worked in Projects such as PLP and it's working on all mobile devices",
-                      "Experience in designing User Interactive (UI) Web pages and visually appealing User Interfaces with the help of HTML, CSS and style guides",
-                      "Implemented EcmaScript6 (ES6) arrow functions, constants, block-scope variables",
-                      "Strong experience and ability to code handcrafted semantic HTML and CSS with emphasis on browser compatibility",
-                    ],
-                  },
-                ],
-                appliedJobTitle: "Frontend Web Developer - React/Node.js",
-              },
-              coverLetter: [],
-              followUp: [],
-              appliedjobtitle: "Frontend Web Developer - React/Node.js",
-              firstName: "",
-              lastName: "",
-              email: "",
-              phoneNumber: "",
-              company: null,
-              review_counter: 0,
-              Tsummary:
-                "Forward-thinking Software Engineer with background working productively in dynamic environments. Fluent in React Js, MongoDB, NodeJS, ExpressJS (MERN) and React Native programming languages used to develop software within IT. Proud team player focused on achieving project objectives with speed and accuracy",
-              Texperience: [
-                {
-                  from: "04/2021",
-                  to: "Present",
-                  companyName: "Yozy Technologies LLP",
-                  position: "Software Engineer",
-                  responsibilities: [
-                    "Analyzed business requirement to translate functional requirements into technical requirements and developed web application using MongoDB, Express, Node.js, React.js/Redux and React Native (Mobile App)",
-                    "Develop multiple Mobile applications responsively using React Native with camera access, Microsoft login integration and other features",
-                    "Develop number of React websites with the help of Reactrap, Bootstrap and Material UI frameworks",
-                    "Used React Axios to call web APIs to fetch data from backend and update the states in the store of Redux",
-                    "Adopted MongoDB for data Storage, designed different schemas and data access services to communicate with MongoDB",
-                    "Used NodeJS and Express framework to build server-side logic, and applied with middleware’s to handle http requests",
-                    "Experience with versioning tools like Git-hub and Jira",
-                  ],
-                },
-                {
-                  from: "08/2020",
-                  to: "04/2021",
-                  companyName: "Pagelightprime Solutions Prvt Ltd.",
-                  position: "Software Engineer",
-                  responsibilities: [
-                    "Worked in Projects such as PLP and it's working on all mobile devices",
-                    "Experience in designing User Interactive (UI) Web pages and visually appealing User Interfaces with the help of HTML, CSS and style guides",
-                    "Implemented EcmaScript6 (ES6) arrow functions, constants, block-scope variables",
-                    "Strong experience and ability to code handcrafted semantic HTML and CSS with emphasis on browser compatibility",
-                  ],
-                },
-              ],
-              improvements: [],
-              atsScore: 65,
-              missingKeywords: [
-                "Typescript",
-                "Redux",
-                "Saga",
-                "emotion",
-                "styled components",
-                "Jest",
-                "Enzyme",
-                "React Testing Library",
-                "Agile",
-                "JIRA",
-                "Git",
-              ],
-              suggestions: {
-                summary:
-                  "Highlight experience with Typescript, Redux, Saga, emotion, styled components, Jest, Enzyme, React Testing Library, Agile methodologies, JIRA, and Git.",
-                experience:
-                  "Include more details about experience with unit testing frameworks, Agile methodologies, and versioning tools like Git and JIRA.",
-                skills:
-                  "Add proficiency in Typescript, Redux, Saga, emotion, styled components, Jest, Enzyme, React Testing Library, Agile methodologies, JIRA, and Git to the skills section.",
-                education:
-                  "Consider pursuing a Master's degree in Computer Science, Software Engineering, Information Technology, or a related field to meet the educational requirements.",
-              },
-              jobDescription:
-                "Requirements:\r\n-Bachelor's or Master's degree in Computer Science, Software Engineering, Information Technology, or a related field\r\n-4+ years of experience in development in web technology or framework with Javascript or Typescript and experience in React and Node js with Typescript.\r\n-Strong proficiency in React, Redux, Saga, emotion or styled components and related libraries.\r\n-Strong in HTML, CSS and libraries like bootstrap or tailwind.\r\n-Experience with unit testing frameworks like Jest, Enzyme, or React Testing Library.\r\n-Familiarity with Agile development methodologies and related tools, such as JIRA and Git\r\n-Excellent problem-solving skills and attention to detail\r\n-Strong communication skills and ability to work collaboratively in a team environment.\r\nResponsibilities:\r\n-Design, develop, test, and maintain high-quality web UI\r\n-Collaborate with project managers, business analysts, and other developers to understand project requirements and develop software solutions that meet those requirements\r\n-Write clean, well-documented, and efficient code that follows industry best practices\r\n-Debug and troubleshoot software issues and implement fixes\r\n-Develop and maintain unit tests and integration tests to ensure software quality\r\n-Participate in code reviews and provide constructive feedback to other developers\r\nPreferred:\r\n-Experience with front-end development using Typescript with React\r\n-Experience with NodeJS and Cloud (AWS)\r\n",
-              summary_improvements:
-                "Highlight experience with Typescript, Redux, Saga, emotion, styled components, Jest, Enzyme, React Testing Library, Agile methodologies, JIRA, and Git.",
-              experience_improvements:
-                "Include more details about experience with unit testing frameworks, Agile methodologies, and versioning tools like Git and JIRA.",
-              skills_improvements:
-                "Add proficiency in Typescript, Redux, Saga, emotion, styled components, Jest, Enzyme, React Testing Library, Agile methodologies, JIRA, and Git to the skills section.",
-              education_improvements:
-                "Consider pursuing a Master's degree in Computer Science, Software Engineering, Information Technology, or a related field to meet the educational requirements.",
-              analyze: true,
-              is_tailored: false,
-              Tskills: [
-                "React Native",
-                "React",
-                "Mongo DB",
-                "HTML",
-                "CSS",
-                "Express",
-                "Node",
-              ],
-              Teducation: [
-                {
-                  degree: "Bachelor Of IT",
-                  institution:
-                    "Saranathan College Of Engineering (Anna University)",
-                  from: "2016",
-                  to: "2020",
-                  city: "",
-                  region: "",
-                  description: "",
-                },
-              ],
-            })
-          );
+          dispatch(setAnalyzedData(res?.[0]));
+          // dispatch(
+          //   setAnalyzedData({
+          //     _id: "681484a1bdb537082ce764eb",
+          //     userId: "6801079ecd6ec8655ab8a1c4",
+          //     Jd_data: {
+          //       jobtitle: "Frontend Web Developer - React/Node.js",
+          //       required_experience:
+          //         "4+ years of experience in development in web technology or framework with Javascript or Typescript and experience in React and Node js with Typescript.",
+          //       essential_hard_skills: [
+          //         "Proficiency in React, Redux, Saga, emotion or styled components, and related libraries",
+          //         "Strong in HTML, CSS and libraries like bootstrap or tailwind",
+          //         "Experience with unit testing frameworks like Jest, Enzyme, or React Testing Library",
+          //         "Familiarity with Agile development methodologies and related tools such as JIRA and Git",
+          //       ],
+          //       industry_knowledge:
+          //         "Frontend development using Typescript, React, NodeJS, and Cloud (AWS)",
+          //       job_winning_attributes: [
+          //         "Excellent problem-solving skills",
+          //         "Strong communication skills",
+          //         "Ability to work collaboratively in a team environment",
+          //       ],
+          //       expected_seniority: "Mid to Senior level",
+          //       hiring_manager_expectations:
+          //         "Candidates with strong experience in frontend web development using React and Node.js, proficiency in essential frontend technologies, strong problem-solving skills, and ability to communicate and collaborate effectively in a team.",
+          //       standout_factors:
+          //         "Experience with front-end development using Typescript with React and familiarity with Cloud services like AWS",
+          //       responsibility: [
+          //         "Design, develop, test, and maintain high-quality web UI",
+          //         "Collaborate with project managers, business analysts, and other developers to understand project requirements and develop software solutions",
+          //         "Write clean, well-documented, and efficient code following industry best practices",
+          //         "Debug and troubleshoot software issues, implement fixes, and maintain unit tests and integration tests",
+          //         "Participate in code reviews and provide constructive feedback to other developers",
+          //       ],
+          //       industry: "Technology",
+          //       senioritylevel: "Mid to Senior",
+          //     },
+          //     Cv_data: {
+          //       firstName: "DIVVIYA",
+          //       lastName: "C",
+          //       email: "divviya1999@gmail.com",
+          //       phoneNumber: "7339446790",
+          //       linkedinProfile: "",
+          //       location: {
+          //         address:
+          //           "Plot No-1, Ambaal Colony, R.M.S Colony Extension, Karumandapam",
+          //         city: "Trichy",
+          //         country: "",
+          //         postcode: "1",
+          //       },
+          //       blog: "",
+          //       portfolio: "",
+          //       currentPosition: "Software Engineer",
+          //       summary:
+          //         "Forward-thinking Software Engineer with background working productively in dynamic environments. Fluent in React Js, MongoDB, NodeJS, ExpressJS (MERN) and React Native programming languages used to develop software within IT. Proud team player focused on achieving project objectives with speed and accuracy",
+          //       skills: [
+          //         "React Native",
+          //         "React",
+          //         "Mongo DB",
+          //         "HTML",
+          //         "CSS",
+          //         "Express",
+          //         "Node",
+          //       ],
+          //       education: [
+          //         {
+          //           degree: "Bachelor Of IT",
+          //           institution:
+          //             "Saranathan College Of Engineering (Anna University)",
+          //           from: "2016",
+          //           to: "2020",
+          //           city: "",
+          //           region: "",
+          //           description: "",
+          //         },
+          //       ],
+          //       certifications: [],
+          //       projects: [],
+          //       communication: "",
+          //       leadership: "",
+          //       references: "",
+          //       awardsandAcknowledgements: [],
+          //       interests: [],
+          //       experience: [
+          //         {
+          //           from: "04/2021",
+          //           to: "Present",
+          //           companyName: "Yozy Technologies LLP",
+          //           position: "Software Engineer",
+          //           responsibilities: [
+          //             "Analyzed business requirement to translate functional requirements into technical requirements and developed web application using MongoDB, Express, Node.js, React.js/Redux and React Native (Mobile App)",
+          //             "Develop multiple Mobile applications responsively using React Native with camera access, Microsoft login integration and other features",
+          //             "Develop number of React websites with the help of Reactrap, Bootstrap and Material UI frameworks",
+          //             "Used React Axios to call web APIs to fetch data from backend and update the states in the store of Redux",
+          //             "Adopted MongoDB for data Storage, designed different schemas and data access services to communicate with MongoDB",
+          //             "Used NodeJS and Express framework to build server-side logic, and applied with middleware’s to handle http requests",
+          //             "Experience with versioning tools like Git-hub and Jira",
+          //           ],
+          //         },
+          //         {
+          //           from: "08/2020",
+          //           to: "04/2021",
+          //           companyName: "Pagelightprime Solutions Prvt Ltd.",
+          //           position: "Software Engineer",
+          //           responsibilities: [
+          //             "Worked in Projects such as PLP and it's working on all mobile devices",
+          //             "Experience in designing User Interactive (UI) Web pages and visually appealing User Interfaces with the help of HTML, CSS and style guides",
+          //             "Implemented EcmaScript6 (ES6) arrow functions, constants, block-scope variables",
+          //             "Strong experience and ability to code handcrafted semantic HTML and CSS with emphasis on browser compatibility",
+          //           ],
+          //         },
+          //       ],
+          //       appliedJobTitle: "Frontend Web Developer - React/Node.js",
+          //     },
+          //     coverLetter: [],
+          //     followUp: [],
+          //     appliedjobtitle: "Frontend Web Developer - React/Node.js",
+          //     firstName: "",
+          //     lastName: "",
+          //     email: "",
+          //     phoneNumber: "",
+          //     company: null,
+          //     review_counter: 0,
+          //     Tsummary:
+          //       "Forward-thinking Software Engineer with background working productively in dynamic environments. Fluent in React Js, MongoDB, NodeJS, ExpressJS (MERN) and React Native programming languages used to develop software within IT. Proud team player focused on achieving project objectives with speed and accuracy",
+          //     Texperience: [
+          //       {
+          //         from: "04/2021",
+          //         to: "Present",
+          //         companyName: "Yozy Technologies LLP",
+          //         position: "Software Engineer",
+          //         responsibilities: [
+          //           "Analyzed business requirement to translate functional requirements into technical requirements and developed web application using MongoDB, Express, Node.js, React.js/Redux and React Native (Mobile App)",
+          //           "Develop multiple Mobile applications responsively using React Native with camera access, Microsoft login integration and other features",
+          //           "Develop number of React websites with the help of Reactrap, Bootstrap and Material UI frameworks",
+          //           "Used React Axios to call web APIs to fetch data from backend and update the states in the store of Redux",
+          //           "Adopted MongoDB for data Storage, designed different schemas and data access services to communicate with MongoDB",
+          //           "Used NodeJS and Express framework to build server-side logic, and applied with middleware’s to handle http requests",
+          //           "Experience with versioning tools like Git-hub and Jira",
+          //         ],
+          //       },
+          //       {
+          //         from: "08/2020",
+          //         to: "04/2021",
+          //         companyName: "Pagelightprime Solutions Prvt Ltd.",
+          //         position: "Software Engineer",
+          //         responsibilities: [
+          //           "Worked in Projects such as PLP and it's working on all mobile devices",
+          //           "Experience in designing User Interactive (UI) Web pages and visually appealing User Interfaces with the help of HTML, CSS and style guides",
+          //           "Implemented EcmaScript6 (ES6) arrow functions, constants, block-scope variables",
+          //           "Strong experience and ability to code handcrafted semantic HTML and CSS with emphasis on browser compatibility",
+          //         ],
+          //       },
+          //     ],
+          //     improvements: [],
+          //     atsScore: 65,
+          //     missingKeywords: [
+          //       "Typescript",
+          //       "Redux",
+          //       "Saga",
+          //       "emotion",
+          //       "styled components",
+          //       "Jest",
+          //       "Enzyme",
+          //       "React Testing Library",
+          //       "Agile",
+          //       "JIRA",
+          //       "Git",
+          //     ],
+          //     suggestions: {
+          //       summary:
+          //         "Highlight experience with Typescript, Redux, Saga, emotion, styled components, Jest, Enzyme, React Testing Library, Agile methodologies, JIRA, and Git.",
+          //       experience:
+          //         "Include more details about experience with unit testing frameworks, Agile methodologies, and versioning tools like Git and JIRA.",
+          //       skills:
+          //         "Add proficiency in Typescript, Redux, Saga, emotion, styled components, Jest, Enzyme, React Testing Library, Agile methodologies, JIRA, and Git to the skills section.",
+          //       education:
+          //         "Consider pursuing a Master's degree in Computer Science, Software Engineering, Information Technology, or a related field to meet the educational requirements.",
+          //     },
+          //     jobDescription:
+          //       "Requirements:\r\n-Bachelor's or Master's degree in Computer Science, Software Engineering, Information Technology, or a related field\r\n-4+ years of experience in development in web technology or framework with Javascript or Typescript and experience in React and Node js with Typescript.\r\n-Strong proficiency in React, Redux, Saga, emotion or styled components and related libraries.\r\n-Strong in HTML, CSS and libraries like bootstrap or tailwind.\r\n-Experience with unit testing frameworks like Jest, Enzyme, or React Testing Library.\r\n-Familiarity with Agile development methodologies and related tools, such as JIRA and Git\r\n-Excellent problem-solving skills and attention to detail\r\n-Strong communication skills and ability to work collaboratively in a team environment.\r\nResponsibilities:\r\n-Design, develop, test, and maintain high-quality web UI\r\n-Collaborate with project managers, business analysts, and other developers to understand project requirements and develop software solutions that meet those requirements\r\n-Write clean, well-documented, and efficient code that follows industry best practices\r\n-Debug and troubleshoot software issues and implement fixes\r\n-Develop and maintain unit tests and integration tests to ensure software quality\r\n-Participate in code reviews and provide constructive feedback to other developers\r\nPreferred:\r\n-Experience with front-end development using Typescript with React\r\n-Experience with NodeJS and Cloud (AWS)\r\n",
+          //     summary_improvements:
+          //       "Highlight experience with Typescript, Redux, Saga, emotion, styled components, Jest, Enzyme, React Testing Library, Agile methodologies, JIRA, and Git.",
+          //     experience_improvements:
+          //       "Include more details about experience with unit testing frameworks, Agile methodologies, and versioning tools like Git and JIRA.",
+          //     skills_improvements:
+          //       "Add proficiency in Typescript, Redux, Saga, emotion, styled components, Jest, Enzyme, React Testing Library, Agile methodologies, JIRA, and Git to the skills section.",
+          //     education_improvements:
+          //       "Consider pursuing a Master's degree in Computer Science, Software Engineering, Information Technology, or a related field to meet the educational requirements.",
+          //     analyze: true,
+          //     is_tailored: false,
+          //     Tskills: [
+          //       "React Native",
+          //       "React",
+          //       "Mongo DB",
+          //       "HTML",
+          //       "CSS",
+          //       "Express",
+          //       "Node",
+          //     ],
+          //     Teducation: [
+          //       {
+          //         degree: "Bachelor Of IT",
+          //         institution:
+          //           "Saranathan College Of Engineering (Anna University)",
+          //         from: "2016",
+          //         to: "2020",
+          //         city: "",
+          //         region: "",
+          //         description: "",
+          //       },
+          //     ],
+          //   })
+          // );
           dispatch(setJobIsLoading(false));
           // setUploadMethod("resume");
           dispatch(setInitResumeType(""));
