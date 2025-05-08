@@ -620,7 +620,7 @@ export function SalesHomepage() {
                 onClick={handleSignUp}
                 className="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary/90 transition text-lg font-semibold"
               >
-                Sign In Free – Get 3 Tailored CVs
+                Get Started Free – Get 3 Tailored CVs
               </button>
             </div>
           </div>

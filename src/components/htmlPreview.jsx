@@ -12,7 +12,7 @@ const HtmlPreview = (resumeData, userProfileInfo, appliedJob) => {
     .then((html) => {
       console.log("HTML Template Loaded");
 
-      const formatDateExp = (dateString, todateString, type) => {
+      const formatDateExp = (dateString, todateString, type, index) => {
         console.log(dateString, "date string");
         console.log(todateString, "to date string");
 

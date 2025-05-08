@@ -1470,6 +1470,16 @@ function Applications() {
               <div className="flex sm:justify-end justify-center">
                 <button
                   onClick={() => {
+                    // getAxios(
+                    //   "sub_user_details",
+                    //   "post",
+                    //   { userId: userid },
+                    //   false
+                    // )
+                    //   .then((res) => {
+                    //     console.log(userid, "user id", res?.[0]);
+                    //     dispatch(setSubscriptionDetails(res?.[0]));
+
                     const canCreate = checkPerformAction(
                       planDetails,
                       subscriptionDetails,
@@ -1482,9 +1492,17 @@ function Applications() {
                     } else {
                       setUpgradeModalOpen(true);
                     }
+                    // })
+                    // .catch(console.log);
                   }}
                   className="flex items-center px-6 py-3 sm:px-4 sm:py-2 bg-primarybtn text-white text-base sm:text-sm rounded-full sm:rounded-full hover:bg-primarybtn/90 transition-colors whitespace-nowrap"
                 >
+                  {console.log(
+                    planDetails,
+                    subscriptionDetails,
+                    "plan details",
+                    "subscription details"
+                  )}
                   <PlusIcon className="h-6 w-6 sm:h-5 sm:w-5 mr-2" />
                   Create New Job Application
                 </button>

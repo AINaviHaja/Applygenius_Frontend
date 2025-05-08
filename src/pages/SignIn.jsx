@@ -205,7 +205,7 @@ function SignIn() {
             Smarter, Faster Job Applications with AI
           </h2>
           <p className="mt-2 text-sm text-gray-600">
-            Sign in to access your personalized job application tools
+            Get personalized job application tools by entering your email.
           </p>
         </div>
 

@@ -447,7 +447,7 @@ function OTPVerification() {
               //     : ""
               // }`}
             >
-              {isLoading ? "Signing in ..." : "Sign In"}
+              {isLoading ? "Loading ..." : "Get Started"}
             </button>
           </div>
           <div className="flex justify-between items-center w-full mt-4 text-sm text-gray-600">

@@ -215,7 +215,8 @@ function Sidebar({ open, setOpen }) {
                     {/* Plan Tag */}
                     {planName && (
                       <div className="mt-1">
-                        {planName.includes("Pro") ? (
+                        {planName.includes("Pro") ||
+                        planName.includes("Enterprise") ? (
                           <Tag
                             icon={<CrownOutlined />}
                             color="gold"

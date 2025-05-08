@@ -273,8 +273,12 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                       </svg>
                       Hold Tight, Upgrading...
                     </>
+                  ) : plan?.pricingId == subscriptionDetails?.plan_id &&
+                    (subscriptionDetails?.is_active === "canceled" ||
+                      subscriptionDetails?.is_active === "cancelled") ? (
+                    "Renew It"
                   ) : plan?.pricingId == subscriptionDetails?.plan_id ? (
-                    "Active Plan"
+                    "Current Plan"
                   ) : (
                     plan.btnname
                   )}
