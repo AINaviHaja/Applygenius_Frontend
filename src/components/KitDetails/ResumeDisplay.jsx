@@ -232,11 +232,13 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
                         className="font-bold text-gray-800 text-base"
                         dangerouslySetInnerHTML={{ __html: positionHTML }}
                       />
-                      <div className="flex items-center text-xs font-medium text-gray-600 bg-gray-100 px-3 py-1 rounded-full">
-                        <CalendarIcon className="w-3 h-3 mr-1" />
-                        {exp.from} {exp.from && exp.to && "-"}{" "}
-                        {exp.to || "Present"}
-                      </div>
+                      {(exp.from || exp.to) && (
+                        <div className="flex items-center text-xs font-medium text-gray-600 bg-gray-100 px-3 py-1 rounded-full">
+                          <CalendarIcon className="w-3 h-3 mr-1" />
+                          {exp.from} {exp.from && exp.to && "-"}{" "}
+                          {exp.to || "Present"}
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex items-center mt-2 text-sm text-gray-700">
@@ -344,11 +346,13 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
                       className="font-bold text-gray-800"
                       dangerouslySetInnerHTML={{ __html: degreeHTML }}
                     />
-                    <div className="flex items-center text-xs font-medium text-gray-600 bg-gray-100 px-3 py-1 rounded-full">
-                      <CalendarIcon className="w-3 h-3 mr-1" />
-                      {edu.from || ""} {edu.to && edu.from && "-"}{" "}
-                      {edu.to || ""}
-                    </div>
+                    {(edu.from || edu.to) && (
+                      <div className="flex items-center text-xs font-medium text-gray-600 bg-gray-100 px-3 py-1 rounded-full">
+                        <CalendarIcon className="w-3 h-3 mr-1" />
+                        {edu.from || ""} {edu.to && edu.from && "-"}{" "}
+                        {edu.to || ""}
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex items-center mt-2 text-sm text-gray-700">
@@ -434,8 +438,14 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
                 key={i}
                 className="bg-gray-50 p-4 rounded-lg border border-gray-200"
               >
-                <h3 className="font-bold text-gray-800">{proj.title}</h3>
-                <p className="text-gray-700 mt-2 text-sm">{proj.description}</p>
+                {proj.title && (
+                  <h3 className="font-bold text-gray-800">{proj.title}</h3>
+                )}
+                {proj.description && (
+                  <p className="text-gray-700 mt-2 text-sm">
+                    {proj.description}
+                  </p>
+                )}
 
                 {proj.technologies?.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-1.5">
@@ -490,7 +500,7 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
                       <CalendarIcon className="w-3 h-3 mr-1" />
                       {cert.from}
                       {cert.from && cert.to && " - "}
-                      {cert.to || "Present"}
+                      {cert.to}
                     </div>
                   )}
                 </div>

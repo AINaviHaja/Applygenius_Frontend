@@ -760,7 +760,36 @@ function CVAnalyzeModal({ onClose }) {
 
       const skillsFormat = (data) =>
         Array.isArray(data) && data.every((item) => typeof item === "string");
+      let certificationsData = parsedData?.certifications?.length != 0 && {
+        id: 1,
+        title: "Certifications",
+        items: parsedData?.certifications?.map((c) => ({
+          name: c.title,
+          location: c.institution,
+          startDate: c?.fom,
+          endDate: c?.to,
+          description: c?.description,
+        })),
+      };
+      let finalizedCustomSection;
 
+      if (
+        parsedData?.customSections?.length > 0 &&
+        parsedData?.certifications?.length > 0
+      ) {
+        finalizedCustomSection = [
+          ...parsedData.customSections,
+          certificationsData,
+        ];
+      } else if (
+        (parsedData?.customSections?.length === 0 ||
+          !parsedData?.customSections) &&
+        certificationsData?.length !== 0
+      ) {
+        finalizedCustomSection = [certificationsData];
+      } else {
+        finalizedCustomSection = parsedData?.certifications;
+      }
       const modifiedData = {
         ...parsedData,
         skills:
@@ -783,6 +812,7 @@ function CVAnalyzeModal({ onClose }) {
           position: x?.position,
           keyAchievements: x?.keyAchievements,
         })),
+        customSections: finalizedCustomSection,
       };
 
       dispatch(updateExtractedDetails(modifiedData));
@@ -838,6 +868,36 @@ function CVAnalyzeModal({ onClose }) {
           );
         };
         console.log(parsedData, "parsed data");
+        let certificationsData = parsedData?.certifications?.length != 0 && {
+          id: 1,
+          title: "Certifications",
+          items: parsedData?.certifications?.map((c) => ({
+            name: c.title,
+            location: c.institution,
+            startDate: c?.from,
+            endDate: c?.to,
+            description: c?.description,
+          })),
+        };
+        let finalizedCustomSection;
+
+        if (
+          parsedData?.customSections?.length > 0 &&
+          parsedData?.certifications?.length > 0
+        ) {
+          finalizedCustomSection = [
+            ...parsedData.customSections,
+            certificationsData,
+          ];
+        } else if (
+          (parsedData?.customSections?.length === 0 ||
+            !parsedData?.customSections) &&
+          certificationsData?.length !== 0
+        ) {
+          finalizedCustomSection = [certificationsData];
+        } else {
+          finalizedCustomSection = parsedData?.certifications;
+        }
         let modifiedData = {
           ...parsedData,
           skills:
@@ -860,6 +920,7 @@ function CVAnalyzeModal({ onClose }) {
             position: x?.position,
             keyAchievements: x?.keyAchievements || x?.responsibilities,
           })),
+          customSections: finalizedCustomSection,
         };
         dispatch(updateExtractedDetails(modifiedData));
         dispatch(
