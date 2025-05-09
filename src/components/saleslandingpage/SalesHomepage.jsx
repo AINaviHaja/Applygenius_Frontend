@@ -15,12 +15,12 @@ import {
   Star,
   Lock,
 } from "lucide-react";
-import { Navigation } from "../../components/landingpage/Navigation";
-import { Footer } from "../../components/landingpage/Footer";
+import { Navigation } from "../landingpage/Navigation";
+import { Footer } from "../landingpage/Footer";
 import { setPlanDetails } from "../../store/slices/landingSlice";
 import { getAxios } from "../../../api/axiosInstance";
-import SuccessStories from "../../components/landingpage/SuccessStories";
-import SubscriptionPlan from "../../components/landingpage/SubscriptionPlan";
+import SuccessStories from "../landingpage/SuccessStories";
+import SubscriptionPlan from "../landingpage/SubscriptionPlan";
 import { Helmet } from "react-helmet-async";
 
 const StatusCard = () => {
