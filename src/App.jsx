@@ -51,6 +51,7 @@ import { resetResume } from "./store/slices/resumeSlice";
 import { logoutAndReset } from "./logoutAndReset";
 import { isTokenValid } from "./validateToken";
 import { MarketingHomePage } from "./components/landingpage/MarketingHomePage";
+import posthog from "posthog-js";
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -69,6 +70,13 @@ function App() {
   // console.log(subscriptionDetails, "subscriptionDetails");
   useEffect(() => {
     appInsights.trackPageView({ name: location.pathname });
+  }, [location]);
+
+  useEffect(() => {
+    posthog.capture("$pageview", {
+      current_url: window.location.href,
+      pathname: location.pathname,
+    });
   }, [location]);
 
   useEffect(() => {

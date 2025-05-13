@@ -2,13 +2,39 @@ import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import Cookies from "js-cookie";
+import posthog from "posthog-js";
 
 export function Navigation() {
   const navigate = useNavigate();
-  const { isAuthenticated } = useSelector((state) => state.auth);
+  const { isAuthenticated, userProfileInfo } = useSelector(
+    (state) => state.auth
+  );
   const token = Cookies.get("token");
 
+  const handlePostHog = (category, label) => {
+    posthog.capture("button_clicked", {
+      category: category,
+      label: label,
+    });
+  };
+
   const handleClick = () => {
+    if ((isAuthenticated || token) && userProfileInfo?._id) {
+      posthog.identify(userProfileInfo._id, {
+        email: userProfileInfo.email,
+        name: userProfileInfo.name,
+      });
+    }
+    posthog.capture("button_clicked", {
+      category:
+        isAuthenticated || (token != undefined && token != null)
+          ? "Dashboard"
+          : "Sign In",
+      label:
+        isAuthenticated || (token != undefined && token != null)
+          ? "User try to sign in"
+          : "User going to dashboard",
+    });
     navigate(
       isAuthenticated || (token != undefined && token != null)
         ? "/applications"

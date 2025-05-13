@@ -7,6 +7,13 @@ import { store, persistor } from "./store/store";
 import App from "./App";
 import "./index.css";
 import { HelmetProvider } from "react-helmet-async";
+import posthog from "posthog-js";
+import { PostHogProvider } from "posthog-js/react";
+
+posthog.init("phc_wxOMfjlbR8sY6DNHPhE2lH9PuMvcBMh42DufwMR8dPS", {
+  api_host: "https://eu.i.posthog.com",
+  // capture_pageview: true, // optional
+});
 
 createRoot(document.getElementById("root")).render(
   // <StrictMode>
@@ -14,7 +21,9 @@ createRoot(document.getElementById("root")).render(
     <PersistGate loading={null} persistor={persistor}>
       <BrowserRouter>
         <HelmetProvider>
-          <App />
+          <PostHogProvider client={posthog}>
+            <App />
+          </PostHogProvider>
         </HelmetProvider>
       </BrowserRouter>
     </PersistGate>

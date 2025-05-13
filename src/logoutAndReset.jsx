@@ -3,7 +3,10 @@ import { persistor, store } from "./store/store";
 import { message } from "antd";
 import { resetState as resetResume } from "./store/slices/resumeSlice";
 import { resetData as resetApplicationKit } from "./store/slices/applicationKitSlice";
-import { logout as logoutAuth } from "./store/slices/authSlice";
+import {
+  logout as logoutAuth,
+  setUserProfileInfo,
+} from "./store/slices/authSlice";
 import { resetSubscription } from "./store/slices/subscriptionSlice";
 import { setPlanDetails } from "./store/slices/landingSlice"; // manually reset landing slice
 
@@ -23,6 +26,7 @@ export const logoutAndReset = () => {
     store.dispatch(resetApplicationKit()); // reset application kit
     store.dispatch(resetSubscription()); // reset subscription slice
     store.dispatch(setPlanDetails("")); // reset landing slice
+    store.dispatch(setUserProfileInfo(""));
 
     // 🔥 Show message
     message.error("Token expired. Please login again!");

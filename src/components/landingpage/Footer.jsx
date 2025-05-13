@@ -1,11 +1,28 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Linkedin, Twitter } from "lucide-react";
+import posthog from "posthog-js";
+import { useSelector } from "react-redux";
 
 export function Footer() {
   const navigate = useNavigate();
+  const { isAuthenticated, userProfileInfo } = useSelector(
+    (state) => state.auth
+  );
 
-  const handleNavigation = (path) => {
+  console.log(userProfileInfo, "user profile");
+  const trackEvent = (eventName, properties = {}) => {
+    if (isAuthenticated && userProfileInfo?._id) {
+      posthog.identify(userProfileInfo._id, {
+        email: userProfileInfo.email,
+        name: userProfileInfo.name,
+      });
+    }
+    posthog.capture(eventName, properties);
+  };
+
+  const handleNavigation = (name, path) => {
+    trackEvent("footer_" + name + "_clicked");
     navigate(path);
     window.scrollTo(0, 0);
   };
@@ -19,6 +36,7 @@ export function Footer() {
             <ul className="space-y-2">
               <li>
                 <a
+                  onClick={() => trackEvent("footer_features_clicked")}
                   href="#features"
                   className="text-gray-400 hover:text-white transition-colors"
                 >
@@ -27,6 +45,7 @@ export function Footer() {
               </li>
               <li>
                 <a
+                  onClick={() => trackEvent("footer_pricing_clicked")}
                   href="#pricing"
                   className="text-gray-400 hover:text-white transition-colors"
                 >
@@ -35,7 +54,7 @@ export function Footer() {
               </li>
               <li>
                 <button
-                  onClick={() => handleNavigation("/privacy")}
+                  onClick={() => handleNavigation("Privacy", "/privacy")}
                   className="text-gray-400 hover:text-white transition-colors"
                 >
                   Privacy
@@ -43,7 +62,7 @@ export function Footer() {
               </li>
               <li>
                 <button
-                  onClick={() => handleNavigation("/terms")}
+                  onClick={() => handleNavigation("Terms", "/terms")}
                   className="text-gray-400 hover:text-white transition-colors"
                 >
                   Terms
@@ -56,6 +75,7 @@ export function Footer() {
             <ul className="space-y-2">
               <li>
                 <a
+                  onClick={() => trackEvent("footer_about_clicked")}
                   href="#"
                   className="text-gray-400 hover:text-white transition-colors"
                 >
@@ -64,7 +84,7 @@ export function Footer() {
               </li>
               <li>
                 <button
-                  onClick={() => handleNavigation("/blog")}
+                  onClick={() => handleNavigation("Blog", "/blog")}
                   className="text-gray-400 hover:text-white transition-colors"
                 >
                   Blog
@@ -77,7 +97,7 @@ export function Footer() {
             <ul className="space-y-2">
               <li>
                 <button
-                  onClick={() => handleNavigation("/help")}
+                  onClick={() => handleNavigation("Help", "/help")}
                   className="text-gray-400 hover:text-white transition-colors"
                 >
                   Help Center
@@ -85,7 +105,7 @@ export function Footer() {
               </li>
               <li>
                 <button
-                  onClick={() => handleNavigation("/contact")}
+                  onClick={() => handleNavigation("Contact", "/contact")}
                   className="text-gray-400 hover:text-white transition-colors"
                 >
                   Contact Us
@@ -96,14 +116,31 @@ export function Footer() {
           <div>
             <h4 className="text-lg font-semibold mb-4">Connect</h4>
             <div className="flex space-x-4">
-              <a
+              {/* <a
                 href="https://www.linkedin.com/company/applygenius-ai/posts/?feedView=all"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-gray-400 hover:text-white transition-transform hover:scale-110"
               >
                 <Linkedin className="h-6 w-6" />
+              </a> */}
+              <a
+                href="https://linkedin.com/company/applygenius-ai"
+                onClick={(e) => {
+                  e.preventDefault();
+                  trackEvent("linkedin_clicked");
+                  setTimeout(() => {
+                    window.open(
+                      "https://linkedin.com/company/applygenius-ai",
+                      "_blank"
+                    );
+                  }, 300);
+                }}
+                className="text-gray-400 hover:text-white transition-transform hover:scale-110"
+              >
+                <Linkedin className="h-6 w-6" />
               </a>
+
               {/* <a
                 href="https://twitter.com"
                 target="_blank"
