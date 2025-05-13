@@ -20,6 +20,7 @@ import {
   TrophyOutlined,
   RocketOutlined,
 } from "@ant-design/icons";
+import posthog from "posthog-js";
 
 const { Title, Text } = Typography;
 
