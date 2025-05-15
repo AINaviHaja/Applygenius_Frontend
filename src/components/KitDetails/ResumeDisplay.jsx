@@ -16,6 +16,7 @@ import {
 import { motion } from "framer-motion";
 // utils/highlightDiff.js
 import { diff_match_patch, DIFF_INSERT, DIFF_EQUAL } from "diff-match-patch";
+import moment from "moment";
 
 const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
   function highlightTextDiff(originalText = "", tailoredText = "") {
@@ -70,6 +71,44 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
   const skillsdata = istailored
     ? previewApplication?.alldata?.Tskills
     : resumeData?.skills;
+
+  const formatDateExp = (dateString, todateString, type, index) => {
+    console.log(dateString, "date string");
+    console.log(todateString, "to date string");
+
+    if (!dateString || typeof dateString !== "string") return "";
+
+    const lower = dateString.toLowerCase().trim();
+
+    // Handle special cases like "present"
+    if (["present", "till date"].includes(lower)) {
+      return "Present";
+    }
+
+    const formats = [
+      "MMM YYYY", // e.g., "Sep 2024"
+      "MMMM YYYY", // e.g., "September 2024"
+      "MM-YYYY", // e.g., "09-2024"
+      "YYYY-MM", // e.g., "2024-09"
+      "MM/YYYY", // e.g., "09/2024"
+      "YYYY/MM", // e.g., "2024/09"
+      "YYYY", // e.g., "2024"
+    ];
+
+    const parsed = moment(dateString, formats, true); // strict parsing
+    console.log(todateString, "to date string");
+    return parsed.isValid()
+      ? ((["present", "till date"].includes(
+          todateString?.toLowerCase()?.trim()
+        ) ||
+          todateString == "" ||
+          todateString == null) &&
+          todateString != undefined) ||
+        type == "education"
+        ? parsed.format("MMM YYYY")
+        : parsed.format("YYYY")
+      : "";
+  };
 
   return (
     <motion.div
@@ -349,8 +388,9 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
                     {(edu.from || edu.to) && (
                       <div className="flex items-center text-xs font-medium text-gray-600 bg-gray-100 px-3 py-1 rounded-full">
                         <CalendarIcon className="w-3 h-3 mr-1" />
-                        {edu.from || ""} {edu.to && edu.from && "-"}{" "}
-                        {edu.to || ""}
+                        {formatDateExp(edu.from, "", "education") || ""}{" "}
+                        {edu.to && edu.from && "-"}{" "}
+                        {formatDateExp(edu.to, "", "education") || ""}
                       </div>
                     )}
                   </div>
