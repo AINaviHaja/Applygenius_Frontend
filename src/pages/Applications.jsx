@@ -535,11 +535,11 @@ function Applications() {
             title: "Achievements",
             items: parsedData.achievements.map((a) => ({
               description: a,
+              name: "",
+              location: "",
+              startDate: "",
+              endDate: "",
             })),
-            name: "",
-            location: "",
-            startDate: "",
-            endDate: "",
           };
 
           const hasCertificationsSection =
@@ -1094,11 +1094,11 @@ function Applications() {
         title: "Achievements",
         items: parsedData.achievements.map((a) => ({
           description: a,
+          name: "",
+          location: "",
+          startDate: "",
+          endDate: "",
         })),
-        name: "",
-        location: "",
-        startDate: "",
-        endDate: "",
       };
 
       const hasCertificationsSection =
