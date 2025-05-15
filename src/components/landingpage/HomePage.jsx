@@ -21,7 +21,7 @@ import { setPlanDetails } from "../../store/slices/landingSlice";
 import { getAxios } from "../../../api/axiosInstance";
 import SuccessStories from "./SuccessStories";
 import SubscriptionPlan from "./SubscriptionPlan";
-
+import posthog from "posthog-js";
 const StatusCard = () => {
   const [steps, setSteps] = useState([
     {
@@ -197,6 +197,7 @@ export function HomePage() {
   const { isAuthenticated, userProfileInfo } = useSelector(
     (state) => state.auth
   );
+
   const token = Cookies.get("token");
   // const { planDetails } = useSelector((state) => state.landing);
   const [scrollY, setScrollY] = useState(0);
@@ -206,6 +207,9 @@ export function HomePage() {
     features: false,
     pricing: false,
   });
+  // useEffect(() => {
+  //   posthog.capture("landing_page_viewed");
+  // }, []);
   // console.log(planDetails, "plan details");
   useEffect(() => {
     const handleScroll = () => {
@@ -229,7 +233,21 @@ export function HomePage() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleSignUp = () => {
+  const handlePostHog = (category, label) => {
+    if ((isAuthenticated || token) && userProfileInfo?._id) {
+      posthog.identify(userProfileInfo._id, {
+        email: userProfileInfo.email,
+        name: userProfileInfo.name,
+      });
+    }
+    posthog.capture("button_clicked", {
+      category: category,
+      label: label,
+    });
+  };
+
+  const handleSignUp = (text) => {
+    handlePostHog(isAuthenticated || token ? "Dashboard" : "login", text);
     navigate(isAuthenticated || token ? "/applications" : "/signin");
   };
 
@@ -271,7 +289,7 @@ export function HomePage() {
             {/* CTA Button */}
             <div className="flex flex-col sm:flex-row gap-4">
               <button
-                onClick={handleSignUp}
+                onClick={() => handleSignUp("Optimize Your CV for FREE")}
                 className="bg-[#D946EF] hover:bg-[#c137dc] text-white px-6 py-3 rounded-lg text-lg font-semibold flex items-center justify-center transition"
               >
                 Optimize Your CV for FREE
@@ -468,7 +486,9 @@ export function HomePage() {
           {/* Centered Button */}
           <div className="flex justify-center items-center mt-12">
             <button
-              onClick={handleSignUp}
+              onClick={() =>
+                handleSignUp("Try IT Free - No Credit Card Required")
+              }
               className="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary/90 transition text-lg font-semibold"
             >
               Try It Free – No Credit Card Required
@@ -608,7 +628,9 @@ export function HomePage() {
           {/* Centered Button */}
           <div className="flex justify-center items-center mt-12">
             <button
-              onClick={handleSignUp}
+              onClick={() =>
+                handleSignUp("Get Started Free - Get 3 Tailored Cvs")
+              }
               className="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary/90 transition text-lg font-semibold"
             >
               Get Started Free – Get 3 Tailored CVs

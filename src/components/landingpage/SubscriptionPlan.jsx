@@ -12,6 +12,19 @@ function SubscriptionPlan({ isVisible, landingPage }) {
   const { isAuthenticated, userProfileInfo } = useSelector(
     (state) => state.auth
   );
+  const handlePostHog = (category, label) => {
+    if ((isAuthenticated || token) && userProfileInfo?._id) {
+      posthog.identify(userProfileInfo._id, {
+        email: userProfileInfo.email,
+        name: userProfileInfo.name,
+      });
+    }
+
+    posthog.capture("button_clicked", {
+      category: category,
+      label: label,
+    });
+  };
   const dispatch = useDispatch();
   const token = Cookies.get("token");
   const { subscriptionDetails } = useSelector((state) => state.subscription);
@@ -51,7 +64,9 @@ function SubscriptionPlan({ isVisible, landingPage }) {
   }, []);
 
   console.log(userProfileInfo, "userProfileInfo?.email");
+
   const handleClick = async (plan) => {
+    handlePostHog("Subscription", plan?.pricingName);
     if (token != undefined) {
       setLoadingPlanId(plan?.pricingId); // start loading spinner
 

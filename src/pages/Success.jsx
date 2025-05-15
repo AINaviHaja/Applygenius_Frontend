@@ -20,6 +20,7 @@ import {
   TrophyOutlined,
   RocketOutlined,
 } from "@ant-design/icons";
+import posthog from "posthog-js";
 
 const { Title, Text } = Typography;
 
@@ -33,6 +34,9 @@ export const Success = () => {
   const userid = Cookies.get("userid");
   const { subscriptionDetails } = useSelector((state) => state.subscription);
   const { planDetails } = useSelector((state) => state.landing);
+  const { isAuthenticated, userProfileInfo } = useSelector(
+    (state) => state.auth
+  );
   //   console.log(subscriptionDetails, "check subscription details", planDetails);
 
   // Window size for confetti
@@ -57,6 +61,16 @@ export const Success = () => {
     return size;
   };
   const { width, height } = useWindowSize();
+
+  const trackEvent = (eventName, properties = {}) => {
+    if (isAuthenticated && userProfileInfo?._id) {
+      posthog.identify(userProfileInfo._id, {
+        email: userProfileInfo.email,
+        name: userProfileInfo.name,
+      });
+    }
+    posthog.capture(eventName, properties);
+  };
 
   const sendSessionToWebhook = async () => {
     // const params = new URLSearchParams(location.search);
@@ -106,6 +120,7 @@ export const Success = () => {
   };
 
   useEffect(() => {
+    trackEvent("Paid Plan have been purchased");
     sendSessionToWebhook();
   }, []);
 

@@ -22,6 +22,7 @@ import { getAxios } from "../../../api/axiosInstance";
 import SuccessStories from "../../components/landingpage/SuccessStories";
 import SubscriptionPlan from "../../components/landingpage/SubscriptionPlan";
 import { Helmet } from "react-helmet-async";
+import posthog from "posthog-js";
 
 const StatusCard = () => {
   const [steps, setSteps] = useState([
@@ -207,6 +208,7 @@ export function MarketingHomePage() {
     features: false,
     pricing: false,
   });
+
   // console.log(planDetails, "plan details");
   useEffect(() => {
     const handleScroll = () => {
@@ -230,7 +232,21 @@ export function MarketingHomePage() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleSignUp = () => {
+  const handlePostHog = (category, label) => {
+    if ((isAuthenticated || token) && userProfileInfo?._id) {
+      posthog.identify(userProfileInfo._id, {
+        email: userProfileInfo.email,
+        name: userProfileInfo.name,
+      });
+    }
+    posthog.capture("button_clicked", {
+      category: category,
+      label: label,
+    });
+  };
+
+  const handleSignUp = (text) => {
+    handlePostHog(isAuthenticated || token ? "Dashboard" : "login", text);
     navigate(isAuthenticated || token ? "/applications" : "/signin");
   };
   return (
@@ -289,7 +305,9 @@ export function MarketingHomePage() {
               {/* CTA Button */}
               <div className="flex flex-col sm:flex-row gap-4">
                 <button
-                  onClick={handleSignUp}
+                  onClick={() =>
+                    handleSignUp("Optimize Your Marketing CV for FREE")
+                  }
                   className="bg-[#D946EF] hover:bg-[#c137dc] text-white px-6 py-3 rounded-lg text-lg font-semibold flex items-center justify-center transition"
                 >
                   Optimize Your Marketing CV for FREE
@@ -486,7 +504,9 @@ export function MarketingHomePage() {
             {/* Centered Button */}
             <div className="flex justify-center items-center mt-12">
               <button
-                onClick={handleSignUp}
+                onClick={() =>
+                  handleSignUp("Try It Free – No Credit Card Required")
+                }
                 className="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary/90 transition text-lg font-semibold"
               >
                 Try It Free – No Credit Card Required
@@ -627,7 +647,9 @@ export function MarketingHomePage() {
             {/* Centered Button */}
             <div className="flex justify-center items-center mt-12">
               <button
-                onClick={handleSignUp}
+                onClick={() =>
+                  handleSignUp("Get Started Free – Get 3 Tailored CVs")
+                }
                 className="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary/90 transition text-lg font-semibold"
               >
                 Get Started Free – Get 3 Tailored CVs

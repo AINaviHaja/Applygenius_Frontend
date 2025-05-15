@@ -3,11 +3,24 @@ import React from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
+import posthog from "posthog-js";
 
 function SuccessStories({ isVisible, landingPage }) {
   const { isAuthenticated, userProfileInfo } = useSelector(
     (state) => state.auth
   );
+  const handlePostHog = (category, label) => {
+    if ((isAuthenticated || token) && userProfileInfo?._id) {
+      posthog.identify(userProfileInfo._id, {
+        email: userProfileInfo.email,
+        name: userProfileInfo.name,
+      });
+    }
+    posthog.capture("button_clicked", {
+      category: category,
+      label: label,
+    });
+  };
   const token = Cookies.get("token");
   const testimonialCard = (testimonial, index) => (
     <div
@@ -67,7 +80,12 @@ function SuccessStories({ isVisible, landingPage }) {
     </div>
   );
   const navigate = useNavigate();
+
   const handleSignUp = () => {
+    handlePostHog(
+      isAuthenticated || token ? "Dashboard" : "Sign In",
+      "Try AI CV Tailoring Free"
+    );
     navigate(isAuthenticated || token ? "/applications" : "/signin");
   };
   return (

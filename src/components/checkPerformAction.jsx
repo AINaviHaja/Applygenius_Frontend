@@ -89,7 +89,7 @@ const checkPerformAction = (
     );
 
   if (!currentPlan) return false;
-
+  console.log(subscriptionDetails, "check subscription details");
   const isEnterprise = currentPlan.pricingName?.includes(
     "ApplyGenius Enterprise"
   );
@@ -107,11 +107,16 @@ const checkPerformAction = (
   if (isFree || treatAsFree) {
     switch (actionType) {
       case "create":
-        return subscriptionDetails?.cv_usage < 3;
+        return (
+          subscriptionDetails?.cv_usage < (subscriptionDetails?.cv_limit || 3)
+        );
       case "edit":
         return (
-          subscriptionDetails?.cv_usage < 3 ||
-          (subscriptionDetails?.cv_usage === 3 && restrictEdit)
+          subscriptionDetails?.cv_usage <
+            (subscriptionDetails?.cv_limit || 3) ||
+          (subscriptionDetails?.cv_usage ===
+            (subscriptionDetails?.cv_limit || 3) &&
+            restrictEdit)
         );
       case "selectTemplate":
         return false;
@@ -129,7 +134,9 @@ const checkPerformAction = (
   ) {
     switch (actionType) {
       case "create":
-        return subscriptionDetails?.cv_usage < 50;
+        return (
+          subscriptionDetails?.cv_usage < (subscriptionDetails?.cv_limit || 50)
+        );
       case "edit":
       case "download":
       case "selectTemplate":
