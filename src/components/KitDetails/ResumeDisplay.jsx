@@ -160,7 +160,7 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
           )}
         </div>
       </motion.section>
-      {console.log(previewApplication, "previewed data")}
+      {console.log(resumeData, "previewed data")}
       {/* Summary */}
       {resumeData?.summary && (
         <motion.section
@@ -513,6 +513,27 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
               </div>
             ))}
           </div>
+        </motion.section>
+      )}
+
+      {/* Achievements */}
+      {resumeData?.achievements?.length > 0 && (
+        <motion.section
+          className="bg-white rounded-xl p-5 border border-gray-200"
+          variants={itemVariants}
+        >
+          <h2 className="text-lg font-bold mb-4 text-gray-800 flex items-center">
+            <div className="bg-gray-100 p-2 rounded-lg mr-3">
+              <TrophyIcon className="w-5 h-5 text-gray-700" />
+            </div>
+            Achievements
+          </h2>
+
+          <ul className="space-y-3 list-disc pl-5 text-sm text-gray-700">
+            {resumeData?.achievements?.map((ach, i) => (
+              <li key={i}>{ach}</li>
+            ))}
+          </ul>
         </motion.section>
       )}
 

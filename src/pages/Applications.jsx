@@ -516,6 +516,59 @@ function Applications() {
             );
           };
           console.log(parsedData, "parsed data");
+          let finalizedCustomSection = [];
+
+          let certificationsData = parsedData?.certifications?.length > 0 && {
+            id: 1,
+            title: "Certifications",
+            items: parsedData?.certifications?.map((c) => ({
+              name: c.title,
+              location: c.institution,
+              startDate: c?.from,
+              endDate: c?.to,
+              description: c?.description,
+            })),
+          };
+
+          let achievementsData = parsedData?.achievements?.length > 0 && {
+            id: 2,
+            title: "Achievements",
+            items: parsedData.achievements.map((a) => ({
+              description: a,
+            })),
+            name: "",
+            location: "",
+            startDate: "",
+            endDate: "",
+          };
+
+          const hasCertificationsSection =
+            parsedData?.customSections?.some(
+              (section) =>
+                section?.title?.toLowerCase().trim() === "certifications"
+            ) ?? false;
+
+          const hasAchievementsSection =
+            parsedData?.customSections?.some(
+              (section) =>
+                section?.title?.toLowerCase().trim() === "achievements"
+            ) ?? false;
+
+          if (parsedData?.customSections?.length > 0) {
+            finalizedCustomSection = [...parsedData.customSections];
+
+            if (certificationsData && !hasCertificationsSection) {
+              finalizedCustomSection.push(certificationsData);
+            }
+            if (achievementsData && !hasAchievementsSection) {
+              finalizedCustomSection.unshift(achievementsData); // put achievements first
+            }
+          } else {
+            if (achievementsData) finalizedCustomSection.push(achievementsData);
+            if (certificationsData)
+              finalizedCustomSection.push(certificationsData);
+          }
+
           let modifiedData = {
             ...parsedData,
             skills:
@@ -541,6 +594,7 @@ function Applications() {
             appliedJobTitle:
               parsedData?.appliedJobTitle ||
               selectedApplicationKit?.appliedjobtitle,
+            customSections: finalizedCustomSection,
           };
           dispatch(updateExtractedDetails(modifiedData));
           console.log(res?.[0], "check resume data");
@@ -1023,6 +1077,53 @@ function Applications() {
           Array.isArray(data) && data.every((item) => typeof item === "string")
         );
       };
+      let certificationsData = parsedData?.certifications?.length > 0 && {
+        id: 1,
+        title: "Certifications",
+        items: parsedData?.certifications?.map((c) => ({
+          name: c.title,
+          location: c.institution,
+          startDate: c?.from,
+          endDate: c?.to,
+          description: c?.description,
+        })),
+      };
+
+      let achievementsData = parsedData?.achievements?.length > 0 && {
+        id: 2,
+        title: "Achievements",
+        items: parsedData.achievements.map((a) => ({
+          description: a,
+        })),
+        name: "",
+        location: "",
+        startDate: "",
+        endDate: "",
+      };
+
+      const hasCertificationsSection =
+        parsedData?.customSections?.some(
+          (section) => section?.title?.toLowerCase().trim() === "certifications"
+        ) ?? false;
+
+      const hasAchievementsSection =
+        parsedData?.customSections?.some(
+          (section) => section?.title?.toLowerCase().trim() === "achievements"
+        ) ?? false;
+
+      if (parsedData?.customSections?.length > 0) {
+        finalizedCustomSection = [...parsedData.customSections];
+
+        if (certificationsData && !hasCertificationsSection) {
+          finalizedCustomSection.push(certificationsData);
+        }
+        if (achievementsData && !hasAchievementsSection) {
+          finalizedCustomSection.unshift(achievementsData); // put achievements first
+        }
+      } else {
+        if (achievementsData) finalizedCustomSection.push(achievementsData);
+        if (certificationsData) finalizedCustomSection.push(certificationsData);
+      }
       let modifiedData = {
         ...parsedData,
         skills:
@@ -1048,6 +1149,7 @@ function Applications() {
         appliedJobTitle:
           parsedData?.appliedJobTitle ||
           selectedApplicationKit?.appliedjobtitle,
+        customSections: finalizedCustomSection,
       };
 
       if (type === "pdf") {
