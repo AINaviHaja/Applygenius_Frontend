@@ -1557,7 +1557,7 @@ function Applications() {
                         Last Updated
                       </th>
                       <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
-                        Action
+                        Actions
                       </th>
                     </tr>
                   </thead>
