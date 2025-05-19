@@ -949,7 +949,7 @@ function Applications() {
       const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
       const safeFirst = firstName?.replace(/\s+/g, "_");
       const safeLast = lastName?.replace(/\s+/g, "_");
-      const company = application?.company || "Esteemed Organization_";
+      const company = application?.company + "_" || "Esteemed Organization_";
       const filename = `${company}${safeFirst}_${safeLast}_Coverletter_${timestamp}.docx`;
 
       a.href = url;
@@ -1041,21 +1041,20 @@ function Applications() {
         doc.text(splitText, marginLeft, cursorY);
         cursorY += splitText.length * lineHeight;
       });
-
+      const companyName =
+        application?.company + "_" || "Esteemed Organization" + "_";
       doc.save(
-        application?.company ||
-          "Esteemed Organization" +
-            "_" +
-            (application?.Cv_data?.firstName ||
-              userProfileInfo?.profile?.firstName ||
-              "") +
-            " " +
-            (application?.Cv_data?.lastName ||
-              userProfileInfo?.profile?.lastName ||
-              "") +
-            "_cover_letter_" +
-            timestamp +
-            ".pdf"
+        companyName +
+          (application?.Cv_data?.firstName ||
+            userProfileInfo?.profile?.firstName ||
+            "") +
+          " " +
+          (application?.Cv_data?.lastName ||
+            userProfileInfo?.profile?.lastName ||
+            "") +
+          "_cover_letter_" +
+          timestamp +
+          ".pdf"
       );
 
       // message.success("Cover letter PDF downloaded successfully");

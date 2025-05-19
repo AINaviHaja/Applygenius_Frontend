@@ -328,7 +328,9 @@ function ResumeDetailsModal({ onClose }) {
       const safeFirst = firstName?.replace(/\s+/g, "_") || "User";
       const safeLast = lastName?.replace(/\s+/g, "_") || "Resume";
       const company =
-        selectedApplicationKit?.company + "_" || "Esteemed Organization_";
+        (selectedApplicationKit?.company != undefined &&
+          selectedApplicationKit?.company + "_") ||
+        "Esteemed Organization_";
       const filename = `${company}${safeFirst}_${safeLast}_Resume_${timestamp}.docx`;
 
       a.href = url;
@@ -660,7 +662,9 @@ function ResumeDetailsModal({ onClose }) {
       const safeFirst = firstName?.replace(/\s+/g, "_");
       const safeLast = lastName?.replace(/\s+/g, "_");
       const company =
-        selectedApplicationKit?.company + "_" || "Esteemed Organization_";
+        (selectedApplicationKit?.company != undefined &&
+          selectedApplicationKit?.company + "_") ||
+        "Esteemed Organization_";
       const filename = `${company}${safeFirst}_${safeLast}_Coverletter_${timestamp}.docx`;
 
       a.href = url;
@@ -730,17 +734,19 @@ function ResumeDetailsModal({ onClose }) {
       doc.text(splitText, marginLeft, cursorY);
       cursorY += splitText.length * lineHeight;
     });
+    const company =
+      (selectedApplicationKit?.company != undefined &&
+        selectedApplicationKit?.company + "_") ||
+      "Esteemed Organization_";
 
     doc.save(
-      application?.company ||
-        "Esteemed Organization" +
-          "_" +
-          (selectedCV?.firstName || userProfileInfo?.profile?.firstName || "") +
-          " " +
-          (selectedCV?.lastName || userProfileInfo?.profile?.lastName || "") +
-          "_cover_letter_" +
-          timestamp +
-          ".pdf"
+      company +
+        (selectedCV?.firstName || userProfileInfo?.profile?.firstName || "") +
+        " " +
+        (selectedCV?.lastName || userProfileInfo?.profile?.lastName || "") +
+        "_cover_letter_" +
+        timestamp +
+        ".pdf"
     );
   };
 
@@ -889,7 +895,9 @@ function ResumeDetailsModal({ onClose }) {
         const safeFirst = resumeData.firstName?.replace(/\s+/g, "_") || "User";
         const safeLast = resumeData.lastName?.replace(/\s+/g, "_") || "Resume";
         const company =
-          selectedApplicationKit?.company + "_" || "Esteemed Organization_";
+          (selectedApplicationKit?.company != undefined &&
+            selectedApplicationKit?.company + "_") ||
+          "Esteemed Organization_";
         let filename = `${company}${safeFirst}_${safeLast}_Resume_${timestamp}.pdf`;
         a.download = filename; // Change filename as needed
         document.body.appendChild(a);
@@ -1039,7 +1047,7 @@ function ResumeDetailsModal({ onClose }) {
       });
   };
 
-  console.log(resumeData, "resume missing keyword");
+  console.log(data, "resume missing keyword");
   return (
     <>
       {/* <Transition.Root show={showFullScreenModal} as={Fragment} unmount={false}>

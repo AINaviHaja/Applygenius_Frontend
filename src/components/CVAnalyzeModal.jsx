@@ -44,6 +44,7 @@ import {
   setJobIsLoading,
   setJobLoading,
   setRestrictEdit,
+  setSelectedApplicationKit,
 } from "../store/slices/applicationKitSlice";
 import Cookies from "js-cookie";
 import AtsScorePanel from "./KitDetails/AtsScorePanel";
@@ -836,6 +837,7 @@ function CVAnalyzeModal({ onClose }) {
   };
 
   const handleGenerate = () => {
+    dispatch(setSelectedApplicationKit(null));
     const postData = {
       app_kit_id: analyzedData?._id,
       userId: userid,
