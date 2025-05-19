@@ -546,9 +546,9 @@ ${resumeData.education
           ${resumeData.skills
             .map(
               (skill) =>
-                `<div class="skills-column">${
-                  skill?.name == undefined ? skill : skill?.name || ""
-                }</div>`
+                `<ul class="bullet-list">
+                <li>${skill?.name == undefined ? skill : skill?.name || ""}</li>
+                </ul>`
             )
             .join("")}
           </div>
