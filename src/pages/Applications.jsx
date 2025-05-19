@@ -10,6 +10,7 @@ import {
   DocumentMagnifyingGlassIcon,
   ArrowsUpDownIcon,
   ArrowDownTrayIcon,
+  BuildingOfficeIcon,
 } from "@heroicons/react/24/outline";
 import ResumeUploadModal from "../components/ResumeUploadModal";
 import ApplicationKitModal from "../components/ApplicationKitModal";
@@ -938,7 +939,8 @@ function Applications() {
       const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
       const safeFirst = firstName?.replace(/\s+/g, "_");
       const safeLast = lastName?.replace(/\s+/g, "_");
-      const filename = `${safeFirst}_${safeLast}_Coverletter_${timestamp}.docx`;
+      const company = application?.company || "Esteemed Organization_";
+      const filename = `${company}${safeFirst}_${safeLast}_Coverletter_${timestamp}.docx`;
 
       a.href = url;
       a.download = filename;
@@ -1031,16 +1033,19 @@ function Applications() {
       });
 
       doc.save(
-        (application?.Cv_data?.firstName ||
-          userProfileInfo?.profile?.firstName ||
-          "") +
-          " " +
-          (application?.Cv_data?.lastName ||
-            userProfileInfo?.profile?.lastName ||
-            "") +
-          "_cover_letter_" +
-          timestamp +
-          ".pdf"
+        application?.company ||
+          "Esteemed Organization" +
+            "_" +
+            (application?.Cv_data?.firstName ||
+              userProfileInfo?.profile?.firstName ||
+              "") +
+            " " +
+            (application?.Cv_data?.lastName ||
+              userProfileInfo?.profile?.lastName ||
+              "") +
+            "_cover_letter_" +
+            timestamp +
+            ".pdf"
       );
 
       // message.success("Cover letter PDF downloaded successfully");
@@ -1077,6 +1082,8 @@ function Applications() {
           Array.isArray(data) && data.every((item) => typeof item === "string")
         );
       };
+      let finalizedCustomSection = [];
+
       let certificationsData = parsedData?.certifications?.length > 0 && {
         id: 1,
         title: "Certifications",
@@ -1153,9 +1160,9 @@ function Applications() {
       };
 
       if (type === "pdf") {
-        await handleDownloadPDF(modifiedData);
+        await handleDownloadPDF(modifiedData, application?.company);
       } else {
-        await generateandDownloadDocx(modifiedData);
+        await generateandDownloadDocx(modifiedData, application?.company);
       }
 
       // message.success(`Resume ${type.toUpperCase()} downloaded successfully`);
@@ -1172,7 +1179,7 @@ function Applications() {
     }
   };
 
-  const handleDownloadPDF = async (resumeData) => {
+  const handleDownloadPDF = async (resumeData, companyName) => {
     try {
       const updatedResumeData = {
         ...resumeData,
@@ -1208,7 +1215,8 @@ function Applications() {
       const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
       const safeFirst = resumeData.firstName?.replace(/\s+/g, "_") || "User";
       const safeLast = resumeData.lastName?.replace(/\s+/g, "_") || "Resume";
-      let filename = `${safeFirst}_${safeLast}_Resume_${timestamp}.pdf`;
+      const company = companyName || "Esteemed Organization_";
+      let filename = `${company}${safeFirst}_${safeLast}_Resume_${timestamp}.pdf`;
       a.download = filename;
       document.body.appendChild(a);
       a.click();
@@ -1320,7 +1328,7 @@ function Applications() {
     }
   };
 
-  const generateandDownloadDocx = async (resumeData) => {
+  const generateandDownloadDocx = async (resumeData, companyName) => {
     try {
       const docxBlob = await generateDocx(resumeData);
       // Create download link and trigger download
@@ -1332,7 +1340,8 @@ function Applications() {
       const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
       const safeFirst = firstName?.replace(/\s+/g, "_") || "User";
       const safeLast = lastName?.replace(/\s+/g, "_") || "Resume";
-      const filename = `${safeFirst}_${safeLast}_Resume_${timestamp}.docx`;
+      const company = companyName || "Esteemed Organization_";
+      const filename = `${company}${safeFirst}_${safeLast}_Resume_${timestamp}.docx`;
 
       a.href = url;
       a.download = filename;
@@ -1675,11 +1684,25 @@ function Applications() {
                             Interested
                           </span>
                         </td>
-                        <td className="px-6 py-4">
+                        {/* <td className="px-6 py-4">
+                          <div className="text-sm font-semibold text-gray-900">
+                            {application?.company && application?.company}
+                          </div>
                           <div className="text-sm font-semibold text-gray-900">
                             {application.appliedjobtitle}
                           </div>
+                        </td> */}
+                        <td className="px-6 py-4">
+                          {application?.company && (
+                            <div className="flex items-center text-sm font-bold text-primarybtn">
+                              {application?.company}
+                            </div>
+                          )}
+                          <div className="text-sm font-medium text-gray-900">
+                            {application.appliedjobtitle}
+                          </div>
                         </td>
+
                         <td className="px-6 py-4">
                           <button
                             className={

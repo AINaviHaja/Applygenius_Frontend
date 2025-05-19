@@ -36,7 +36,9 @@ const CoverLetter = ({
   coverLetter,
   setCoverLetter,
 }) => {
-  const { data } = useSelector((state) => state.applicationKit);
+  const { data, selectedApplicationKit } = useSelector(
+    (state) => state.applicationKit
+  );
   const dispatch = useDispatch();
   const { userProfileInfo } = useSelector((state) => state.auth);
   const textAreaRef = useRef(null);

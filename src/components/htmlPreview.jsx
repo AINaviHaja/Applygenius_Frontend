@@ -362,21 +362,23 @@ const HtmlPreview = (resumeData, userProfileInfo, appliedJob) => {
       </div>`
     )
     .join("")}`
-          : `<h2 class="section-title">EXPERIENCE</h2>${resumeData.experience
-              .map(
-                (exp) => `
+          : `<h2 class="section-title">EXPERIENCE</h2>
+          <hr />
+          ${resumeData.experience
+            .map(
+              (exp) => `
     <div class="experience-item"><h3><strong>${exp?.position || ""} ${
-                  exp?.companyName && "|"
-                } ${exp?.companyName || ""}</strong>
+                exp?.companyName && "|"
+              } ${exp?.companyName || ""}</strong>
         <span class="experience-dates">${
           formatDateExp(exp?.from, exp?.to) || ""
         }  ${exp?.from && exp?.to && " to "} ${
-                  exp?.to
-                    ? formatDateExp(exp?.to)
-                    : exp?.from || exp?.to != "Present"
-                    ? "to Present"
-                    : "Present"
-                }</span>
+                exp?.to
+                  ? formatDateExp(exp?.to)
+                  : exp?.from || exp?.to != "Present"
+                  ? "to Present"
+                  : "Present"
+              }</span>
       </h3>
       <p>${exp?.description || ""}</p>
       <ul>
@@ -389,9 +391,9 @@ const HtmlPreview = (resumeData, userProfileInfo, appliedJob) => {
          }
       </ul>
     </div>`
-              )
-              .join("")}<br />
-      <hr />`
+            )
+            .join("")}<br />
+      `
         : "<p>No experience added yet.</p>";
 
       // ✅ EDUCATION SECTION
@@ -478,6 +480,7 @@ ${resumeData.education
       </div>`
           : `
           <h2 class="section-title">EDUCATION</h2>
+          <hr/>
           ${resumeData.education
             .map(
               (edu) => `
@@ -493,7 +496,7 @@ ${resumeData.education
         <p>${edu?.description || ""}</p></div>`
             )
             .join("")}<br />
-      <hr />`);
+      `);
       // : "<p>No education details available.</p>";
       // console.log(templateName, "check resume data skills");
       // ✅ SKILLS SECTION
@@ -538,6 +541,7 @@ ${resumeData.education
           </div>`
           : `
           <h2 class="section-title">SKILLS</h2>
+          <hr/>
           <div class="skills-container">
           ${resumeData.skills
             .map(
@@ -549,7 +553,7 @@ ${resumeData.education
             .join("")}
           </div>
           <br />
-      <hr />`
+      `
         : "";
 
       // ✅ Replace Placeholders in HTML Template
@@ -768,6 +772,7 @@ ${resumeData.education
                   .map(
                     (section) => `
           <h2 class="section-title">${section?.title || ""}</h2>
+          <hr/>
           ${
             section.items?.length
               ? section.items
@@ -782,29 +787,31 @@ ${resumeData.education
                     }${item?.startDate && item?.endDate ? " - " : ""}${
                       formatDateExp(item?.endDate) || ""
                     }`;
-                    return `
-                      <ul class="bullet-list">
-                        <li>
-                          ${
-                            hasHeader
-                              ? `<strong>${item?.name || ""}</strong> ${
-                                  item?.name && item?.location ? "|" : ""
-                                } ${item?.location || ""} ${
-                                  item?.location &&
-                                  (item?.startDate || item?.endDate)
-                                    ? "|"
-                                    : ""
-                                } ${dateRange}`
-                              : item?.description || "No details provided."
-                          }
-                        </li>
-                      </ul>
-                      ${hasHeader ? `<p>${item?.description || ""}</p>` : ""}`;
+
+                    return hasHeader
+                      ? `
+     <div class="education-details">
+          <p><strong>${item?.name || ""}</strong> ${
+                          item?.name && item?.location ? " | " : ""
+                        }
+          ${item?.location || ""}
+          </p>
+          <span class="education-dates"> ${dateRange}</span>
+        </div>
+
+        <p>${item?.description || ""}</p>
+      
+    `
+                      : `
+      <ul class="bullet-list">
+        <li>${item?.description || "No details provided."}</li>
+      </ul>
+    `;
                   })
                   .join("")
               : "<p>No items available.</p>"
           }
-          <br /><hr />`
+          <br />`
                   )
                   .join("")
             : ""

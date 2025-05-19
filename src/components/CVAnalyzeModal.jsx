@@ -902,6 +902,7 @@ function CVAnalyzeModal({ onClose }) {
           parsedData?.customSections?.some(
             (section) => section?.title?.toLowerCase().trim() === "achievements"
           ) ?? false;
+        let finalizedCustomSection;
 
         if (parsedData?.customSections?.length > 0) {
           finalizedCustomSection = [...parsedData.customSections];
@@ -913,9 +914,12 @@ function CVAnalyzeModal({ onClose }) {
             finalizedCustomSection.unshift(achievementsData); // put achievements first
           }
         } else {
-          if (achievementsData) finalizedCustomSection.push(achievementsData);
+          if (achievementsData)
+            finalizedCustomSection?.length > 0 &&
+              finalizedCustomSection?.push(achievementsData);
           if (certificationsData)
-            finalizedCustomSection.push(certificationsData);
+            finalizedCustomSection?.length > 0 &&
+              finalizedCustomSection.push(certificationsData);
         }
         let modifiedData = {
           ...parsedData,
@@ -957,7 +961,7 @@ function CVAnalyzeModal({ onClose }) {
         setSubmitDisable(false);
         dispatch(setJobIsLoading(false));
 
-        // console.log(e);
+        console.log(e, "Error in generate function");
         message.error("Error while saving");
       });
   };
