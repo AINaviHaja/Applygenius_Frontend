@@ -6,6 +6,7 @@ import {
   LinkedinIcon,
   Trash2Icon,
   XIcon,
+  ArrowLeftIcon,
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -31,11 +32,16 @@ import {
   setInitFile,
   setInitResumeType,
   setShowAnalyzeScreenModal,
+  setInitJdFileType,
+  setInitJobDescription,
+  setInitJobDescriptionType,
+  setInitSelectedJdFile,
 } from "../store/slices/resumeSlice";
 import { setSubscriptionDetails } from "../store/slices/subscriptionSlice";
 import { DocumentArrowUpIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import * as Mammoth from "mammoth";
 import ToneSlider from "../components/ToneSlider";
+import { extractFileMeta } from "../utils/extractFileMeta";
 
 function CreateApplicationKit({
   isModal = false,
@@ -46,11 +52,9 @@ function CreateApplicationKit({
   setUserInfo,
   linkedinUrl,
   setLinkedinUrl,
+  OriginalJDFile,
+  setOriginalJDFile,
 }) {
-  const [jobDescription, setJobDescription] = useState("");
-  const [jdFileType, setJdFileType] = useState("");
-  const [selectedJdFile, setSelectedJdFile] = useState("");
-  const [jobDescriptionType, setJobDescriptionType] = useState("text");
   const [showApplicationKit, setShowApplicationKit] = useState(false);
   const [isDraggingCV, setIsDraggingCV] = useState(false);
   const [isDraggingJD, setIsDraggingJD] = useState(false);
@@ -65,8 +69,17 @@ function CreateApplicationKit({
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const location = useLocation();
-  const { initCvFileType, initextractedCVText, initFile, initResumeType } =
-    useSelector((state) => state.resume);
+  const {
+    initCvFileType,
+    initextractedCVText,
+    initFile,
+    initResumeType,
+    initjobDescription,
+    initjdFileType,
+    initselectedJdFile,
+    initjobDescriptionType,
+  } = useSelector((state) => state.resume);
+
   const userid = Cookies.get("userid");
   const { userProfileInfo } = useSelector((state) => state.auth);
   console.log(userProfileInfo, "check application kit");
@@ -81,6 +94,13 @@ function CreateApplicationKit({
     navigate(-1); // Go back to previous page
   };
 
+  const handleGoBack = () => {
+    if (isModal && onComplete) {
+      // Go back to onboarding step 2
+      onComplete("back");
+    }
+  };
+
   const handleApplicationKitClose = () => {
     setShowApplicationKit(false);
     // dispatch(setShowModal(false));
@@ -88,11 +108,14 @@ function CreateApplicationKit({
   };
 
   const handleJobDescriptionType = (type) => {
-    if (type != jobDescriptionType) {
-      setJobDescriptionType(type);
-      setJobDescription("");
+    console.log(type, "check type", initjobDescriptionType);
+    if (type != initjobDescriptionType) {
+      console.log(type, "if called check type");
+      dispatch(setInitJobDescriptionType(type));
+      dispatch(setInitJobDescription(""));
       // setJdExtractedText("");
-      setSelectedJdFile(null);
+      // dispatch(setInitSelectedJdFile(null));
+      setOriginalJDFile(null);
     }
   };
 
@@ -282,7 +305,9 @@ function CreateApplicationKit({
       const checkResumeType =
         initResumeType == "resume" && initCvFileType == "pdf" ? "file" : "text";
       const checkJDType =
-        jobDescriptionType == "upload" && jdFileType == "pdf" ? "file" : "text";
+        initjobDescriptionType == "upload" && initjdFileType == "pdf"
+          ? "file"
+          : "text";
       const type =
         checkResumeType == "text" && checkJDType == "text"
           ? 1
@@ -294,7 +319,7 @@ function CreateApplicationKit({
       const formData = new FormData();
       formData.append(
         "jobDescription",
-        checkJDType == "file" ? selectedJdFile : jobDescription
+        checkJDType == "file" ? OriginalJDFile : initjobDescription
       );
       if (initResumeType == "resume") {
         formData.append(
@@ -320,7 +345,6 @@ function CreateApplicationKit({
           setLoading(false);
           dispatch(setShowAnalyzeScreenModal(true));
           dispatch(setIsAnalyze(false));
-          // dispatch(setInitialPopup(true));
           getAxios("getprfile-v2", "post", { userid: userid }, false)
             .then((res) => {
               dispatch(setUserProfileInfo(res?.[0]?.Personal_info));
@@ -331,239 +355,15 @@ function CreateApplicationKit({
           setOriginalFile("");
           dispatch(setInitFile({}));
           dispatch(setAnalyzedData(res?.[0]));
-          // dispatch(
-          //   setAnalyzedData({
-          //     _id: "681484a1bdb537082ce764eb",
-          //     userId: "6801079ecd6ec8655ab8a1c4",
-          //     Jd_data: {
-          //       jobtitle: "Frontend Web Developer - React/Node.js",
-          //       required_experience:
-          //         "4+ years of experience in development in web technology or framework with Javascript or Typescript and experience in React and Node js with Typescript.",
-          //       essential_hard_skills: [
-          //         "Proficiency in React, Redux, Saga, emotion or styled components, and related libraries",
-          //         "Strong in HTML, CSS and libraries like bootstrap or tailwind",
-          //         "Experience with unit testing frameworks like Jest, Enzyme, or React Testing Library",
-          //         "Familiarity with Agile development methodologies and related tools such as JIRA and Git",
-          //       ],
-          //       industry_knowledge:
-          //         "Frontend development using Typescript, React, NodeJS, and Cloud (AWS)",
-          //       job_winning_attributes: [
-          //         "Excellent problem-solving skills",
-          //         "Strong communication skills",
-          //         "Ability to work collaboratively in a team environment",
-          //       ],
-          //       expected_seniority: "Mid to Senior level",
-          //       hiring_manager_expectations:
-          //         "Candidates with strong experience in frontend web development using React and Node.js, proficiency in essential frontend technologies, strong problem-solving skills, and ability to communicate and collaborate effectively in a team.",
-          //       standout_factors:
-          //         "Experience with front-end development using Typescript with React and familiarity with Cloud services like AWS",
-          //       responsibility: [
-          //         "Design, develop, test, and maintain high-quality web UI",
-          //         "Collaborate with project managers, business analysts, and other developers to understand project requirements and develop software solutions",
-          //         "Write clean, well-documented, and efficient code following industry best practices",
-          //         "Debug and troubleshoot software issues, implement fixes, and maintain unit tests and integration tests",
-          //         "Participate in code reviews and provide constructive feedback to other developers",
-          //       ],
-          //       industry: "Technology",
-          //       senioritylevel: "Mid to Senior",
-          //     },
-          //     Cv_data: {
-          //       firstName: "DIVVIYA",
-          //       lastName: "C",
-          //       email: "divviya1999@gmail.com",
-          //       phoneNumber: "7339446790",
-          //       linkedinProfile: "",
-          //       location: {
-          //         address:
-          //           "Plot No-1, Ambaal Colony, R.M.S Colony Extension, Karumandapam",
-          //         city: "Trichy",
-          //         country: "",
-          //         postcode: "1",
-          //       },
-          //       blog: "",
-          //       portfolio: "",
-          //       currentPosition: "Software Engineer",
-          //       summary:
-          //         "Forward-thinking Software Engineer with background working productively in dynamic environments. Fluent in React Js, MongoDB, NodeJS, ExpressJS (MERN) and React Native programming languages used to develop software within IT. Proud team player focused on achieving project objectives with speed and accuracy",
-          //       skills: [
-          //         "React Native",
-          //         "React",
-          //         "Mongo DB",
-          //         "HTML",
-          //         "CSS",
-          //         "Express",
-          //         "Node",
-          //       ],
-          //       education: [
-          //         {
-          //           degree: "Bachelor Of IT",
-          //           institution:
-          //             "Saranathan College Of Engineering (Anna University)",
-          //           from: "2016",
-          //           to: "2020",
-          //           city: "",
-          //           region: "",
-          //           description: "",
-          //         },
-          //       ],
-          //       certifications: [],
-          //       projects: [],
-          //       communication: "",
-          //       leadership: "",
-          //       references: "",
-          //       awardsandAcknowledgements: [],
-          //       interests: [],
-          //       experience: [
-          //         {
-          //           from: "04/2021",
-          //           to: "Present",
-          //           companyName: "Yozy Technologies LLP",
-          //           position: "Software Engineer",
-          //           responsibilities: [
-          //             "Analyzed business requirement to translate functional requirements into technical requirements and developed web application using MongoDB, Express, Node.js, React.js/Redux and React Native (Mobile App)",
-          //             "Develop multiple Mobile applications responsively using React Native with camera access, Microsoft login integration and other features",
-          //             "Develop number of React websites with the help of Reactrap, Bootstrap and Material UI frameworks",
-          //             "Used React Axios to call web APIs to fetch data from backend and update the states in the store of Redux",
-          //             "Adopted MongoDB for data Storage, designed different schemas and data access services to communicate with MongoDB",
-          //             "Used NodeJS and Express framework to build server-side logic, and applied with middleware’s to handle http requests",
-          //             "Experience with versioning tools like Git-hub and Jira",
-          //           ],
-          //         },
-          //         {
-          //           from: "08/2020",
-          //           to: "04/2021",
-          //           companyName: "Pagelightprime Solutions Prvt Ltd.",
-          //           position: "Software Engineer",
-          //           responsibilities: [
-          //             "Worked in Projects such as PLP and it's working on all mobile devices",
-          //             "Experience in designing User Interactive (UI) Web pages and visually appealing User Interfaces with the help of HTML, CSS and style guides",
-          //             "Implemented EcmaScript6 (ES6) arrow functions, constants, block-scope variables",
-          //             "Strong experience and ability to code handcrafted semantic HTML and CSS with emphasis on browser compatibility",
-          //           ],
-          //         },
-          //       ],
-          //       appliedJobTitle: "Frontend Web Developer - React/Node.js",
-          //     },
-          //     coverLetter: [],
-          //     followUp: [],
-          //     appliedjobtitle: "Frontend Web Developer - React/Node.js",
-          //     firstName: "",
-          //     lastName: "",
-          //     email: "",
-          //     phoneNumber: "",
-          //     company: null,
-          //     review_counter: 0,
-          //     Tsummary:
-          //       "Forward-thinking Software Engineer with background working productively in dynamic environments. Fluent in React Js, MongoDB, NodeJS, ExpressJS (MERN) and React Native programming languages used to develop software within IT. Proud team player focused on achieving project objectives with speed and accuracy",
-          //     Texperience: [
-          //       {
-          //         from: "04/2021",
-          //         to: "Present",
-          //         companyName: "Yozy Technologies LLP",
-          //         position: "Software Engineer",
-          //         responsibilities: [
-          //           "Analyzed business requirement to translate functional requirements into technical requirements and developed web application using MongoDB, Express, Node.js, React.js/Redux and React Native (Mobile App)",
-          //           "Develop multiple Mobile applications responsively using React Native with camera access, Microsoft login integration and other features",
-          //           "Develop number of React websites with the help of Reactrap, Bootstrap and Material UI frameworks",
-          //           "Used React Axios to call web APIs to fetch data from backend and update the states in the store of Redux",
-          //           "Adopted MongoDB for data Storage, designed different schemas and data access services to communicate with MongoDB",
-          //           "Used NodeJS and Express framework to build server-side logic, and applied with middleware’s to handle http requests",
-          //           "Experience with versioning tools like Git-hub and Jira",
-          //         ],
-          //       },
-          //       {
-          //         from: "08/2020",
-          //         to: "04/2021",
-          //         companyName: "Pagelightprime Solutions Prvt Ltd.",
-          //         position: "Software Engineer",
-          //         responsibilities: [
-          //           "Worked in Projects such as PLP and it's working on all mobile devices",
-          //           "Experience in designing User Interactive (UI) Web pages and visually appealing User Interfaces with the help of HTML, CSS and style guides",
-          //           "Implemented EcmaScript6 (ES6) arrow functions, constants, block-scope variables",
-          //           "Strong experience and ability to code handcrafted semantic HTML and CSS with emphasis on browser compatibility",
-          //         ],
-          //       },
-          //     ],
-          //     improvements: [],
-          //     atsScore: 65,
-          //     missingKeywords: [
-          //       "Typescript",
-          //       "Redux",
-          //       "Saga",
-          //       "emotion",
-          //       "styled components",
-          //       "Jest",
-          //       "Enzyme",
-          //       "React Testing Library",
-          //       "Agile",
-          //       "JIRA",
-          //       "Git",
-          //     ],
-          //     suggestions: {
-          //       summary:
-          //         "Highlight experience with Typescript, Redux, Saga, emotion, styled components, Jest, Enzyme, React Testing Library, Agile methodologies, JIRA, and Git.",
-          //       experience:
-          //         "Include more details about experience with unit testing frameworks, Agile methodologies, and versioning tools like Git and JIRA.",
-          //       skills:
-          //         "Add proficiency in Typescript, Redux, Saga, emotion, styled components, Jest, Enzyme, React Testing Library, Agile methodologies, JIRA, and Git to the skills section.",
-          //       education:
-          //         "Consider pursuing a Master's degree in Computer Science, Software Engineering, Information Technology, or a related field to meet the educational requirements.",
-          //     },
-          //     jobDescription:
-          //       "Requirements:\r\n-Bachelor's or Master's degree in Computer Science, Software Engineering, Information Technology, or a related field\r\n-4+ years of experience in development in web technology or framework with Javascript or Typescript and experience in React and Node js with Typescript.\r\n-Strong proficiency in React, Redux, Saga, emotion or styled components and related libraries.\r\n-Strong in HTML, CSS and libraries like bootstrap or tailwind.\r\n-Experience with unit testing frameworks like Jest, Enzyme, or React Testing Library.\r\n-Familiarity with Agile development methodologies and related tools, such as JIRA and Git\r\n-Excellent problem-solving skills and attention to detail\r\n-Strong communication skills and ability to work collaboratively in a team environment.\r\nResponsibilities:\r\n-Design, develop, test, and maintain high-quality web UI\r\n-Collaborate with project managers, business analysts, and other developers to understand project requirements and develop software solutions that meet those requirements\r\n-Write clean, well-documented, and efficient code that follows industry best practices\r\n-Debug and troubleshoot software issues and implement fixes\r\n-Develop and maintain unit tests and integration tests to ensure software quality\r\n-Participate in code reviews and provide constructive feedback to other developers\r\nPreferred:\r\n-Experience with front-end development using Typescript with React\r\n-Experience with NodeJS and Cloud (AWS)\r\n",
-          //     summary_improvements:
-          //       "Highlight experience with Typescript, Redux, Saga, emotion, styled components, Jest, Enzyme, React Testing Library, Agile methodologies, JIRA, and Git.",
-          //     experience_improvements:
-          //       "Include more details about experience with unit testing frameworks, Agile methodologies, and versioning tools like Git and JIRA.",
-          //     skills_improvements:
-          //       "Add proficiency in Typescript, Redux, Saga, emotion, styled components, Jest, Enzyme, React Testing Library, Agile methodologies, JIRA, and Git to the skills section.",
-          //     education_improvements:
-          //       "Consider pursuing a Master's degree in Computer Science, Software Engineering, Information Technology, or a related field to meet the educational requirements.",
-          //     analyze: true,
-          //     is_tailored: false,
-          //     Tskills: [
-          //       "React Native",
-          //       "React",
-          //       "Mongo DB",
-          //       "HTML",
-          //       "CSS",
-          //       "Express",
-          //       "Node",
-          //     ],
-          //     Teducation: [
-          //       {
-          //         degree: "Bachelor Of IT",
-          //         institution:
-          //           "Saranathan College Of Engineering (Anna University)",
-          //         from: "2016",
-          //         to: "2020",
-          //         city: "",
-          //         region: "",
-          //         description: "",
-          //       },
-          //     ],
-          //   })
-          // );
           dispatch(setJobIsLoading(false));
-          // setUploadMethod("resume");
           dispatch(setInitResumeType(""));
           dispatch(setInitCvFileType(""));
           dispatch(setInitextractedCVText(""));
-          setJobDescription("");
+          dispatch(setInitJobDescription(""));
           setInitextractedCVText("");
-          setJobDescriptionType("text");
-          setSelectedJdFile(null);
-
-          // dispatch(setUserProfileInfo(userInfo));
-          // dispatch(
-          //   setData({
-          //     coverLetter: res?.[0]?.coverLetter,
-          //     templates: res?.[0],
-          //     application_kit_id: res?.[0]?.Application_id,
-          //     followUp: res?.[0]?.followUp,
-          //   })
-          // );
-          // handleRefresh();
+          dispatch(setInitJobDescriptionType("text"));
+          // dispatch(setInitSelectedJdFile(null));
+          setOriginalJDFile(null);
           refreshJob();
           getAxios("sub_user_details", "post", { userId: userid }, false)
             .then((res) => {
@@ -579,26 +379,6 @@ function CreateApplicationKit({
           dispatch(setError(e.message));
           message.error("Error on generating tailored cv");
         });
-      // Create a serializable version of the file data
-
-      // const response = await api.post("cv-store", formData, {
-      //   headers: { "Content-Type": "multipart/form-data" },
-      // });
-      // console.log(response?.data?.[0]?.message?.coverletter, "check response");
-      // console.log(response?.data?.[0]?.message?.tailoredcv, "cover letter");
-      // // console.log(
-      // //   JSON.parse(response.data.message?.tailoredcv),
-      // //   "tailored data"
-      // // );
-      // // Store only serializable data
-      // dispatch(
-      //   setData({
-      //     coverLetter: response?.data?.[0]?.message?.coverletter,
-      //     templates: response?.data?.[0]?.message?.tailoredcv,
-      //     // followupEmail: response.data.followupEmail,
-      //     fileInfo: fileData, // Store file metadata instead of the File object
-      //   })
-      // );
     } catch (err) {
       console.error("Generation error:", err);
       dispatch(setError(err.message));
@@ -613,13 +393,16 @@ function CreateApplicationKit({
     const selectedFile = event.target.files[0];
 
     if (!selectedFile) return;
-    setSelectedJdFile(selectedFile);
+    // dispatch(setInitSelectedJdFile(extractFileMeta(selectedFile)));
+    setOriginalJDFile(selectedFile);
+    // dispatch(setInitSelectedJdFile(selectedFile));
+
     // Check if file is a Word document
     if (
       selectedFile.type ===
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     ) {
-      setJdFileType("docx");
+      dispatch(setInitJdFileType("docx"));
       // Read file as ArrayBuffer
       const reader = new FileReader();
       reader.readAsArrayBuffer(selectedFile);
@@ -630,15 +413,15 @@ function CreateApplicationKit({
         // Extract text using Mammoth.js
         Mammoth.extractRawText({ arrayBuffer })
           .then((result) => {
-            setJobDescription(result.value);
+            dispatch(setInitJobDescription(result.value));
           })
           .catch((error) => {
             console.error("Error extracting text:", error);
           });
       };
     } else {
-      setJdFileType("pdf");
-      setJobDescription("");
+      dispatch(setInitJdFileType("pdf"));
+      dispatch(setInitJobDescription(""));
     }
   };
 
@@ -664,34 +447,35 @@ function CreateApplicationKit({
     if (!event.dataTransfer.files.length) return;
     const droppedFile = event.dataTransfer.files[0];
 
-    setSelectedJdFile(droppedFile); // Corrected typo here
-    extractTextFromFile(droppedFile, setJobDescription, setJdFileType);
+    // dispatch(setInitSelectedJdFile(extractFileMeta(droppedFile)));
+    setOriginalFile(droppedFile);
+    extractTextFromFile(droppedFile);
   };
 
-  const extractTextFromFile = (file, setText, setFileType) => {
+  const extractTextFromFile = (file) => {
     if (
       file.type ===
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     ) {
-      setFileType("docx");
+      dispatch(setInitJdFileType("docx"));
       const reader = new FileReader();
       reader.readAsArrayBuffer(file);
       reader.onload = (event) => {
         const arrayBuffer = event.target.result;
         Mammoth.extractRawText({ arrayBuffer })
-          .then((result) => setText(result.value))
+          .then((result) => dispatch(setInitJobDescription(result.value)))
           .catch((error) => console.error("Error extracting text:", error));
       };
     } else {
-      setFileType("pdf");
-      setText("");
+      dispatch(setInitJdFileType("pdf"));
+      dispatch(setInitJobDescription(""));
     }
   };
 
   const checkJdData =
-    jobDescriptionType == "upload" && jdFileType == "pdf"
-      ? !selectedJdFile
-      : !jobDescription?.trim();
+    initjobDescriptionType == "upload" && initjdFileType == "pdf"
+      ? !OriginalJDFile
+      : !initjobDescription?.trim();
   // const checkCvData =
   //   resumeType == "upload" && cvFileType == "pdf"
   //     ? !file
@@ -726,7 +510,7 @@ function CreateApplicationKit({
   const modalContent = (
     <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl px-8 py-4 z-10 max-h-[95vh] overflow-y-auto scrollbar-hide">
       <h1 className="text-2xl font-bold text-gray-900 text-center">
-        Let’s Tailor Your Application for the Perfect Job!
+        Let's Tailor Your Application for the Perfect Job!
       </h1>
 
       {/* Progress Steps */}
@@ -809,7 +593,7 @@ function CreateApplicationKit({
       <div className="flex space-x-2 mt-4">
         <button
           className={`px-4 py-1 text-sm rounded-md border-2 ${
-            jobDescriptionType === "text"
+            initjobDescriptionType === "text"
               ? "text-primarybtn border-primarybtn"
               : "bg-gray-200"
           }`}
@@ -819,7 +603,7 @@ function CreateApplicationKit({
         </button>
         <button
           className={`px-4 py-1 text-sm rounded-md border-2 ${
-            jobDescriptionType === "upload"
+            initjobDescriptionType === "upload"
               ? "text-primarybtn border-primarybtn"
               : "bg-gray-200"
           }`}
@@ -840,7 +624,7 @@ function CreateApplicationKit({
                       </button> */}
       </div>
       <div className="mt-2">
-        {jobDescriptionType === "text" && (
+        {initjobDescriptionType === "text" && (
           <div>
             <label
               htmlFor="jobDescription"
@@ -855,12 +639,12 @@ function CreateApplicationKit({
               className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
               placeholder="Paste the job description or key job requirements here...
 "
-              value={jobDescription}
-              onChange={(e) => setJobDescription(e.target.value)}
+              value={initjobDescription}
+              onChange={(e) => dispatch(setInitJobDescription(e.target.value))}
             />
           </div>
         )}
-        {jobDescriptionType === "upload" && (
+        {initjobDescriptionType === "upload" && (
           <div
             data-drop-target="jd"
             className={`mt-3  bg-primarybtn rounded-lg p-6 cursor-pointer text-center transition 
@@ -869,7 +653,7 @@ function CreateApplicationKit({
                                   ? " bg-primarybtn bg-primarybtn"
                                   : "border-gray-300 hover:border-primarybtn"
                               }
-                              ${selectedJdFile ? "border-primarybtn" : ""}`}
+                              ${OriginalJDFile ? "border-primarybtn" : ""}`}
             onDragOver={(e) => handleDragOver(e, "jd")}
             onDragLeave={() => handleDragLeave("jd")}
             onDrop={(event) => handleDrop(event, "jd")}
@@ -884,7 +668,7 @@ function CreateApplicationKit({
             />
             <DocumentArrowUpIcon
               className={`mx-auto h-12 w-12 ${
-                selectedJdFile ? "text-white" : "text-white"
+                OriginalJDFile ? "text-white" : "text-white"
               }`}
             />
 
@@ -895,7 +679,7 @@ function CreateApplicationKit({
             </p>
           </div>
         )}
-        {jobDescriptionType === "linkedin" && (
+        {initjobDescriptionType === "linkedin" && (
           <input
             type="text"
             className="mt-3 w-full px-3 py-2 border rounded-md"
@@ -907,12 +691,12 @@ function CreateApplicationKit({
             // }
             // `}
             placeholder="Enter your LinkedIn Job Description"
-            value={jobDescription}
-            onChange={(e) => setJobDescription(e.target.value)}
+            value={initjobDescription}
+            onChange={(e) => dispatch(setInitJobDescription(e.target.value))}
           />
         )}
       </div>
-      {selectedJdFile && (
+      {OriginalJDFile && (
         <div className="mb-6 mt-6">
           <h3 className="text-lg font-semibold mb-3">Uploaded JD</h3>
           <div className="border border-gray-200 rounded-lg p-4 bg-gray-50 flex items-center justify-between">
@@ -922,17 +706,18 @@ function CreateApplicationKit({
               </div>
               <div className="ml-3">
                 <p className="font-medium text-gray-900">
-                  {selectedJdFile.name}
+                  {OriginalJDFile.name}
                 </p>
                 <p className="text-sm text-gray-500">
-                  {getFileExtension(selectedJdFile.name)}
+                  {getFileExtension(OriginalJDFile.name)}
                 </p>
               </div>
             </div>
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                setSelectedJdFile(null);
+                // dispatch(setInitSelectedJdFile(null));
+                setOriginalJDFile(null);
               }}
               className="text-red-500 hover:text-red-700"
             >
@@ -947,11 +732,11 @@ function CreateApplicationKit({
       {/* Action Buttons */}
       <div className="mt-4 flex justify-between items-center">
         <button
-          onClick={isModal ? null : handleClose}
-          className="text-gray-600 hover:text-gray-900 font-medium"
-          style={{ visibility: isModal ? "hidden" : "visible" }}
+          onClick={handleGoBack}
+          className="flex items-center text-gray-600 hover:text-gray-900 font-medium"
         >
-          Close
+          <ArrowLeftIcon className="h-4 w-4 mr-1" />
+          Back
         </button>
         {console.log(checkJdData, checkCvData, "check onclick condition")}
         <button
@@ -966,7 +751,7 @@ function CreateApplicationKit({
             }
           `}
         >
-          Generate My Tailored Application
+          Analyze to Generate Application
           <ArrowRightIcon className="ml-2 h-5 w-5" />
         </button>
       </div>

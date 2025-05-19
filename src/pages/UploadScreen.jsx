@@ -13,6 +13,7 @@ import {
   setInitCvFileType,
   setInitextractedCVText,
   setInitFile,
+  setInitProfileInfo,
   setInitResumeType,
   setProfileInfo,
 } from "../store/slices/resumeSlice";
@@ -198,6 +199,7 @@ function UploadScreen({
         .then(async (res) => {
           // console.log(res?.[0]?.profile, "check res");
           dispatch(setProfileInfo(res?.[0]?.profile));
+          dispatch(setInitProfileInfo(res?.[0]?.profile));
           setIsLoading(false);
           onNext();
         })

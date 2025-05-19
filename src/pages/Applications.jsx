@@ -11,6 +11,8 @@ import {
   ArrowsUpDownIcon,
   ArrowDownTrayIcon,
   BuildingOfficeIcon,
+  BuildingStorefrontIcon,
+  BriefcaseIcon,
 } from "@heroicons/react/24/outline";
 import ResumeUploadModal from "../components/ResumeUploadModal";
 import ApplicationKitModal from "../components/ApplicationKitModal";
@@ -63,7 +65,7 @@ import {
 } from "../store/slices/resumeSlice";
 import CVAnalyzeModal from "../components/CVAnalyzeModal";
 import SuggestionsPanel from "../components/KitDetails/SuggestionPanel";
-import { ChevronDownIcon, ChevronUpIcon, X } from "lucide-react";
+import { Building2, ChevronDownIcon, ChevronUpIcon, X } from "lucide-react";
 import ResumeDisplay from "../components/KitDetails/ResumeDisplay";
 import ComparisonModal from "../components/KitDetails/ComparisonModal";
 import { EllipsisVerticalIcon } from "@heroicons/react/24/outline";
@@ -91,6 +93,7 @@ function Applications() {
   const [showCoverLetter, setShowCoverLetter] = useState(false);
   const [onboardingStep, setOnboardingStep] = useState(1);
   const [originalFile, setOriginalFile] = useState("");
+  const [OriginalJDFile, setOriginalJDFile] = useState("");
   const [userInfo, setUserInfo] = useState("");
   const dispatch = useDispatch();
   const [loadingType, setLoadingType] = useState("");
@@ -630,10 +633,15 @@ function Applications() {
     setOnboardingStep((prev) => prev + 1);
   };
 
-  const handleCompleteOnboarding = () => {
-    dispatch(setOnboardingComplete(true));
-    setOnboardingStep(0);
-    setOpenView(true);
+  const handleCompleteOnboarding = (direction) => {
+    if (direction === "back") {
+      console.log;
+      setOnboardingStep(2); // ⬅️ Back to JobProfileScreen
+    } else {
+      dispatch(setOnboardingComplete(true));
+      setOnboardingStep(0); // End modal flow
+      setOpenView(true);
+    }
   };
 
   const LoadingSkeleton = () => (
@@ -682,6 +690,8 @@ function Applications() {
             setUserInfo={setUserInfo}
             linkedinUrl={linkedinUrl}
             setLinkedinUrl={setLinkedinUrl}
+            OriginalJDFile={OriginalJDFile}
+            setOriginalJDFile={setOriginalJDFile}
           />
         );
       default:
@@ -1693,13 +1703,21 @@ function Applications() {
                           </div>
                         </td> */}
                         <td className="px-6 py-4">
-                          {application?.company && (
-                            <div className="flex items-center text-sm font-bold text-primarybtn">
-                              {application?.company}
-                            </div>
-                          )}
-                          <div className="text-sm font-medium text-gray-900">
-                            {application.appliedjobtitle}
+                          <div className="flex flex-col">
+                            {/* Job Title */}
+                            <span className="text-sm font-semibold text-gray-900">
+                              {application.appliedjobtitle}
+                            </span>
+
+                            {/* Company Name */}
+                            {application?.company && (
+                              <div className="mt-1 flex items-center text-xs text-gray-500">
+                                <Building2 className="w-4 h-4 mr-1 text-gray-400" />
+                                <span className="truncate">
+                                  {application.company}
+                                </span>
+                              </div>
+                            )}
                           </div>
                         </td>
 

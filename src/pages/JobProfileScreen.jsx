@@ -6,7 +6,10 @@ import { useDispatch, useSelector } from "react-redux";
 import { getAxios } from "../../api/axiosInstance";
 import Cookies from "js-cookie";
 import { message } from "antd";
-import { setProfileInfo } from "../store/slices/resumeSlice";
+import {
+  setInitProfileInfo,
+  setProfileInfo,
+} from "../store/slices/resumeSlice";
 import { setUserProfileInfo } from "../store/slices/authSlice";
 
 function JobProfileScreen({
@@ -19,24 +22,30 @@ function JobProfileScreen({
 }) {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { profileInfo } = useSelector((state) => state.resume);
-
+  const { profileInfo, initProfileInfo } = useSelector((state) => state.resume);
+  console.log(profileInfo, "profile info");
   // console.log(profileInfo, "profile info");
   const [formData, setFormData] = useState({
     // fullName:
     //   (profileInfo?.firstName || profileInfo?.firstname || "") +
     //   " " +
     //   (profileInfo?.lastName || profileInfo?.lastname || ""), // Pre-filled from resume/LinkedIn
-    firstName: profileInfo?.firstName || profileInfo?.firstname || "",
-    lastName: profileInfo?.lastName || profileInfo?.lastname || "",
-    jobTitle: profileInfo?.jobTitle || profileInfo?.jobtitle || "",
-    phoneNumber: profileInfo?.phoneNumber || profileInfo?.phonenumber || "",
+    firstName: initProfileInfo?.firstName || initProfileInfo?.firstname || "",
+    lastName: initProfileInfo?.lastName || initProfileInfo?.lastname || "",
+    jobTitle: initProfileInfo?.jobTitle || initProfileInfo?.jobtitle || "",
+    phoneNumber:
+      initProfileInfo?.phoneNumber || initProfileInfo?.phonenumber || "",
     linkedinUrl:
-      profileInfo?.linkedinProfile || profileInfo?.linkedinprofile || "",
+      initProfileInfo?.linkedinProfile ||
+      initProfileInfo?.linkedinprofile ||
+      "",
     location:
-      profileInfo?.location?.city && profileInfo?.location?.country
-        ? `${profileInfo.location.city}, ${profileInfo.location.country}`
-        : profileInfo?.location?.city || profileInfo?.location?.country || "",
+      initProfileInfo?.location?.city && initProfileInfo?.location?.country
+        ? `${initProfileInfo.location.city}, ${initProfileInfo.location.country}`
+        : initProfileInfo?.location?.city ||
+          initProfileInfo?.location?.country ||
+          initProfileInfo?.location ||
+          "",
     // experienceLevel: "Entry Level",
     // minSalary: 5000,
     // jobTypes: {
@@ -116,7 +125,8 @@ function JobProfileScreen({
   };
   console.log(checkdata, "check data");
   // console.log(formData.jobType, "check job types");
-  const handleSubmit = () => {
+  const handleSubmit = (e) => {
+    e.preventDefault();
     const postData = {
       userid: userid,
       profile: {
@@ -134,7 +144,8 @@ function JobProfileScreen({
     getAxios("updateprofile-v2", "patch", postData, false)
       .then((res) => {
         console.log(res?.[0], "updated profile data");
-        // dispatch(setUserProfileInfo(res?.[0]));
+        dispatch(setInitProfileInfo(res?.[0]?.profile));
+        console.log(res?.[0], "updated profile info");
         setUserInfo(res?.[0]);
         // console.log(res);
         onNext();
