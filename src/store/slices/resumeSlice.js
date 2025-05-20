@@ -28,7 +28,12 @@ const initialState = {
   initResumeType: "",
   templateName: "",
   showAnalyzeScreenModal: false,
-  analyzedData: null
+  analyzedData: null,
+  initjobDescription: "",
+  initjdFileType: "",
+  initselectedJdFile: "",
+  initjobDescriptionType: "text",
+  initProfileInfo: "",
 };
 
 const resumeSlice = createSlice({
@@ -78,7 +83,21 @@ const resumeSlice = createSlice({
       state.showFullScreenModal = false;
       state.showAnalyzeScreenModal = false;
     },
-
+    setInitJobDescription: (state, action) => {
+      state.initjobDescription = action.payload
+    },
+    setInitJdFileType: (state, action) => {
+      state.initjdFileType = action.payload
+    },
+    setInitSelectedJdFile: (state, action) => {
+      state.initselectedJdFile = action.payload
+    },
+    setInitJobDescriptionType: (state, action) => {
+      state.initjobDescriptionType = action.payload
+    },
+    setInitProfileInfo: (state, action) => {
+      state.initProfileInfo = action.payload
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -113,7 +132,12 @@ export const {
   setTemplateName,
   resetResume,
   setShowAnalyzeScreenModal,
-  setAnalyzedData
+  setAnalyzedData,
+  setInitJobDescription,
+  setInitJdFileType,
+  setInitSelectedJdFile,
+  setInitJobDescriptionType,
+  setInitProfileInfo
 } = resumeSlice.actions;
 
 export default resumeSlice.reducer;

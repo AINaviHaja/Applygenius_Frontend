@@ -16,6 +16,7 @@ import {
 import { motion } from "framer-motion";
 // utils/highlightDiff.js
 import { diff_match_patch, DIFF_INSERT, DIFF_EQUAL } from "diff-match-patch";
+import moment from "moment";
 
 const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
   function highlightTextDiff(originalText = "", tailoredText = "") {
@@ -70,6 +71,44 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
   const skillsdata = istailored
     ? previewApplication?.alldata?.Tskills
     : resumeData?.skills;
+
+  const formatDateExp = (dateString, todateString, type, index) => {
+    console.log(dateString, "date string");
+    console.log(todateString, "to date string");
+
+    if (!dateString || typeof dateString !== "string") return "";
+
+    const lower = dateString.toLowerCase().trim();
+
+    // Handle special cases like "present"
+    if (["present", "till date"].includes(lower)) {
+      return "Present";
+    }
+
+    const formats = [
+      "MMM YYYY", // e.g., "Sep 2024"
+      "MMMM YYYY", // e.g., "September 2024"
+      "MM-YYYY", // e.g., "09-2024"
+      "YYYY-MM", // e.g., "2024-09"
+      "MM/YYYY", // e.g., "09/2024"
+      "YYYY/MM", // e.g., "2024/09"
+      "YYYY", // e.g., "2024"
+    ];
+
+    const parsed = moment(dateString, formats, true); // strict parsing
+    console.log(todateString, "to date string");
+    return parsed.isValid()
+      ? ((["present", "till date"].includes(
+          todateString?.toLowerCase()?.trim()
+        ) ||
+          todateString == "" ||
+          todateString == null) &&
+          todateString != undefined) ||
+        type == "education"
+        ? parsed.format("MMM YYYY")
+        : parsed.format("YYYY")
+      : "";
+  };
 
   return (
     <motion.div
@@ -160,7 +199,7 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
           )}
         </div>
       </motion.section>
-      {console.log(previewApplication, "previewed data")}
+      {console.log(resumeData, "previewed data")}
       {/* Summary */}
       {resumeData?.summary && (
         <motion.section
@@ -349,8 +388,9 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
                     {(edu.from || edu.to) && (
                       <div className="flex items-center text-xs font-medium text-gray-600 bg-gray-100 px-3 py-1 rounded-full">
                         <CalendarIcon className="w-3 h-3 mr-1" />
-                        {edu.from || ""} {edu.to && edu.from && "-"}{" "}
-                        {edu.to || ""}
+                        {formatDateExp(edu.from, "", "education") || ""}{" "}
+                        {edu.to && edu.from && "-"}{" "}
+                        {formatDateExp(edu.to, "", "education") || ""}
                       </div>
                     )}
                   </div>
@@ -513,6 +553,27 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
               </div>
             ))}
           </div>
+        </motion.section>
+      )}
+
+      {/* Achievements */}
+      {resumeData?.achievements?.length > 0 && (
+        <motion.section
+          className="bg-white rounded-xl p-5 border border-gray-200"
+          variants={itemVariants}
+        >
+          <h2 className="text-lg font-bold mb-4 text-gray-800 flex items-center">
+            <div className="bg-gray-100 p-2 rounded-lg mr-3">
+              <TrophyIcon className="w-5 h-5 text-gray-700" />
+            </div>
+            Achievements
+          </h2>
+
+          <ul className="space-y-3 list-disc pl-5 text-sm text-gray-700">
+            {resumeData?.achievements?.map((ach, i) => (
+              <li key={i}>{ach}</li>
+            ))}
+          </ul>
         </motion.section>
       )}
 

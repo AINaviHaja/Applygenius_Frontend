@@ -327,7 +327,11 @@ function ResumeDetailsModal({ onClose }) {
       const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
       const safeFirst = firstName?.replace(/\s+/g, "_") || "User";
       const safeLast = lastName?.replace(/\s+/g, "_") || "Resume";
-      const filename = `${safeFirst}_${safeLast}_Resume_${timestamp}.docx`;
+      const company =
+        (selectedApplicationKit?.company != undefined &&
+          selectedApplicationKit?.company + "_") ||
+        "Esteemed Organization_";
+      const filename = `${company}${safeFirst}_${safeLast}_Resume_${timestamp}.docx`;
 
       a.href = url;
       a.download = filename;
@@ -657,7 +661,11 @@ function ResumeDetailsModal({ onClose }) {
       const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
       const safeFirst = firstName?.replace(/\s+/g, "_");
       const safeLast = lastName?.replace(/\s+/g, "_");
-      const filename = `${safeFirst}_${safeLast}_Coverletter_${timestamp}.docx`;
+      const company =
+        (selectedApplicationKit?.company != undefined &&
+          selectedApplicationKit?.company + "_") ||
+        "Esteemed Organization_";
+      const filename = `${company}${safeFirst}_${safeLast}_Coverletter_${timestamp}.docx`;
 
       a.href = url;
       a.download = filename;
@@ -726,9 +734,14 @@ function ResumeDetailsModal({ onClose }) {
       doc.text(splitText, marginLeft, cursorY);
       cursorY += splitText.length * lineHeight;
     });
+    const company =
+      (selectedApplicationKit?.company != undefined &&
+        selectedApplicationKit?.company + "_") ||
+      "Esteemed Organization_";
 
     doc.save(
-      (selectedCV?.firstName || userProfileInfo?.profile?.firstName || "") +
+      company +
+        (selectedCV?.firstName || userProfileInfo?.profile?.firstName || "") +
         " " +
         (selectedCV?.lastName || userProfileInfo?.profile?.lastName || "") +
         "_cover_letter_" +
@@ -881,7 +894,11 @@ function ResumeDetailsModal({ onClose }) {
         const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
         const safeFirst = resumeData.firstName?.replace(/\s+/g, "_") || "User";
         const safeLast = resumeData.lastName?.replace(/\s+/g, "_") || "Resume";
-        let filename = `${safeFirst}_${safeLast}_Resume_${timestamp}.pdf`;
+        const company =
+          (selectedApplicationKit?.company != undefined &&
+            selectedApplicationKit?.company + "_") ||
+          "Esteemed Organization_";
+        let filename = `${company}${safeFirst}_${safeLast}_Resume_${timestamp}.pdf`;
         a.download = filename; // Change filename as needed
         document.body.appendChild(a);
         a.click();
@@ -1030,7 +1047,7 @@ function ResumeDetailsModal({ onClose }) {
       });
   };
 
-  console.log(resumeData, "resume missing keyword");
+  console.log(data, "resume missing keyword");
   return (
     <>
       {/* <Transition.Root show={showFullScreenModal} as={Fragment} unmount={false}>

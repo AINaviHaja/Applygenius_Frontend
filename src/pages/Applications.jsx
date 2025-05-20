@@ -10,6 +10,9 @@ import {
   DocumentMagnifyingGlassIcon,
   ArrowsUpDownIcon,
   ArrowDownTrayIcon,
+  BuildingOfficeIcon,
+  BuildingStorefrontIcon,
+  BriefcaseIcon,
 } from "@heroicons/react/24/outline";
 import ResumeUploadModal from "../components/ResumeUploadModal";
 import ApplicationKitModal from "../components/ApplicationKitModal";
@@ -62,7 +65,7 @@ import {
 } from "../store/slices/resumeSlice";
 import CVAnalyzeModal from "../components/CVAnalyzeModal";
 import SuggestionsPanel from "../components/KitDetails/SuggestionPanel";
-import { ChevronDownIcon, ChevronUpIcon, X } from "lucide-react";
+import { Building2, ChevronDownIcon, ChevronUpIcon, X } from "lucide-react";
 import ResumeDisplay from "../components/KitDetails/ResumeDisplay";
 import ComparisonModal from "../components/KitDetails/ComparisonModal";
 import { EllipsisVerticalIcon } from "@heroicons/react/24/outline";
@@ -90,6 +93,7 @@ function Applications() {
   const [showCoverLetter, setShowCoverLetter] = useState(false);
   const [onboardingStep, setOnboardingStep] = useState(1);
   const [originalFile, setOriginalFile] = useState("");
+  const [OriginalJDFile, setOriginalJDFile] = useState("");
   const [userInfo, setUserInfo] = useState("");
   const dispatch = useDispatch();
   const [loadingType, setLoadingType] = useState("");
@@ -516,6 +520,59 @@ function Applications() {
             );
           };
           console.log(parsedData, "parsed data");
+          let finalizedCustomSection = [];
+
+          let certificationsData = parsedData?.certifications?.length > 0 && {
+            id: 1,
+            title: "Certifications",
+            items: parsedData?.certifications?.map((c) => ({
+              name: c.title,
+              location: c.institution,
+              startDate: c?.from,
+              endDate: c?.to,
+              description: c?.description,
+            })),
+          };
+
+          let achievementsData = parsedData?.achievements?.length > 0 && {
+            id: 2,
+            title: "Achievements",
+            items: parsedData.achievements.map((a) => ({
+              description: a,
+              name: "",
+              location: "",
+              startDate: "",
+              endDate: "",
+            })),
+          };
+
+          const hasCertificationsSection =
+            parsedData?.customSections?.some(
+              (section) =>
+                section?.title?.toLowerCase().trim() === "certifications"
+            ) ?? false;
+
+          const hasAchievementsSection =
+            parsedData?.customSections?.some(
+              (section) =>
+                section?.title?.toLowerCase().trim() === "achievements"
+            ) ?? false;
+
+          if (parsedData?.customSections?.length > 0) {
+            finalizedCustomSection = [...parsedData.customSections];
+
+            if (certificationsData && !hasCertificationsSection) {
+              finalizedCustomSection.push(certificationsData);
+            }
+            if (achievementsData && !hasAchievementsSection) {
+              finalizedCustomSection.unshift(achievementsData); // put achievements first
+            }
+          } else {
+            if (achievementsData) finalizedCustomSection.push(achievementsData);
+            if (certificationsData)
+              finalizedCustomSection.push(certificationsData);
+          }
+
           let modifiedData = {
             ...parsedData,
             skills:
@@ -541,6 +598,7 @@ function Applications() {
             appliedJobTitle:
               parsedData?.appliedJobTitle ||
               selectedApplicationKit?.appliedjobtitle,
+            customSections: finalizedCustomSection,
           };
           dispatch(updateExtractedDetails(modifiedData));
           console.log(res?.[0], "check resume data");
@@ -575,10 +633,15 @@ function Applications() {
     setOnboardingStep((prev) => prev + 1);
   };
 
-  const handleCompleteOnboarding = () => {
-    dispatch(setOnboardingComplete(true));
-    setOnboardingStep(0);
-    setOpenView(true);
+  const handleCompleteOnboarding = (direction) => {
+    if (direction === "back") {
+      console.log;
+      setOnboardingStep(2); // ⬅️ Back to JobProfileScreen
+    } else {
+      dispatch(setOnboardingComplete(true));
+      setOnboardingStep(0); // End modal flow
+      setOpenView(true);
+    }
   };
 
   const LoadingSkeleton = () => (
@@ -627,6 +690,8 @@ function Applications() {
             setUserInfo={setUserInfo}
             linkedinUrl={linkedinUrl}
             setLinkedinUrl={setLinkedinUrl}
+            OriginalJDFile={OriginalJDFile}
+            setOriginalJDFile={setOriginalJDFile}
           />
         );
       default:
@@ -884,7 +949,8 @@ function Applications() {
       const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
       const safeFirst = firstName?.replace(/\s+/g, "_");
       const safeLast = lastName?.replace(/\s+/g, "_");
-      const filename = `${safeFirst}_${safeLast}_Coverletter_${timestamp}.docx`;
+      const company = application?.company + "_" || "Esteemed Organization_";
+      const filename = `${company}${safeFirst}_${safeLast}_Coverletter_${timestamp}.docx`;
 
       a.href = url;
       a.download = filename;
@@ -975,11 +1041,13 @@ function Applications() {
         doc.text(splitText, marginLeft, cursorY);
         cursorY += splitText.length * lineHeight;
       });
-
+      const companyName =
+        application?.company + "_" || "Esteemed Organization" + "_";
       doc.save(
-        (application?.Cv_data?.firstName ||
-          userProfileInfo?.profile?.firstName ||
-          "") +
+        companyName +
+          (application?.Cv_data?.firstName ||
+            userProfileInfo?.profile?.firstName ||
+            "") +
           " " +
           (application?.Cv_data?.lastName ||
             userProfileInfo?.profile?.lastName ||
@@ -1023,6 +1091,55 @@ function Applications() {
           Array.isArray(data) && data.every((item) => typeof item === "string")
         );
       };
+      let finalizedCustomSection = [];
+
+      let certificationsData = parsedData?.certifications?.length > 0 && {
+        id: 1,
+        title: "Certifications",
+        items: parsedData?.certifications?.map((c) => ({
+          name: c.title,
+          location: c.institution,
+          startDate: c?.from,
+          endDate: c?.to,
+          description: c?.description,
+        })),
+      };
+
+      let achievementsData = parsedData?.achievements?.length > 0 && {
+        id: 2,
+        title: "Achievements",
+        items: parsedData.achievements.map((a) => ({
+          description: a,
+          name: "",
+          location: "",
+          startDate: "",
+          endDate: "",
+        })),
+      };
+
+      const hasCertificationsSection =
+        parsedData?.customSections?.some(
+          (section) => section?.title?.toLowerCase().trim() === "certifications"
+        ) ?? false;
+
+      const hasAchievementsSection =
+        parsedData?.customSections?.some(
+          (section) => section?.title?.toLowerCase().trim() === "achievements"
+        ) ?? false;
+
+      if (parsedData?.customSections?.length > 0) {
+        finalizedCustomSection = [...parsedData.customSections];
+
+        if (certificationsData && !hasCertificationsSection) {
+          finalizedCustomSection.push(certificationsData);
+        }
+        if (achievementsData && !hasAchievementsSection) {
+          finalizedCustomSection.unshift(achievementsData); // put achievements first
+        }
+      } else {
+        if (achievementsData) finalizedCustomSection.push(achievementsData);
+        if (certificationsData) finalizedCustomSection.push(certificationsData);
+      }
       let modifiedData = {
         ...parsedData,
         skills:
@@ -1048,12 +1165,13 @@ function Applications() {
         appliedJobTitle:
           parsedData?.appliedJobTitle ||
           selectedApplicationKit?.appliedjobtitle,
+        customSections: finalizedCustomSection,
       };
 
       if (type === "pdf") {
-        await handleDownloadPDF(modifiedData);
+        await handleDownloadPDF(modifiedData, application?.company);
       } else {
-        await generateandDownloadDocx(modifiedData);
+        await generateandDownloadDocx(modifiedData, application?.company);
       }
 
       // message.success(`Resume ${type.toUpperCase()} downloaded successfully`);
@@ -1070,7 +1188,7 @@ function Applications() {
     }
   };
 
-  const handleDownloadPDF = async (resumeData) => {
+  const handleDownloadPDF = async (resumeData, companyName) => {
     try {
       const updatedResumeData = {
         ...resumeData,
@@ -1106,7 +1224,8 @@ function Applications() {
       const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
       const safeFirst = resumeData.firstName?.replace(/\s+/g, "_") || "User";
       const safeLast = resumeData.lastName?.replace(/\s+/g, "_") || "Resume";
-      let filename = `${safeFirst}_${safeLast}_Resume_${timestamp}.pdf`;
+      const company = companyName || "Esteemed Organization_";
+      let filename = `${company}${safeFirst}_${safeLast}_Resume_${timestamp}.pdf`;
       a.download = filename;
       document.body.appendChild(a);
       a.click();
@@ -1218,7 +1337,7 @@ function Applications() {
     }
   };
 
-  const generateandDownloadDocx = async (resumeData) => {
+  const generateandDownloadDocx = async (resumeData, companyName) => {
     try {
       const docxBlob = await generateDocx(resumeData);
       // Create download link and trigger download
@@ -1230,7 +1349,8 @@ function Applications() {
       const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
       const safeFirst = firstName?.replace(/\s+/g, "_") || "User";
       const safeLast = lastName?.replace(/\s+/g, "_") || "Resume";
-      const filename = `${safeFirst}_${safeLast}_Resume_${timestamp}.docx`;
+      const company = companyName || "Esteemed Organization_";
+      const filename = `${company}${safeFirst}_${safeLast}_Resume_${timestamp}.docx`;
 
       a.href = url;
       a.download = filename;
@@ -1573,11 +1693,33 @@ function Applications() {
                             Interested
                           </span>
                         </td>
-                        <td className="px-6 py-4">
+                        {/* <td className="px-6 py-4">
+                          <div className="text-sm font-semibold text-gray-900">
+                            {application?.company && application?.company}
+                          </div>
                           <div className="text-sm font-semibold text-gray-900">
                             {application.appliedjobtitle}
                           </div>
+                        </td> */}
+                        <td className="px-6 py-4">
+                          <div className="flex flex-col">
+                            {/* Job Title */}
+                            <span className="text-sm font-semibold text-gray-900">
+                              {application.appliedjobtitle}
+                            </span>
+
+                            {/* Company Name */}
+                            {application?.company && (
+                              <div className="mt-1 flex items-center text-xs text-gray-500">
+                                <Building2 className="w-4 h-4 mr-1 text-gray-400" />
+                                <span className="truncate">
+                                  {application.company}
+                                </span>
+                              </div>
+                            )}
+                          </div>
                         </td>
+
                         <td className="px-6 py-4">
                           <button
                             className={

@@ -44,6 +44,7 @@ import {
   setJobIsLoading,
   setJobLoading,
   setRestrictEdit,
+  setSelectedApplicationKit,
 } from "../store/slices/applicationKitSlice";
 import Cookies from "js-cookie";
 import AtsScorePanel from "./KitDetails/AtsScorePanel";
@@ -836,6 +837,7 @@ function CVAnalyzeModal({ onClose }) {
   };
 
   const handleGenerate = () => {
+    dispatch(setSelectedApplicationKit(null));
     const postData = {
       app_kit_id: analyzedData?._id,
       userId: userid,
@@ -868,7 +870,7 @@ function CVAnalyzeModal({ onClose }) {
           );
         };
         console.log(parsedData, "parsed data");
-        let certificationsData = parsedData?.certifications?.length != 0 && {
+        let certificationsData = parsedData?.certifications?.length > 0 && {
           id: 1,
           title: "Certifications",
           items: parsedData?.certifications?.map((c) => ({
@@ -879,24 +881,47 @@ function CVAnalyzeModal({ onClose }) {
             description: c?.description,
           })),
         };
+
+        let achievementsData = parsedData?.achievements?.length > 0 && {
+          id: 2,
+          title: "Achievements",
+          items: parsedData.achievements.map((a) => ({
+            description: a,
+            name: "",
+            location: "",
+            startDate: "",
+            endDate: "",
+          })),
+        };
+
+        const hasCertificationsSection =
+          parsedData?.customSections?.some(
+            (section) =>
+              section?.title?.toLowerCase().trim() === "certifications"
+          ) ?? false;
+
+        const hasAchievementsSection =
+          parsedData?.customSections?.some(
+            (section) => section?.title?.toLowerCase().trim() === "achievements"
+          ) ?? false;
         let finalizedCustomSection;
 
-        if (
-          parsedData?.customSections?.length > 0 &&
-          parsedData?.certifications?.length > 0
-        ) {
-          finalizedCustomSection = [
-            ...parsedData.customSections,
-            certificationsData,
-          ];
-        } else if (
-          (parsedData?.customSections?.length === 0 ||
-            !parsedData?.customSections) &&
-          certificationsData?.length !== 0
-        ) {
-          finalizedCustomSection = [certificationsData];
+        if (parsedData?.customSections?.length > 0) {
+          finalizedCustomSection = [...parsedData.customSections];
+
+          if (certificationsData && !hasCertificationsSection) {
+            finalizedCustomSection.push(certificationsData);
+          }
+          if (achievementsData && !hasAchievementsSection) {
+            finalizedCustomSection.unshift(achievementsData); // put achievements first
+          }
         } else {
-          finalizedCustomSection = parsedData?.certifications;
+          if (achievementsData)
+            finalizedCustomSection?.length > 0 &&
+              finalizedCustomSection?.push(achievementsData);
+          if (certificationsData)
+            finalizedCustomSection?.length > 0 &&
+              finalizedCustomSection.push(certificationsData);
         }
         let modifiedData = {
           ...parsedData,
@@ -938,7 +963,7 @@ function CVAnalyzeModal({ onClose }) {
         setSubmitDisable(false);
         dispatch(setJobIsLoading(false));
 
-        // console.log(e);
+        console.log(e, "Error in generate function");
         message.error("Error while saving");
       });
   };

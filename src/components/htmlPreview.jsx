@@ -362,21 +362,23 @@ const HtmlPreview = (resumeData, userProfileInfo, appliedJob) => {
       </div>`
     )
     .join("")}`
-          : `<h2 class="section-title">EXPERIENCE</h2>${resumeData.experience
-              .map(
-                (exp) => `
+          : `<h2 class="section-title">EXPERIENCE</h2>
+          <hr />
+          ${resumeData.experience
+            .map(
+              (exp) => `
     <div class="experience-item"><h3><strong>${exp?.position || ""} ${
-                  exp?.companyName && "|"
-                } ${exp?.companyName || ""}</strong>
+                exp?.companyName && "|"
+              } ${exp?.companyName || ""}</strong>
         <span class="experience-dates">${
           formatDateExp(exp?.from, exp?.to) || ""
         }  ${exp?.from && exp?.to && " to "} ${
-                  exp?.to
-                    ? formatDateExp(exp?.to)
-                    : exp?.from || exp?.to != "Present"
-                    ? "to Present"
-                    : "Present"
-                }</span>
+                exp?.to
+                  ? formatDateExp(exp?.to)
+                  : exp?.from || exp?.to != "Present"
+                  ? "to Present"
+                  : "Present"
+              }</span>
       </h3>
       <p>${exp?.description || ""}</p>
       <ul>
@@ -389,9 +391,9 @@ const HtmlPreview = (resumeData, userProfileInfo, appliedJob) => {
          }
       </ul>
     </div>`
-              )
-              .join("")}<br />
-      <hr />`
+            )
+            .join("")}<br />
+      `
         : "<p>No experience added yet.</p>";
 
       // ✅ EDUCATION SECTION
@@ -478,6 +480,7 @@ ${resumeData.education
       </div>`
           : `
           <h2 class="section-title">EDUCATION</h2>
+          <hr/>
           ${resumeData.education
             .map(
               (edu) => `
@@ -493,7 +496,7 @@ ${resumeData.education
         <p>${edu?.description || ""}</p></div>`
             )
             .join("")}<br />
-      <hr />`);
+      `);
       // : "<p>No education details available.</p>";
       // console.log(templateName, "check resume data skills");
       // ✅ SKILLS SECTION
@@ -538,18 +541,19 @@ ${resumeData.education
           </div>`
           : `
           <h2 class="section-title">SKILLS</h2>
+          <hr/>
           <div class="skills-container">
           ${resumeData.skills
             .map(
               (skill) =>
-                `<div class="skills-column">${
-                  skill?.name == undefined ? skill : skill?.name || ""
-                }</div>`
+                `<ul class="bullet-list">
+                <li>${skill?.name == undefined ? skill : skill?.name || ""}</li>
+                </ul>`
             )
             .join("")}
           </div>
           <br />
-      <hr />`
+      `
         : "";
 
       // ✅ Replace Placeholders in HTML Template
@@ -596,151 +600,221 @@ ${resumeData.education
         )
         .replace(
           /{{customsections}}/g,
-          resumeData?.customSections?.length > 0 && templateName == "Basic"
-            ? resumeData.customSections
-                .map(
-                  (section) => `
-                <div style="border: none;border-bottom: solid #ea4e4e 6pt;padding: 0cm 0cm 1pt 0cm;">
-                    <h3><span lang="EN-US"><span lang="EN-GB">${
-                      section?.title || ""
-                    }</span></span></h3>
-                  </div>
-                  ${
-                    section.items?.length
-                      ? section.items
-                          .map(
-                            (item) => `
-                          <h4><strong><span lang="EN-US"
-                          ><span lang="EN-GB">${item?.name || ""}</span></span>
+          resumeData?.customSections?.length > 0
+            ? templateName === "Basic"
+              ? resumeData.customSections
+                  .map(
+                    (section) => `
+          <div style="border: none;border-bottom: solid #ea4e4e 6pt;padding: 0cm 0cm 1pt 0cm;">
+            <h3><span lang="EN-US"><span lang="EN-GB">${
+              section?.title || ""
+            }</span></span></h3>
+          </div>
+          ${
+            section?.items?.length
+              ? section.items
+                  .map((item) => {
+                    const hasHeader =
+                      item?.name ||
+                      item?.location ||
+                      item?.startDate ||
+                      item?.endDate;
+                    const dateRange = `${
+                      formatDateExp(item?.startDate, item?.endDate) || ""
+                    }${item?.startDate && item?.endDate ? " to " : ""}${
+                      formatDateExp(item?.endDate) || ""
+                    }`;
+                    return `
+                      <p class="MsoListBullet">
+                        <span lang="EN-US" style="font-family: Wingdings; color: #ea4e4e">●</span>
+                        <span lang="EN-GB">
                           ${
-                            (item?.startDate || item?.endDate) &&
-                            item?.name &&
-                            "<span lang=EN-GB> ● </span>"
+                            hasHeader
+                              ? `<strong>${item?.name || ""}</strong>${
+                                  item?.name && item?.location ? " | " : ""
+                                }<strong>${item?.location || ""}</strong>${
+                                  item?.location &&
+                                  (item?.startDate || item?.endDate)
+                                    ? " | "
+                                    : ""
+                                }${dateRange}`
+                              : item?.description || "No details provided."
                           }
-                          <span lang="EN-US"><span lang="EN-GB">${
-                            formatDateExp(item?.startDate, item?.endDate) || ""
-                          } ${item?.startDate && item?.endDate ? " to " : ""} ${
-                              formatDateExp(item?.endDate) || ""
-                            }</span></span>
-                          ${item?.location && "<span lang=EN-GB> ● </span>"}
-                          <span lang="EN-US"><span lang="EN-GB">${
-                            item?.location || ""
-                          }</span></span>
-                        </strong>
-                      </h4>
-                      <p class="MsoNormal"><span lang="EN-US"><span lang="EN-GB">${
-                        item?.description || "No details provided."
-                      }</span></span></p> 
-                          `
-                          )
-                          .join("")
-                      : "<p>No items available.</p>"
-                  }`
-                )
-                .join("")
-            : templateName == "Modern"
-            ? ` <td width="479" colspan="3" valign="top" style="width: 359.45pt;border: none;height: 118.75pt;vertical-align: top;">
-              ${resumeData?.customSections
-                ?.map(
-                  (section) => `
-              <div style="border-bottom: solid #648276 1pt; padding-bottom: 10px; margin-bottom: 10px;">
+                        </span>
+                      </p>
+                      ${
+                        hasHeader
+                          ? `<p class="MsoNormal">${
+                              item?.description || ""
+                            }</p>`
+                          : ""
+                      }
+                    `;
+                  })
+                  .join("")
+              : "<p>No items available.</p>"
+          }`
+                  )
+                  .join("")
+              : templateName === "Modern"
+              ? `<td width="479" colspan="3" valign="top" style="width: 359.45pt;border: none;height: 118.75pt;vertical-align: top;">
+        ${resumeData.customSections
+          .map(
+            (section) => `
+            <div style="border-bottom: solid #648276 1pt; padding-bottom: 10px; margin-bottom: 10px;">
               <div style=" padding: 0cm 7.1pt 0cm 7.1pt;">
                 <h2><span lang="EN-GB">${section?.title || ""}</span></h2>
                 ${
                   section.items?.length
                     ? section.items
-                        .map(
-                          (item) => `
-                        <p class="TextRight"><span lang="EN-US"><b>${
-                          item?.name || ""
-                        }</b> ${item?.name && item?.location ? "|" : ""} ${
-                            item?.location || ""
-                          }</span></p>
-                        <p class="TextRight"><span lang="EN-US">${
-                          formatDateExp(item?.startDate, item?.endDate) || ""
-                        } ${item?.startDate && item?.endDate ? "-" : ""} ${
+                        .map((item) => {
+                          const hasHeader =
+                            item?.name ||
+                            item?.location ||
+                            item?.startDate ||
+                            item?.endDate;
+                          const dateRange = `${
+                            formatDateExp(item?.startDate, item?.endDate) || ""
+                          }${item?.startDate && item?.endDate ? "-" : ""}${
                             formatDateExp(item?.endDate) || ""
-                          }</span></p>
-                        <p class="MsoNormal"><span lang="EN-US">${
-                          item?.description || ""
-                        }</span>
-                        </p>`
-                        )
+                          }`;
+                          return `
+                            <p class="MsoListBullet">
+                              <span lang="EN-US" style="font-family: Wingdings; color: #648276">●</span>
+                              <span lang="EN-GB">
+                                ${
+                                  hasHeader
+                                    ? `<b>${item?.name || ""}</b> ${
+                                        item?.name && item?.location ? "|" : ""
+                                      } ${item?.location || ""} ${
+                                        item?.location &&
+                                        (item?.startDate || item?.endDate)
+                                          ? "|"
+                                          : ""
+                                      } ${dateRange}`
+                                    : item?.description ||
+                                      "No details provided."
+                                }
+                              </span>
+                            </p>
+                            ${
+                              hasHeader
+                                ? `<p class="MsoNormal">${
+                                    item?.description || ""
+                                  }</p>`
+                                : ""
+                            }
+                          `;
+                        })
                         .join("")
                     : "<p>No items available.</p>"
                 }
-                </div>
               </div>
-            `
-                )
-                .join("")}
-            </td>`
-            : templateName == "Bold"
-            ? resumeData?.customSections
-                ?.map(
-                  (section) => `
-            <div style="border-top: solid #262626 3pt;border-left: none;border-bottom: solid #7f7f7f 1pt;border-right: none;padding: 5pt 0cm 5pt 0cm;">
-              <h1><span lang="EN-GB">${section?.title || ""}</span></h1>
             </div>
-        
-            ${
-              section.items?.length
-                ? section.items
-                    .map(
-                      (item) => `
-                      <p class="MsoListBullet"><span lang="EN-US" style="font-family: Wingdings; color: #e3ab47">●</span><span lang="EN-GB"><strong>${
-                        item?.name || ""
-                      }</strong>
-                      ${item?.name && item?.location ? "|" : ""} 
-                      <strong>
-                      ${item?.location || ""}</strong>
-                      ${
-                        item?.location &&
-                        (item?.startDate || item?.endDate) &&
-                        "|"
-                      } ${formatDateExp(item?.startDate, item?.endDate) || ""} 
-                      ${item?.startDate && item?.endDate ? " - " : ""} ${
-                        formatDateExp(item?.endDate) || ""
-                      }
+          `
+          )
+          .join("")}
+      </td>`
+              : templateName === "Bold"
+              ? resumeData.customSections
+                  .map((section) => {
+                    return `
+          <div style="border-top: solid #262626 3pt; border-bottom: solid #7f7f7f 1pt; padding: 5pt 0;">
+            <h1><span lang="EN-GB">${section?.title || ""}</span></h1>
+          </div>
+          ${
+            section.items?.length
+              ? section.items
+                  .map((item) => {
+                    const hasHeader =
+                      item?.name ||
+                      item?.location ||
+                      item?.startDate ||
+                      item?.endDate;
+                    const dateRange = `${
+                      formatDateExp(item?.startDate, item?.endDate) || ""
+                    }${item?.startDate && item?.endDate ? " - " : ""}${
+                      formatDateExp(item?.endDate) || ""
+                    }`;
+                    return `
+                      <p class="MsoListBullet">
+                        <span lang="EN-US" style="font-family: Wingdings; color: #e3ab47">●</span>
+                        <span lang="EN-GB">
+                          ${
+                            hasHeader
+                              ? `<strong>${item?.name || ""}</strong> ${
+                                  item?.name && item?.location ? "|" : ""
+                                } <strong>${item?.location || ""}</strong> ${
+                                  item?.location &&
+                                  (item?.startDate || item?.endDate)
+                                    ? "|"
+                                    : ""
+                                } ${dateRange}`
+                              : item?.description || "No details provided."
+                          }
                         </span>
                       </p>
-                      <p class="MsoNormal">${
-                        item?.description || "No details provided."
-                      }</p>`
-                    )
-                    .join("")
-                : "<p>No items available.</p>"
-            }`
-                )
-                .join("") || ""
-            : resumeData?.customSections
-                ?.map(
-                  (section) => `
-            <h2 class="section-title">${section?.title || ""}</h2>
-            ${
-              section.items?.length
-                ? section.items
-                    .map(
-                      (item) => `
-                    <div class="experience-item">
-                      <h3><strong>${item?.name || ""} ${
-                        item?.name && item?.location && "|"
-                      } ${item?.location || ""}</strong></h3>
-                      <p><strong>${
-                        formatDateExp(item?.startDate, item?.endDate) || ""
-                      } ${item?.startDate && item?.endDate && "-"} ${
-                        formatDateExp(item?.endDate) || ""
-                      }</strong></p>
-                      <p>${item?.description || ""}</p>
-                    </div>
-                  `
-                    )
-                    .join("")
-                : "<p>No items available.</p>"
-            }
-            <br /><hr />`
-                )
-                .join("") || ""
+                      ${
+                        hasHeader
+                          ? `<p class="MsoNormal">${
+                              item?.description || ""
+                            }</p>`
+                          : ""
+                      }
+                    `;
+                  })
+                  .join("")
+              : "<p>No items available.</p>"
+          }`;
+                  })
+                  .join("")
+              : resumeData.customSections
+                  .map(
+                    (section) => `
+          <h2 class="section-title">${section?.title || ""}</h2>
+          <hr/>
+          ${
+            section.items?.length
+              ? section.items
+                  .map((item) => {
+                    const hasHeader =
+                      item?.name ||
+                      item?.location ||
+                      item?.startDate ||
+                      item?.endDate;
+                    const dateRange = `${
+                      formatDateExp(item?.startDate, item?.endDate) || ""
+                    }${item?.startDate && item?.endDate ? " - " : ""}${
+                      formatDateExp(item?.endDate) || ""
+                    }`;
+
+                    return hasHeader
+                      ? `
+     <div class="education-details">
+          <p><strong>${item?.name || ""}</strong> ${
+                          item?.name && item?.location ? " | " : ""
+                        }
+          ${item?.location || ""}
+          </p>
+          <span class="education-dates"> ${dateRange}</span>
+        </div>
+
+        <p>${item?.description || ""}</p>
+      
+    `
+                      : `
+      <ul class="bullet-list">
+        <li>${item?.description || "No details provided."}</li>
+      </ul>
+    `;
+                  })
+                  .join("")
+              : "<p>No items available.</p>"
+          }
+          <br />`
+                  )
+                  .join("")
+            : ""
         ); // Inject Skills
       // console.log(processedHtml, "Generated HTML Preview");
 
