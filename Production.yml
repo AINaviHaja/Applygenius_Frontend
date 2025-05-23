@@ -6,7 +6,7 @@ trigger:
     exclude:
       - '*'
 variables:
-  Devozy_DUMMY_VARIABLE: ID_421PGSRY
+  Devozy_DUMMY_VARIABLE: ID_jO2oCbsQ
   IMAGE_NAME: PLN1000003_MERN_Production
 pool:
   vmImage: ubuntu-latest
