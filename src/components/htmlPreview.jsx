@@ -308,11 +308,17 @@ const HtmlPreview = (resumeData, userProfileInfo, appliedJob) => {
                   formatDateExp(exp?.to) || "Present"
                 }</span></p>
             <p class="TextRight">
-              <span lang="EN-US">${
+              <span lang="EN-US" style="font-weight:bold">${
                 exp.position || ""
-              }</span><span lang="EN-GB"></span><span lang="EN-US">${
-                  exp?.companyName || ""
-                }</span>
+              }</span>
+              ${
+                exp.position &&
+                exp?.companyName &&
+                `<span lang="EN-US" style="font-family: Wingdings; color: black"> ●</span>`
+              }
+              <span lang="EN-GB" ></span><span lang="EN-US" style="font-weight:bold">${
+                exp?.companyName || ""
+              }</span>
             </p>
             ${
               exp?.keyAchievements?.length
@@ -338,14 +344,16 @@ const HtmlPreview = (resumeData, userProfileInfo, appliedJob) => {
     .map(
       (exp) => `
       <div>
-      <p class="MsoNormal"><span lang="EN-US">${
+      <p class="MsoNormal"><span lang="EN-US" style="font-weight:bold">${
         exp?.companyName || ""
       }</span></p>
-        <p class="MsoNormal"><span lang="EN-US">${exp.position || ""} ${
-        (exp?.from || exp?.to) && exp.position && "|"
-      } ${formatDateExp(exp?.from, exp?.to) || ""}  ${
-        exp?.from && exp?.to && " to "
-      } ${formatDateExp(exp?.to) || "Present"}</span></p>
+        <p class="MsoNormal"><span lang="EN-US" style="font-weight:bold">${
+          exp.position || ""
+        } ${(exp?.from || exp?.to) && exp.position && "|"} ${
+        formatDateExp(exp?.from, exp?.to) || ""
+      }  ${exp?.from && exp?.to && " to "} ${
+        formatDateExp(exp?.to) || "Present"
+      }</span></p>
 
         ${
           exp?.keyAchievements?.length
@@ -681,7 +689,7 @@ ${resumeData.education
                           return `
                             <p class="MsoListBullet">
                               <span lang="EN-US" style="font-family: Wingdings; color: #648276">●</span>
-                              <span lang="EN-GB">
+                              <span lang="EN-GB"class="MsoNormal" >
                                 ${
                                   hasHeader
                                     ? `<b>${item?.name || ""}</b> ${
@@ -692,16 +700,20 @@ ${resumeData.education
                                           ? "|"
                                           : ""
                                       } ${dateRange}`
-                                    : item?.description ||
-                                      "No details provided."
+                                    : `<span style="font-size: 11pt; line-height: 107%">
+                                      ${
+                                        item?.description ||
+                                        "No details provided."
+                                      }
+                                    </span>`
                                 }
                               </span>
                             </p>
                             ${
                               hasHeader
-                                ? `<p class="MsoNormal">${
+                                ? `<span class="MsoNormal" style="font-size: 11pt; line-height: 107%">${
                                     item?.description || ""
-                                  }</p>`
+                                  }</span>`
                                 : ""
                             }
                           `;

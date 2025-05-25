@@ -894,6 +894,8 @@ function CVAnalyzeModal({ onClose }) {
           })),
         };
 
+        let finalizedCustomSection = [];
+
         const hasCertificationsSection =
           parsedData?.customSections?.some(
             (section) =>
@@ -904,11 +906,9 @@ function CVAnalyzeModal({ onClose }) {
           parsedData?.customSections?.some(
             (section) => section?.title?.toLowerCase().trim() === "achievements"
           ) ?? false;
-        let finalizedCustomSection;
 
         if (parsedData?.customSections?.length > 0) {
           finalizedCustomSection = [...parsedData.customSections];
-
           if (certificationsData && !hasCertificationsSection) {
             finalizedCustomSection.push(certificationsData);
           }
@@ -916,12 +916,9 @@ function CVAnalyzeModal({ onClose }) {
             finalizedCustomSection.unshift(achievementsData); // put achievements first
           }
         } else {
-          if (achievementsData)
-            finalizedCustomSection?.length > 0 &&
-              finalizedCustomSection?.push(achievementsData);
+          if (achievementsData) finalizedCustomSection.push(achievementsData);
           if (certificationsData)
-            finalizedCustomSection?.length > 0 &&
-              finalizedCustomSection.push(certificationsData);
+            finalizedCustomSection.push(certificationsData);
         }
         let modifiedData = {
           ...parsedData,
@@ -948,6 +945,7 @@ function CVAnalyzeModal({ onClose }) {
           customSections: finalizedCustomSection,
         };
         dispatch(updateExtractedDetails(modifiedData));
+        console.log(modifiedData, "modified data 951", finalizedCustomSection);
         dispatch(
           setData({
             coverLetter: res?.[0]?.coverLetter,

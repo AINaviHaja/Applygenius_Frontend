@@ -611,18 +611,43 @@ function ResumeDetailsModal({ onClose }) {
       const templateName = "CoverLetter";
       const response = await fetch(`/templates/${templateName}.docx`);
 
-      const updatedCoverLetter = {
-        name:
-          (selectedCV?.firstName || userProfileInfo?.profile?.firstName || "") +
-          " " +
-          (selectedCV?.lastName || userProfileInfo?.profile?.lastName || ""),
-        phoneNumber:
-          selectedCV?.phoneNumber || userProfileInfo?.profile?.phoneNumber,
-        email: selectedCV?.email || userProfileInfo?.profile?.email,
-        coverLetter: coverLetter.join("\n"),
-      };
-      console.log(updatedCoverLetter, "updatedCoverLetter");
       if (!response.ok) throw new Error("Failed to load DOCX template.");
+
+      const firstName =
+        selectedCV?.firstName || userProfileInfo?.profile?.firstName || "Jane";
+      const lastName =
+        selectedCV?.lastName || userProfileInfo?.profile?.lastName || "Doe";
+      const fullName = `${firstName} ${lastName}`;
+
+      const phone =
+        selectedCV?.phoneNumber ||
+        userProfileInfo?.profile?.phoneNumber ||
+        "000-000-0000";
+
+      const email =
+        selectedCV?.email ||
+        userProfileInfo?.profile?.email ||
+        "user@example.com";
+
+      // Safely handle coverLetter
+      let coverText = "";
+      if (Array.isArray(coverLetter)) {
+        coverText = coverLetter.join("\n\n");
+      } else if (typeof coverLetter === "string") {
+        coverText = coverLetter;
+      }
+
+      // Add closing section
+      // coverText += `\n\nBest regards,\n${fullName}`;
+
+      const updatedCoverLetter = {
+        name: fullName,
+        phoneNumber: phone,
+        email: email,
+        coverLetter: coverText,
+      };
+
+      console.log(updatedCoverLetter, "updatedCoverLetter");
 
       const templateBlob = await response.blob();
       const arrayBuffer = await templateBlob.arrayBuffer();
@@ -632,7 +657,8 @@ function ResumeDetailsModal({ onClose }) {
         paragraphLoop: true,
         linebreaks: true,
       });
-      await doc.resolveData(updatedCoverLetter);
+
+      doc.setData(updatedCoverLetter);
       doc.render();
 
       const docxBlob = new Blob(
@@ -641,12 +667,14 @@ function ResumeDetailsModal({ onClose }) {
           type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         }
       );
+
       return docxBlob;
     } catch (error) {
       console.error("Error generating DOCX:", error);
       throw error;
     }
   };
+
   const handleDownloadDocxCoverLetter = async () => {
     try {
       const docxBlob = await generateDocxCoverLetter();
@@ -681,28 +709,28 @@ function ResumeDetailsModal({ onClose }) {
 
   const handleDownloadPDFCoverLetter = () => {
     const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-    const doc = new jsPDF("p", "mm", "a4"); // A4 size in portrait mode
+    const doc = new jsPDF("p", "mm", "a4");
 
     const marginLeft = 10;
     const marginTop = 20;
-    const maxWidth = 190; // Maximum text width
-    const lineHeight = 8; // Line spacing
-    let cursorY = marginTop; // Initial cursor position
+    const maxWidth = 190;
+    const lineHeight = 8;
+    let cursorY = marginTop;
 
     // Title
     doc.setFont("helvetica", "bold");
     doc.setFontSize(18);
     doc.text(
-      (selectedCV?.firstName || userProfileInfo?.profile?.firstName || "") +
-        " " +
-        (selectedCV?.lastName || userProfileInfo?.profile?.lastName || ""),
+      `${selectedCV?.firstName || userProfileInfo?.profile?.firstName || ""} ${
+        selectedCV?.lastName || userProfileInfo?.profile?.lastName || ""
+      }`,
       marginLeft,
       cursorY
     );
-    cursorY += 10; // Move cursor down
+    cursorY += 10;
 
     // Contact Info
-    doc.setFont("helvetica", "normal");
+    doc.setFont("helvetica", "normal"); // closest match to Arial
     doc.setFontSize(12);
     doc.text(
       `${selectedCV?.phoneNumber || ""}  •   ${selectedCV?.email || ""}`,
@@ -711,29 +739,33 @@ function ResumeDetailsModal({ onClose }) {
     );
     cursorY += 10;
 
-    // Horizontal line separator
+    // Horizontal line
     doc.setDrawColor(150, 150, 150);
     doc.line(marginLeft, cursorY, 200, cursorY);
     cursorY += 10;
 
-    // Add Cover Letter Content
-    doc.setFont("helvetica", "normal");
+    // Cover Letter Content
+    doc.setFont("times", "normal");
     doc.setFontSize(12);
 
-    coverLetter?.forEach((paragraph, index) => {
+    coverLetter?.forEach((paragraph) => {
       let splitText = doc.splitTextToSize(
         paragraph.replace(/<\/?[^>]+(>|$)/g, ""),
         maxWidth
       );
 
+      // Auto page break
       if (cursorY + splitText.length * lineHeight > 280) {
-        doc.addPage(); // Add new page if text exceeds page height
-        cursorY = marginTop; // Reset cursor for new page
+        doc.addPage();
+        cursorY = marginTop;
       }
 
+      // Simulated justification (if needed, still left-aligned)
       doc.text(splitText, marginLeft, cursorY);
       cursorY += splitText.length * lineHeight;
+      cursorY += 2; // Extra spacing between paragraphs
     });
+
     const company =
       (selectedApplicationKit?.company != undefined &&
         selectedApplicationKit?.company + "_") ||

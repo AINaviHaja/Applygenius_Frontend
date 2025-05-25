@@ -340,18 +340,22 @@ function Navbar() {
 
                         {/* Plan Tag */}
                         {planName && (
-                          <div className="mt-1">
-                            {planName.includes("Pro") ? (
+                          <div className="mt-1 max-w-[180px]">
+                            {planName.includes("Pro") ||
+                            planName.includes("Enterprise") ? (
                               <Tag
-                                icon={<CrownOutlined />}
+                                icon={null}
                                 color="gold"
-                                className="rounded-full px-3 py-0.5 text-xs font-semibold"
+                                className="inline-flex items-start gap-1 rounded-full px-3 py-1 text-xs font-semibold leading-snug whitespace-normal break-words"
                               >
-                                {planName.replace(/\s*\(.*?\)/g, "")}
+                                <CrownOutlined className="text-xs mt-[1px]" />
+                                <span className="break-words">
+                                  {planName.replace(/\s*\(.*?\)/g, "")}
+                                </span>
                               </Tag>
                             ) : (
                               <Tag
-                                className="text-xs rounded-full px-3 py-0.5 font-medium"
+                                className="text-xs rounded-full px-3 py-0.5 font-medium break-words whitespace-normal"
                                 color="default"
                               >
                                 {planName.replace(/\s*\(.*?\)/g, "")}

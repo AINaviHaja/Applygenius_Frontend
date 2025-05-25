@@ -868,32 +868,48 @@ function Applications() {
 
   const generateDocxCoverLetter = async (application) => {
     try {
-      // setDownloadLoading({
-      //   isLoading: true,
-      //   type: "coverLetterDOCX",
-      //   message: "Preparing cover letter DOCX...",
-      // });
-
       const templateName = "CoverLetter";
       const response = await fetch(`/templates/${templateName}.docx`);
 
-      const updatedCoverLetter = {
-        name:
-          (application?.Cv_data?.firstName ||
-            userProfileInfo?.profile?.firstName ||
-            "") +
-          " " +
-          (application?.Cv_data?.lastName ||
-            userProfileInfo?.profile?.lastName ||
-            ""),
-        phoneNumber:
-          application?.Cv_data?.phoneNumber ||
-          userProfileInfo?.profile?.phoneNumber,
-        email: application?.Cv_data?.email || userProfileInfo?.profile?.email,
-        coverLetter: application?.coverLetter.join("\n"),
-      };
-      console.log(updatedCoverLetter, "updatedCoverLetter");
       if (!response.ok) throw new Error("Failed to load DOCX template.");
+
+      const firstName =
+        application?.Cv_data?.firstName ||
+        userProfileInfo?.profile?.firstName ||
+        "Jane";
+      const lastName =
+        application?.Cv_data?.lastName ||
+        userProfileInfo?.profile?.lastName ||
+        "Doe";
+      const fullName = `${firstName} ${lastName}`;
+
+      const phone =
+        application?.Cv_data?.phoneNumber ||
+        userProfileInfo?.profile?.phoneNumber ||
+        "07483 927 XXX";
+
+      const email =
+        application?.Cv_data?.email ||
+        userProfileInfo?.profile?.email ||
+        "jane.doe@example.com";
+
+      let coverContent = "";
+
+      if (Array.isArray(application?.coverLetter)) {
+        coverContent = application.coverLetter.join("\n\n");
+      } else {
+        coverContent = application?.coverLetter || "";
+      }
+
+      // Append space before closing
+      // coverContent += `\n\nBest regards,\n${fullName}`;
+
+      const updatedCoverLetter = {
+        name: fullName,
+        phoneNumber: phone,
+        email: email,
+        coverLetter: coverContent,
+      };
 
       const templateBlob = await response.blob();
       const arrayBuffer = await templateBlob.arrayBuffer();
@@ -903,7 +919,8 @@ function Applications() {
         paragraphLoop: true,
         linebreaks: true,
       });
-      await doc.resolveData(updatedCoverLetter);
+
+      doc.setData(updatedCoverLetter);
       doc.render();
 
       const docxBlob = new Blob(
@@ -912,6 +929,7 @@ function Applications() {
           type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         }
       );
+
       return docxBlob;
     } catch (error) {
       console.error("Error generating DOCX:", error);
@@ -974,90 +992,76 @@ function Applications() {
 
   const handleDownloadPDFCoverLetter = async (application) => {
     try {
-      // setDownloadLoading({
-      //   isLoading: true,
-      //   type: "coverLetterPDF",
-      //   message: "Preparing cover letter PDF...",
-      // });
-
-      console.log(application, "application data");
       const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-      const doc = new jsPDF("p", "mm", "a4"); // A4 size in portrait mode
+      const doc = new jsPDF("p", "mm", "a4"); // A4 portrait
 
       const marginLeft = 10;
       const marginTop = 20;
-      const maxWidth = 190; // Maximum text width
-      const lineHeight = 8; // Line spacing
-      let cursorY = marginTop; // Initial cursor position
+      const maxWidth = 190;
+      const lineHeight = 8;
+      let cursorY = marginTop;
 
-      // Title
+      // Use Arial equivalent (helvetica)
+      const firstName =
+        application?.Cv_data?.firstName ||
+        userProfileInfo?.profile?.firstName ||
+        "";
+      const lastName =
+        application?.Cv_data?.lastName ||
+        userProfileInfo?.profile?.lastName ||
+        "";
+
       doc.setFont("helvetica", "bold");
       doc.setFontSize(18);
-      doc.text(
-        (application?.Cv_data?.firstName ||
-          userProfileInfo?.profile?.firstName ||
-          "") +
-          " " +
-          (application?.Cv_data?.lastName ||
-            userProfileInfo?.profile?.lastName ||
-            ""),
-        marginLeft,
-        cursorY
-      );
-      cursorY += 10; // Move cursor down
+      doc.text(`${firstName} ${lastName}`, marginLeft, cursorY);
+      cursorY += 10;
 
       // Contact Info
       doc.setFont("helvetica", "normal");
       doc.setFontSize(12);
-      doc.text(
-        `${application?.Cv_data?.phoneNumber || ""}  •   ${
-          selectedCV?.email || ""
-        }`,
-        marginLeft,
-        cursorY
-      );
+      const phone = application?.Cv_data?.phoneNumber || "";
+      const email = application?.Cv_data?.email || selectedCV?.email || "";
+      doc.text(`${phone}  •   ${email}`, marginLeft, cursorY);
       cursorY += 10;
 
-      // Horizontal line separator
+      // Separator
       doc.setDrawColor(150, 150, 150);
       doc.line(marginLeft, cursorY, 200, cursorY);
       cursorY += 10;
 
-      // Add Cover Letter Content
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(12);
-
-      application?.coverLetter?.forEach((paragraph, index) => {
-        let splitText = doc.splitTextToSize(
-          paragraph.replace(/<\/?[^>]+(>|$)/g, ""),
-          maxWidth
-        );
+      // Cover Letter Paragraphs
+      const paragraphs = application?.coverLetter || [];
+      paragraphs.forEach((paragraph, index) => {
+        const cleanText = paragraph.replace(/<\/?[^>]+(>|$)/g, "");
+        const splitText = doc.splitTextToSize(cleanText, maxWidth);
 
         if (cursorY + splitText.length * lineHeight > 280) {
-          doc.addPage(); // Add new page if text exceeds page height
-          cursorY = marginTop; // Reset cursor for new page
+          doc.addPage();
+          cursorY = marginTop;
         }
 
         doc.text(splitText, marginLeft, cursorY);
-        cursorY += splitText.length * lineHeight;
+        cursorY += splitText.length * lineHeight + 4; // extra space between paragraphs
       });
-      const companyName =
-        application?.company + "_" || "Esteemed Organization" + "_";
-      doc.save(
-        companyName +
-          (application?.Cv_data?.firstName ||
-            userProfileInfo?.profile?.firstName ||
-            "") +
-          " " +
-          (application?.Cv_data?.lastName ||
-            userProfileInfo?.profile?.lastName ||
-            "") +
-          "_cover_letter_" +
-          timestamp +
-          ".pdf"
-      );
 
-      // message.success("Cover letter PDF downloaded successfully");
+      // Final space before "Best regards"
+      if (cursorY + 16 > 280) {
+        doc.addPage();
+        cursorY = marginTop;
+      } else {
+        cursorY += 8; // space before closing
+      }
+
+      // doc.text("Best regards,", marginLeft, cursorY);
+      // cursorY += 8;
+      // doc.text(`${firstName} ${lastName}`, marginLeft, cursorY);
+
+      // File Name
+      const companyName =
+        (application?.company || "Esteemed Organization") + "_";
+      const fileName = `${companyName}${firstName} ${lastName}_cover_letter_${timestamp}.pdf`;
+
+      doc.save(fileName);
     } catch (error) {
       console.error("Error generating PDF:", error);
       message.error("Failed to download cover letter PDF");
