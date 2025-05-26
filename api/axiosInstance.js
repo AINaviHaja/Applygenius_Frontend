@@ -4,7 +4,7 @@ import { logoutAndReset } from "../src/logoutAndReset";
 
 // Create an Axios instance
 const api = axios.create({
-  baseURL: "https://n8n.applygenius.ai/webhook/",
+  baseURL: "https://n8napp.applygenius.ai/webhook/",
 });
 
 export const getAxios = async (endpoint, method, data = {}, isMultipart = false, blob = false) => {
