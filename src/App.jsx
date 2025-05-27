@@ -102,7 +102,7 @@ function App() {
 
     if (token && !valid) {
       logoutAndReset(); // Clears cookies + Redux
-      navigate("/signin"); // Redirect to sign-in
+      // navigate("/signin"); // Redirect to sign-in
     }
   }, []);
 
