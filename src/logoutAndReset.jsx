@@ -35,7 +35,7 @@ export const logoutAndReset = () => {
     localStorage.clear();
 
     // 🔥 Redirect to login page
-    window.location.href = "/signin";
+    window.location.href = "/";
   } catch (error) {
     console.error("Logout failed:", error);
     message.error(
