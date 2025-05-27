@@ -176,8 +176,8 @@ function App() {
         <Routes>
           <Route
             path="/"
-            // element={<ExternalRedirect url="https://applygenius.ai" />}
-            element={<HomePage />}
+            element={<ExternalRedirect url="https://applygenius.ai" />}
+            // element={<HomePage />}
           />
           {/* <Route path="/sales-resume" element={<SalesHomepage />} />
           <Route path="/marketing-resume" element={<MarketingHomePage />} /> */}
