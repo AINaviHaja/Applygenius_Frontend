@@ -18,11 +18,7 @@ const PrivateRoute = ({ children }) => {
   // }
 
   // For other routes, check authentication
-  return isAuthenticated || token ? (
-    children
-  ) : (
-    <Navigate to="https://applygenius.ai/" replace />
-  );
+  return isAuthenticated || token ? children : <Navigate to="/" replace />;
 };
 
 export default PrivateRoute;
