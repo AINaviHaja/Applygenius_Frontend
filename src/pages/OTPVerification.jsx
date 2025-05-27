@@ -350,7 +350,7 @@ function OTPVerification() {
           </a>
         </div> */}
         <div className="flex items-center justify-center w-full">
-          <a className="flex items-center" href="https://applygenius.ai/">
+          <a className="flex items-center" href="/">
             <svg
               className="h-8 w-8 sm:h-5 sm:w-5"
               viewBox="0 0 100 100"

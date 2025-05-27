@@ -162,13 +162,23 @@ function App() {
       {/* {showPricing && <PricingScreen />} */}
     </div>
   );
+  const ExternalRedirect = ({ url }) => {
+    useEffect(() => {
+      window.location.href = url;
+    }, [url]);
 
+    return null;
+  };
   return (
     <>
       {/* <GlobalInitializer /> */}
       <ErrorBoundary>
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route
+            path="/"
+            element={<ExternalRedirect url="https://applygenius.ai" />}
+            // element={<HomePage />}
+          />
           {/* <Route path="/sales-resume" element={<SalesHomepage />} />
           <Route path="/marketing-resume" element={<MarketingHomePage />} /> */}
           <Route path="/privacy" element={<PrivacyPolicy />} />
