@@ -52,6 +52,7 @@ import { logoutAndReset } from "./logoutAndReset";
 import { isTokenValid } from "./validateToken";
 import { MarketingHomePage } from "./components/landingpage/MarketingHomePage";
 import posthog from "posthog-js";
+import ErrorBoundary from "./components/ErrorBoundary";
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -165,106 +166,107 @@ function App() {
   return (
     <>
       {/* <GlobalInitializer /> */}
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/sales-resume" element={<SalesHomepage />} />
-        <Route path="/marketing-resume" element={<MarketingHomePage />} />
-        <Route path="/privacy" element={<PrivacyPolicy />} />
-        <Route path="/terms" element={<TermsOfService />} />
-        <Route path="/blog" element={<Blog />} />
-        <Route path="/contact" element={<ContactUs />} />
-        <Route path="/help" element={<HelpCenter />} />
-        <Route path="/signup" element={<Signup />} />
-        <Route path="/verify-code" element={<OTPVerification />} />
-        <Route path="/signin" element={<SignIn />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
+      <ErrorBoundary>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          {/* <Route path="/sales-resume" element={<SalesHomepage />} />
+          <Route path="/marketing-resume" element={<MarketingHomePage />} /> */}
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<TermsOfService />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/contact" element={<ContactUs />} />
+          <Route path="/help" element={<HelpCenter />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/verify-code" element={<OTPVerification />} />
+          <Route path="/signin" element={<SignIn />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
 
-        <Route path="/upload" element={<UploadScreen />} />
-        <Route path="/job-profile" element={<JobProfileScreen />} />
-        <Route
-          path="/create-application-kit"
-          element={<CreateApplicationKit />}
-        />
-        <Route
-          path="/dashboard"
-          element={
-            <PrivateRoute>
-              <Layout>
-                <Dashboard />
-              </Layout>
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/resume"
-          element={
-            <PrivateRoute>
-              <Layout>
-                <Resume />
-              </Layout>
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/resume/add"
-          element={
-            <PrivateRoute>
-              <Layout>
-                <AddCV />
-              </Layout>
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/applications"
-          element={
-            <PrivateRoute>
-              <Layout>
-                <Applications />
-              </Layout>
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/jobs"
-          element={
-            <PrivateRoute>
-              <Layout>
-                <Jobs />
-              </Layout>
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/settings"
-          element={
-            <PrivateRoute>
-              <Layout>
-                <Settings />
-              </Layout>
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/button-demo"
-          element={
-            <PrivateRoute>
-              <Layout>
-                <ButtonDemoPage />
-              </Layout>
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/success"
-          element={
-            <PrivateRoute>
-              <Success />
-            </PrivateRoute>
-          }
-        />
-        {/* <Route
+          <Route path="/upload" element={<UploadScreen />} />
+          <Route path="/job-profile" element={<JobProfileScreen />} />
+          <Route
+            path="/create-application-kit"
+            element={<CreateApplicationKit />}
+          />
+          <Route
+            path="/dashboard"
+            element={
+              <PrivateRoute>
+                <Layout>
+                  <Dashboard />
+                </Layout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/resume"
+            element={
+              <PrivateRoute>
+                <Layout>
+                  <Resume />
+                </Layout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/resume/add"
+            element={
+              <PrivateRoute>
+                <Layout>
+                  <AddCV />
+                </Layout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/applications"
+            element={
+              <PrivateRoute>
+                <Layout>
+                  <Applications />
+                </Layout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/jobs"
+            element={
+              <PrivateRoute>
+                <Layout>
+                  <Jobs />
+                </Layout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <PrivateRoute>
+                <Layout>
+                  <Settings />
+                </Layout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/button-demo"
+            element={
+              <PrivateRoute>
+                <Layout>
+                  <ButtonDemoPage />
+                </Layout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/success"
+            element={
+              <PrivateRoute>
+                <Success />
+              </PrivateRoute>
+            }
+          />
+          {/* <Route
           path="*"
           element={
             <PrivateRoute>
@@ -272,8 +274,9 @@ function App() {
             </PrivateRoute>
           }
         /> */}
-        <Route path="*" element={<FallbackRedirect />} />
-      </Routes>
+          <Route path="*" element={<FallbackRedirect />} />
+        </Routes>
+      </ErrorBoundary>
     </>
   );
 }

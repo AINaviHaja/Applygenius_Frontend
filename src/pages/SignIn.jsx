@@ -162,7 +162,7 @@ function SignIn() {
       <div className="w-full max-w-md space-y-6 bg-white p-6 sm:p-8 md:p-10 rounded-xl shadow-lg">
         {/* Logo */}
         <div className="flex items-center justify-center">
-          <a href="/" className="flex items-center">
+          <a href="https://applygenius.ai/" className="flex items-center">
             <svg
               className="h-8 w-8"
               viewBox="0 0 100 100"

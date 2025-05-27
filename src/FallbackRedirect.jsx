@@ -6,7 +6,7 @@ const FallbackRedirect = () => {
   return userId ? (
     <Navigate to="/applications" replace />
   ) : (
-    <Navigate to="/" replace />
+    <Navigate to="https://applygenius.ai/" replace />
   );
 };
 

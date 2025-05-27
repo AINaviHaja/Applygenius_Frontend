@@ -4,10 +4,11 @@ trigger:
       - main
   paths:
     exclude:
-      - '*'
+      - "*"
 variables:
   Devozy_DUMMY_VARIABLE: ID_7XXyGdhZ
   IMAGE_NAME: PLN1000003_MERN_Production
+
 pool:
   vmImage: ubuntu-latest
 steps:

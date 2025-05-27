@@ -334,7 +334,7 @@ export function HomePage() {
                 </div>
                 {/* Rating Text */}
                 <span className="text-xs text-[#D9D9D9] mt-1">
-                  Used by 3,500+ job seekers in sales
+                  Used by 500+ professionals
                 </span>
               </div>
             </div>
