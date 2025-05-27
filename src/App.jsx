@@ -169,8 +169,8 @@ function App() {
       <ErrorBoundary>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/sales-resume" element={<SalesHomepage />} />
-          <Route path="/marketing-resume" element={<MarketingHomePage />} />
+          {/* <Route path="/sales-resume" element={<SalesHomepage />} />
+          <Route path="/marketing-resume" element={<MarketingHomePage />} /> */}
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfService />} />
           <Route path="/blog" element={<Blog />} />
