@@ -59,7 +59,7 @@ function App() {
   // const { showPricing, subscriptionDetails } = useSelector(
   //   (state) => state.subscription
   // );
-  const { user } = useSelector((state) => state.auth);
+  const { user, userProfileInfo } = useSelector((state) => state.auth);
   // const { planDetails } = useSelector((state) => state.landing);
   // console.log(planDetails, "planDetails");
 
@@ -86,6 +86,15 @@ function App() {
     dispatch(resetResume());
     dispatch(resetSubscription());
   }, [dispatch]);
+
+  useEffect(() => {
+    if (userProfileInfo?.email) {
+      posthog.identify(userProfileInfo._id, {
+        email: userProfileInfo.email,
+        name: userProfileInfo.name,
+      });
+    }
+  }, [userProfileInfo]);
 
   useEffect(() => {
     // if (userid != "undefined" && userid != null) {

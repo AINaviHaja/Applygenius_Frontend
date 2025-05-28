@@ -51,6 +51,7 @@ import AtsScorePanel from "./KitDetails/AtsScorePanel";
 import SuggestionsPanel from "./KitDetails/SuggestionPanel";
 import TestCheckbox from "./KitDetails/TestCheckbox";
 import ResumeDisplay from "./KitDetails/ResumeDisplay";
+import posthog from "posthog-js";
 
 function CVAnalyzeModal({ onClose }) {
   const dispatch = useDispatch();
@@ -836,6 +837,19 @@ function CVAnalyzeModal({ onClose }) {
     }
   };
 
+  const handlePostHog = (category, label) => {
+    if (userProfileInfo?._id) {
+      posthog.identify(userProfileInfo._id, {
+        email: userProfileInfo.email,
+        name: userProfileInfo.name,
+      });
+    }
+    posthog.capture("button_clicked", {
+      category: category,
+      label: label,
+    });
+  };
+
   const handleGenerate = () => {
     dispatch(setSelectedApplicationKit(null));
     const postData = {
@@ -859,6 +873,10 @@ function CVAnalyzeModal({ onClose }) {
         if (jobData?.length == 2) {
           dispatch(setRestrictEdit(true));
         }
+        handlePostHog(
+          "Tailored CV",
+          `Completed generating ${jobData?.length + 1} Tailored CVs`
+        );
         console.log(res, "check response from an api");
         dispatch(setShowFullScreenModal(true));
         let parsedData =
@@ -966,6 +984,7 @@ function CVAnalyzeModal({ onClose }) {
       });
   };
   console.log(analyzedData, "analyzed data in generate function");
+
   return (
     <>
       <Transition.Root
