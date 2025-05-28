@@ -34,6 +34,7 @@ import {
   setAnalyzedData,
 } from "../store/slices/resumeSlice";
 import CVAnalyzeModal from "./CVAnalyzeModal";
+import posthog from "posthog-js";
 
 // import SignUp_Kit from './SignUp_Kit';
 
@@ -75,6 +76,8 @@ function ResumeUploadModal({ isOpen, onClose }) {
     (state) => state.applicationKit
   );
   const userid = Cookies.get("userid");
+  const { userProfileInfo } = useSelector((state) => state.auth);
+
   // if(file.type ==="application/vnd.openxmlformats-officedocument.wordprocessingml.document"){
 
   // }
@@ -407,6 +410,18 @@ function ResumeUploadModal({ isOpen, onClose }) {
     }
   };
 
+  const handlePostHog = (category, label) => {
+    posthog.identify(userProfileInfo._id, {
+      email: userProfileInfo.email,
+      name: userProfileInfo.name,
+    });
+
+    posthog.capture("button_clicked", {
+      category: category,
+      label: label,
+    });
+  };
+
   // Form Submission
   const handleAnalyze = async () => {
     setIsError("");
@@ -468,6 +483,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
         .then((res) => {
           dispatch(setShowAnalyzeScreenModal(true));
           dispatch(setIsAnalyze(false));
+          handlePostHog("cv_analyze", "analyze_button_clicked");
           // let parsedData =
           //   typeof res?.[0] == "string" ? JSON.parse(res?.[0]) : res?.[0];
           // const skillsFormat = (data) => {

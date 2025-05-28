@@ -1594,30 +1594,30 @@ function Applications() {
               <div className="flex sm:justify-end justify-center">
                 <button
                   onClick={() => {
-                    // getAxios(
-                    //   "sub_user_details",
-                    //   "post",
-                    //   { userId: userid },
-                    //   false
-                    // )
-                    //   .then((res) => {
-                    //     console.log(userid, "user id", res?.[0]);
-                    //     dispatch(setSubscriptionDetails(res?.[0]));
+                    getAxios(
+                      "sub_user_details",
+                      "post",
+                      { userId: userid },
+                      false
+                    )
+                      .then((res) => {
+                        console.log(userid, "user id", res?.[0]);
+                        dispatch(setSubscriptionDetails(res?.[0]));
 
-                    const canCreate = checkPerformAction(
-                      planDetails,
-                      subscriptionDetails,
-                      "create",
-                      jobData?.length || 0
-                    );
+                        const canCreate = checkPerformAction(
+                          planDetails,
+                          res?.[0],
+                          "create",
+                          jobData?.length || 0
+                        );
 
-                    if (canCreate) {
-                      dispatch(setShowModal(true));
-                    } else {
-                      setUpgradeModalOpen(true);
-                    }
-                    // })
-                    // .catch(console.log);
+                        if (canCreate) {
+                          dispatch(setShowModal(true));
+                        } else {
+                          setUpgradeModalOpen(true);
+                        }
+                      })
+                      .catch(console.log);
                   }}
                   className="flex items-center px-6 py-3 sm:px-4 sm:py-2 bg-primarybtn text-white text-base sm:text-sm rounded-full sm:rounded-full hover:bg-primarybtn/90 transition-colors whitespace-nowrap"
                 >
