@@ -149,12 +149,12 @@ function ResumeDetailsModal({ onClose }) {
   const [companyName, setCompanyName] = useState("");
   const [isSavingCompany, setIsSavingCompany] = useState(false);
   const [expandedSections, setExpandedSections] = useState({
-    personalDetails: true,
-    professionalSummary: true,
-    employmentHistory: true,
-    educationHistory: true,
-    skills: true,
-    customSections: true,
+    personalDetails: false,
+    professionalSummary: false,
+    employmentHistory: false,
+    educationHistory: false,
+    skills: false,
+    customSections: false,
   });
 
   useEffect(() => {
@@ -173,7 +173,7 @@ function ResumeDetailsModal({ onClose }) {
   //     templateRef.current.innerHTML = ""; // ✅ Clear previous content
   //   }
   // }, [template]);
-  console.log(resumeData, "template name 116");
+
   const fetchTemplate = async () => {
     let processedHtml = await HtmlPreview(resumeData, userProfileInfo);
     // console.log(templateName, "template name 117");
@@ -1374,7 +1374,7 @@ function ResumeDetailsModal({ onClose }) {
           {/* Left Side: Editable Form */}
           <div className="w-full sm:w-[50%] p-6 shadow-sm overflow-y-auto ">
             {/* Header Section */}
-            <div className="px-6 py-4 bg-gray-100 flex items-center justify-between">
+            <div className="px-6 py-4 bg-gray-100">
               <div className="flex items-center space-x-4">
                 <button
                   type="button"
@@ -1383,59 +1383,69 @@ function ResumeDetailsModal({ onClose }) {
                 >
                   <ArrowUturnLeftIcon className="w-6 h-6 text-gray-700" />
                 </button>
-                <h2 className="text-lg font-semibold">
-                  {resumeData?.firstName} {resumeData?.lastName} {" - "}
-                  {resumeData?.appliedJobTitle}
-                </h2>
-              </div>
-
-              {/* Company Name Display */}
-              <div className="flex items-center gap-2">
-                {isEditingCompany ? (
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      value={companyName}
-                      onChange={(e) => setCompanyName(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") handleUpdateCompany();
-                        if (e.key === "Escape") handleCancelEditCompany();
-                      }}
-                      placeholder="Enter company name"
-                      className="px-3 py-1 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      autoFocus
-                    />
-                    <button
-                      onClick={handleUpdateCompany}
-                      disabled={isSavingCompany || !companyName.trim()}
-                      className="p-1 text-green-600 hover:text-green-700 disabled:opacity-50"
-                      title="Save"
-                    >
-                      <CheckCircleIcon className="w-5 h-5" />
-                    </button>
-                    <button
-                      onClick={handleCancelEditCompany}
-                      disabled={isSavingCompany}
-                      className="p-1 text-red-600 hover:text-red-700"
-                      title="Cancel"
-                    >
-                      <XMarkIcon className="w-5 h-5" />
-                    </button>
+                <div className="flex flex-col">
+                  <h2 className="text-lg font-semibold">
+                    {resumeData?.firstName} {resumeData?.lastName} {" - "}
+                    {resumeData?.appliedJobTitle}
+                  </h2>
+                  <div className="flex items-center gap-2 mt-1">
+                    {isEditingCompany ? (
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-gray-600">
+                          Applied for {resumeData?.appliedJobTitle} at
+                        </span>
+                        <input
+                          type="text"
+                          value={companyName}
+                          onChange={(e) => setCompanyName(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") handleUpdateCompany();
+                            if (e.key === "Escape") handleCancelEditCompany();
+                          }}
+                          placeholder="Enter company name"
+                          className="px-3 py-1 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          autoFocus
+                        />
+                        <button
+                          onClick={handleUpdateCompany}
+                          disabled={isSavingCompany || !companyName.trim()}
+                          className="p-1 text-green-600 hover:text-green-700 disabled:opacity-50"
+                          title="Save"
+                        >
+                          <CheckCircleIcon className="w-5 h-5" />
+                        </button>
+                        <button
+                          onClick={handleCancelEditCompany}
+                          disabled={isSavingCompany}
+                          className="p-1 text-red-600 hover:text-red-700"
+                          title="Cancel"
+                        >
+                          <XMarkIcon className="w-5 h-5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-gray-600">
+                          Applied for{" "}
+                          <span className="font-medium text-gray-900">
+                            {resumeData?.appliedJobTitle}
+                          </span>{" "}
+                          at{" "}
+                          <span className="font-medium text-gray-900">
+                            {companyName || "No company"}
+                          </span>
+                        </span>
+                        <button
+                          onClick={() => setIsEditingCompany(true)}
+                          className="p-1 text-gray-500 hover:text-gray-700"
+                          title="Edit company name"
+                        >
+                          <PencilIcon className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
                   </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-gray-700">
-                      {companyName || "No company"}
-                    </span>
-                    <button
-                      onClick={() => setIsEditingCompany(true)}
-                      className="p-1 text-gray-500 hover:text-gray-700"
-                      title="Edit company name"
-                    >
-                      <PencilIcon className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
+                </div>
               </div>
             </div>
             {/* <p className="text-center text-sm font-semibold text-black-500">
@@ -2299,94 +2309,7 @@ function ResumeDetailsModal({ onClose }) {
                   ))}
                 </div>
               </div>
-              {/* Divider */}
-              {/* <hr className="my-8 border-gray-300" />
-                <div className="mt-6">
-                  <h3 className="text-lg font-semibold text-gray-900 flex items-center justify-between">
-                    Projects
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setResumeData((prev) => ({
-                          ...prev,
-                          projects: [
-                            ...(prev.projects || []),
-                            {
-                              title: "",
-                              description: "",
-                              technologies: [],
-                            },
-                          ],
-                        }));
-                      }}
-                      className="flex items-center px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700"
-                    >
-                      <PlusIcon className="h-4 w-4 mr-1" />
-                      Add Project
-                    </button>
-                  </h3>
-                  {resumeData?.projects?.map((project, index) => (
-                    <div
-                      key={`project-${index}`}
-                      className="mt-4 p-4 bg-white shadow-lg border rounded-lg relative"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setResumeData((prev) => ({
-                            ...prev,
-                            projects: prev.projects.filter(
-                              (_, i) => i !== index
-                            ),
-                          }));
-                        }}
-                        className="absolute top-2 right-2 text-red-500 hover:text-red-700"
-                      >
-                        <TrashIcon className="w-5 h-5" />
-                      </button>
-                      <h4 className="text-indigo-600 font-semibold text-lg">
-                        {project.title || "New Project"}
-                      </h4>
-                      <div className="grid grid-cols-1 gap-4 mt-2">
-                        <div>
-                          <label className="block text-sm text-gray-500 mb-1">
-                            Title
-                          </label>
-                          <input
-                            type="text"
-                            value={project.title || ""}
-                            onChange={(e) =>
-                              handleArrayChange(
-                                "projects",
-                                index,
-                                "title",
-                                e.target.value
-                              )
-                            }
-                            className="w-full px-3 py-2 border rounded-md focus:ring-indigo-500 focus:border-indigo-500"
-                          />
-                        </div>
-                      </div>
 
-                      <label className="block text-sm text-gray-500 mt-3 mb-1">
-                        Description
-                      </label>
-                      <textarea
-                        value={project.description || ""}
-                        onChange={(e) =>
-                          handleArrayChange(
-                            "projects",
-                            index,
-                            "description",
-                            e.target.value
-                          )
-                        }
-                        className="mt-2 w-full p-3 border rounded-md h-24 focus:ring-indigo-500 focus:border-indigo-500"
-                      />
-                    </div>
-                  ))}
-                </div> */}
-              {/* Divider */}
               <hr className="my-8 border-gray-300" />
               {/* Skills Section */}
               <div className="mt-6">
@@ -2517,7 +2440,7 @@ function ResumeDetailsModal({ onClose }) {
                   ))}
                 </div>
               </div>
-
+              <hr className="my-8 border-gray-300" />
               {/* Custom Sections */}
               <div className="mt-6 mb-6">
                 <div
@@ -2888,7 +2811,6 @@ function ResumeDetailsModal({ onClose }) {
                       </button>
                     </Tooltip>
                   </div>
-                  {console.log(template, "template")}
                   <div
                     ref={templateRef}
                     dangerouslySetInnerHTML={{ __html: template }}
