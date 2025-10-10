@@ -653,6 +653,39 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
             </div>
           </motion.section>
         )}
+      {/* Others Section */}
+      {resumeData?.others?.length > 0 && (
+        <motion.section
+          className="bg-white rounded-xl p-5 border border-gray-200"
+          variants={itemVariants}
+        >
+          <h2 className="text-lg font-bold mb-4 text-gray-800 flex items-center">
+            <div className="bg-gray-100 p-2 rounded-lg mr-3">
+              <DocumentTextIcon className="w-5 h-5 text-gray-700" />
+            </div>
+            Other Activities
+          </h2>
+
+          <div className="space-y-4">
+            {resumeData.others.map((item, i) => (
+              <div
+                key={i}
+                className="bg-gray-50 p-4 rounded-lg border border-gray-200"
+              >
+                {item.title && (
+                  <h3 className="font-bold text-gray-800 mb-2 flex items-start">
+                    <CheckBadgeIcon className="w-5 h-5 text-gray-600 mr-2 flex-shrink-0 mt-0.5" />
+                    {item.title}
+                  </h3>
+                )}
+                {item.content && (
+                  <p className="text-gray-700 text-sm ml-7">{item.content}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        </motion.section>
+      )}
     </motion.div>
   );
 };
