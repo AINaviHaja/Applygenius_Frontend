@@ -1927,9 +1927,9 @@ function Applications() {
                       <h3 className="text-xl font-semibold text-gray-800">
                         ATS Score
                       </h3>
-                      <p className="text-3xl font-bold text-gray-900">
+                      {/* <p className="text-3xl font-bold text-gray-900">
                         {reportData?.atsScore || 0}%
-                      </p>
+                      </p> */}
                     </div>
 
                     <div className="mt-4">

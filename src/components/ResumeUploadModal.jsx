@@ -64,6 +64,8 @@ function ResumeUploadModal({ isOpen, onClose }) {
   const [expandedResumeList, setExpandedResumeList] = useState(false);
   const [isError, setIsError] = useState("");
   const [linkedinUrlError, setLinkedinUrlError] = useState("");
+  const [isLoadingResumes, setIsLoadingResumes] = useState(false);
+  const [companyName, setCompanyName] = useState("");
   const [tone, setTone] = useState(2);
   const [toneDetails, setToneDetails] = useState({
     label: "Neutral",
@@ -209,6 +211,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
   const refreshJob = () => {
     dispatch(setJobData([])); // Clear previous data before new request
     dispatch(setJobLoading(true)); // Set loading true
+    setCompanyName("");
     setTone(2);
     setToneDetails({
       label: "Neutral",
@@ -251,6 +254,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
     setPrimaryResume("");
     setIsError("");
     setLinkedinURL("");
+    setCompanyName("");
     setTone(2);
     setToneDetails({
       label: "Neutral",
@@ -310,6 +314,9 @@ function ResumeUploadModal({ isOpen, onClose }) {
       }
       formData.append("userid", userid);
       formData.append("tone", toneDetails?.label);
+      if (companyName?.trim()) {
+        formData.append("companyName", companyName.trim());
+      }
 
       // const formData1 = new FormData();
       // const postData = checkResumeType=="linkedin"?formData1:formData
@@ -379,13 +386,12 @@ function ResumeUploadModal({ isOpen, onClose }) {
         .catch((e) => {
           setLoading(false);
           console.error("Generation error:", e);
-          dispatch(
-            setError(
-              e.message ||
-                e?.response?.data?.message ||
-                "There is an issue in processing your cv, please try again"
-            )
-          );
+          const errorMessage = e?.response?.status === 413
+            ? "Please check the uploaded file, its size is too large to process"
+            : e.message ||
+              e?.response?.data?.message ||
+              "There is an issue in processing your cv, please try again";
+          dispatch(setError(errorMessage));
           // message.error(e.message);
           // setIsError(
           //   e?.response?.data?.message ||
@@ -397,11 +403,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
           //     "There is an issue in processing your cv, please try again"
           // );
           setShowApplicationKit(false);
-          setIsError(
-            e?.response?.data?.message ||
-              e.message ||
-              "There is an issue in processing your cv, please try again"
-          );
+          setIsError(errorMessage);
         });
     } catch (err) {
       console.error("Generation error:", err);
@@ -474,6 +476,9 @@ function ResumeUploadModal({ isOpen, onClose }) {
       }
       formData.append("userid", userid);
       formData.append("tone", toneDetails?.label);
+      if (companyName?.trim()) {
+        formData.append("company", companyName.trim());
+      }
 
       // const formData1 = new FormData();
       // const postData = checkResumeType=="linkedin"?formData1:formData
@@ -527,13 +532,12 @@ function ResumeUploadModal({ isOpen, onClose }) {
         .catch((e) => {
           setLoading(false);
           console.error("Generation error:", e);
-          dispatch(
-            setError(
-              e.message ||
-                e?.response?.data?.message ||
-                "There is an issue in processing your cv, please try again"
-            )
-          );
+          const errorMessage = e?.response?.status === 413
+            ? "Please check the uploaded file, its size is too large to process"
+            : e.message ||
+              e?.response?.data?.message ||
+              "There is an issue in processing your cv, please try again";
+          dispatch(setError(errorMessage));
           // message.error(e.message);
           // setIsError(
           //   e?.response?.data?.message ||
@@ -545,11 +549,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
           //     "There is an issue in processing your cv, please try again"
           // );
           setShowApplicationKit(false);
-          setIsError(
-            e?.response?.data?.message ||
-              e.message ||
-              "There is an issue in processing your cv, please try again"
-          );
+          setIsError(errorMessage);
         });
     } catch (err) {
       console.error("Generation error:", err);
@@ -563,6 +563,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
     dispatch(setShowModal(false));
     handleRefresh();
     setIsError("");
+    setCompanyName("");
     setTone(2);
     setToneDetails({
       label: "Neutral",
@@ -592,6 +593,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
   console.log(tone, toneDetails, "selcted tone");
   useEffect(() => {
     if (resumeType === "existing") {
+      setIsLoadingResumes(true);
       const payload = JSON.stringify({ userid });
       getAxios("getprfile-v2", "post", payload, false)
         .then((res) => {
@@ -604,6 +606,9 @@ function ResumeUploadModal({ isOpen, onClose }) {
         })
         .catch(() => {
           setResumeList([]);
+        })
+        .finally(() => {
+          setIsLoadingResumes(false);
         });
     }
   }, [resumeType]);
@@ -690,18 +695,19 @@ function ResumeUploadModal({ isOpen, onClose }) {
             <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity backdrop-blur-sm" />
           </Transition.Child>
 
-          <div className="fixed inset-0 z-10 overflow-y-auto">
-            <div className="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-              <Transition.Child
-                as={Fragment}
-                enter="ease-out duration-300"
-                enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                enterTo="opacity-100 translate-y-0 sm:scale-100"
-                leave="ease-in duration-200"
-                leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-                leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-              >
-                <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-6 pb-6 pt-5 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-2xl mx-auto">
+          <div className="fixed inset-0 z-10 flex items-center justify-center p-4">
+            <Transition.Child
+              as={Fragment}
+              enter="ease-out duration-300"
+              enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+              enterTo="opacity-100 translate-y-0 sm:scale-100"
+              leave="ease-in duration-200"
+              leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+              leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+            >
+              <Dialog.Panel className="relative flex flex-col bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh]">
+                {/* Fixed Header */}
+                <div className="flex-shrink-0 px-6 pt-5 pb-4 border-b border-gray-200">
                   <div className="absolute right-4 top-4">
                     <button
                       type="button"
@@ -718,6 +724,31 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       New Application Kit
                       {/* </span> */}
                     </Dialog.Title>
+                  </div>
+                </div>
+
+                {/* Scrollable Content */}
+                <div className="flex-1 overflow-y-auto px-6 py-4">
+                  {/* Company Name Input */}
+                  <div className="mt-3">
+                    <label
+                      htmlFor="companyName"
+                      className="block text-sm font-medium text-gray-700 mb-2"
+                    >
+                      Company Name (Optional)
+                    </label>
+                    <input
+                      id="companyName"
+                      type="text"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      placeholder="Enter the company name..."
+                      value={companyName}
+                      onChange={(e) => setCompanyName(e.target.value)}
+                    />
+                    <p className="mt-1 text-xs text-gray-500">
+                      Adding the company name helps personalize your application
+                      kit
+                    </p>
                   </div>
                   {/* Resume Input */}
                   <div className="mt-2">
@@ -745,7 +776,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       >
                         Choose from Uploaded Resumes
                       </button>
-                      <button
+                      {/* <button
                         className={`px-4 py-2 text-sm rounded-md border-2 ${
                           resumeType === "linkedin"
                             ? "text-primarybtn border-primarybtn"
@@ -755,7 +786,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         // disabled={true}
                       >
                         LinkedIn Profile
-                      </button>
+                      </button>*/}
                     </div>
 
                     {resumeType === "upload" && (
@@ -867,7 +898,16 @@ function ResumeUploadModal({ isOpen, onClose }) {
 
                     {resumeType === "existing" && (
                       <div className="mt-2 space-y-3">
-                        {resumeList.length === 0 ? (
+                        {isLoadingResumes ? (
+                          <div className="flex justify-center items-center bg-gray-100 p-8 rounded-md">
+                            <div className="flex flex-col items-center">
+                              <div className="w-8 h-8 border-4 border-primarybtn border-t-transparent rounded-full animate-spin"></div>
+                              <p className="mt-3 text-sm text-gray-600">
+                                Loading resumes...
+                              </p>
+                            </div>
+                          </div>
+                        ) : resumeList.length === 0 ? (
                           <div className="text-gray-500 text-sm bg-gray-100 p-4 rounded-md">
                             No resumes found. Please upload a resume to get
                             started.
@@ -900,31 +940,39 @@ function ResumeUploadModal({ isOpen, onClose }) {
                             <label className="block text-sm font-medium text-gray-700 mb-2">
                               Previously Uploaded Resumes
                             </label>
-                            {resumeList?.length > 0 &&
-                              resumeList.map((resume, index) => (
-                                <div
-                                  key={index}
-                                  className={`flex justify-between items-center px-3 py-2 rounded cursor-pointer ${
-                                    resume?._id === primaryResume?._id
-                                      ? "font-semibold"
-                                      : "hover:bg-gray-200"
-                                  }`}
-                                  onClick={() => {
-                                    setPrimaryResume(resume);
-                                    setExpandedResumeList(false);
-                                  }}
-                                >
-                                  {console.log(primaryResume, "primary resume")}{" "}
-                                  <span>
-                                    {resume?.firstName + " " + resume?.lastName}
-                                  </span>
-                                  {resume?._id === primaryResume?._id && (
-                                    <span className="text-primarybtn text-xs">
-                                      Active Resume
+                            {/* Custom scrollbar: 120px max height, slim scrollbar with no arrow buttons */}
+                            <div className="max-h-[120px] overflow-y-auto space-y-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-gray-200 [&::-webkit-scrollbar-thumb]:bg-gray-400 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-button]:hidden">
+                              {resumeList?.length > 0 &&
+                                resumeList.map((resume, index) => (
+                                  <div
+                                    key={index}
+                                    className={`flex justify-between items-center px-3 py-2 rounded cursor-pointer ${
+                                      resume?._id === primaryResume?._id
+                                        ? "font-semibold"
+                                        : "hover:bg-gray-200"
+                                    }`}
+                                    onClick={() => {
+                                      setPrimaryResume(resume);
+                                      setExpandedResumeList(false);
+                                    }}
+                                  >
+                                    {console.log(
+                                      primaryResume,
+                                      "primary resume"
+                                    )}{" "}
+                                    <span>
+                                      {resume?.firstName +
+                                        " " +
+                                        resume?.lastName}
                                     </span>
-                                  )}
-                                </div>
-                              ))}
+                                    {resume?._id === primaryResume?._id && (
+                                      <span className="text-primarybtn text-xs">
+                                        Active Resume
+                                      </span>
+                                    )}
+                                  </div>
+                                ))}
+                            </div>
                           </div>
                         )}
                       </div>
@@ -1061,8 +1109,11 @@ function ResumeUploadModal({ isOpen, onClose }) {
                   <div className="mt-3">
                     <ToneSlider value={tone} onChange={onChangeTone} />
                   </div>
-                  {/* Buttons */}
-                  <div className="mt-4 flex justify-between">
+                </div>
+
+                {/* Fixed Footer */}
+                <div className="flex-shrink-0 px-6 py-4 border-t border-gray-200 bg-gray-50">
+                  <div className="flex justify-between">
                     <button
                       className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-300"
                       onClick={handleApplicationKitClose}
@@ -1095,9 +1146,9 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       </button> */}
                     </div>
                   </div>
-                </Dialog.Panel>
-              </Transition.Child>
-            </div>
+                </div>
+              </Dialog.Panel>
+            </Transition.Child>
           </div>
         </Dialog>
       </Transition.Root>
