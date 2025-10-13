@@ -1813,7 +1813,7 @@ function Applications() {
                         </div>
                       </th>
                       <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
-                        Action
+                        <span className="text-blue-600 font-bold">Action</span>
                       </th>
                     </tr>
                   </thead>
