@@ -4,10 +4,13 @@ trigger:
       - main
   paths:
     exclude:
-      - "*"
+      - '*'
 variables:
-  Devozy_DUMMY_VARIABLE: ID_y9qjSqZP
+  Devozy_DUMMY_VARIABLE: ID_jgbgwUVY
   IMAGE_NAME: PLN1000003_MERN_Production
+  group: frontend-secrets
+  name: IMAGE_NAME
+  value: PLN1000014_MERN_Development
 pool:
   vmImage: ubuntu-latest
 steps:
