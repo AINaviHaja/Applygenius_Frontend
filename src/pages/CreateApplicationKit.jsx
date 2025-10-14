@@ -58,6 +58,7 @@ function CreateApplicationKit({
   const [showApplicationKit, setShowApplicationKit] = useState(false);
   const [isDraggingCV, setIsDraggingCV] = useState(false);
   const [isDraggingJD, setIsDraggingJD] = useState(false);
+  const [companyName, setCompanyName] = useState("");
   const [tone, setTone] = useState(2);
   const [toneDetails, setToneDetails] = useState({
     label: "Neutral",
@@ -125,6 +126,7 @@ function CreateApplicationKit({
     let data = JSON.stringify({
       userid: userid,
     });
+    setCompanyName("");
     setTone(2);
     setToneDetails({
       label: "Neutral",
@@ -337,6 +339,9 @@ function CreateApplicationKit({
       }
       formData.append("userid", userid);
       formData.append("tone", toneDetails?.label);
+      if (companyName?.trim()) {
+        formData.append("company", companyName.trim());
+      }
       // const url = initResumeType == "linkedin" ? "cv-engine-li" : "Cvengine-V2";
       const url = initResumeType == "linkedin" ? "analyze-li" : "analyze";
 
@@ -726,6 +731,28 @@ function CreateApplicationKit({
           </div>
         </div>
       )}
+
+      {/* Company Name Input */}
+      <div className="mt-4">
+        <label
+          htmlFor="companyName"
+          className="block text-sm font-medium text-gray-700 mb-2"
+        >
+          Company Name (Optional)
+        </label>
+        <input
+          id="companyName"
+          type="text"
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          placeholder="Enter the company name..."
+          value={companyName}
+          onChange={(e) => setCompanyName(e.target.value)}
+        />
+        <p className="mt-1 text-xs text-gray-500">
+          Adding the company name helps personalize your application kit
+        </p>
+      </div>
+
       <div className="mt-4">
         <ToneSlider value={tone} onChange={onChangeTone} />
       </div>

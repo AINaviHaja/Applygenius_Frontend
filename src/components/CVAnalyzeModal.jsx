@@ -412,9 +412,33 @@ function CVAnalyzeModal({ onClose }) {
   };
 
   const handleClose = () => {
+    // Remove the history entry when closing
+    if (window.history.state?.modalOpen) {
+      window.history.back();
+    }
     dispatch(setShowAnalyzeScreenModal(false));
     onClose();
   };
+
+  // Handle browser back button
+  useEffect(() => {
+    if (showAnalyzeScreenModal) {
+      // Push a new state when modal opens
+      window.history.pushState({ modalOpen: true }, '');
+
+      const handlePopState = (event) => {
+        // Close modal when back button is pressed
+        dispatch(setShowAnalyzeScreenModal(false));
+        if (onClose) onClose();
+      };
+
+      window.addEventListener('popstate', handlePopState);
+
+      return () => {
+        window.removeEventListener('popstate', handlePopState);
+      };
+    }
+  }, [showAnalyzeScreenModal, dispatch, onClose]);
 
   // Handle changes for text inputs
   const handleChange = (key, value) => {
@@ -849,7 +873,7 @@ function CVAnalyzeModal({ onClose }) {
       label: label,
     });
   };
-
+  console.log(analyzedData, "analyzed data before generate function");
   const handleGenerate = () => {
     dispatch(setSelectedApplicationKit(null));
     const postData = {
@@ -863,7 +887,7 @@ function CVAnalyzeModal({ onClose }) {
     setSubmitDisable(true);
     dispatch(setJobIsLoading(true));
     getAxios("tailorecv", "post", postData, false)
-      .then((res) => {
+      .then(async (res) => {
         getAxios("sub_user_details", "post", { userId: userid }, false)
           .then((res) => {
             dispatch(setSubscriptionDetails(res?.[0]));
@@ -912,6 +936,18 @@ function CVAnalyzeModal({ onClose }) {
           })),
         };
 
+        let othersData = parsedData?.others?.length > 0 && {
+          id: 3,
+          title: "Other Activities",
+          items: parsedData.others.map((o) => ({
+            name: o.title || "",
+            description: o.content || "",
+            location: "",
+            startDate: "",
+            endDate: "",
+          })),
+        };
+
         let finalizedCustomSection = [];
 
         const hasCertificationsSection =
@@ -925,6 +961,12 @@ function CVAnalyzeModal({ onClose }) {
             (section) => section?.title?.toLowerCase().trim() === "achievements"
           ) ?? false;
 
+        const hasOthersSection =
+          parsedData?.customSections?.some(
+            (section) =>
+              section?.title?.toLowerCase().trim() === "other activities"
+          ) ?? false;
+
         if (parsedData?.customSections?.length > 0) {
           finalizedCustomSection = [...parsedData.customSections];
           if (certificationsData && !hasCertificationsSection) {
@@ -933,10 +975,14 @@ function CVAnalyzeModal({ onClose }) {
           if (achievementsData && !hasAchievementsSection) {
             finalizedCustomSection.unshift(achievementsData); // put achievements first
           }
+          if (othersData && !hasOthersSection) {
+            finalizedCustomSection.push(othersData);
+          }
         } else {
           if (achievementsData) finalizedCustomSection.push(achievementsData);
           if (certificationsData)
             finalizedCustomSection.push(certificationsData);
+          if (othersData) finalizedCustomSection.push(othersData);
         }
         let modifiedData = {
           ...parsedData,
@@ -972,7 +1018,13 @@ function CVAnalyzeModal({ onClose }) {
             followUp: res?.[0]?.followUp,
           })
         );
-        refreshJob();
+        await refreshJob();
+        dispatch(
+          setSelectedApplicationKit({
+            _id: analyzedData?._id,
+            company: analyzedData?.company,
+          })
+        );
         message.success("Resume generated successfully!");
       })
       .catch((e) => {
@@ -1011,6 +1063,16 @@ function CVAnalyzeModal({ onClose }) {
             <div className="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" />
           </Transition.Child>
           <Dialog.Panel className="fixed inset-0 w-full min-h-screen flex flex-col bg-gray-100 overflow-y-auto">
+            {/* Close button in top right corner */}
+            <button
+              type="button"
+              className="absolute top-4 right-4 z-50 p-2 hover:bg-gray-300 rounded-full transition-colors"
+              onClick={handleClose}
+              aria-label="Close"
+            >
+              <XMarkIcon className="w-6 h-6 text-gray-700" />
+            </button>
+
             {/* Main Section: Left (Form) & Right (Preview) */}
             <div className="flex flex-col sm:flex-row flex-1">
               {/* Left Side: Editable Form */}
@@ -1051,9 +1113,9 @@ function CVAnalyzeModal({ onClose }) {
                         <h3 className="text-xl font-semibold text-gray-800">
                           ATS Score
                         </h3>
-                        <p className="text-3xl font-bold text-gray-900">
+                        {/* <p className="text-3xl font-bold text-gray-900">
                           {analyzedData?.atsScore || 0}%
-                        </p>
+                        </p> */}
                       </div>
 
                       <div className="mt-4">

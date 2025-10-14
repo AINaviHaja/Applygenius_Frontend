@@ -53,7 +53,7 @@ const AtsScorePanel = ({
 
       {/* Score Display - Always Visible */}
       <div className="px-6 py-4 bg-gray-50">
-        <div className="flex items-center justify-between mb-2">
+        {/* <div className="flex items-center justify-between mb-2">
           <span className="text-sm font-medium text-gray-600">
             Resume Score
           </span>
@@ -77,7 +77,7 @@ const AtsScorePanel = ({
               )}
             </Tooltip>
           </div>
-        </div>
+        </div> */}
 
         <div className="w-full bg-gray-200 rounded-full h-2.5">
           <div

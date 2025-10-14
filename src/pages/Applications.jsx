@@ -113,6 +113,10 @@ function Applications() {
     type: "",
     message: "",
   });
+  const [sortConfig, setSortConfig] = useState({
+    key: null,
+    direction: "asc",
+  });
 
   const userid = Cookies.get("userid");
   const getRole = Cookies.get("role");
@@ -794,6 +798,8 @@ function Applications() {
         userProfileInfo,
         application?.appliedjobtitle
       );
+
+      console.log(processedHtml, "check processed html");
       if (!processedHtml) {
         message.warning("Failed to generate resume preview!");
         newTab.document.write(
@@ -802,60 +808,93 @@ function Applications() {
         return;
       }
 
-      // Step 5: Create a hidden div and render the resume inside it
-      const tempDiv = document.createElement("div");
-      tempDiv.innerHTML = processedHtml;
-      tempDiv.style.position = "absolute";
-      tempDiv.style.left = "-9999px";
-      document.body.appendChild(tempDiv);
+      // Step 4.5: Remove ALL height-related styles aggressively to prevent cutoff
+      processedHtml = processedHtml;
 
-      // Step 6: Convert Processed HTML to Image using html2canvas
-      const canvas = await html2canvas(tempDiv, {
-        scale: 3, // Higher resolution
-        useCORS: true, // Handle cross-origin images
-        scrollX: 0,
-        scrollY: 0,
-        windowWidth: tempDiv.scrollWidth,
-        windowHeight: tempDiv.scrollHeight,
-      });
-
-      document.body.removeChild(tempDiv);
-      const imageUrl = canvas.toDataURL("image/png");
-
-      // Step 7: Load Resume Image in New Tab
+      // Step 5: Load Resume HTML directly in New Tab with proper styling
       newTab.document.open();
       newTab.document.write(`
         <html>
           <head>
             <title>Resume Preview</title>
             <style>
-              body {
+              * {
+                box-sizing: border-box;
+              }
+              html, body {
                 margin: 0;
+                padding: 0;
+                height: auto !important;
+                min-height: 100vh !important;
+                max-height: none !important;
+                overflow: visible !important;
+              }
+              body {
+                padding: 20px;
                 display: flex;
                 justify-content: center;
-                align-items: center;
                 background: #f5f5f5;
+                font-family: Arial, sans-serif;
               }
               .resume-container {
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                width: 50vw;
-                height: auto;
-                padding: 20px;
-                background: white;
-                border-radius: 10px;
-                box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
-              }
-              img {
                 width: 100%;
+                max-width: 800px;
+                
+                
+                
+               
+                height: auto !important;
+                min-height: auto !important;
+                max-height: none !important;
+                overflow: visible !important;
+              }
+              /* Override any height restrictions from template */
+              .resume-container *,
+              .resume-container table,
+              .resume-container tbody,
+              .resume-container tr,
+              .resume-container td,
+              .resume-container div {
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                overflow: visible !important;
+              }
+              /* Remove gaps from empty table cells */
+              .resume-container td:empty,
+              .resume-container tr:empty {
+                display: none !important;
+              }
+              /* Collapse empty paragraphs and divs */
+              .resume-container p:empty,
+              .resume-container div:empty:not([class*="line"]):not([class*="separator"]) {
+                display: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+              }
+              /* Ensure proper spacing */
+              .resume-container table {
+                border-collapse: collapse !important;
+                border-spacing: 0 !important;
+              }
+              @media print {
+                body {
+                  background: white;
+                  padding: 0;
+                }
+                .resume-container {
+                  box-shadow: none;
+                  padding: 0;
+                  max-width: 100%;
+                }
               }
             </style>
           </head>
           <body>
-            <div class="resume-container">
-              <img src="${imageUrl}" alt="Resume Preview">
+            <div class="resume-container" id="resume-content">
+              ${processedHtml}
             </div>
+           
           </body>
         </html>
       `);
@@ -1577,6 +1616,84 @@ function Applications() {
     setOpenMenuIndex(openMenuIndex === index ? null : index);
   };
 
+  // Sorting function
+  const handleSort = (key) => {
+    let direction = "asc";
+    if (sortConfig.key === key && sortConfig.direction === "asc") {
+      direction = "desc";
+    }
+    setSortConfig({ key, direction });
+  };
+
+  // Sort jobData based on sortConfig
+  const getSortedData = () => {
+    if (!jobData || jobData.length === 0) return [];
+
+    const sortedData = [...jobData];
+
+    if (sortConfig.key) {
+      sortedData.sort((a, b) => {
+        let aValue, bValue;
+
+        if (sortConfig.key === "company") {
+          aValue = (a.company || "").toLowerCase();
+          bValue = (b.company || "").toLowerCase();
+        } else if (sortConfig.key === "lastUpdated") {
+          aValue = a.LastupdatedAt ? new Date(a.LastupdatedAt).getTime() : 0;
+          bValue = b.LastupdatedAt ? new Date(b.LastupdatedAt).getTime() : 0;
+        }
+
+        if (aValue < bValue) {
+          return sortConfig.direction === "asc" ? -1 : 1;
+        }
+        if (aValue > bValue) {
+          return sortConfig.direction === "asc" ? 1 : -1;
+        }
+        return 0;
+      });
+    }
+
+    return sortedData;
+  };
+
+  const sortedJobData = getSortedData();
+
+  // Get sort icon
+  const getSortIcon = (columnKey) => {
+    if (sortConfig.key !== columnKey) {
+      return <ArrowsUpDownIcon className="w-4 h-4 text-gray-400" />;
+    }
+    return sortConfig.direction === "asc" ? (
+      <svg
+        className="w-4 h-4 text-primarybtn"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M5 15l7-7 7 7"
+        />
+      </svg>
+    ) : (
+      <svg
+        className="w-4 h-4 text-primarybtn"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M19 9l-7 7-7-7"
+        />
+      </svg>
+    );
+  };
+
   return (
     <>
       <div className="pt-14 px-4 bg-gray-100 min-h-screen">
@@ -1662,8 +1779,17 @@ function Applications() {
                 <table className="min-w-full">
                   <thead>
                     <tr className="border-b border-gray-100">
-                      <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
+                      {/* <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
                         Status
+                      </th> */}
+                      <th
+                        className="px-6 py-4 text-left text-sm font-semibold text-gray-900 cursor-pointer hover:bg-gray-50 select-none"
+                        onClick={() => handleSort("company")}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span>Company</span>
+                          {getSortIcon("company")}
+                        </div>
                       </th>
                       <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
                         Job
@@ -1677,18 +1803,24 @@ function Applications() {
                       <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
                         Application Kit
                       </th>
-                      <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
-                        Last Updated
+                      <th
+                        className="px-6 py-4 text-left text-sm font-semibold text-gray-900 cursor-pointer hover:bg-gray-50 select-none"
+                        onClick={() => handleSort("lastUpdated")}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span>Last Updated</span>
+                          {getSortIcon("lastUpdated")}
+                        </div>
                       </th>
                       <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
-                        Action
+                        <span className="text-blue-600 font-bold">Action</span>
                       </th>
                     </tr>
                   </thead>
                   <tbody>
-                    {jobData?.map((application, index) => (
+                    {sortedJobData?.map((application, index) => (
                       <tr key={index} className="hover:bg-gray-50">
-                        <td className="px-6 py-4">
+                        {/* <td className="px-6 py-4">
                           <span
                             className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusBadgeClass(
                               "Interested"
@@ -1696,7 +1828,7 @@ function Applications() {
                           >
                             Interested
                           </span>
-                        </td>
+                        </td> */}
                         {/* <td className="px-6 py-4">
                           <div className="text-sm font-semibold text-gray-900">
                             {application?.company && application?.company}
@@ -1707,23 +1839,41 @@ function Applications() {
                         </td> */}
                         <td className="px-6 py-4">
                           <div className="flex flex-col">
+                            {/* Company Name */}
+
+                            <div className="mt-1 flex items-center text-xs text-gray-500">
+                              {/* {application.company && ( */}
+                              <Building2 className="w-4 h-4 mr-1 text-gray-400" />
+                              {/* )} */}
+                              <span className="text-sm font-semibold text-gray-900">
+                                {application.company || "No Company"}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="px-6 py-4">
+                          <div className="flex flex-col">
                             {/* Job Title */}
                             <span className="text-sm font-semibold text-gray-900">
                               {application.appliedjobtitle}
                             </span>
 
                             {/* Company Name */}
-                            {application?.company && (
+                            {/* {application?.company && (
                               <div className="mt-1 flex items-center text-xs text-gray-500">
                                 <Building2 className="w-4 h-4 mr-1 text-gray-400" />
                                 <span className="truncate">
                                   {application.company}
                                 </span>
                               </div>
-                            )}
+                            )} */}
                           </div>
                         </td>
-
+                        {console.log(
+                          application?.is_tailored,
+                          "check tailored"
+                        )}
                         <td className="px-6 py-4">
                           <button
                             className={
@@ -1739,7 +1889,7 @@ function Applications() {
                                 : "Resume is analyzed but not tailored"
                             }
                             onClick={() => handleOpenResume(application)}
-                            disabled={!application?.is_tailored}
+                            // disabled={!application?.is_tailored}
                           >
                             Preview
                           </button>
@@ -1927,9 +2077,9 @@ function Applications() {
                       <h3 className="text-xl font-semibold text-gray-800">
                         ATS Score
                       </h3>
-                      <p className="text-3xl font-bold text-gray-900">
+                      {/* <p className="text-3xl font-bold text-gray-900">
                         {reportData?.atsScore || 0}%
-                      </p>
+                      </p> */}
                     </div>
 
                     <div className="mt-4">
