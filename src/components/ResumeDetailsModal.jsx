@@ -63,6 +63,8 @@ function ResumeDetailsModal({ onClose }) {
   const { subscriptionDetails } = useSelector((state) => state.subscription);
   const [submitDisable, setSubmitDisable] = useState(false);
   const [originalResumeData, setOriginalResumeData] = useState(null);
+  const [recentlyEditedFields, setRecentlyEditedFields] = useState(new Set());
+  const highlightTimeoutRef = useRef({});
   const initialData = {
     firstName: "",
     lastName: "",
@@ -125,11 +127,14 @@ function ResumeDetailsModal({ onClose }) {
 
   const [resumeData, setResumeData] = useState(initialData);
   const [expandedSkill, setExpandedSkill] = useState(null);
+  const [selectedPages, setSelectedPages] = useState("default");
   const [baseTemplate, setBaseTemplate] = useState("");
   const [template, setTemplate] = useState("");
   const templateRef = useRef(null);
   const [loadingSummary, setLoadingSummary] = useState(false);
+  const [loadingSummaryShorter, setLoadingSummaryShorter] = useState(false);
   const [loadingIndex, setLoadingIndex] = useState(null);
+  const [loadingIndexShorter, setLoadingIndexShorter] = useState(null);
   const [pdfDownloading, setPdfDownloading] = useState(false);
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState(null);
   const [showPdfPreview, setShowPdfPreview] = useState(false);
@@ -187,6 +192,133 @@ function ResumeDetailsModal({ onClose }) {
     fetchTemplate(); // Call the async function inside useEffect
     // console.log("html preview fetch called");
   }, [baseTemplate, resumeData]);
+
+  // Apply highlighting to the template when recently edited fields change
+  useEffect(() => {
+    if (!templateRef.current || recentlyEditedFields.size === 0) return;
+
+    const highlightElements = () => {
+      const container = templateRef.current;
+      if (!container) return;
+
+      // Remove previous highlights
+      const previousHighlights = container.querySelectorAll(".field-highlight");
+      previousHighlights.forEach((el) => {
+        el.classList.remove("field-highlight");
+        el.style.removeProperty("background-color");
+      });
+
+      // Helper function to wrap text nodes with highlight span
+      const wrapTextWithHighlight = (text, className = "field-highlight") => {
+        if (!text || text.length < 2) return;
+
+        const walker = document.createTreeWalker(
+          container,
+          NodeFilter.SHOW_TEXT,
+          {
+            acceptNode: (node) => {
+              return node.textContent.includes(text)
+                ? NodeFilter.FILTER_ACCEPT
+                : NodeFilter.FILTER_SKIP;
+            },
+          },
+          false
+        );
+
+        const nodesToWrap = [];
+        let node;
+        while ((node = walker.nextNode())) {
+          if (
+            node.parentElement &&
+            !node.parentElement.classList.contains(className)
+          ) {
+            nodesToWrap.push(node);
+          }
+        }
+
+        nodesToWrap.forEach((textNode) => {
+          const parent = textNode.parentElement;
+          if (
+            parent &&
+            parent.tagName !== "SCRIPT" &&
+            parent.tagName !== "STYLE"
+          ) {
+            parent.style.backgroundColor = "#fef08a";
+            parent.style.transition = "background-color 3s ease-out";
+            parent.style.borderRadius = "2px";
+            parent.style.padding = "2px 4px";
+            parent.style.display = "inline-block";
+            parent.classList.add(className);
+          }
+        });
+      };
+
+      // Add new highlights based on recently edited fields
+      recentlyEditedFields.forEach((fieldKey) => {
+        if (fieldKey === "firstName" && resumeData.firstName) {
+          wrapTextWithHighlight(resumeData.firstName);
+        } else if (fieldKey === "lastName" && resumeData.lastName) {
+          wrapTextWithHighlight(resumeData.lastName);
+        } else if (fieldKey === "email" && resumeData.email) {
+          wrapTextWithHighlight(resumeData.email);
+        } else if (fieldKey === "phoneNumber" && resumeData.phoneNumber) {
+          wrapTextWithHighlight(resumeData.phoneNumber);
+        } else if (
+          fieldKey === "appliedJobTitle" &&
+          resumeData.appliedJobTitle
+        ) {
+          wrapTextWithHighlight(resumeData.appliedJobTitle);
+        } else if (
+          fieldKey === "linkedinProfile" &&
+          resumeData.linkedinProfile
+        ) {
+          wrapTextWithHighlight(resumeData.linkedinProfile);
+        } else if (fieldKey === "summary" && resumeData.summary) {
+          // For summary, highlight the first few words as identifier
+          const summaryPreview = resumeData.summary.substring(0, 30);
+          wrapTextWithHighlight(summaryPreview);
+        } else if (fieldKey.startsWith("experience-")) {
+          const parts = fieldKey.split("-");
+          const index = parseInt(parts[1]);
+          const field = parts[2];
+          const exp = resumeData?.experience?.[index];
+          if (exp && exp[field]) {
+            wrapTextWithHighlight(String(exp[field]));
+          }
+        } else if (fieldKey.startsWith("education-")) {
+          const parts = fieldKey.split("-");
+          const index = parseInt(parts[1]);
+          const field = parts[2];
+          const edu = resumeData?.education?.[index];
+          if (edu && edu[field]) {
+            wrapTextWithHighlight(String(edu[field]));
+          }
+        } else if (fieldKey.startsWith("skills-")) {
+          const parts = fieldKey.split("-");
+          const index = parseInt(parts[1]);
+          const skill = resumeData?.skills?.[index];
+          if (skill) {
+            const skillName = skill?.name || skill;
+            if (skillName) {
+              wrapTextWithHighlight(String(skillName));
+            }
+          }
+        } else if (fieldKey.startsWith("location-")) {
+          const parts = fieldKey.split("-");
+          const field = parts[1];
+          const value = resumeData?.location?.[field];
+          if (value) {
+            wrapTextWithHighlight(String(value));
+          }
+        }
+      });
+    };
+
+    // Delay highlighting slightly to ensure template is rendered
+    const timeoutId = setTimeout(highlightElements, 150);
+
+    return () => clearTimeout(timeoutId);
+  }, [template, recentlyEditedFields, resumeData]);
 
   // console.log(resumeData, "resume data 118", selectedApplicationKit);
   console.log(selectedApplicationKit, "selectedApplicationKit");
@@ -1112,6 +1244,7 @@ function ResumeDetailsModal({ onClose }) {
               resumeData?.linkedinProfile ||
               userProfileInfo?.profile?.linkedinProfile ||
               "",
+            pageLimit: selectedPages === "default" ? null : selectedPages,
           };
           const blobData = await getAxios(
             "pdfconversion",
@@ -1181,6 +1314,31 @@ function ResumeDetailsModal({ onClose }) {
     }
   };
 
+  const shortenSummary = async () => {
+    setLoadingSummaryShorter(true); // ✅ Show loading state
+    try {
+      const response = await getAxios(
+        "shorter-resume",
+        "post",
+        {
+          section: "summary",
+          content: resumeData.summary,
+        },
+        false
+      );
+      message.success("Summary shortened successfully");
+      setResumeData((prev) => ({
+        ...prev,
+        summary: response?.[0].content, // ✅ Update summary with API response
+      }));
+    } catch (error) {
+      console.error("Error shortening summary:", error);
+      message.error("Failed to shorten summary. Please try again.");
+    } finally {
+      setLoadingSummaryShorter(false); // ✅ Remove loading state
+    }
+  };
+
   const handleGenerateAchievements = async (index, achievements) => {
     try {
       setLoadingIndex(index); // Set loading state
@@ -1209,6 +1367,45 @@ function ResumeDetailsModal({ onClose }) {
       console.error("Error generating achievements:", error);
       setLoadingIndex(null);
       message.error("Error generating achievements");
+    }
+  };
+
+  const shortenAchievements = async (index, achievements) => {
+    try {
+      setLoadingIndexShorter(index); // Set loading state
+      const response = await await getAxios(
+        "shorter-resume",
+        "post",
+        {
+          section: "Experience",
+          content: achievements,
+        },
+        false
+      );
+      message.success("Achievements shortened successfully");
+      const sentences = response?.[0]?.content
+        ?.split(".")
+        .map((sentence) => sentence.trim())
+        .filter((sentence) => sentence.length > 0)
+        .map((sentence) => sentence + ".");
+      setResumeData((prev) => {
+        const updatedExperience = prev.experience.map((exp, expIndex) =>
+          expIndex === index
+            ? {
+                ...exp,
+                keyAchievements: sentences, // API response
+              }
+            : exp
+        );
+
+        return { ...prev, experience: updatedExperience };
+      });
+
+      setLoadingIndexShorter(null); // Reset loading state
+    } catch (error) {
+      console.error("Error shortening achievements:", error);
+      setLoadingIndexShorter(null);
+      message.error("Error shortening achievements");
     }
   };
   // console.log(resumeData, "resume Data");
@@ -1717,23 +1914,42 @@ function ResumeDetailsModal({ onClose }) {
                       : "max-h-0 opacity-0"
                   }`}
                 >
-                  <button
-                    className="flex items-center gap-2 px-2 py-1 mt-2 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      generateAISummary();
-                    }}
-                    disabled={loadingSummary}
-                  >
-                    {loadingSummary ? (
-                      <span className="text-sm">Generating...</span>
-                    ) : (
-                      <>
-                        <SparklesIcon className="w-4 h-4" />
-                        AI Generate
-                      </>
-                    )}
-                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      className="flex items-center gap-2 px-3 py-1 mt-2 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        generateAISummary();
+                      }}
+                      disabled={loadingSummary || loadingSummaryShorter}
+                    >
+                      {loadingSummary ? (
+                        <span className="text-sm">Regenerating...</span>
+                      ) : (
+                        <>
+                          <SparklesIcon className="w-4 h-4" />
+                          Regenerate
+                        </>
+                      )}
+                    </button>
+                    <button
+                      className="flex items-center gap-2 px-3 py-1 mt-2 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        shortenSummary();
+                      }}
+                      disabled={loadingSummary || loadingSummaryShorter}
+                    >
+                      {loadingSummaryShorter ? (
+                        <span className="text-sm">Processing...</span>
+                      ) : (
+                        <>
+                          <SparklesIcon className="w-4 h-4" />
+                          Make Shorter
+                        </>
+                      )}
+                    </button>
+                  </div>
                   <textarea
                     value={resumeData.summary || ""}
                     onChange={(e) => handleChange("summary", e.target.value)}
@@ -1941,25 +2157,43 @@ function ResumeDetailsModal({ onClose }) {
                         <label className="block text-sm text-gray-500 mt-3 mb-1">
                           Description
                         </label>
-                        <button
-                          onClick={() =>
-                            handleGenerateAchievements(
-                              index,
-                              job?.keyAchievements
-                            )
-                          }
-                          className="flex items-center gap-2 px-2 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons mt-2"
-                          disabled={loadingIndex === index}
-                        >
-                          {loadingIndex === index ? (
-                            <span className="text-sm">Generating...</span>
-                          ) : (
-                            <>
-                              <SparklesIcon className="w-4 h-4" />
-                              AI Generate
-                            </>
-                          )}
-                        </button>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() =>
+                              handleGenerateAchievements(
+                                index,
+                                job?.keyAchievements
+                              )
+                            }
+                            className="flex items-center gap-2 px-3 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons mt-2"
+                            disabled={loadingIndex === index || loadingIndexShorter === index}
+                          >
+                            {loadingIndex === index ? (
+                              <span className="text-sm">Regenerating...</span>
+                            ) : (
+                              <>
+                                <SparklesIcon className="w-4 h-4" />
+                                Regenerate
+                              </>
+                            )}
+                          </button>
+                          <button
+                            onClick={() =>
+                              shortenAchievements(index, job?.keyAchievements)
+                            }
+                            className="flex items-center gap-2 px-3 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons mt-2"
+                            disabled={loadingIndex === index || loadingIndexShorter === index}
+                          >
+                            {loadingIndexShorter === index ? (
+                              <span className="text-sm">Processing...</span>
+                            ) : (
+                              <>
+                                <SparklesIcon className="w-4 h-4" />
+                                Make Shorter
+                              </>
+                            )}
+                          </button>
+                        </div>
                       </div>
 
                       {/* {(job?.keyAchievements || []).map(
@@ -2856,7 +3090,36 @@ function ResumeDetailsModal({ onClose }) {
         {/* Footer */}
         {/* Footer - Fixed at Bottom of Right Section Only */}
         {activeTab === "resume" ? (
-          <div className="fixed bottom-0 right-0 w-[47%] p-4 flex justify-end pr-12 ">
+          <div className="fixed bottom-0 right-0 w-[47%] p-4 flex justify-end items-center pr-12 gap-4">
+            {/* Page Selection */}
+            <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg border border-gray-300 shadow-sm">
+              <span className="text-sm font-medium text-gray-700">Pages:</span>
+              <div className="flex gap-1">
+                <button
+                  onClick={() => setSelectedPages("default")}
+                  className={`px-3 py-1 text-sm rounded-md transition-all duration-200 ${
+                    selectedPages === "default"
+                      ? "bg-primarybtn text-white shadow-md"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  }`}
+                >
+                  Default
+                </button>
+                {[1, 2, 3].map((pageNum) => (
+                  <button
+                    key={pageNum}
+                    onClick={() => setSelectedPages(pageNum)}
+                    className={`px-3 py-1 text-sm rounded-md transition-all duration-200 ${
+                      selectedPages === pageNum
+                        ? "bg-primarybtn text-white shadow-md"
+                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    }`}
+                  >
+                    {pageNum}
+                  </button>
+                ))}
+              </div>
+            </div>
             <button
               type="button"
               onClick={handleUnifiedPreview}
