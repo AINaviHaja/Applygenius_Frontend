@@ -1900,6 +1900,44 @@ function ResumeDetailsModal({ onClose }) {
                     <FileText className="w-5 h-5" /> Professional Summary
                   </h3>
                   <div className="flex items-center gap-2">
+                    {expandedSections.professionalSummary && (
+                      <div className="flex gap-2 mr-4">
+                        <button
+                          className="flex items-center gap-2 px-3 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            generateAISummary();
+                          }}
+                          disabled={loadingSummary || loadingSummaryShorter}
+                        >
+                          {loadingSummary ? (
+                            <span className="text-sm">Regenerating...</span>
+                          ) : (
+                            <>
+                              <SparklesIcon className="w-4 h-4" />
+                              Regenerate
+                            </>
+                          )}
+                        </button>
+                        <button
+                          className="flex items-center gap-2 px-3 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            shortenSummary();
+                          }}
+                          disabled={loadingSummary || loadingSummaryShorter}
+                        >
+                          {loadingSummaryShorter ? (
+                            <span className="text-sm">Processing...</span>
+                          ) : (
+                            <>
+                              <SparklesIcon className="w-4 h-4" />
+                              Make Shorter
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )}
                     {expandedSections.professionalSummary ? (
                       <ChevronUpIcon className="w-5 h-5 text-gray-500 transition-transform duration-300" />
                     ) : (
@@ -1914,42 +1952,6 @@ function ResumeDetailsModal({ onClose }) {
                       : "max-h-0 opacity-0"
                   }`}
                 >
-                  <div className="flex gap-2">
-                    <button
-                      className="flex items-center gap-2 px-3 py-1 mt-2 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        generateAISummary();
-                      }}
-                      disabled={loadingSummary || loadingSummaryShorter}
-                    >
-                      {loadingSummary ? (
-                        <span className="text-sm">Regenerating...</span>
-                      ) : (
-                        <>
-                          <SparklesIcon className="w-4 h-4" />
-                          Regenerate
-                        </>
-                      )}
-                    </button>
-                    <button
-                      className="flex items-center gap-2 px-3 py-1 mt-2 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        shortenSummary();
-                      }}
-                      disabled={loadingSummary || loadingSummaryShorter}
-                    >
-                      {loadingSummaryShorter ? (
-                        <span className="text-sm">Processing...</span>
-                      ) : (
-                        <>
-                          <SparklesIcon className="w-4 h-4" />
-                          Make Shorter
-                        </>
-                      )}
-                    </button>
-                  </div>
                   <textarea
                     value={resumeData.summary || ""}
                     onChange={(e) => handleChange("summary", e.target.value)}
@@ -2166,7 +2168,10 @@ function ResumeDetailsModal({ onClose }) {
                               )
                             }
                             className="flex items-center gap-2 px-3 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons mt-2"
-                            disabled={loadingIndex === index || loadingIndexShorter === index}
+                            disabled={
+                              loadingIndex === index ||
+                              loadingIndexShorter === index
+                            }
                           >
                             {loadingIndex === index ? (
                               <span className="text-sm">Regenerating...</span>
@@ -2182,7 +2187,10 @@ function ResumeDetailsModal({ onClose }) {
                               shortenAchievements(index, job?.keyAchievements)
                             }
                             className="flex items-center gap-2 px-3 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons mt-2"
-                            disabled={loadingIndex === index || loadingIndexShorter === index}
+                            disabled={
+                              loadingIndex === index ||
+                              loadingIndexShorter === index
+                            }
                           >
                             {loadingIndexShorter === index ? (
                               <span className="text-sm">Processing...</span>
@@ -3105,7 +3113,7 @@ function ResumeDetailsModal({ onClose }) {
                 >
                   Default
                 </button>
-                {[1, 2, 3].map((pageNum) => (
+                {[2, 3].map((pageNum) => (
                   <button
                     key={pageNum}
                     onClick={() => setSelectedPages(pageNum)}
