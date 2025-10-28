@@ -3232,33 +3232,37 @@ function ResumeDetailsModal({ onClose }) {
         {activeTab === "resume" ? (
           <div className="fixed bottom-0 right-0 w-[47%] p-4 flex justify-end items-center pr-12 gap-4">
             {/* Page Selection */}
-            <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg border border-gray-300 shadow-sm">
-              <span className="text-sm font-medium text-gray-700">Pages:</span>
-              <div className="flex gap-1">
+            <div className="flex items-center gap-2">
+              <Tooltip
+                title="Get your resume exactly as designed — original format, layout, and page count included."
+                placement="top"
+              >
                 <button
                   onClick={() => setSelectedPages("default")}
-                  className={`px-3 py-1 text-sm rounded-md transition-all duration-200 ${
+                  className={`px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
                     selectedPages === "default"
                       ? "bg-primarybtn text-white shadow-md"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300"
                   }`}
                 >
-                  Default
+                  Original
                 </button>
-                {[2, 3].map((pageNum) => (
-                  <button
-                    key={pageNum}
-                    onClick={() => setSelectedPages(pageNum)}
-                    className={`px-3 py-1 text-sm rounded-md transition-all duration-200 ${
-                      selectedPages === pageNum
-                        ? "bg-primarybtn text-white shadow-md"
-                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                    }`}
-                  >
-                    {pageNum}
-                  </button>
-                ))}
-              </div>
+              </Tooltip>
+              <Tooltip
+                title="Refine your resume layout and length for a more polished version. Edit sections on the left to enhance clarity and flow."
+                placement="top"
+              >
+                <button
+                  onClick={() => setSelectedPages(2)}
+                  className={`px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
+                    selectedPages === 2
+                      ? "bg-primarybtn text-white shadow-md"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300"
+                  }`}
+                >
+                  Shorter
+                </button>
+              </Tooltip>
             </div>
             <button
               type="button"
@@ -3607,16 +3611,22 @@ function ResumeDetailsModal({ onClose }) {
       >
         <div className="flex flex-col" style={{ height: "95vh" }}>
           {/* Header */}
-          <div className="flex justify-between items-center pb-2 pl-4 pr-4 pt-2 border-b mb-4">
-            <h3 className="text-xl font-semibold text-gray-800">
-              Resume Preview
-            </h3>
-            <button
-              onClick={closeUnifiedPreview}
-              className="text-gray-400 hover:text-gray-600 transition duration-200"
-            >
-              <XMarkIcon className="h-6 w-6" />
-            </button>
+          <div className="flex flex-col pb-2 pl-4 pr-4 pt-2 border-b mb-4">
+            <div className="flex justify-between items-center">
+              <h3 className="text-xl font-semibold text-gray-800">
+                Resume Preview
+              </h3>
+              <button
+                onClick={closeUnifiedPreview}
+                className="text-gray-400 hover:text-gray-600 transition duration-200"
+              >
+                <XMarkIcon className="h-6 w-6" />
+              </button>
+            </div>
+            <p className="text-sm text-red-600 mt-1">
+              To reduce page count, refine or shorten the content in the edit
+              section.
+            </p>
           </div>
 
           {/* PDF Viewer */}
