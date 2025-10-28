@@ -117,6 +117,7 @@ function Applications() {
     key: null,
     direction: "asc",
   });
+  const [docxDownloading, setDocxDownloading] = useState(false);
 
   const userid = Cookies.get("userid");
   const getRole = Cookies.get("role");
@@ -457,9 +458,11 @@ function Applications() {
           icon={<FileWordOutlined style={{ color: "#2f54eb" }} />}
           onClick={() => getDataAndDownload(application, "docx")}
           disabled={
-            !application?.is_tailored && application?.is_tailored != undefined
+            (!application?.is_tailored &&
+              application?.is_tailored != undefined) ||
+            docxDownloading
           }
-          className="highlight-on-hover"
+          className="highlight-on-hover "
         >
           Download (DOCX)
         </Menu.Item>
@@ -1381,12 +1384,20 @@ function Applications() {
   };
 
   const generateandDownloadDocx = async (resumeData, companyName) => {
+    setDocxDownloading(true);
     try {
-      const docxBlob = await generateDocx(resumeData);
-      // Create download link and trigger download
-      const url = URL.createObjectURL(docxBlob);
-      const a = document.createElement("a");
-
+      const blobData = await getAxios(
+        "docconversion",
+        "post",
+        resumeData,
+        false,
+        true
+      );
+      const blob = new Blob([blobData], {
+        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      });
+      const link = document.createElement("a");
+      link.href = window.URL.createObjectURL(blob);
       const firstName = resumeData?.firstName || "User";
       const lastName = resumeData?.lastName || "Resume";
       const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
@@ -1394,17 +1405,43 @@ function Applications() {
       const safeLast = lastName?.replace(/\s+/g, "_") || "Resume";
       const company = companyName || "Esteemed Organization_";
       const filename = `${company}${safeFirst}_${safeLast}_Resume_${timestamp}.docx`;
-
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url); // cleanup
+      link.download = filename; // 👈 Default file name
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      message.success("DOCX downloaded successfully");
     } catch (error) {
       console.error("Error generating DOCX:", error);
-      throw error;
+
+      message.error("Failed to download DOCX");
+      setDocxDownloading(false);
+    } finally {
+      setDocxDownloading(false);
     }
+
+    //   const docxBlob = await generateDocx(resumeData);
+    //   // Create download link and trigger download
+    //   const url = URL.createObjectURL(docxBlob);
+    //   const a = document.createElement("a");
+
+    //   const firstName = resumeData?.firstName || "User";
+    //   const lastName = resumeData?.lastName || "Resume";
+    //   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+    //   const safeFirst = firstName?.replace(/\s+/g, "_") || "User";
+    //   const safeLast = lastName?.replace(/\s+/g, "_") || "Resume";
+    //   const company = companyName || "Esteemed Organization_";
+    //   const filename = `${company}${safeFirst}_${safeLast}_Resume_${timestamp}.docx`;
+
+    //   a.href = url;
+    //   a.download = filename;
+    //   document.body.appendChild(a);
+    //   a.click();
+    //   document.body.removeChild(a);
+    //   URL.revokeObjectURL(url); // cleanup
+    // } catch (error) {
+    //   console.error("Error generating DOCX:", error);
+    //   throw error;
+    // }
   };
 
   const handleBeforeAfterPreview = async (application) => {

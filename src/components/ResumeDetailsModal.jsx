@@ -135,6 +135,7 @@ function ResumeDetailsModal({ onClose }) {
   const [loadingSummaryShorter, setLoadingSummaryShorter] = useState(false);
   const [loadingIndex, setLoadingIndex] = useState(null);
   const [loadingIndexShorter, setLoadingIndexShorter] = useState(null);
+  const [groupingSkills, setGroupingSkills] = useState(false);
   const [pdfDownloading, setPdfDownloading] = useState(false);
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState(null);
   const [showPdfPreview, setShowPdfPreview] = useState(false);
@@ -321,7 +322,7 @@ function ResumeDetailsModal({ onClose }) {
   }, [template, recentlyEditedFields, resumeData]);
 
   // console.log(resumeData, "resume data 118", selectedApplicationKit);
-  console.log(selectedApplicationKit, "selectedApplicationKit");
+  // console.log(selectedApplicationKit, "selectedApplicationKit");
   useEffect(() => {
     if (extractedDetails) {
       const location = userProfileInfo?.profile?.location;
@@ -394,13 +395,13 @@ function ResumeDetailsModal({ onClose }) {
         const lastInitial = lastName?.charAt(0)?.toUpperCase() || "";
         return firstInitial + lastInitial;
       };
-      console.log(
-        getInitials(
-          resumeData?.firstName || userProfileInfo?.profile?.firstName || "",
-          resumeData?.lastName || userProfileInfo?.profile?.lastName || ""
-        ),
-        "get initials"
-      );
+      // console.log(
+      //   getInitials(
+      //     resumeData?.firstName || userProfileInfo?.profile?.firstName || "",
+      //     resumeData?.lastName || userProfileInfo?.profile?.lastName || ""
+      //   ),
+      //   "get initials"
+      // );
       const updatedResumeData = {
         ...resumeData,
         firstName:
@@ -444,12 +445,12 @@ function ResumeDetailsModal({ onClose }) {
           //   : x.keyAchievements?.join(""),
         })),
       };
-      console.log(
-        updatedResumeData,
-        "updated resume data",
-        Object.keys(resumeData?.skills),
-        normalizeSkills(resumeData?.skills)
-      );
+      // console.log(
+      //   updatedResumeData,
+      //   "updated resume data",
+      //   Object.keys(resumeData?.skills),
+      //   normalizeSkills(resumeData?.skills)
+      // );
       const templateName = resumeData?.templatename || "Harvard";
       const response = await fetch(`/templates/${templateName}.docx`);
       if (!response.ok) throw new Error("Failed to load DOCX template.");
@@ -892,7 +893,7 @@ function ResumeDetailsModal({ onClose }) {
         coverLetter: coverText,
       };
 
-      console.log(updatedCoverLetter, "updatedCoverLetter");
+      // console.log(updatedCoverLetter, "updatedCoverLetter");
 
       const templateBlob = await response.blob();
       const arrayBuffer = await templateBlob.arrayBuffer();
@@ -921,6 +922,7 @@ function ResumeDetailsModal({ onClose }) {
   };
 
   const handleDownloadDocxCoverLetter = async () => {
+    setDocxDownloading(true);
     try {
       const docxBlob = await generateDocxCoverLetter();
       // Create download link and trigger download
@@ -946,9 +948,12 @@ function ResumeDetailsModal({ onClose }) {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url); // cleanup
+      message.success("DOCX downloaded successfully");
     } catch (error) {
       console.error("Error generating DOCX:", error);
-      throw error;
+      message.error("Failed to download DOCX");
+    } finally {
+      setDocxDownloading(false);
     }
   };
 
@@ -1027,126 +1032,6 @@ function ResumeDetailsModal({ onClose }) {
     );
   };
 
-  // const handleDownloadPDF = async () => {
-  //   if (!templateRef.current) return;
-
-  //   const content = templateRef.current;
-
-  //   // Set dimensions for A4
-  //   const pdfWidth = 210; // A4 width in mm
-  //   const pdfHeight = 297; // A4 height in mm
-  //   const padding = 10; // Padding to prevent cropping
-
-  //   // Convert content to canvas
-  //   const canvas = await html2canvas(content, {
-  //     scale: 2, // Higher resolution
-  //     useCORS: true, // Fix CORS issues for external images
-  //     width: content.scrollWidth, // Full width
-  //     height: content.scrollHeight, // Full height
-  //   });
-
-  //   const imgData = canvas.toDataURL("image/png");
-  //   const imgWidth = pdfWidth - padding * 2; // Adjusted width for padding
-  //   const imgHeight = (canvas.height * imgWidth) / canvas.width; // Scale height proportionally
-
-  //   const pdf = new jsPDF("p", "mm", "a4");
-  //   let yPosition = padding;
-  //   let remainingHeight = imgHeight;
-
-  //   while (remainingHeight > 0) {
-  //     pdf.addImage(imgData, "PNG", padding, yPosition, imgWidth, imgHeight);
-  //     remainingHeight -= pdfHeight - padding * 2;
-  //     yPosition -= pdfHeight - padding * 2;
-  //     if (remainingHeight > 0) pdf.addPage();
-  //   }
-
-  //   pdf.save("Resume.pdf");
-  // };
-
-  // const handleDownloadPDF = async () => {
-  //   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-  //   if (!templateRef.current) return;
-
-  //   const content = templateRef.current;
-
-  //   // Set dimensions for a single page
-  //   const pdfWidth = 210; // A4 width in mm
-  //   const pdfHeight = 297; // A4 height in mm
-
-  //   // Convert content to canvas
-  //   const canvas = await html2canvas(content, {
-  //     scale: 3, // High resolution for clarity
-  //     useCORS: true, // Fix CORS issues for external images
-  //     width: content.scrollWidth, // Capture full width
-  //     height: content.scrollHeight, // Capture full height
-  //   });
-
-  //   const imgData = canvas.toDataURL("image/png");
-
-  //   // Auto-scale the image to fit within a single A4 page
-  //   const imgWidth = pdfWidth; // Full A4 width
-  //   const imgHeight = (canvas.height * imgWidth) / canvas.width; // Maintain aspect ratio
-
-  //   const pdf = new jsPDF("p", "mm", [imgWidth, imgHeight]); // Custom page size based on content
-
-  //   // pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
-  //   pdf.addImage(imgData, "JPEG", 0, 0, imgWidth, imgHeight, undefined, "FAST");
-
-  //   pdf.save(
-  //     resumeData?.firstName +
-  //       " " +
-  //       resumeData?.lastName +
-  //       "_Resume_" +
-  //       timestamp +
-  //       ".pdf"
-  //   );
-  // };
-
-  console.log(resumeData, "resume data");
-  const handlePreviewPDF = async () => {
-    setPdfDownloading(true);
-    const updatedResumeData = {
-      ...resumeData,
-      firstName:
-        resumeData?.firstName || userProfileInfo?.profile?.firstName || "",
-      lastName:
-        resumeData?.lastName || userProfileInfo?.profile?.lastName || "",
-      phoneNumber:
-        resumeData?.phoneNumber || userProfileInfo?.profile?.phoneNumber,
-      location: resumeData?.location || {
-        address: "",
-        city: userProfileInfo?.profile?.location?.split(",")?.[0] || "",
-        country: userProfileInfo?.profile?.location?.split(",")?.[1] || "",
-        postcode: "",
-      },
-      linkedinProfile:
-        resumeData?.linkedinProfile ||
-        userProfileInfo?.profile?.linkedinProfile ||
-        "",
-    };
-    console.log(updatedResumeData, "updated resume data");
-
-    try {
-      const blobData = await getAxios(
-        "pdfconversion",
-        "post",
-        updatedResumeData,
-        false,
-        true
-      );
-      const blob = new Blob([blobData], { type: "application/pdf" });
-      const url = window.URL.createObjectURL(blob);
-
-      setPdfPreviewUrl(url);
-      setShowPdfPreview(true);
-      setPdfDownloading(false);
-    } catch (error) {
-      console.error("PDF Preview Error:", error);
-      message.error("Failed to load PDF preview");
-      setPdfDownloading(false);
-    }
-  };
-
   const handleDownloadFromPreview = () => {
     if (!pdfPreviewUrl) return;
 
@@ -1190,24 +1075,203 @@ function ResumeDetailsModal({ onClose }) {
     }
   };
 
-  const handleDownloadFromDocxPreview = () => {
-    if (!docxPreviewUrl) return;
+  const downloadResume = async () => {
+    try {
+      const data = {
+        resumeData: {
+          templatename: "Harvard",
+          firstName: "Jane",
+          lastName: "Smith",
+          email: "jane.smith@example.com",
+          phoneNumber: "+1 (555) 987-6543",
+          linkedinProfile: "linkedin.com/in/janesmith",
+          appliedJobTitle: "Product Manager",
+          format: "docx", // 👈 tell backend you want DOCX
+          location: {
+            city: "New York",
+            country: "USA",
+          },
+          summary:
+            "Dynamic product manager with 6+ years of experience in leading cross-functional teams and launching successful products.",
+          experience: [
+            {
+              position: "Senior Product Manager",
+              companyName: "Innovation Labs",
+              from: "Mar 2021",
+              to: "Present",
+              keyAchievements: [
+                "Launched 3 major product features increasing user engagement by 35%",
+                "Managed product roadmap for team of 15 engineers",
+                "Drove $2M in new revenue through strategic partnerships",
+              ],
+            },
+          ],
+          education: [
+            {
+              degree: "MBA in Business Administration",
+              institution: "Stanford University",
+              from: "Sep 2015",
+              to: "Jun 2017",
+              description: "Focus on Product Management",
+            },
+          ],
+          skills: [
+            { name: "Product Strategy" },
+            { name: "Agile/Scrum" },
+            { name: "Data Analysis" },
+            { name: "User Research" },
+          ],
+        },
+      };
 
-    const a = document.createElement("a");
-    a.href = docxPreviewUrl;
-    const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-    const safeFirst = resumeData.firstName?.replace(/\s+/g, "_") || "User";
-    const safeLast = resumeData.lastName?.replace(/\s+/g, "_") || "Resume";
-    const company =
-      (selectedApplicationKit?.company != undefined &&
-        selectedApplicationKit?.company + "_") ||
-      "Esteemed Organization_";
-    let filename = `${company}${safeFirst}_${safeLast}_Resume_${timestamp}.docx`;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    message.success("DOCX downloaded successfully");
+      const response = await axios.post(
+        "http://localhost:2000/pdf/resume/download",
+        data,
+        {
+          responseType: "blob", // 👈 critical for binary data
+        }
+      );
+
+      // Extract filename from backend headers if provided
+      const contentDisposition = response.headers["content-disposition"];
+      let filename = "resume.docx";
+      if (contentDisposition) {
+        const match = contentDisposition.match(/filename=(.+)$/);
+        if (match && match[1]) filename = match[1];
+      }
+
+      // Create Blob and trigger download
+      const blob = new Blob([response.data], {
+        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      });
+      const link = document.createElement("a");
+      link.href = window.URL.createObjectURL(blob);
+      link.download = filename.replace(/"/g, ""); // remove quotes if any
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (error) {
+      console.error("Download failed:", error);
+    }
+  };
+
+  const handleDownloadFromDocxPreview = async () => {
+    // console.log(resumeData, "resume data in docx download");
+    // if (!docxPreviewUrl) return;
+
+    // const a = document.createElement("a");
+    // a.href = docxPreviewUrl;
+    // const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+    // const safeFirst = resumeData.firstName?.replace(/\s+/g, "_") || "User";
+    // const safeLast = resumeData.lastName?.replace(/\s+/g, "_") || "Resume";
+    // const company =
+    //   (selectedApplicationKit?.company != undefined &&
+    //     selectedApplicationKit?.company + "_") ||
+    //   "Esteemed Organization_";
+    // let filename = `${company}${safeFirst}_${safeLast}_Resume_${timestamp}.docx`;
+    // a.download = filename;
+    // document.body.appendChild(a);
+    // a.click();
+    // document.body.removeChild(a);
+    // message.success("DOCX downloaded successfully");
+    setDocxDownloading(true);
+    const updatedResumeData = {
+      ...resumeData,
+      firstName:
+        resumeData?.firstName || userProfileInfo?.profile?.firstName || "",
+      lastName:
+        resumeData?.lastName || userProfileInfo?.profile?.lastName || "",
+      phoneNumber:
+        resumeData?.phoneNumber || userProfileInfo?.profile?.phoneNumber,
+      location: resumeData?.location || {
+        address: "",
+        city: userProfileInfo?.profile?.location?.split(",")?.[0] || "",
+        country: userProfileInfo?.profile?.location?.split(",")?.[1] || "",
+        postcode: "",
+      },
+      linkedinProfile:
+        resumeData?.linkedinProfile ||
+        userProfileInfo?.profile?.linkedinProfile ||
+        "",
+      pageLimit: selectedPages === "default" ? null : selectedPages,
+    };
+    try {
+      const blobData = await getAxios(
+        "docconversion",
+        "post",
+        updatedResumeData,
+        false,
+        true
+      );
+      // new Blob([blobData], { type: "application/pdf" });
+
+      // const updatedResumeData = JSON.stringify({
+      //   resumeData: {
+      //     ...resumeData,
+      //     // templatename: "Harvard",
+      //     pageLimit: null,
+      //     firstName:
+      //       resumeData?.firstName || userProfileInfo?.profile?.firstName || "",
+      //     lastName:
+      //       resumeData?.lastName || userProfileInfo?.profile?.lastName || "",
+      //     phoneNumber:
+      //       resumeData?.phoneNumber || userProfileInfo?.profile?.phoneNumber,
+      //     location: resumeData?.location || {
+      //       address: "",
+      //       city: userProfileInfo?.profile?.location?.split(",")?.[0] || "",
+      //       country: userProfileInfo?.profile?.location?.split(",")?.[1] || "",
+      //       postcode: "",
+      //     },
+      //     linkedinProfile:
+      //       resumeData?.linkedinProfile ||
+      //       userProfileInfo?.profile?.linkedinProfile ||
+      //       "",
+      //   },
+      // });
+
+      // let config = {
+      //   method: "post",
+      //   maxBodyLength: Infinity,
+      //   url: "http://localhost:2000/pdf/resume/download-docx-template",
+      //   headers: {
+      //     "Content-Type": "application/json",
+      //   },
+      //   data: updatedResumeData,
+      //   responseType: "blob", // 👈 Important for downloading files
+      // };
+
+      // axios
+      //   .request(config)
+      //   .then((response) => {
+      // Create a blob URL
+      const blob = new Blob([blobData], {
+        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      });
+      const link = document.createElement("a");
+      link.href = window.URL.createObjectURL(blob);
+      const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const safeFirst = resumeData.firstName?.replace(/\s+/g, "_") || "User";
+      const safeLast = resumeData.lastName?.replace(/\s+/g, "_") || "Resume";
+      const company =
+        (selectedApplicationKit?.company != undefined &&
+          selectedApplicationKit?.company + "_") ||
+        "Esteemed Organization_";
+      let filename = `${company}${safeFirst}_${safeLast}_Resume_${timestamp}.docx`;
+      link.download = filename; // 👈 Default file name
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      message.success("DOCX downloaded successfully");
+    } catch (error) {
+      console.error("Error generating DOCX:", error);
+
+      message.error("Failed to download DOCX");
+      setDocxDownloading(false);
+    } finally {
+      setDocxDownloading(false);
+    }
+
+    // downloadResume();
   };
 
   const closeDocxPreview = () => {
@@ -1408,6 +1472,32 @@ function ResumeDetailsModal({ onClose }) {
       message.error("Error shortening achievements");
     }
   };
+
+  const handleGroupSkills = async () => {
+    setGroupingSkills(true);
+    try {
+      const response = await getAxios(
+        "group_skills",
+        "post",
+        {
+          skills: resumeData.skills,
+        },
+        false
+      );
+
+      // console.log(response, "grouped skills response");
+      message.success("Skills grouped successfully");
+      setResumeData((prev) => ({
+        ...prev,
+        skills: response || response?.skills || prev.skills,
+      }));
+    } catch (error) {
+      // console.error("Error grouping skills:", error);
+      message.error("Failed to group skills. Please try again.");
+    } finally {
+      setGroupingSkills(false);
+    }
+  };
   // console.log(resumeData, "resume Data");
   const canSelectTemplate = checkPerformAction(
     planDetails,
@@ -1484,7 +1574,7 @@ function ResumeDetailsModal({ onClose }) {
       });
   };
 
-  console.log(data, "resume missing keyword");
+  // console.log(data, "resume missing keyword");
   return (
     <>
       {/* <Transition.Root show={showFullScreenModal} as={Fragment} unmount={false}>
@@ -2593,7 +2683,48 @@ function ResumeDetailsModal({ onClose }) {
                       : "max-h-0 opacity-0"
                   }`}
                 >
-                  <div className="flex justify-end mt-2">
+                  <div className="flex justify-end items-center gap-3 mt-2">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleGroupSkills();
+                      }}
+                      disabled={groupingSkills}
+                      className={`flex items-center gap-2 px-3 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons ${
+                        groupingSkills ? "opacity-50 cursor-not-allowed" : ""
+                      }`}
+                    >
+                      {groupingSkills ? (
+                        <>
+                          <svg
+                            className="animate-spin h-4 w-4"
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <circle
+                              className="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                            ></circle>
+                            <path
+                              className="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                            ></path>
+                          </svg>
+                          <span className="text-sm">Grouping...</span>
+                        </>
+                      ) : (
+                        <>
+                          <SparklesIcon className="w-4 h-4" />
+                          Group Skills
+                        </>
+                      )}
+                    </button>
                     <button
                       type="button"
                       onClick={(e) => {
@@ -2610,6 +2741,7 @@ function ResumeDetailsModal({ onClose }) {
                     Highlight your top 5 skills that align with the job
                     requirements.
                   </p>
+                  {/* {console.log(resumeData?.skills, "skillsdata")} */}
                   {resumeData?.skills?.map((skill, index) => (
                     <div
                       key={`skill-${index}`}
@@ -3364,12 +3496,43 @@ function ResumeDetailsModal({ onClose }) {
               </button>
               <button
                 onClick={handleDownloadDocxCoverLetter}
-                className={`flex items-center px-4 py-1 rounded-md mr-4 transition duration-200 border border-primarybtn text-primarybtn`}
+                disabled={docxDownloading}
+                className={`flex items-center px-4 py-1 rounded-md mr-4 transition duration-200 border ${
+                  docxDownloading
+                    ? "border-gray-300 text-gray-400 cursor-not-allowed"
+                    : "border-primarybtn text-primarybtn hover:bg-primarybtn hover:text-white"
+                }`}
               >
-                <>
-                  <ArrowDownTrayIcon className="h-5 w-5 mr-2 inline-block" />
-                  Download DOCX
-                </>
+                {docxDownloading ? (
+                  <>
+                    <svg
+                      className="animate-spin h-5 w-5 mr-2"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      ></circle>
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      ></path>
+                    </svg>
+                    Generating...
+                  </>
+                ) : (
+                  <>
+                    <ArrowDownTrayIcon className="h-5 w-5 mr-2 inline-block" />
+                    Download DOCX
+                  </>
+                )}
               </button>
               {hasChanges && (
                 <button
@@ -3484,11 +3647,45 @@ function ResumeDetailsModal({ onClose }) {
               Download PDF
             </button>
             <button
+              disabled={docxDownloading}
+              className={`flex items-center px-6 py-2.5 rounded-lg mr-4 transition duration-200 border ${
+                docxDownloading
+                  ? "border-gray-300 text-gray-400 cursor-not-allowed"
+                  : "bg-green-600 text-white font-medium rounded-lg hover:opacity-90 transition duration-200 flex items-center gap-2"
+              }`}
               onClick={handleDownloadFromDocxPreview}
-              className="px-6 py-2.5 bg-green-600 text-white font-medium rounded-lg hover:opacity-90 transition duration-200 flex items-center gap-2"
+              // className="px-6 py-2.5 bg-green-600 text-white font-medium rounded-lg hover:opacity-90 transition duration-200 flex items-center gap-2"
             >
-              <ArrowDownTrayIcon className="h-5 w-5" />
-              Download DOCX
+              {docxDownloading ? (
+                <>
+                  <svg
+                    className="animate-spin h-5 w-5 mr-2"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
+                  </svg>
+                  Generating...
+                </>
+              ) : (
+                <>
+                  <ArrowDownTrayIcon className="h-5 w-5" />
+                  Download DOCX
+                </>
+              )}
             </button>
           </div>
         </div>
