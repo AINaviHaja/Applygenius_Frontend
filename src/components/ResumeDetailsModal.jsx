@@ -63,6 +63,8 @@ function ResumeDetailsModal({ onClose }) {
   const { subscriptionDetails } = useSelector((state) => state.subscription);
   const [submitDisable, setSubmitDisable] = useState(false);
   const [originalResumeData, setOriginalResumeData] = useState(null);
+  const [recentlyEditedFields, setRecentlyEditedFields] = useState(new Set());
+  const highlightTimeoutRef = useRef({});
   const initialData = {
     firstName: "",
     lastName: "",
@@ -125,11 +127,15 @@ function ResumeDetailsModal({ onClose }) {
 
   const [resumeData, setResumeData] = useState(initialData);
   const [expandedSkill, setExpandedSkill] = useState(null);
+  const [selectedPages, setSelectedPages] = useState("default");
   const [baseTemplate, setBaseTemplate] = useState("");
   const [template, setTemplate] = useState("");
   const templateRef = useRef(null);
   const [loadingSummary, setLoadingSummary] = useState(false);
+  const [loadingSummaryShorter, setLoadingSummaryShorter] = useState(false);
   const [loadingIndex, setLoadingIndex] = useState(null);
+  const [loadingIndexShorter, setLoadingIndexShorter] = useState(null);
+  const [groupingSkills, setGroupingSkills] = useState(false);
   const [pdfDownloading, setPdfDownloading] = useState(false);
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState(null);
   const [showPdfPreview, setShowPdfPreview] = useState(false);
@@ -188,8 +194,135 @@ function ResumeDetailsModal({ onClose }) {
     // console.log("html preview fetch called");
   }, [baseTemplate, resumeData]);
 
+  // Apply highlighting to the template when recently edited fields change
+  useEffect(() => {
+    if (!templateRef.current || recentlyEditedFields.size === 0) return;
+
+    const highlightElements = () => {
+      const container = templateRef.current;
+      if (!container) return;
+
+      // Remove previous highlights
+      const previousHighlights = container.querySelectorAll(".field-highlight");
+      previousHighlights.forEach((el) => {
+        el.classList.remove("field-highlight");
+        el.style.removeProperty("background-color");
+      });
+
+      // Helper function to wrap text nodes with highlight span
+      const wrapTextWithHighlight = (text, className = "field-highlight") => {
+        if (!text || text.length < 2) return;
+
+        const walker = document.createTreeWalker(
+          container,
+          NodeFilter.SHOW_TEXT,
+          {
+            acceptNode: (node) => {
+              return node.textContent.includes(text)
+                ? NodeFilter.FILTER_ACCEPT
+                : NodeFilter.FILTER_SKIP;
+            },
+          },
+          false
+        );
+
+        const nodesToWrap = [];
+        let node;
+        while ((node = walker.nextNode())) {
+          if (
+            node.parentElement &&
+            !node.parentElement.classList.contains(className)
+          ) {
+            nodesToWrap.push(node);
+          }
+        }
+
+        nodesToWrap.forEach((textNode) => {
+          const parent = textNode.parentElement;
+          if (
+            parent &&
+            parent.tagName !== "SCRIPT" &&
+            parent.tagName !== "STYLE"
+          ) {
+            parent.style.backgroundColor = "#fef08a";
+            parent.style.transition = "background-color 3s ease-out";
+            parent.style.borderRadius = "2px";
+            parent.style.padding = "2px 4px";
+            parent.style.display = "inline-block";
+            parent.classList.add(className);
+          }
+        });
+      };
+
+      // Add new highlights based on recently edited fields
+      recentlyEditedFields.forEach((fieldKey) => {
+        if (fieldKey === "firstName" && resumeData.firstName) {
+          wrapTextWithHighlight(resumeData.firstName);
+        } else if (fieldKey === "lastName" && resumeData.lastName) {
+          wrapTextWithHighlight(resumeData.lastName);
+        } else if (fieldKey === "email" && resumeData.email) {
+          wrapTextWithHighlight(resumeData.email);
+        } else if (fieldKey === "phoneNumber" && resumeData.phoneNumber) {
+          wrapTextWithHighlight(resumeData.phoneNumber);
+        } else if (
+          fieldKey === "appliedJobTitle" &&
+          resumeData.appliedJobTitle
+        ) {
+          wrapTextWithHighlight(resumeData.appliedJobTitle);
+        } else if (
+          fieldKey === "linkedinProfile" &&
+          resumeData.linkedinProfile
+        ) {
+          wrapTextWithHighlight(resumeData.linkedinProfile);
+        } else if (fieldKey === "summary" && resumeData.summary) {
+          // For summary, highlight the first few words as identifier
+          const summaryPreview = resumeData.summary.substring(0, 30);
+          wrapTextWithHighlight(summaryPreview);
+        } else if (fieldKey.startsWith("experience-")) {
+          const parts = fieldKey.split("-");
+          const index = parseInt(parts[1]);
+          const field = parts[2];
+          const exp = resumeData?.experience?.[index];
+          if (exp && exp[field]) {
+            wrapTextWithHighlight(String(exp[field]));
+          }
+        } else if (fieldKey.startsWith("education-")) {
+          const parts = fieldKey.split("-");
+          const index = parseInt(parts[1]);
+          const field = parts[2];
+          const edu = resumeData?.education?.[index];
+          if (edu && edu[field]) {
+            wrapTextWithHighlight(String(edu[field]));
+          }
+        } else if (fieldKey.startsWith("skills-")) {
+          const parts = fieldKey.split("-");
+          const index = parseInt(parts[1]);
+          const skill = resumeData?.skills?.[index];
+          if (skill) {
+            const skillName = skill?.name || skill;
+            if (skillName) {
+              wrapTextWithHighlight(String(skillName));
+            }
+          }
+        } else if (fieldKey.startsWith("location-")) {
+          const parts = fieldKey.split("-");
+          const field = parts[1];
+          const value = resumeData?.location?.[field];
+          if (value) {
+            wrapTextWithHighlight(String(value));
+          }
+        }
+      });
+    };
+
+    // Delay highlighting slightly to ensure template is rendered
+    const timeoutId = setTimeout(highlightElements, 150);
+
+    return () => clearTimeout(timeoutId);
+  }, [template, recentlyEditedFields, resumeData]);
+
   // console.log(resumeData, "resume data 118", selectedApplicationKit);
-  console.log(selectedApplicationKit, "selectedApplicationKit");
+  // console.log(selectedApplicationKit, "selectedApplicationKit");
   useEffect(() => {
     if (extractedDetails) {
       const location = userProfileInfo?.profile?.location;
@@ -262,13 +395,13 @@ function ResumeDetailsModal({ onClose }) {
         const lastInitial = lastName?.charAt(0)?.toUpperCase() || "";
         return firstInitial + lastInitial;
       };
-      console.log(
-        getInitials(
-          resumeData?.firstName || userProfileInfo?.profile?.firstName || "",
-          resumeData?.lastName || userProfileInfo?.profile?.lastName || ""
-        ),
-        "get initials"
-      );
+      // console.log(
+      //   getInitials(
+      //     resumeData?.firstName || userProfileInfo?.profile?.firstName || "",
+      //     resumeData?.lastName || userProfileInfo?.profile?.lastName || ""
+      //   ),
+      //   "get initials"
+      // );
       const updatedResumeData = {
         ...resumeData,
         firstName:
@@ -312,12 +445,12 @@ function ResumeDetailsModal({ onClose }) {
           //   : x.keyAchievements?.join(""),
         })),
       };
-      console.log(
-        updatedResumeData,
-        "updated resume data",
-        Object.keys(resumeData?.skills),
-        normalizeSkills(resumeData?.skills)
-      );
+      // console.log(
+      //   updatedResumeData,
+      //   "updated resume data",
+      //   Object.keys(resumeData?.skills),
+      //   normalizeSkills(resumeData?.skills)
+      // );
       const templateName = resumeData?.templatename || "Harvard";
       const response = await fetch(`/templates/${templateName}.docx`);
       if (!response.ok) throw new Error("Failed to load DOCX template.");
@@ -760,7 +893,7 @@ function ResumeDetailsModal({ onClose }) {
         coverLetter: coverText,
       };
 
-      console.log(updatedCoverLetter, "updatedCoverLetter");
+      // console.log(updatedCoverLetter, "updatedCoverLetter");
 
       const templateBlob = await response.blob();
       const arrayBuffer = await templateBlob.arrayBuffer();
@@ -789,6 +922,7 @@ function ResumeDetailsModal({ onClose }) {
   };
 
   const handleDownloadDocxCoverLetter = async () => {
+    setDocxDownloading(true);
     try {
       const docxBlob = await generateDocxCoverLetter();
       // Create download link and trigger download
@@ -814,9 +948,12 @@ function ResumeDetailsModal({ onClose }) {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url); // cleanup
+      message.success("DOCX downloaded successfully");
     } catch (error) {
       console.error("Error generating DOCX:", error);
-      throw error;
+      message.error("Failed to download DOCX");
+    } finally {
+      setDocxDownloading(false);
     }
   };
 
@@ -895,126 +1032,6 @@ function ResumeDetailsModal({ onClose }) {
     );
   };
 
-  // const handleDownloadPDF = async () => {
-  //   if (!templateRef.current) return;
-
-  //   const content = templateRef.current;
-
-  //   // Set dimensions for A4
-  //   const pdfWidth = 210; // A4 width in mm
-  //   const pdfHeight = 297; // A4 height in mm
-  //   const padding = 10; // Padding to prevent cropping
-
-  //   // Convert content to canvas
-  //   const canvas = await html2canvas(content, {
-  //     scale: 2, // Higher resolution
-  //     useCORS: true, // Fix CORS issues for external images
-  //     width: content.scrollWidth, // Full width
-  //     height: content.scrollHeight, // Full height
-  //   });
-
-  //   const imgData = canvas.toDataURL("image/png");
-  //   const imgWidth = pdfWidth - padding * 2; // Adjusted width for padding
-  //   const imgHeight = (canvas.height * imgWidth) / canvas.width; // Scale height proportionally
-
-  //   const pdf = new jsPDF("p", "mm", "a4");
-  //   let yPosition = padding;
-  //   let remainingHeight = imgHeight;
-
-  //   while (remainingHeight > 0) {
-  //     pdf.addImage(imgData, "PNG", padding, yPosition, imgWidth, imgHeight);
-  //     remainingHeight -= pdfHeight - padding * 2;
-  //     yPosition -= pdfHeight - padding * 2;
-  //     if (remainingHeight > 0) pdf.addPage();
-  //   }
-
-  //   pdf.save("Resume.pdf");
-  // };
-
-  // const handleDownloadPDF = async () => {
-  //   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-  //   if (!templateRef.current) return;
-
-  //   const content = templateRef.current;
-
-  //   // Set dimensions for a single page
-  //   const pdfWidth = 210; // A4 width in mm
-  //   const pdfHeight = 297; // A4 height in mm
-
-  //   // Convert content to canvas
-  //   const canvas = await html2canvas(content, {
-  //     scale: 3, // High resolution for clarity
-  //     useCORS: true, // Fix CORS issues for external images
-  //     width: content.scrollWidth, // Capture full width
-  //     height: content.scrollHeight, // Capture full height
-  //   });
-
-  //   const imgData = canvas.toDataURL("image/png");
-
-  //   // Auto-scale the image to fit within a single A4 page
-  //   const imgWidth = pdfWidth; // Full A4 width
-  //   const imgHeight = (canvas.height * imgWidth) / canvas.width; // Maintain aspect ratio
-
-  //   const pdf = new jsPDF("p", "mm", [imgWidth, imgHeight]); // Custom page size based on content
-
-  //   // pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
-  //   pdf.addImage(imgData, "JPEG", 0, 0, imgWidth, imgHeight, undefined, "FAST");
-
-  //   pdf.save(
-  //     resumeData?.firstName +
-  //       " " +
-  //       resumeData?.lastName +
-  //       "_Resume_" +
-  //       timestamp +
-  //       ".pdf"
-  //   );
-  // };
-
-  console.log(resumeData, "resume data");
-  const handlePreviewPDF = async () => {
-    setPdfDownloading(true);
-    const updatedResumeData = {
-      ...resumeData,
-      firstName:
-        resumeData?.firstName || userProfileInfo?.profile?.firstName || "",
-      lastName:
-        resumeData?.lastName || userProfileInfo?.profile?.lastName || "",
-      phoneNumber:
-        resumeData?.phoneNumber || userProfileInfo?.profile?.phoneNumber,
-      location: resumeData?.location || {
-        address: "",
-        city: userProfileInfo?.profile?.location?.split(",")?.[0] || "",
-        country: userProfileInfo?.profile?.location?.split(",")?.[1] || "",
-        postcode: "",
-      },
-      linkedinProfile:
-        resumeData?.linkedinProfile ||
-        userProfileInfo?.profile?.linkedinProfile ||
-        "",
-    };
-    console.log(updatedResumeData, "updated resume data");
-
-    try {
-      const blobData = await getAxios(
-        "pdfconversion",
-        "post",
-        updatedResumeData,
-        false,
-        true
-      );
-      const blob = new Blob([blobData], { type: "application/pdf" });
-      const url = window.URL.createObjectURL(blob);
-
-      setPdfPreviewUrl(url);
-      setShowPdfPreview(true);
-      setPdfDownloading(false);
-    } catch (error) {
-      console.error("PDF Preview Error:", error);
-      message.error("Failed to load PDF preview");
-      setPdfDownloading(false);
-    }
-  };
-
   const handleDownloadFromPreview = () => {
     if (!pdfPreviewUrl) return;
 
@@ -1058,24 +1075,203 @@ function ResumeDetailsModal({ onClose }) {
     }
   };
 
-  const handleDownloadFromDocxPreview = () => {
-    if (!docxPreviewUrl) return;
+  const downloadResume = async () => {
+    try {
+      const data = {
+        resumeData: {
+          templatename: "Harvard",
+          firstName: "Jane",
+          lastName: "Smith",
+          email: "jane.smith@example.com",
+          phoneNumber: "+1 (555) 987-6543",
+          linkedinProfile: "linkedin.com/in/janesmith",
+          appliedJobTitle: "Product Manager",
+          format: "docx", // 👈 tell backend you want DOCX
+          location: {
+            city: "New York",
+            country: "USA",
+          },
+          summary:
+            "Dynamic product manager with 6+ years of experience in leading cross-functional teams and launching successful products.",
+          experience: [
+            {
+              position: "Senior Product Manager",
+              companyName: "Innovation Labs",
+              from: "Mar 2021",
+              to: "Present",
+              keyAchievements: [
+                "Launched 3 major product features increasing user engagement by 35%",
+                "Managed product roadmap for team of 15 engineers",
+                "Drove $2M in new revenue through strategic partnerships",
+              ],
+            },
+          ],
+          education: [
+            {
+              degree: "MBA in Business Administration",
+              institution: "Stanford University",
+              from: "Sep 2015",
+              to: "Jun 2017",
+              description: "Focus on Product Management",
+            },
+          ],
+          skills: [
+            { name: "Product Strategy" },
+            { name: "Agile/Scrum" },
+            { name: "Data Analysis" },
+            { name: "User Research" },
+          ],
+        },
+      };
 
-    const a = document.createElement("a");
-    a.href = docxPreviewUrl;
-    const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-    const safeFirst = resumeData.firstName?.replace(/\s+/g, "_") || "User";
-    const safeLast = resumeData.lastName?.replace(/\s+/g, "_") || "Resume";
-    const company =
-      (selectedApplicationKit?.company != undefined &&
-        selectedApplicationKit?.company + "_") ||
-      "Esteemed Organization_";
-    let filename = `${company}${safeFirst}_${safeLast}_Resume_${timestamp}.docx`;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    message.success("DOCX downloaded successfully");
+      const response = await axios.post(
+        "http://localhost:2000/pdf/resume/download",
+        data,
+        {
+          responseType: "blob", // 👈 critical for binary data
+        }
+      );
+
+      // Extract filename from backend headers if provided
+      const contentDisposition = response.headers["content-disposition"];
+      let filename = "resume.docx";
+      if (contentDisposition) {
+        const match = contentDisposition.match(/filename=(.+)$/);
+        if (match && match[1]) filename = match[1];
+      }
+
+      // Create Blob and trigger download
+      const blob = new Blob([response.data], {
+        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      });
+      const link = document.createElement("a");
+      link.href = window.URL.createObjectURL(blob);
+      link.download = filename.replace(/"/g, ""); // remove quotes if any
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (error) {
+      console.error("Download failed:", error);
+    }
+  };
+
+  const handleDownloadFromDocxPreview = async () => {
+    // console.log(resumeData, "resume data in docx download");
+    // if (!docxPreviewUrl) return;
+
+    // const a = document.createElement("a");
+    // a.href = docxPreviewUrl;
+    // const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+    // const safeFirst = resumeData.firstName?.replace(/\s+/g, "_") || "User";
+    // const safeLast = resumeData.lastName?.replace(/\s+/g, "_") || "Resume";
+    // const company =
+    //   (selectedApplicationKit?.company != undefined &&
+    //     selectedApplicationKit?.company + "_") ||
+    //   "Esteemed Organization_";
+    // let filename = `${company}${safeFirst}_${safeLast}_Resume_${timestamp}.docx`;
+    // a.download = filename;
+    // document.body.appendChild(a);
+    // a.click();
+    // document.body.removeChild(a);
+    // message.success("DOCX downloaded successfully");
+    setDocxDownloading(true);
+    const updatedResumeData = {
+      ...resumeData,
+      firstName:
+        resumeData?.firstName || userProfileInfo?.profile?.firstName || "",
+      lastName:
+        resumeData?.lastName || userProfileInfo?.profile?.lastName || "",
+      phoneNumber:
+        resumeData?.phoneNumber || userProfileInfo?.profile?.phoneNumber,
+      location: resumeData?.location || {
+        address: "",
+        city: userProfileInfo?.profile?.location?.split(",")?.[0] || "",
+        country: userProfileInfo?.profile?.location?.split(",")?.[1] || "",
+        postcode: "",
+      },
+      linkedinProfile:
+        resumeData?.linkedinProfile ||
+        userProfileInfo?.profile?.linkedinProfile ||
+        "",
+      pageLimit: selectedPages === "default" ? null : selectedPages,
+    };
+    try {
+      const blobData = await getAxios(
+        "docconversion",
+        "post",
+        updatedResumeData,
+        false,
+        true
+      );
+      // new Blob([blobData], { type: "application/pdf" });
+
+      // const updatedResumeData = JSON.stringify({
+      //   resumeData: {
+      //     ...resumeData,
+      //     // templatename: "Harvard",
+      //     pageLimit: null,
+      //     firstName:
+      //       resumeData?.firstName || userProfileInfo?.profile?.firstName || "",
+      //     lastName:
+      //       resumeData?.lastName || userProfileInfo?.profile?.lastName || "",
+      //     phoneNumber:
+      //       resumeData?.phoneNumber || userProfileInfo?.profile?.phoneNumber,
+      //     location: resumeData?.location || {
+      //       address: "",
+      //       city: userProfileInfo?.profile?.location?.split(",")?.[0] || "",
+      //       country: userProfileInfo?.profile?.location?.split(",")?.[1] || "",
+      //       postcode: "",
+      //     },
+      //     linkedinProfile:
+      //       resumeData?.linkedinProfile ||
+      //       userProfileInfo?.profile?.linkedinProfile ||
+      //       "",
+      //   },
+      // });
+
+      // let config = {
+      //   method: "post",
+      //   maxBodyLength: Infinity,
+      //   url: "http://localhost:2000/pdf/resume/download-docx-template",
+      //   headers: {
+      //     "Content-Type": "application/json",
+      //   },
+      //   data: updatedResumeData,
+      //   responseType: "blob", // 👈 Important for downloading files
+      // };
+
+      // axios
+      //   .request(config)
+      //   .then((response) => {
+      // Create a blob URL
+      const blob = new Blob([blobData], {
+        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      });
+      const link = document.createElement("a");
+      link.href = window.URL.createObjectURL(blob);
+      const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const safeFirst = resumeData.firstName?.replace(/\s+/g, "_") || "User";
+      const safeLast = resumeData.lastName?.replace(/\s+/g, "_") || "Resume";
+      const company =
+        (selectedApplicationKit?.company != undefined &&
+          selectedApplicationKit?.company + "_") ||
+        "Esteemed Organization_";
+      let filename = `${company}${safeFirst}_${safeLast}_Resume_${timestamp}.docx`;
+      link.download = filename; // 👈 Default file name
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      message.success("DOCX downloaded successfully");
+    } catch (error) {
+      console.error("Error generating DOCX:", error);
+
+      message.error("Failed to download DOCX");
+      setDocxDownloading(false);
+    } finally {
+      setDocxDownloading(false);
+    }
+
+    // downloadResume();
   };
 
   const closeDocxPreview = () => {
@@ -1112,6 +1308,7 @@ function ResumeDetailsModal({ onClose }) {
               resumeData?.linkedinProfile ||
               userProfileInfo?.profile?.linkedinProfile ||
               "",
+            pageLimit: selectedPages === "default" ? null : selectedPages,
           };
           const blobData = await getAxios(
             "pdfconversion",
@@ -1181,6 +1378,31 @@ function ResumeDetailsModal({ onClose }) {
     }
   };
 
+  const shortenSummary = async () => {
+    setLoadingSummaryShorter(true); // ✅ Show loading state
+    try {
+      const response = await getAxios(
+        "shorter-resume",
+        "post",
+        {
+          section: "summary",
+          content: resumeData.summary,
+        },
+        false
+      );
+      message.success("Summary shortened successfully");
+      setResumeData((prev) => ({
+        ...prev,
+        summary: response?.[0].content, // ✅ Update summary with API response
+      }));
+    } catch (error) {
+      console.error("Error shortening summary:", error);
+      message.error("Failed to shorten summary. Please try again.");
+    } finally {
+      setLoadingSummaryShorter(false); // ✅ Remove loading state
+    }
+  };
+
   const handleGenerateAchievements = async (index, achievements) => {
     try {
       setLoadingIndex(index); // Set loading state
@@ -1209,6 +1431,71 @@ function ResumeDetailsModal({ onClose }) {
       console.error("Error generating achievements:", error);
       setLoadingIndex(null);
       message.error("Error generating achievements");
+    }
+  };
+
+  const shortenAchievements = async (index, achievements) => {
+    try {
+      setLoadingIndexShorter(index); // Set loading state
+      const response = await await getAxios(
+        "shorter-resume",
+        "post",
+        {
+          section: "Experience",
+          content: achievements,
+        },
+        false
+      );
+      message.success("Achievements shortened successfully");
+      const sentences = response?.[0]?.content
+        ?.split(".")
+        .map((sentence) => sentence.trim())
+        .filter((sentence) => sentence.length > 0)
+        .map((sentence) => sentence + ".");
+      setResumeData((prev) => {
+        const updatedExperience = prev.experience.map((exp, expIndex) =>
+          expIndex === index
+            ? {
+                ...exp,
+                keyAchievements: sentences, // API response
+              }
+            : exp
+        );
+
+        return { ...prev, experience: updatedExperience };
+      });
+
+      setLoadingIndexShorter(null); // Reset loading state
+    } catch (error) {
+      console.error("Error shortening achievements:", error);
+      setLoadingIndexShorter(null);
+      message.error("Error shortening achievements");
+    }
+  };
+
+  const handleGroupSkills = async () => {
+    setGroupingSkills(true);
+    try {
+      const response = await getAxios(
+        "group_skills",
+        "post",
+        {
+          skills: resumeData.skills,
+        },
+        false
+      );
+
+      // console.log(response, "grouped skills response");
+      message.success("Skills grouped successfully");
+      setResumeData((prev) => ({
+        ...prev,
+        skills: response || response?.skills || prev.skills,
+      }));
+    } catch (error) {
+      // console.error("Error grouping skills:", error);
+      message.error("Failed to group skills. Please try again.");
+    } finally {
+      setGroupingSkills(false);
     }
   };
   // console.log(resumeData, "resume Data");
@@ -1287,7 +1574,7 @@ function ResumeDetailsModal({ onClose }) {
       });
   };
 
-  console.log(data, "resume missing keyword");
+  // console.log(data, "resume missing keyword");
   return (
     <>
       {/* <Transition.Root show={showFullScreenModal} as={Fragment} unmount={false}>
@@ -1703,6 +1990,44 @@ function ResumeDetailsModal({ onClose }) {
                     <FileText className="w-5 h-5" /> Professional Summary
                   </h3>
                   <div className="flex items-center gap-2">
+                    {expandedSections.professionalSummary && (
+                      <div className="flex gap-2 mr-4">
+                        <button
+                          className="flex items-center gap-2 px-3 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            generateAISummary();
+                          }}
+                          disabled={loadingSummary || loadingSummaryShorter}
+                        >
+                          {loadingSummary ? (
+                            <span className="text-sm">Regenerating...</span>
+                          ) : (
+                            <>
+                              <SparklesIcon className="w-4 h-4" />
+                              Regenerate
+                            </>
+                          )}
+                        </button>
+                        <button
+                          className="flex items-center gap-2 px-3 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            shortenSummary();
+                          }}
+                          disabled={loadingSummary || loadingSummaryShorter}
+                        >
+                          {loadingSummaryShorter ? (
+                            <span className="text-sm">Processing...</span>
+                          ) : (
+                            <>
+                              <SparklesIcon className="w-4 h-4" />
+                              Make Shorter
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )}
                     {expandedSections.professionalSummary ? (
                       <ChevronUpIcon className="w-5 h-5 text-gray-500 transition-transform duration-300" />
                     ) : (
@@ -1717,23 +2042,6 @@ function ResumeDetailsModal({ onClose }) {
                       : "max-h-0 opacity-0"
                   }`}
                 >
-                  <button
-                    className="flex items-center gap-2 px-2 py-1 mt-2 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      generateAISummary();
-                    }}
-                    disabled={loadingSummary}
-                  >
-                    {loadingSummary ? (
-                      <span className="text-sm">Generating...</span>
-                    ) : (
-                      <>
-                        <SparklesIcon className="w-4 h-4" />
-                        AI Generate
-                      </>
-                    )}
-                  </button>
                   <textarea
                     value={resumeData.summary || ""}
                     onChange={(e) => handleChange("summary", e.target.value)}
@@ -1941,25 +2249,49 @@ function ResumeDetailsModal({ onClose }) {
                         <label className="block text-sm text-gray-500 mt-3 mb-1">
                           Description
                         </label>
-                        <button
-                          onClick={() =>
-                            handleGenerateAchievements(
-                              index,
-                              job?.keyAchievements
-                            )
-                          }
-                          className="flex items-center gap-2 px-2 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons mt-2"
-                          disabled={loadingIndex === index}
-                        >
-                          {loadingIndex === index ? (
-                            <span className="text-sm">Generating...</span>
-                          ) : (
-                            <>
-                              <SparklesIcon className="w-4 h-4" />
-                              AI Generate
-                            </>
-                          )}
-                        </button>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() =>
+                              handleGenerateAchievements(
+                                index,
+                                job?.keyAchievements
+                              )
+                            }
+                            className="flex items-center gap-2 px-3 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons mt-2"
+                            disabled={
+                              loadingIndex === index ||
+                              loadingIndexShorter === index
+                            }
+                          >
+                            {loadingIndex === index ? (
+                              <span className="text-sm">Regenerating...</span>
+                            ) : (
+                              <>
+                                <SparklesIcon className="w-4 h-4" />
+                                Regenerate
+                              </>
+                            )}
+                          </button>
+                          <button
+                            onClick={() =>
+                              shortenAchievements(index, job?.keyAchievements)
+                            }
+                            className="flex items-center gap-2 px-3 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons mt-2"
+                            disabled={
+                              loadingIndex === index ||
+                              loadingIndexShorter === index
+                            }
+                          >
+                            {loadingIndexShorter === index ? (
+                              <span className="text-sm">Processing...</span>
+                            ) : (
+                              <>
+                                <SparklesIcon className="w-4 h-4" />
+                                Make Shorter
+                              </>
+                            )}
+                          </button>
+                        </div>
                       </div>
 
                       {/* {(job?.keyAchievements || []).map(
@@ -2351,7 +2683,48 @@ function ResumeDetailsModal({ onClose }) {
                       : "max-h-0 opacity-0"
                   }`}
                 >
-                  <div className="flex justify-end mt-2">
+                  <div className="flex justify-end items-center gap-3 mt-2">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleGroupSkills();
+                      }}
+                      disabled={groupingSkills}
+                      className={`flex items-center gap-2 px-3 py-1 rounded-2xl text-black font-normal transition-all duration-300 hover:bg-gray-200 text-aibuttons ${
+                        groupingSkills ? "opacity-50 cursor-not-allowed" : ""
+                      }`}
+                    >
+                      {groupingSkills ? (
+                        <>
+                          <svg
+                            className="animate-spin h-4 w-4"
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <circle
+                              className="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                            ></circle>
+                            <path
+                              className="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                            ></path>
+                          </svg>
+                          <span className="text-sm">Grouping...</span>
+                        </>
+                      ) : (
+                        <>
+                          <SparklesIcon className="w-4 h-4" />
+                          Group Skills
+                        </>
+                      )}
+                    </button>
                     <button
                       type="button"
                       onClick={(e) => {
@@ -2368,6 +2741,7 @@ function ResumeDetailsModal({ onClose }) {
                     Highlight your top 5 skills that align with the job
                     requirements.
                   </p>
+                  {/* {console.log(resumeData?.skills, "skillsdata")} */}
                   {resumeData?.skills?.map((skill, index) => (
                     <div
                       key={`skill-${index}`}
@@ -2856,7 +3230,40 @@ function ResumeDetailsModal({ onClose }) {
         {/* Footer */}
         {/* Footer - Fixed at Bottom of Right Section Only */}
         {activeTab === "resume" ? (
-          <div className="fixed bottom-0 right-0 w-[47%] p-4 flex justify-end pr-12 ">
+          <div className="fixed bottom-0 right-0 w-[47%] p-4 flex justify-end items-center pr-12 gap-4">
+            {/* Page Selection */}
+            <div className="flex items-center gap-2">
+              <Tooltip
+                title="Get your resume exactly as designed — original format, layout, and page count included."
+                placement="top"
+              >
+                <button
+                  onClick={() => setSelectedPages("default")}
+                  className={`px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
+                    selectedPages === "default"
+                      ? "bg-primarybtn text-white shadow-md"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300"
+                  }`}
+                >
+                  Default
+                </button>
+              </Tooltip>
+              <Tooltip
+                title="Refine your resume layout and length for a more polished version. Edit sections on the left to enhance clarity and flow."
+                placement="top"
+              >
+                <button
+                  onClick={() => setSelectedPages(2)}
+                  className={`px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
+                    selectedPages === 2
+                      ? "bg-primarybtn text-white shadow-md"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300"
+                  }`}
+                >
+                  Shorter
+                </button>
+              </Tooltip>
+            </div>
             <button
               type="button"
               onClick={handleUnifiedPreview}
@@ -3093,12 +3500,43 @@ function ResumeDetailsModal({ onClose }) {
               </button>
               <button
                 onClick={handleDownloadDocxCoverLetter}
-                className={`flex items-center px-4 py-1 rounded-md mr-4 transition duration-200 border border-primarybtn text-primarybtn`}
+                disabled={docxDownloading}
+                className={`flex items-center px-4 py-1 rounded-md mr-4 transition duration-200 border ${
+                  docxDownloading
+                    ? "border-gray-300 text-gray-400 cursor-not-allowed"
+                    : "border-primarybtn text-primarybtn hover:bg-primarybtn hover:text-white"
+                }`}
               >
-                <>
-                  <ArrowDownTrayIcon className="h-5 w-5 mr-2 inline-block" />
-                  Download DOCX
-                </>
+                {docxDownloading ? (
+                  <>
+                    <svg
+                      className="animate-spin h-5 w-5 mr-2"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      ></circle>
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      ></path>
+                    </svg>
+                    Generating...
+                  </>
+                ) : (
+                  <>
+                    <ArrowDownTrayIcon className="h-5 w-5 mr-2 inline-block" />
+                    Download DOCX
+                  </>
+                )}
               </button>
               {hasChanges && (
                 <button
@@ -3173,16 +3611,22 @@ function ResumeDetailsModal({ onClose }) {
       >
         <div className="flex flex-col" style={{ height: "95vh" }}>
           {/* Header */}
-          <div className="flex justify-between items-center pb-2 pl-4 pr-4 pt-2 border-b mb-4">
-            <h3 className="text-xl font-semibold text-gray-800">
-              Resume Preview
-            </h3>
-            <button
-              onClick={closeUnifiedPreview}
-              className="text-gray-400 hover:text-gray-600 transition duration-200"
-            >
-              <XMarkIcon className="h-6 w-6" />
-            </button>
+          <div className="flex flex-col pb-2 pl-4 pr-4 pt-2 border-b mb-4">
+            <div className="flex justify-between items-center">
+              <h3 className="text-xl font-semibold text-gray-800">
+                Resume Preview
+              </h3>
+              <button
+                onClick={closeUnifiedPreview}
+                className="text-gray-400 hover:text-gray-600 transition duration-200"
+              >
+                <XMarkIcon className="h-6 w-6" />
+              </button>
+            </div>
+            <p className="text-sm text-red-600 mt-1">
+              To reduce page count, refine or shorten the content in the edit
+              section.
+            </p>
           </div>
 
           {/* PDF Viewer */}
@@ -3213,11 +3657,45 @@ function ResumeDetailsModal({ onClose }) {
               Download PDF
             </button>
             <button
+              disabled={docxDownloading}
+              className={`flex items-center px-6 py-2.5 rounded-lg mr-4 transition duration-200 border ${
+                docxDownloading
+                  ? "border-gray-300 text-gray-400 cursor-not-allowed"
+                  : "bg-green-600 text-white font-medium rounded-lg hover:opacity-90 transition duration-200 flex items-center gap-2"
+              }`}
               onClick={handleDownloadFromDocxPreview}
-              className="px-6 py-2.5 bg-green-600 text-white font-medium rounded-lg hover:opacity-90 transition duration-200 flex items-center gap-2"
+              // className="px-6 py-2.5 bg-green-600 text-white font-medium rounded-lg hover:opacity-90 transition duration-200 flex items-center gap-2"
             >
-              <ArrowDownTrayIcon className="h-5 w-5" />
-              Download DOCX
+              {docxDownloading ? (
+                <>
+                  <svg
+                    className="animate-spin h-5 w-5 mr-2"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
+                  </svg>
+                  Generating...
+                </>
+              ) : (
+                <>
+                  <ArrowDownTrayIcon className="h-5 w-5" />
+                  Download DOCX
+                </>
+              )}
             </button>
           </div>
         </div>
