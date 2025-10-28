@@ -3245,7 +3245,7 @@ function ResumeDetailsModal({ onClose }) {
                       : "bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300"
                   }`}
                 >
-                  Original
+                  Default
                 </button>
               </Tooltip>
               <Tooltip
