@@ -294,7 +294,7 @@ function UploadScreen({
       </div>
 
       {/* Upload Options */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-1 gap-4 mb-4">
         {/* Resume Upload Button */}
         <div
           className={`
@@ -345,7 +345,7 @@ function UploadScreen({
         </div>
 
         {/* LinkedIn Button */}
-        <div
+        {/* <div
           className={`
             border rounded-lg overflow-hidden cursor-pointer transition-all
             ${
@@ -371,7 +371,7 @@ function UploadScreen({
               ( Find your LinkedIn public profile URL )
             </p>
           </div>
-        </div>
+        </div> */}
       </div>
 
       {/* LinkedIn URL Input */}

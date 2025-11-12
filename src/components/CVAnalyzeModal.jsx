@@ -20,7 +20,14 @@ import {
 } from "../store/slices/resumeSlice";
 import PhoneNumberInput from "./PhoneNumberInput";
 import { getAxios } from "../../api/axiosInstance";
-import { ArrowUpCircleIcon, SparklesIcon, TagIcon } from "lucide-react";
+import {
+  ArrowUpCircleIcon,
+  SparklesIcon,
+  TagIcon,
+  Cpu,
+  Briefcase,
+  CheckIcon,
+} from "lucide-react";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import DatePicker from "react-datepicker";
@@ -145,6 +152,7 @@ function CVAnalyzeModal({ onClose }) {
   const [coverLetter, setCoverLetter] = useState(
     Array.isArray(data?.coverLetter) ? data?.coverLetter : []
   );
+  const [cvType, setCvType] = useState("standard");
 
   console.log(analyzedData, "analyzed data");
   useEffect(() => {
@@ -424,7 +432,7 @@ function CVAnalyzeModal({ onClose }) {
   useEffect(() => {
     if (showAnalyzeScreenModal) {
       // Push a new state when modal opens
-      window.history.pushState({ modalOpen: true }, '');
+      window.history.pushState({ modalOpen: true }, "");
 
       const handlePopState = (event) => {
         // Close modal when back button is pressed
@@ -432,10 +440,10 @@ function CVAnalyzeModal({ onClose }) {
         if (onClose) onClose();
       };
 
-      window.addEventListener('popstate', handlePopState);
+      window.addEventListener("popstate", handlePopState);
 
       return () => {
-        window.removeEventListener('popstate', handlePopState);
+        window.removeEventListener("popstate", handlePopState);
       };
     }
   }, [showAnalyzeScreenModal, dispatch, onClose]);
@@ -883,6 +891,7 @@ function CVAnalyzeModal({ onClose }) {
         (index) => formattedSuggestions[index]?.type
       ),
       tone: analyzedData?.tone || "Neutral",
+      tailor_for: cvType,
     };
     setSubmitDisable(true);
     dispatch(setJobIsLoading(true));
@@ -1178,23 +1187,52 @@ function CVAnalyzeModal({ onClose }) {
 
             {/* Footer */}
             {/* Footer - Fixed at Bottom of Right Section Only */}
-            <div className="fixed bottom-0 right-0 w-[47%] p-4 flex justify-end pr-12 ">
+            <div className="fixed bottom-0 right-0 w-[47%] p-4 pr-12 ">
               {console.log(checkedList, "checked list")}
-              <button
-                type="button"
-                onClick={handleGenerate}
-                disabled={checkedList?.length === 0}
-                className={`px-6 py-2 text-sm font-medium rounded-md flex items-center
-    ${
-      checkedList?.length === 0
-        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-        : "bg-green-600 text-white hover:bg-green-700"
-    }
-  `}
-              >
-                Generate My Tailored CV
-                <span className="ml-2">↪</span>
-              </button>
+
+              {/* CV Type Checkbox and Generate Button */}
+              <div className="flex items-center justify-end gap-4">
+                {/* AI Engineer Checkbox */}
+                <div
+                  className="flex items-center gap-2 cursor-pointer"
+                  onClick={() => {
+                    const newType = cvType === "dev" ? "standard" : "dev";
+                    console.log("Checkbox clicked, changing to:", newType);
+                    setCvType(newType);
+                  }}
+                >
+                  <div
+                    className={`w-5 h-5 rounded-md flex items-center justify-center transition-colors ${
+                      cvType === "dev"
+                        ? "bg-green-600"
+                        : "border border-gray-400 bg-white hover:bg-gray-100"
+                    }`}
+                  >
+                    {cvType === "dev" && (
+                      <CheckIcon className="w-4 h-4 text-white" />
+                    )}
+                  </div>
+                  <span className="text-sm font-medium text-gray-700 hover:text-gray-900 flex items-center gap-2">
+                    {/* <Cpu className="w-4 h-4 text-green-600" /> */}
+                    Generate as AI Engineer CV
+                  </span>
+                </div>
+
+                {/* Generate Button */}
+                <button
+                  type="button"
+                  onClick={handleGenerate}
+                  disabled={checkedList?.length === 0}
+                  className={`px-6 py-3 text-sm font-semibold rounded-lg flex items-center transition-all duration-200 shadow-lg ${
+                    checkedList?.length === 0
+                      ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                      : "bg-green-600 text-white hover:bg-green-700 hover:shadow-xl"
+                  }`}
+                >
+                  Generate My Tailored CV
+                  <span className="ml-2">↪</span>
+                </button>
+              </div>
             </div>
           </Dialog.Panel>
         </Dialog>
