@@ -35,6 +35,7 @@ const CoverLetter = ({
   setRegenerateDisable,
   coverLetter,
   setCoverLetter,
+  tailored_for,
 }) => {
   const { data, selectedApplicationKit } = useSelector(
     (state) => state.applicationKit
@@ -98,6 +99,7 @@ const CoverLetter = ({
         const postdata = {
           coverLetter: coverLetter,
           improvementRequest: textInput,
+          type: tailored_for || "standard",
         };
         const response = await getAxios("coverletter", "post", postdata, false);
         setRegenerateDisable(false);
