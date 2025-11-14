@@ -19,6 +19,11 @@ const FeedbackButton = () => {
   const { userProfileInfo } = useSelector((state) => state.auth);
   const location = useLocation();
 
+  // Don't render if user is not logged in
+  if (!userProfileInfo?._id) {
+    return null;
+  }
+
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({
       ...prev,
