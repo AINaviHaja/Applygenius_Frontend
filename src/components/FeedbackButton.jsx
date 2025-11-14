@@ -19,8 +19,18 @@ const FeedbackButton = () => {
   const { userProfileInfo } = useSelector((state) => state.auth);
   const location = useLocation();
 
-  // Don't render if user is not logged in
-  if (!userProfileInfo?._id) {
+  // Pages where feedback button should not be shown
+  const excludedPaths = [
+    "/signin",
+    "/login",
+    "/verify-code",
+    "/signup",
+    "/forgot-password",
+    "/reset-password",
+  ];
+
+  // Don't render if user is not logged in or on excluded pages
+  if (!userProfileInfo?._id || excludedPaths.includes(location.pathname)) {
     return null;
   }
 
