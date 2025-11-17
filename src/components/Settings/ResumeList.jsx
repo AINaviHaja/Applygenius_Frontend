@@ -455,7 +455,7 @@ function ResumeList() {
                     </div>
                   ) : (
                     <>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                      <div className="grid grid-cols-1 sm:grid-cols-1 gap-4 mt-6">
                         {/* Resume Upload Card */}
                         <div
                           onClick={() => {
@@ -490,7 +490,7 @@ function ResumeList() {
                         </div>
 
                         {/* LinkedIn Option */}
-                        <div
+                        {/* <div
                           onClick={() => {
                             setSelectedType("linkedin");
                             setInitFile({});
@@ -510,7 +510,7 @@ function ResumeList() {
                           <p className="text-xs mt-1">
                             ( Find your LinkedIn public profile URL )
                           </p>
-                        </div>
+                        </div> */}
                       </div>
 
                       {/* LinkedIn URL Input (Only if selected) */}
