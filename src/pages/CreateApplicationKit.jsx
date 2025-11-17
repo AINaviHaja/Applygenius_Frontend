@@ -65,6 +65,7 @@ function CreateApplicationKit({
     description:
       "Professional but not stiff — versatile tone that works well for most industries.",
   });
+  const [cvType, setCvType] = useState("generic");
   const jdFileRef = useRef(null);
 
   const navigate = useNavigate();
@@ -133,6 +134,7 @@ function CreateApplicationKit({
       description:
         "Professional but not stiff — versatile tone that works well for most industries.",
     });
+    setCvType("generic");
     // Call API with GET method using query parameters
     getAxios("get-appkit", "post", data, false)
       .then((res) => {
@@ -339,6 +341,7 @@ function CreateApplicationKit({
       }
       formData.append("userid", userid);
       formData.append("tone", toneDetails?.label);
+      formData.append("cvType", cvType);
       if (companyName?.trim()) {
         formData.append("company", companyName.trim());
       }
@@ -551,6 +554,40 @@ function CreateApplicationKit({
       )}
 
       {console.log(initResumeType, "check init resume type")}
+
+      {/* CV Type Selection */}
+      <div className="mt-4">
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          CV Type
+        </label>
+        <div className="flex space-x-4">
+          <label className="flex items-center space-x-2 cursor-pointer">
+            <input
+              type="radio"
+              name="cvType"
+              value="generic"
+              checked={cvType === "generic"}
+              onChange={(e) => setCvType(e.target.value)}
+              className="w-4 h-4 text-blue-600 focus:ring-blue-500"
+            />
+            <span className="text-sm text-gray-700">Generic Tailored CV</span>
+          </label>
+          <label className="flex items-center space-x-2 cursor-pointer">
+            <input
+              type="radio"
+              name="cvType"
+              value="dev"
+              checked={cvType === "dev"}
+              onChange={(e) => setCvType(e.target.value)}
+              className="w-4 h-4 text-blue-600 focus:ring-blue-500"
+            />
+            <span className="text-sm text-gray-700">
+              Developer applying for AI/ML roles
+            </span>
+          </label>
+        </div>
+      </div>
+
       {/* Resume Preview Section */}
       {initResumeType == "resume" && resumeData && (
         <div className="mt-2 border border-gray-200 rounded-lg px-4 py-2">
@@ -756,6 +793,7 @@ function CreateApplicationKit({
       <div className="mt-4">
         <ToneSlider value={tone} onChange={onChangeTone} />
       </div>
+
       {/* Action Buttons */}
       <div className="mt-4 flex justify-between items-center">
         <button

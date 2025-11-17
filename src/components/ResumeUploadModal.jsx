@@ -72,6 +72,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
     description:
       "Professional but not stiff — versatile tone that works well for most industries.",
   });
+  const [cvType, setCvType] = useState("generic");
 
   const dispatch = useDispatch();
   const { isLoading, data, jobData, selectedApplicationKit } = useSelector(
@@ -218,6 +219,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
       description:
         "Professional but not stiff — versatile tone that works well for most industries.",
     });
+    setCvType("generic");
     let data = JSON.stringify({
       userid: userid,
     });
@@ -261,6 +263,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
       description:
         "Professional but not stiff — versatile tone that works well for most industries.",
     });
+    setCvType("generic");
   };
 
   // Form Submission
@@ -314,6 +317,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
       }
       formData.append("userid", userid);
       formData.append("tone", toneDetails?.label);
+      formData.append("cvType", cvType);
       if (companyName?.trim()) {
         formData.append("companyName", companyName.trim());
       }
@@ -386,11 +390,12 @@ function ResumeUploadModal({ isOpen, onClose }) {
         .catch((e) => {
           setLoading(false);
           console.error("Generation error:", e);
-          const errorMessage = e?.response?.status === 413
-            ? "Please check the uploaded file, its size is too large to process"
-            : e.message ||
-              e?.response?.data?.message ||
-              "There is an issue in processing your cv, please try again";
+          const errorMessage =
+            e?.response?.status === 413
+              ? "Please check the uploaded file, its size is too large to process"
+              : e.message ||
+                e?.response?.data?.message ||
+                "There is an issue in processing your cv, please try again";
           dispatch(setError(errorMessage));
           // message.error(e.message);
           // setIsError(
@@ -476,6 +481,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
       }
       formData.append("userid", userid);
       formData.append("tone", toneDetails?.label);
+      formData.append("cvType", cvType);
       if (companyName?.trim()) {
         formData.append("company", companyName.trim());
       }
@@ -532,11 +538,12 @@ function ResumeUploadModal({ isOpen, onClose }) {
         .catch((e) => {
           setLoading(false);
           console.error("Generation error:", e);
-          const errorMessage = e?.response?.status === 413
-            ? "Please check the uploaded file, its size is too large to process"
-            : e.message ||
-              e?.response?.data?.message ||
-              "There is an issue in processing your cv, please try again";
+          const errorMessage =
+            e?.response?.status === 413
+              ? "Please check the uploaded file, its size is too large to process"
+              : e.message ||
+                e?.response?.data?.message ||
+                "There is an issue in processing your cv, please try again";
           dispatch(setError(errorMessage));
           // message.error(e.message);
           // setIsError(
@@ -750,6 +757,42 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       kit
                     </p>
                   </div>
+
+                  {/* CV Type Selection */}
+                  <div className="mt-3">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      CV Type
+                    </label>
+                    <div className="flex space-x-4">
+                      <label className="flex items-center space-x-2 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="cvType"
+                          value="generic"
+                          checked={cvType === "generic"}
+                          onChange={(e) => setCvType(e.target.value)}
+                          className="w-4 h-4 text-blue-600 focus:ring-blue-500"
+                        />
+                        <span className="text-sm text-gray-700">
+                          Generic Tailored CV
+                        </span>
+                      </label>
+                      <label className="flex items-center space-x-2 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="cvType"
+                          value="dev"
+                          checked={cvType === "dev"}
+                          onChange={(e) => setCvType(e.target.value)}
+                          className="w-4 h-4 text-blue-600 focus:ring-blue-500"
+                        />
+                        <span className="text-sm text-gray-700">
+                          Developer applying for AI/ML roles
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+
                   {/* Resume Input */}
                   <div className="mt-2">
                     <label className="block text-sm font-medium text-gray-700 mb-2">

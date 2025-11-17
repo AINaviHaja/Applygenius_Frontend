@@ -885,7 +885,8 @@ function CVAnalyzeModal({ onClose }) {
   console.log(analyzedData, "analyzed data before generate function");
   const handleGenerateClick = () => {
     // Open the CV type selection modal
-    setShowCVTypeModal(true);
+    // setShowCVTypeModal(true);
+    handleGenerate("standard"); // Directly generate standard CV for now
   };
 
   const handleGenerate = (selectedType) => {
@@ -898,7 +899,7 @@ function CVAnalyzeModal({ onClose }) {
         (index) => formattedSuggestions[index]?.type
       ),
       tone: analyzedData?.tone || "Neutral",
-      tailor_for: selectedType,
+      tailor_for: analyzedData?.tailored_for || "generic",
     };
     setSubmitDisable(true);
     dispatch(setJobIsLoading(true));
