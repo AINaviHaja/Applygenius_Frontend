@@ -534,25 +534,25 @@ function CreateApplicationKit({
 
       {/* Progress Steps */}
       {isModal && (
-        <div className="flex items-center justify-center my-6">
+        <div className="flex items-center justify-center my-6 gap-4">
           <div className="flex flex-col items-center">
             <div className="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center font-semibold">
               ✓
             </div>
-            <div className="text-sm font-medium text-gray-900 mt-2">
-              Current Resume
+            <div className="text-sm font-medium text-gray-900 mt-2 whitespace-nowrap">
+              Resume
             </div>
           </div>
-          <div className="w-16 h-[1px] bg-gray-300 mx-2"></div>
+          <div className="w-20 h-[1px] bg-gray-300"></div>
           <div className="flex flex-col items-center">
             <div className="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center font-semibold">
               ✓
             </div>
-            <div className="text-sm font-medium text-gray-900 mt-2">
-              Your Profile
+            <div className="text-sm font-medium text-gray-900 mt-2 whitespace-nowrap">
+              Profile
             </div>
           </div>
-          <div className="w-16 h-[1px] bg-gray-300 mx-2"></div>
+          <div className="w-20 h-[1px] bg-gray-300"></div>
           <div
             className={`flex flex-col items-center ${
               currentStep >= 1 ? "opacity-100" : "opacity-50"
@@ -569,11 +569,11 @@ function CreateApplicationKit({
             >
               {currentStep === 2 ? "✓" : "3"}
             </div>
-            <div className="text-sm font-medium text-gray-900 mt-2">
+            <div className="text-sm font-medium text-gray-900 mt-2 whitespace-nowrap">
               Details
             </div>
           </div>
-          <div className="w-16 h-[1px] bg-gray-300 mx-2"></div>
+          <div className="w-20 h-[1px] bg-gray-300"></div>
           <div
             className={`flex flex-col items-center ${
               currentStep === 2 ? "opacity-100" : "opacity-50"
@@ -588,7 +588,9 @@ function CreateApplicationKit({
             >
               4
             </div>
-            <div className="text-sm font-medium text-gray-900 mt-2">Style</div>
+            <div className="text-sm font-medium text-gray-900 mt-2 whitespace-nowrap">
+              Style
+            </div>
           </div>
         </div>
       )}

@@ -746,7 +746,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
                     {/* Step Indicators */}
                     <div className="flex items-center justify-center gap-2 mt-4">
                       <div
-                        className={`flex items-center gap-2 ${
+                        className={`flex flex-col items-center ${
                           currentStep === 1 ? "opacity-100" : "opacity-50"
                         }`}
                       >
@@ -759,13 +759,13 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         >
                           1
                         </div>
-                        <span className="text-sm font-medium text-gray-700">
+                        <span className="text-sm font-medium text-gray-700 mt-2">
                           Details
                         </span>
                       </div>
-                      <div className="w-16 h-0.5 bg-gray-300"></div>
+                      <div className="w-16 h-0.5 bg-gray-300 mb-6"></div>
                       <div
-                        className={`flex items-center gap-2 ${
+                        className={`flex flex-col items-center ${
                           currentStep === 2 ? "opacity-100" : "opacity-50"
                         }`}
                       >
@@ -778,8 +778,8 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         >
                           2
                         </div>
-                        <span className="text-sm font-medium text-gray-700">
-                          Style
+                        <span className="text-sm font-medium text-gray-700 mt-2">
+                          Application Style
                         </span>
                       </div>
                     </div>

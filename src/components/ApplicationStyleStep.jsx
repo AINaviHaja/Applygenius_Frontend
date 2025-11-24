@@ -7,12 +7,12 @@ function ApplicationStyleStep({ cvType, setCvType, tone, onChangeTone }) {
     <div className="space-y-6">
       {/* Choose Your Application Style */}
       <div>
-        <div className="flex items-center gap-3 mb-3">
+        <div className="flex items-center gap-3 mb-4">
           <div>
-            <h3 className="text-base font-semibold text-gray-900">
+            <h3 className="text-lg font-semibold text-gray-900">
               Choose Your Application Style
             </h3>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-sm text-gray-500 mt-1">
               Select the approach that best matches your target role
             </p>
           </div>
@@ -38,7 +38,7 @@ function ApplicationStyleStep({ cvType, setCvType, tone, onChangeTone }) {
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 <Zap className="w-5 h-5 text-blue-600" />
-                <span className="font-semibold text-gray-900">
+                <span className="text-base font-semibold text-gray-900">
                   Generic tailored CV
                 </span>
                 {cvType === "generic" && (
@@ -47,11 +47,10 @@ function ApplicationStyleStep({ cvType, setCvType, tone, onChangeTone }) {
                   </span>
                 )}
               </div>
-              {/* <p className="text-sm text-gray-600 mt-1">Generic Tailored</p> */}
-              <p className="text-sm text-gray-500 mt-1">
+              <p className="text-sm text-gray-600 mt-2 leading-relaxed">
                 General-purpose CV optimized for broad appeal across industries
               </p>
-              <p className="text-xs text-gray-400 mt-2">
+              <p className="text-sm text-gray-500 mt-2">
                 Best for: Any role, any industry
               </p>
             </div>
@@ -60,7 +59,7 @@ function ApplicationStyleStep({ cvType, setCvType, tone, onChangeTone }) {
           {/* Tech Specialist Option */}
           <label
             className={`flex items-start gap-4 p-4 border-2 rounded-lg cursor-pointer transition-all ${
-              cvType === "developer_ai_ml"
+              cvType === "dev"
                 ? "border-blue-500 bg-blue-50"
                 : "border-gray-200 hover:border-gray-300"
             }`}
@@ -76,7 +75,7 @@ function ApplicationStyleStep({ cvType, setCvType, tone, onChangeTone }) {
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 <Code className="w-5 h-5 text-blue-600" />
-                <span className="font-semibold text-gray-900">
+                <span className="text-base font-semibold text-gray-900">
                   Developer applying for AI/ML roles
                 </span>
                 {cvType === "dev" && (
@@ -85,12 +84,10 @@ function ApplicationStyleStep({ cvType, setCvType, tone, onChangeTone }) {
                   </span>
                 )}
               </div>
-              {/* <p className="text-sm text-gray-600 mt-1">AI/ML Developer</p> */}
-              <p className="text-sm text-gray-500 mt-1">
-                Optimized for software engineers targeting AI, machine learning,
-                and data science positions
+              <p className="text-sm text-gray-600 mt-2 leading-relaxed">
+                Optimized for AI, ML, and Data Science positions
               </p>
-              <p className="text-xs text-gray-400 mt-2">
+              <p className="text-sm text-gray-500 mt-2">
                 Best for: AI/ML engineering roles
               </p>
             </div>
@@ -100,7 +97,7 @@ function ApplicationStyleStep({ cvType, setCvType, tone, onChangeTone }) {
 
       {/* Fine-tune Your Tone */}
       <div>
-        <div className="flex items-center gap-2 mb-3">
+        <div className="flex items-center gap-2 mb-4">
           <svg
             className="w-5 h-5 text-blue-600"
             fill="none"
@@ -114,11 +111,11 @@ function ApplicationStyleStep({ cvType, setCvType, tone, onChangeTone }) {
               d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
             />
           </svg>
-          <h3 className="text-base font-semibold text-gray-900">
+          <h3 className="text-lg font-semibold text-gray-900">
             Fine-tune Your Tone
           </h3>
         </div>
-        <p className="text-sm text-gray-500 mb-4">
+        <p className="text-sm text-gray-600 mb-2">
           Adjust the formality level to match the company culture
         </p>
         <ToneSlider value={tone} onChange={onChangeTone} />
