@@ -101,6 +101,9 @@ export const Success = () => {
       //     setDetails("");
       //   });
 
+      // Add 5 second timeout
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+
       await Promise.all([
         getAxios("Gethistory", "post", { userId: userid }, false)
           .then((res) => dispatch(setPaymentHistory(res)))
@@ -252,7 +255,44 @@ export const Success = () => {
               </span>
             </div>
 
-            {!error ? (
+            {loading ? (
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  minHeight: "400px",
+                  padding: "80px 20px",
+                }}
+              >
+                <Spin
+                  size="large"
+                  style={{
+                    fontSize: "48px",
+                  }}
+                />
+                <Text
+                  style={{
+                    marginTop: "32px",
+                    fontSize: "18px",
+                    fontWeight: "500",
+                    color: "#374151",
+                  }}
+                >
+                  Processing your payment...
+                </Text>
+                <Text
+                  style={{
+                    marginTop: "8px",
+                    fontSize: "14px",
+                    color: "#9CA3AF",
+                  }}
+                >
+                  Please wait a moment
+                </Text>
+              </div>
+            ) : !error ? (
               <>
                 <CheckCircleOutlined
                   style={{

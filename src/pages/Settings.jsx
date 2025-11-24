@@ -439,13 +439,19 @@ function Settings() {
                       <p className="text-gray-500 font-medium mb-1">
                         {subscriptionDetails?.is_active === "cancelled" ||
                         subscriptionDetails?.is_active === "canceled"
-                          ? "Next Billing"
+                          ? "Expired On"
                           : "Next Billing Date"}
                       </p>
                       <p className="text-gray-800 font-semibold">
                         {subscriptionDetails?.is_active === "cancelled" ||
                         subscriptionDetails?.is_active === "canceled"
-                          ? "No Upcoming Billing"
+                          ? new Date(
+                              subscriptionDetails.next_billing_date
+                            ).toLocaleDateString(undefined, {
+                              year: "numeric",
+                              month: "short",
+                              day: "numeric",
+                            })
                           : subscriptionDetails?.next_billing_date
                           ? new Date(
                               subscriptionDetails.next_billing_date
