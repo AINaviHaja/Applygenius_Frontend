@@ -65,9 +65,11 @@ function SubscriptionPlan({ isVisible, landingPage }) {
     }
   }, []);
 
+  console.log(planDetails, "plan details");
   const handleClick = async (plan) => {
     handlePostHog("Subscription", plan?.pricingName);
-
+    console.log(plan, "selected plan");
+    console.log(plan?.billing_cycle, "plan billing cycle");
     if (plan?.isEnterprise) {
       window.location.href = "https://applygenius.ai/contact";
       return;
@@ -80,8 +82,14 @@ function SubscriptionPlan({ isVisible, landingPage }) {
         userid: userid,
         plan_id: plan?.pricingId,
         emailid: userProfileInfo?.email || "",
-        coupon: subscriptionDetails?.is_free ? true : false,
-        coupon_id: subscriptionDetails?.is_free ? "FIRSTTHREE" : "",
+        coupon:
+          plan?.billing_cycle == "monthly" && subscriptionDetails?.is_free
+            ? true
+            : false,
+        coupon_id:
+          plan?.billing_cycle == "monthly" && subscriptionDetails?.is_free
+            ? "FIRSTTHREE"
+            : "",
       };
 
       try {
