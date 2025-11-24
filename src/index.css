@@ -335,4 +335,14 @@ body {
 
 .ant-modal .ant-modal-content {
   padding: 0 !important;
+  overflow-x: hidden !important;
+}
+
+.ant-modal-wrap {
+  overflow-x: hidden !important;
+}
+
+html, body {
+  overflow-x: hidden !important;
+  max-width: 100vw !important;
 }
