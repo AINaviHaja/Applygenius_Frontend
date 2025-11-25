@@ -184,6 +184,25 @@ function CVAnalyzeModal({ onClose }) {
     fetchTemplate(); // Call the async function inside useEffect
     // console.log("html preview fetch called");
   }, [baseTemplate, resumeData]);
+
+  const normalizeLocation = (loc) => {
+    if (!loc) return "";
+
+    // Case 1: already a "city, country" string
+    if (typeof loc === "string") {
+      return loc;
+    }
+
+    // Case 2: location is an object
+    if (typeof loc === "object") {
+      const city = loc.city || "";
+      const country = loc.country || "";
+      return `${city}${city && country ? ", " : ""}${country}`;
+    }
+
+    return "";
+  };
+
   console.log(analyzedData, "analyzed data in use effect");
   useEffect(() => {
     if (analyzedData?.Cv_data) {
@@ -210,16 +229,8 @@ function CVAnalyzeModal({ onClose }) {
           customSections: analyzedData?.Cv_data?.customSections ?? [],
           location: {
             address: analyzedData?.Cv_data?.location?.address,
-            city:
-              analyzedData?.Cv_data?.location?.city ||
-              typeof location === "string"
-                ? location.split(",")?.[0]
-                : "" || "",
-            country:
-              analyzedData?.Cv_data?.location?.country ||
-              typeof location === "string"
-                ? location.split(",")?.[1]
-                : "" || "",
+            city: analyzedData?.Cv_data?.location?.city || "",
+            country: analyzedData?.Cv_data?.location?.country || "",
             postcode: analyzedData?.Cv_data?.location?.postcode,
           },
           linkedinProfile:
@@ -232,7 +243,7 @@ function CVAnalyzeModal({ onClose }) {
     }
   }, [analyzedData?.Cv_data]);
 
-  console.log(expandedSkill, "expanded skill");
+  console.log(resumeData, "expanded skill");
 
   const handleAddSkill = () => {
     setResumeData((prev) => ({
