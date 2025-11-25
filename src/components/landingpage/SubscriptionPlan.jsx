@@ -73,7 +73,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
     }
   }, []);
 
-  // console.log(planDetails, "plan details");
+  console.log(planDetails, "plan details");
   const handleClick = async (plan) => {
     handlePostHog("Subscription", plan?.pricingName);
     console.log(plan, "selected plan");
@@ -144,7 +144,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
             : false,
         coupon_id:
           plan?.billing_cycle == "monthly" && subscriptionDetails?.is_free
-            ? plan?.coupon_code | ""
+            ? "50ProUpgrade"
             : "",
       };
 
