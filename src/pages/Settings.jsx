@@ -147,6 +147,24 @@ function Settings() {
   //     });
   // }, []);
 
+  const normalizeLocation = (loc) => {
+    if (!loc) return "";
+
+    // Case 1: already a "city, country" string
+    if (typeof loc === "string") {
+      return loc;
+    }
+
+    // Case 2: location is an object
+    if (typeof loc === "object") {
+      const city = loc.city || "";
+      const country = loc.country || "";
+      return `${city}${city && country ? ", " : ""}${country}`;
+    }
+
+    return "";
+  };
+
   const [formData, setFormData] = useState({
     // fullName: `${userProfileInfo?.profile?.firstName || ""} ${
     //   userProfileInfo?.profile?.lastName || ""
@@ -156,10 +174,11 @@ function Settings() {
     jobTitle: userProfileInfo?.profile?.jobTitle || "",
     linkedIn: userProfileInfo?.profile?.linkedinProfile || "",
     phone: userProfileInfo?.profile?.phoneNumber || "",
-    location: userProfileInfo?.profile?.location || "",
+    location: normalizeLocation(userProfileInfo?.profile?.location || ""),
   });
 
   console.log(userProfileInfo?.profile, "user profile info");
+
   useEffect(() => {
     setFormData({
       // fullName: `${userProfileInfo?.profile?.firstName || ""} ${
@@ -170,7 +189,7 @@ function Settings() {
       jobTitle: userProfileInfo?.profile?.jobTitle || "",
       linkedIn: userProfileInfo?.profile?.linkedinProfile || "",
       phone: userProfileInfo?.profile?.phoneNumber || "",
-      location: userProfileInfo?.profile?.location || "",
+      location: normalizeLocation(userProfileInfo?.profile?.location || ""),
     });
   }, [userProfileInfo]);
 
@@ -335,17 +354,17 @@ function Settings() {
                   placeholder: "Enter your city and country (e.g., London, UK)",
                 },
               ].map((field) => (
-                <div key={field.name}>
+                <div key={field?.name}>
                   <label className="block text-gray-700 font-medium mb-1">
                     {field.label}
                   </label>
                   <input
                     type="text"
                     name={field.name}
-                    value={formData[field.name]}
+                    value={formData[field?.name]}
                     onChange={handleInputChange}
                     className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-gray-50 shadow-sm"
-                    placeholder={field.placeholder}
+                    placeholder={field?.placeholder}
                   />
                 </div>
               ))}
@@ -361,7 +380,7 @@ function Settings() {
               </div>
             </form>
           </div>
-          {console.log(subscriptionDetails, "check subscription details")}
+          {/* {console.log(subscriptionDetails, "check subscription details")} */}
           {/* Billing Subscription Section */}
 
           {!subscriptionDetails?.is_free &&
