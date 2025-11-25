@@ -27,6 +27,7 @@ import Cookies from "js-cookie";
 import { message, Tooltip } from "antd";
 import { setSubscriptionDetails } from "../store/slices/subscriptionSlice";
 import ToneSlider from "./ToneSlider";
+import ApplicationStyleStep from "./ApplicationStyleStep";
 import {
   setShowFullScreenModal,
   updateExtractedDetails,
@@ -72,6 +73,8 @@ function ResumeUploadModal({ isOpen, onClose }) {
     description:
       "Professional but not stiff — versatile tone that works well for most industries.",
   });
+  const [cvType, setCvType] = useState("generic");
+  const [currentStep, setCurrentStep] = useState(1);
 
   const dispatch = useDispatch();
   const { isLoading, data, jobData, selectedApplicationKit } = useSelector(
@@ -218,6 +221,8 @@ function ResumeUploadModal({ isOpen, onClose }) {
       description:
         "Professional but not stiff — versatile tone that works well for most industries.",
     });
+    setCvType("generic");
+    setCurrentStep(1);
     let data = JSON.stringify({
       userid: userid,
     });
@@ -261,6 +266,16 @@ function ResumeUploadModal({ isOpen, onClose }) {
       description:
         "Professional but not stiff — versatile tone that works well for most industries.",
     });
+    setCvType("generic");
+    setCurrentStep(1);
+  };
+
+  const handleNext = () => {
+    setCurrentStep(2);
+  };
+
+  const handleBack = () => {
+    setCurrentStep(1);
   };
 
   // Form Submission
@@ -314,6 +329,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
       }
       formData.append("userid", userid);
       formData.append("tone", toneDetails?.label);
+      formData.append("cvType", cvType);
       if (companyName?.trim()) {
         formData.append("companyName", companyName.trim());
       }
@@ -386,11 +402,12 @@ function ResumeUploadModal({ isOpen, onClose }) {
         .catch((e) => {
           setLoading(false);
           console.error("Generation error:", e);
-          const errorMessage = e?.response?.status === 413
-            ? "Please check the uploaded file, its size is too large to process"
-            : e.message ||
-              e?.response?.data?.message ||
-              "There is an issue in processing your cv, please try again";
+          const errorMessage =
+            e?.response?.status === 413
+              ? "Please check the uploaded file, its size is too large to process"
+              : e.message ||
+                e?.response?.data?.message ||
+                "There is an issue in processing your cv, please try again";
           dispatch(setError(errorMessage));
           // message.error(e.message);
           // setIsError(
@@ -476,6 +493,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
       }
       formData.append("userid", userid);
       formData.append("tone", toneDetails?.label);
+      formData.append("cvType", cvType);
       if (companyName?.trim()) {
         formData.append("company", companyName.trim());
       }
@@ -532,11 +550,12 @@ function ResumeUploadModal({ isOpen, onClose }) {
         .catch((e) => {
           setLoading(false);
           console.error("Generation error:", e);
-          const errorMessage = e?.response?.status === 413
-            ? "Please check the uploaded file, its size is too large to process"
-            : e.message ||
-              e?.response?.data?.message ||
-              "There is an issue in processing your cv, please try again";
+          const errorMessage =
+            e?.response?.status === 413
+              ? "Please check the uploaded file, its size is too large to process"
+              : e.message ||
+                e?.response?.data?.message ||
+                "There is an issue in processing your cv, please try again";
           dispatch(setError(errorMessage));
           // message.error(e.message);
           // setIsError(
@@ -724,59 +743,108 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       New Application Kit
                       {/* </span> */}
                     </Dialog.Title>
+                    {/* Step Indicators */}
+                    <div className="flex items-center justify-center gap-2 mt-4">
+                      <div
+                        className={`flex flex-col items-center ${
+                          currentStep === 1 ? "opacity-100" : "opacity-50"
+                        }`}
+                      >
+                        <div
+                          className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${
+                            currentStep === 1
+                              ? "bg-blue-500 text-white"
+                              : "bg-gray-300 text-gray-600"
+                          }`}
+                        >
+                          1
+                        </div>
+                        <span className="text-sm font-medium text-gray-700 mt-2">
+                          Details
+                        </span>
+                      </div>
+                      <div className="w-16 h-0.5 bg-gray-300 mb-6"></div>
+                      <div
+                        className={`flex flex-col items-center ${
+                          currentStep === 2 ? "opacity-100" : "opacity-50"
+                        }`}
+                      >
+                        <div
+                          className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${
+                            currentStep === 2
+                              ? "bg-blue-500 text-white"
+                              : "bg-gray-300 text-gray-600"
+                          }`}
+                        >
+                          2
+                        </div>
+                        <span className="text-sm font-medium text-gray-700 mt-2">
+                          Application Style
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
                 {/* Scrollable Content */}
                 <div className="flex-1 overflow-y-auto px-6 py-4">
-                  {/* Company Name Input */}
-                  <div className="mt-3">
-                    <label
-                      htmlFor="companyName"
-                      className="block text-sm font-medium text-gray-700 mb-2"
-                    >
-                      Company Name (Optional)
-                    </label>
-                    <input
-                      id="companyName"
-                      type="text"
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      placeholder="Enter the company name..."
-                      value={companyName}
-                      onChange={(e) => setCompanyName(e.target.value)}
-                    />
-                    <p className="mt-1 text-xs text-gray-500">
-                      Adding the company name helps personalize your application
-                      kit
-                    </p>
-                  </div>
-                  {/* Resume Input */}
-                  <div className="mt-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Resume Input
-                    </label>
-                    <div className="flex space-x-2">
-                      <button
-                        className={`px-4 py-2 text-sm rounded-md border-2 ${
-                          resumeType === "upload"
-                            ? " text-primarybtn border-primarybtn"
-                            : "bg-gray-200"
-                        }`}
-                        onClick={() => handleResumeType("upload")}
-                      >
-                        Upload Resume
-                      </button>
-                      <button
-                        className={`px-4 py-2 text-sm rounded-md border-2 ${
-                          resumeType === "existing"
-                            ? " text-primarybtn border-primarybtn"
-                            : "bg-gray-200"
-                        }`}
-                        onClick={() => handleResumeType("existing")}
-                      >
-                        Choose from Uploaded Resumes
-                      </button>
-                      {/* <button
+                  {currentStep === 1 && (
+                    <>
+                      {/* Company Name Input */}
+                      <div className="mt-3">
+                        <div className="flex items-center gap-3 mb-2">
+                          {/* <div className="w-7 h-7 rounded-full bg-blue-500 text-white flex items-center justify-center text-sm font-semibold flex-shrink-0">
+                        1
+                      </div> */}
+                          <label
+                            htmlFor="companyName"
+                            className="block text-sm font-medium text-gray-900"
+                          >
+                            Company Name{" "}
+                            <span className="text-gray-500">(Optional)</span>
+                          </label>
+                        </div>
+                        <input
+                          id="companyName"
+                          type="text"
+                          className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                          placeholder="e.g., OpenAI, Google, Tesla"
+                          value={companyName}
+                          onChange={(e) => setCompanyName(e.target.value)}
+                        />
+                        <p className="mt-2 text-xs text-gray-500">
+                          Helps us personalize your materials for this specific
+                          company
+                        </p>
+                      </div>
+
+                      {/* Resume Input */}
+                      <div className="mt-2">
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          Resume Input
+                        </label>
+                        <div className="flex space-x-2">
+                          <button
+                            className={`px-4 py-2 text-sm rounded-md border-2 ${
+                              resumeType === "upload"
+                                ? " text-primarybtn border-primarybtn"
+                                : "bg-gray-200"
+                            }`}
+                            onClick={() => handleResumeType("upload")}
+                          >
+                            Upload Resume
+                          </button>
+                          <button
+                            className={`px-4 py-2 text-sm rounded-md border-2 ${
+                              resumeType === "existing"
+                                ? " text-primarybtn border-primarybtn"
+                                : "bg-gray-200"
+                            }`}
+                            onClick={() => handleResumeType("existing")}
+                          >
+                            Choose from Uploaded Resumes
+                          </button>
+                          {/* <button
                         className={`px-4 py-2 text-sm rounded-md border-2 ${
                           resumeType === "linkedin"
                             ? "text-primarybtn border-primarybtn"
@@ -787,63 +855,64 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       >
                         LinkedIn Profile
                       </button>*/}
-                    </div>
+                        </div>
 
-                    {resumeType === "upload" && (
-                      <div
-                        data-drop-target="cv"
-                        className={`mt-3  bg-primarybtn rounded-lg p-6 cursor-pointer text-center transition 
+                        {resumeType === "upload" && (
+                          <div
+                            data-drop-target="cv"
+                            className={`mt-3  bg-primarybtn rounded-lg p-6 cursor-pointer text-center transition 
                         ${
                           isDraggingCV
                             ? "border-primarybtn bg-primarybtn"
                             : "border-gray-300 hover:border-primarybtn"
                         }
                         ${file ? " border-primarybtn" : ""}`}
-                        onDragOver={(e) => handleDragOver(e, "cv")}
-                        onDragLeave={() => handleDragLeave("cv")}
-                        onDrop={(event) => handleDrop(event, "cv")}
-                        onClick={() => fileInputRef.current?.click()}
-                        // onClick={() => !file && fileInputRef.current?.click()}
-                      >
-                        <input
-                          type="file"
-                          ref={fileInputRef}
-                          onChange={(e) => handleFileChange(e, "cv")}
-                          accept=".pdf,.docx"
-                          className="hidden"
-                        />
-                        <DocumentArrowUpIcon
-                          className={`mx-auto h-10 w-10 ${
-                            file ? "text-white" : "text-white"
-                          }`}
-                        />
-                        {file ? (
-                          <p className="mt-2 flex items-center justify-center gap-2 text-sm text-white">
-                            {file.name}
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation(); // Prevents triggering file picker
-                                setFile(null); // Clears the uploaded file
-                              }}
-                              className="hover:text-red-400"
-                              title="Remove"
-                            >
-                              <XMarkIcon className="h-4 w-4 text-white hover:text-red-400" />
-                            </button>
-                          </p>
-                        ) : (
-                          <p className="mt-2 text-sm text-white text-center">
-                            Drag & Drop your Resume or <b>Click to Upload</b>
-                            <br />
-                            <span className="text-xs">
-                              (Supports PDF or DOCX, Max 2MB)
-                            </span>
-                          </p>
+                            onDragOver={(e) => handleDragOver(e, "cv")}
+                            onDragLeave={() => handleDragLeave("cv")}
+                            onDrop={(event) => handleDrop(event, "cv")}
+                            onClick={() => fileInputRef.current?.click()}
+                            // onClick={() => !file && fileInputRef.current?.click()}
+                          >
+                            <input
+                              type="file"
+                              ref={fileInputRef}
+                              onChange={(e) => handleFileChange(e, "cv")}
+                              accept=".pdf,.docx"
+                              className="hidden"
+                            />
+                            <DocumentArrowUpIcon
+                              className={`mx-auto h-10 w-10 ${
+                                file ? "text-white" : "text-white"
+                              }`}
+                            />
+                            {file ? (
+                              <p className="mt-2 flex items-center justify-center gap-2 text-sm text-white">
+                                {file.name}
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation(); // Prevents triggering file picker
+                                    setFile(null); // Clears the uploaded file
+                                  }}
+                                  className="hover:text-red-400"
+                                  title="Remove"
+                                >
+                                  <XMarkIcon className="h-4 w-4 text-white hover:text-red-400" />
+                                </button>
+                              </p>
+                            ) : (
+                              <p className="mt-2 text-sm text-white text-center">
+                                Drag & Drop your Resume or{" "}
+                                <b>Click to Upload</b>
+                                <br />
+                                <span className="text-xs">
+                                  (Supports PDF or DOCX, Max 2MB)
+                                </span>
+                              </p>
+                            )}
+                          </div>
                         )}
-                      </div>
-                    )}
 
-                    {/* {resumeType === "linkedin" && (
+                        {/* {resumeType === "linkedin" && (
                       <>
                         <input
                           type="text"
@@ -857,156 +926,161 @@ function ResumeUploadModal({ isOpen, onClose }) {
                         </p>
                       </>
                     )} */}
-                    {resumeType === "linkedin" && (
-                      <div className="mt-3">
-                        <input
-                          type="text"
-                          className={`w-full px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                            linkedinUrlError
-                              ? "border-red-500"
-                              : "border-gray-300"
-                          }`}
-                          placeholder="Enter your LinkedIn profile URL"
-                          value={linkedinURL}
-                          onChange={(e) => {
-                            setLinkedinURL(e.target.value);
-                            if (linkedinUrlError) setLinkedinUrlError(""); // clear as user types
-                          }}
-                          // onBlur={() => {
-                          //   if (
-                          //     linkedinURL.trim() &&
-                          //     !isValidLinkedinUrl(linkedinURL)
-                          //   ) {
-                          //     setLinkedinUrlError(
-                          //       "Please enter a valid LinkedIn URL"
-                          //     );
-                          //   } else {
-                          //     setLinkedinUrlError("");
-                          //   }
-                          // }}
-                        />
-                        {linkedinUrlError && (
-                          <p className="text-xs text-red-500 mt-1">
-                            {linkedinUrlError}
-                          </p>
-                        )}
-                        <p className="text-xs text-gray-500 mt-1">
-                          Find your LinkedIn public profile URL
-                        </p>
-                      </div>
-                    )}
-
-                    {resumeType === "existing" && (
-                      <div className="mt-2 space-y-3">
-                        {isLoadingResumes ? (
-                          <div className="flex justify-center items-center bg-gray-100 p-8 rounded-md">
-                            <div className="flex flex-col items-center">
-                              <div className="w-8 h-8 border-4 border-primarybtn border-t-transparent rounded-full animate-spin"></div>
-                              <p className="mt-3 text-sm text-gray-600">
-                                Loading resumes...
+                        {resumeType === "linkedin" && (
+                          <div className="mt-3">
+                            <input
+                              type="text"
+                              className={`w-full px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                                linkedinUrlError
+                                  ? "border-red-500"
+                                  : "border-gray-300"
+                              }`}
+                              placeholder="Enter your LinkedIn profile URL"
+                              value={linkedinURL}
+                              onChange={(e) => {
+                                setLinkedinURL(e.target.value);
+                                if (linkedinUrlError) setLinkedinUrlError(""); // clear as user types
+                              }}
+                              // onBlur={() => {
+                              //   if (
+                              //     linkedinURL.trim() &&
+                              //     !isValidLinkedinUrl(linkedinURL)
+                              //   ) {
+                              //     setLinkedinUrlError(
+                              //       "Please enter a valid LinkedIn URL"
+                              //     );
+                              //   } else {
+                              //     setLinkedinUrlError("");
+                              //   }
+                              // }}
+                            />
+                            {linkedinUrlError && (
+                              <p className="text-xs text-red-500 mt-1">
+                                {linkedinUrlError}
                               </p>
-                            </div>
+                            )}
+                            <p className="text-xs text-gray-500 mt-1">
+                              Find your LinkedIn public profile URL
+                            </p>
                           </div>
-                        ) : resumeList.length === 0 ? (
-                          <div className="text-gray-500 text-sm bg-gray-100 p-4 rounded-md">
-                            No resumes found. Please upload a resume to get
-                            started.
-                          </div>
-                        ) : !expandedResumeList ? (
-                          <div className="flex justify-between items-center bg-gray-100 p-3 rounded-md">
-                            {console.log(primaryResume, "primary resume")}
-                            <span className="text-black font-small">
-                              {primaryResume
-                                ? (primaryResume?.firstName || "") +
-                                  " " +
-                                  (primaryResume?.lastName || "")
-                                : "Fetching resumes ..."}
-                            </span>
-                            {/* {console.log(primaryResume, "check primary resume")} */}
-                            {primaryResume && (
-                              <Tooltip title="Replace Resume" placement="top">
-                                <button
-                                  className="text-primarybtn p-2 rounded-full hover:bg-gray-200"
-                                  onClick={() => setExpandedResumeList(true)}
-                                  // title="Replace Resume"
-                                >
-                                  <ArrowPathRoundedSquareIcon className="h-6 w-6" />
-                                </button>
-                              </Tooltip>
+                        )}
+
+                        {resumeType === "existing" && (
+                          <div className="mt-2 space-y-3">
+                            {isLoadingResumes ? (
+                              <div className="flex justify-center items-center bg-gray-100 p-8 rounded-md">
+                                <div className="flex flex-col items-center">
+                                  <div className="w-8 h-8 border-4 border-primarybtn border-t-transparent rounded-full animate-spin"></div>
+                                  <p className="mt-3 text-sm text-gray-600">
+                                    Loading resumes...
+                                  </p>
+                                </div>
+                              </div>
+                            ) : resumeList.length === 0 ? (
+                              <div className="text-gray-500 text-sm bg-gray-100 p-4 rounded-md">
+                                No resumes found. Please upload a resume to get
+                                started.
+                              </div>
+                            ) : !expandedResumeList ? (
+                              <div className="flex justify-between items-center bg-gray-100 p-3 rounded-md">
+                                {console.log(primaryResume, "primary resume")}
+                                <span className="text-black font-small">
+                                  {primaryResume
+                                    ? (primaryResume?.firstName || "") +
+                                      " " +
+                                      (primaryResume?.lastName || "")
+                                    : "Fetching resumes ..."}
+                                </span>
+                                {/* {console.log(primaryResume, "check primary resume")} */}
+                                {primaryResume && (
+                                  <Tooltip
+                                    title="Replace Resume"
+                                    placement="top"
+                                  >
+                                    <button
+                                      className="text-primarybtn p-2 rounded-full hover:bg-gray-200"
+                                      onClick={() =>
+                                        setExpandedResumeList(true)
+                                      }
+                                      // title="Replace Resume"
+                                    >
+                                      <ArrowPathRoundedSquareIcon className="h-6 w-6" />
+                                    </button>
+                                  </Tooltip>
+                                )}
+                              </div>
+                            ) : (
+                              <div className="bg-gray-100 p-3 rounded-md space-y-2">
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                  Previously Uploaded Resumes
+                                </label>
+                                {/* Custom scrollbar: 120px max height, slim scrollbar with no arrow buttons */}
+                                <div className="max-h-[120px] overflow-y-auto space-y-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-gray-200 [&::-webkit-scrollbar-thumb]:bg-gray-400 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-button]:hidden">
+                                  {resumeList?.length > 0 &&
+                                    resumeList.map((resume, index) => (
+                                      <div
+                                        key={index}
+                                        className={`flex justify-between items-center px-3 py-2 rounded cursor-pointer ${
+                                          resume?._id === primaryResume?._id
+                                            ? "font-semibold"
+                                            : "hover:bg-gray-200"
+                                        }`}
+                                        onClick={() => {
+                                          setPrimaryResume(resume);
+                                          setExpandedResumeList(false);
+                                        }}
+                                      >
+                                        {console.log(
+                                          primaryResume,
+                                          "primary resume"
+                                        )}{" "}
+                                        <span>
+                                          {resume?.firstName +
+                                            " " +
+                                            resume?.lastName}
+                                        </span>
+                                        {resume?._id === primaryResume?._id && (
+                                          <span className="text-primarybtn text-xs">
+                                            Active Resume
+                                          </span>
+                                        )}
+                                      </div>
+                                    ))}
+                                </div>
+                              </div>
                             )}
                           </div>
-                        ) : (
-                          <div className="bg-gray-100 p-3 rounded-md space-y-2">
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
-                              Previously Uploaded Resumes
-                            </label>
-                            {/* Custom scrollbar: 120px max height, slim scrollbar with no arrow buttons */}
-                            <div className="max-h-[120px] overflow-y-auto space-y-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-gray-200 [&::-webkit-scrollbar-thumb]:bg-gray-400 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-button]:hidden">
-                              {resumeList?.length > 0 &&
-                                resumeList.map((resume, index) => (
-                                  <div
-                                    key={index}
-                                    className={`flex justify-between items-center px-3 py-2 rounded cursor-pointer ${
-                                      resume?._id === primaryResume?._id
-                                        ? "font-semibold"
-                                        : "hover:bg-gray-200"
-                                    }`}
-                                    onClick={() => {
-                                      setPrimaryResume(resume);
-                                      setExpandedResumeList(false);
-                                    }}
-                                  >
-                                    {console.log(
-                                      primaryResume,
-                                      "primary resume"
-                                    )}{" "}
-                                    <span>
-                                      {resume?.firstName +
-                                        " " +
-                                        resume?.lastName}
-                                    </span>
-                                    {resume?._id === primaryResume?._id && (
-                                      <span className="text-primarybtn text-xs">
-                                        Active Resume
-                                      </span>
-                                    )}
-                                  </div>
-                                ))}
-                            </div>
-                          </div>
                         )}
                       </div>
-                    )}
-                  </div>
 
-                  {/* Job Description */}
-                  {/* Job Description Input */}
-                  <div className="mt-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Provide the Job Description
-                    </label>
-                    <div className="flex space-x-2">
-                      <button
-                        className={`px-4 py-2 text-sm rounded-md border-2 ${
-                          jobDescriptionType === "text"
-                            ? "text-primarybtn border-primarybtn"
-                            : "bg-gray-200"
-                        }`}
-                        onClick={() => handleJobDescriptionType("text")}
-                      >
-                        Enter Text
-                      </button>
-                      <button
-                        className={`px-4 py-2 text-sm rounded-md border-2 ${
-                          jobDescriptionType === "upload"
-                            ? "text-primarybtn border-primarybtn"
-                            : "bg-gray-200"
-                        }`}
-                        onClick={() => handleJobDescriptionType("upload")}
-                      >
-                        Upload File
-                      </button>
-                      {/* <button
+                      {/* Job Description */}
+                      {/* Job Description Input */}
+                      <div className="mt-2">
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          Provide the Job Description
+                        </label>
+                        <div className="flex space-x-2">
+                          <button
+                            className={`px-4 py-2 text-sm rounded-md border-2 ${
+                              jobDescriptionType === "text"
+                                ? "text-primarybtn border-primarybtn"
+                                : "bg-gray-200"
+                            }`}
+                            onClick={() => handleJobDescriptionType("text")}
+                          >
+                            Enter Text
+                          </button>
+                          <button
+                            className={`px-4 py-2 text-sm rounded-md border-2 ${
+                              jobDescriptionType === "upload"
+                                ? "text-primarybtn border-primarybtn"
+                                : "bg-gray-200"
+                            }`}
+                            onClick={() => handleJobDescriptionType("upload")}
+                          >
+                            Upload File
+                          </button>
+                          {/* <button
                         className={`px-4 py-2 text-sm rounded-md border-2 ${
                           jobDescriptionType === "linkedin"
                             ? "text-primarybtn border-primarybtn"
@@ -1017,134 +1091,161 @@ function ResumeUploadModal({ isOpen, onClose }) {
                       >
                         Job URL
                       </button> */}
-                    </div>
+                        </div>
 
-                    {jobDescriptionType === "text" && (
-                      <textarea
-                        rows={6}
-                        className="block mt-3 w-full rounded-md border focus:ring-primarybtn focus:border-primarybtn sm:text-sm p-3"
-                        placeholder="Paste the job description here"
-                        value={jobDescription}
-                        onChange={(e) => setJobDescription(e.target.value)}
-                      />
-                    )}
-                    {jobDescriptionType === "upload" && (
-                      <div
-                        data-drop-target="jd"
-                        className={`mt-3  bg-primarybtn rounded-lg p-6 cursor-pointer text-center transition 
+                        {jobDescriptionType === "text" && (
+                          <textarea
+                            rows={6}
+                            className="block mt-3 w-full rounded-md border focus:ring-primarybtn focus:border-primarybtn sm:text-sm p-3"
+                            placeholder="Paste the job description here"
+                            value={jobDescription}
+                            onChange={(e) => setJobDescription(e.target.value)}
+                          />
+                        )}
+                        {jobDescriptionType === "upload" && (
+                          <div
+                            data-drop-target="jd"
+                            className={`mt-3  bg-primarybtn rounded-lg p-6 cursor-pointer text-center transition 
                         ${
                           isDraggingJD
                             ? " bg-primarybtn bg-primarybtn"
                             : "border-gray-300 hover:border-primarybtn"
                         }
                         ${selectedJdFile ? "border-primarybtn" : ""}`}
-                        onDragOver={(e) => handleDragOver(e, "jd")}
-                        onDragLeave={() => handleDragLeave("jd")}
-                        onDrop={(event) => handleDrop(event, "jd")}
-                        onClick={() => jdFileRef.current?.click()}
-                      >
-                        <input
-                          type="file"
-                          ref={jdFileRef}
-                          onChange={(e) => handleFileChange(e, "jd")}
-                          accept=".pdf,.docx"
-                          className="hidden"
-                        />
-                        <DocumentArrowUpIcon
-                          className={`mx-auto h-12 w-12 ${
-                            selectedJdFile ? "text-white" : "text-white"
-                          }`}
-                        />
-                        {selectedJdFile ? (
-                          <div className="mt-2 flex items-center justify-center gap-2 text-white text-sm">
-                            <span>{selectedJdFile.name}</span>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedJdFile(null);
-                              }}
-                              className="hover:text-red-400"
-                              title="Remove"
-                            >
-                              <XMarkIcon className="h-4 w-4 text-white hover:text-red-400" />
-                            </button>
+                            onDragOver={(e) => handleDragOver(e, "jd")}
+                            onDragLeave={() => handleDragLeave("jd")}
+                            onDrop={(event) => handleDrop(event, "jd")}
+                            onClick={() => jdFileRef.current?.click()}
+                          >
+                            <input
+                              type="file"
+                              ref={jdFileRef}
+                              onChange={(e) => handleFileChange(e, "jd")}
+                              accept=".pdf,.docx"
+                              className="hidden"
+                            />
+                            <DocumentArrowUpIcon
+                              className={`mx-auto h-12 w-12 ${
+                                selectedJdFile ? "text-white" : "text-white"
+                              }`}
+                            />
+                            {selectedJdFile ? (
+                              <div className="mt-2 flex items-center justify-center gap-2 text-white text-sm">
+                                <span>{selectedJdFile.name}</span>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedJdFile(null);
+                                  }}
+                                  className="hover:text-red-400"
+                                  title="Remove"
+                                >
+                                  <XMarkIcon className="h-4 w-4 text-white hover:text-red-400" />
+                                </button>
+                              </div>
+                            ) : (
+                              <p className="mt-2 text-sm text-white text-center">
+                                Drag & Drop your Job Description or{" "}
+                                <b>Click to Upload</b>
+                                <br />
+                                <span className="text-xs">
+                                  (Supports PDF or DOCX, Max 2MB)
+                                </span>
+                              </p>
+                            )}
                           </div>
-                        ) : (
-                          <p className="mt-2 text-sm text-white text-center">
-                            Drag & Drop your Job Description or{" "}
-                            <b>Click to Upload</b>
-                            <br />
-                            <span className="text-xs">
-                              (Supports PDF or DOCX, Max 2MB)
-                            </span>
-                          </p>
+                        )}
+                        {jobDescriptionType === "linkedin" && (
+                          <input
+                            type="text"
+                            className="mt-3 w-full px-3 py-2 border rounded-md"
+                            // className={`mt-3 w-full px-3 py-2 border rounded-md
+                            //   ${
+                            //   jobDescription?.trim() && !isValidURL(jobDescription)
+                            //     ? "border-gray-300"
+                            //     : "border-red-500"
+                            // }
+                            // `}
+                            placeholder="Enter your LinkedIn Job Description"
+                            value={jobDescription}
+                            onChange={(e) => setJobDescription(e.target.value)}
+                          />
                         )}
                       </div>
-                    )}
-                    {jobDescriptionType === "linkedin" && (
-                      <input
-                        type="text"
-                        className="mt-3 w-full px-3 py-2 border rounded-md"
-                        // className={`mt-3 w-full px-3 py-2 border rounded-md
-                        //   ${
-                        //   jobDescription?.trim() && !isValidURL(jobDescription)
-                        //     ? "border-gray-300"
-                        //     : "border-red-500"
-                        // }
-                        // `}
-                        placeholder="Enter your LinkedIn Job Description"
-                        value={jobDescription}
-                        onChange={(e) => setJobDescription(e.target.value)}
-                      />
-                    )}
-                  </div>
-                  {isError && (
-                    <div className="mt-2 text-center">
-                      <p className="text-red-600 text-sm font-medium">
-                        {isError}
-                      </p>
-                    </div>
+                      {isError && (
+                        <div className="mt-2 text-center">
+                          <p className="text-red-600 text-sm font-medium">
+                            {isError}
+                          </p>
+                        </div>
+                      )}
+                    </>
                   )}
 
-                  <div className="mt-3">
-                    <ToneSlider value={tone} onChange={onChangeTone} />
-                  </div>
+                  {currentStep === 2 && (
+                    <ApplicationStyleStep
+                      cvType={cvType}
+                      setCvType={setCvType}
+                      tone={tone}
+                      onChangeTone={onChangeTone}
+                    />
+                  )}
                 </div>
 
                 {/* Fixed Footer */}
                 <div className="flex-shrink-0 px-6 py-4 border-t border-gray-200 bg-gray-50">
                   <div className="flex justify-between">
-                    <button
-                      className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-300"
-                      onClick={handleApplicationKitClose}
-                    >
-                      Close
-                    </button>
-                    <div style={{ display: "flex", gap: "10px" }}>
-                      <button
-                        className={`flex items-center rounded-lg px-4 py-2 text-sm font-semibold  shadow-sm ${
-                          checkJdData || checkCvData
-                            ? "bg-gray-300 text-gray-500"
-                            : "bg-primarybtn hover:bg-primarybtn text-white"
-                        }`}
-                        onClick={handleAnalyze}
-                        disabled={checkJdData || checkCvData}
-                      >
-                        Analyze to Generate Application
-                      </button>
-
-                      {/* <button
-                        className={`flex items-center rounded-lg px-4 py-2 text-sm font-semibold  shadow-sm ${
-                          checkJdData || checkCvData
-                            ? "bg-gray-300 text-gray-500"
-                            : "bg-primarybtn hover:bg-primarybtn text-white"
-                        }`}
-                        onClick={handleGenerate}
-                        disabled={checkJdData || checkCvData}
-                      >
-                        Generate My Tailored Application
-                      </button> */}
-                    </div>
+                    {currentStep === 1 ? (
+                      <>
+                        <button
+                          className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-300"
+                          onClick={handleApplicationKitClose}
+                        >
+                          Close
+                        </button>
+                        <button
+                          className={`flex items-center rounded-lg px-4 py-2 text-sm font-semibold shadow-sm ${
+                            checkJdData || checkCvData
+                              ? "bg-gray-300 text-gray-500"
+                              : "bg-primarybtn hover:bg-primarybtn text-white"
+                          }`}
+                          onClick={handleNext}
+                          disabled={checkJdData || checkCvData}
+                        >
+                          Continue
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-300"
+                          onClick={handleBack}
+                        >
+                          Back
+                        </button>
+                        <button
+                          className="flex items-center rounded-lg px-4 py-2 text-sm font-semibold shadow-sm bg-primarybtn hover:bg-primarybtn text-white"
+                          onClick={handleAnalyze}
+                        >
+                          Analyze to Generate Application
+                        </button>
+                      </>
+                    )}
+                    {currentStep === 1 && (
+                      <div style={{ display: "none", gap: "10px" }}>
+                        <button
+                          className={`flex items-center rounded-lg px-4 py-2 text-sm font-semibold  shadow-sm ${
+                            checkJdData || checkCvData
+                              ? "bg-gray-300 text-gray-500"
+                              : "bg-primarybtn hover:bg-primarybtn text-white"
+                          }`}
+                          onClick={handleAnalyze}
+                          disabled={checkJdData || checkCvData}
+                        >
+                          Analyze to Generate Application
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </Dialog.Panel>

@@ -11,10 +11,13 @@ import {
   setPaymentHistory,
   setShowPayment,
   setSubscriptionDetails,
+  setShowPricing,
+  setRenewalMode,
 } from "../store/slices/subscriptionSlice";
 import PaymentHistory from "../components/PaymentHistory";
 import { setPlanDetails } from "../store/slices/landingSlice";
 import { XMarkIcon } from "@heroicons/react/24/solid";
+import PricingScreen from "../components/PricingScreen";
 
 <h2 className="text-md font-semibold text-gray-800 mb-6 flex items-center">
   <UserOutlined className="mr-2 text-gray-800 text-lg" /> Profile Information
@@ -29,20 +32,26 @@ function Settings() {
   const handleCancelSubscription = () => {
     setShowCancelModal(true);
   };
+
+  const handleRenewSubscription = () => {
+    dispatch(setRenewalMode(true));
+    dispatch(setShowPricing(true));
+  };
   // console.log(userProfileInfo, "user profile info");
   // console.log(subscriptionDetails, "check subscription details");
   const confirmCancel = () => {
     const postData = {
-      subscriptionId: subscriptionDetails?.stripe_subscription_id,
-      customerId: subscriptionDetails?.stripe_customer_id,
+      subscription_Id: subscriptionDetails?.stripe_subscription_id,
+      // customerId: subscriptionDetails?.stripe_customer_id,
       email: userProfileInfo?.email,
+      action: "cancel",
       name:
         (userProfileInfo?.profile?.firstName || "") +
         " " +
         (userProfileInfo?.profile?.lastName || ""),
       userid: userid,
     };
-    getAxios("Cancle-sub", "post", postData, false)
+    getAxios("cancel-sub", "post", postData, false)
       .then((res) => {
         getAxios("sub_user_details", "post", { userId: userid }, false)
           .then((res) => {
@@ -439,13 +448,19 @@ function Settings() {
                       <p className="text-gray-500 font-medium mb-1">
                         {subscriptionDetails?.is_active === "cancelled" ||
                         subscriptionDetails?.is_active === "canceled"
-                          ? "Next Billing"
+                          ? "Expires On"
                           : "Next Billing Date"}
                       </p>
                       <p className="text-gray-800 font-semibold">
                         {subscriptionDetails?.is_active === "cancelled" ||
                         subscriptionDetails?.is_active === "canceled"
-                          ? "No Upcoming Billing"
+                          ? new Date(
+                              subscriptionDetails.next_billing_date
+                            ).toLocaleDateString(undefined, {
+                              year: "numeric",
+                              month: "short",
+                              day: "numeric",
+                            })
                           : subscriptionDetails?.next_billing_date
                           ? new Date(
                               subscriptionDetails.next_billing_date
@@ -478,18 +493,25 @@ function Settings() {
                     )}
                   </div>
 
-                  {/* Cancel Subscription Button - bottom right */}
-                  {subscriptionDetails?.is_active !== "cancelled" &&
-                    subscriptionDetails?.is_active !== "canceled" && (
-                      <div className="flex justify-end mt-4">
-                        <button
-                          onClick={handleCancelSubscription}
-                          className="bg-red-100 text-red-600 hover:bg-red-200 px-4 py-2 rounded-md text-sm font-medium transition duration-200"
-                        >
-                          Cancel My Plan
-                        </button>
-                      </div>
+                  {/* Cancel/Renew Subscription Buttons - bottom right */}
+                  <div className="flex justify-end mt-4">
+                    {subscriptionDetails?.is_active === "cancelled" ||
+                    subscriptionDetails?.is_active === "canceled" ? (
+                      <button
+                        onClick={handleRenewSubscription}
+                        className="bg-green-100 text-green-600 hover:bg-green-200 px-4 py-2 rounded-md text-sm font-medium transition duration-200"
+                      >
+                        Renew My Plan
+                      </button>
+                    ) : (
+                      <button
+                        onClick={handleCancelSubscription}
+                        className="bg-red-100 text-red-600 hover:bg-red-200 px-4 py-2 rounded-md text-sm font-medium transition duration-200"
+                      >
+                        Cancel My Plan
+                      </button>
                     )}
+                  </div>
                 </div>
               </div>
             )}
@@ -552,6 +574,8 @@ function Settings() {
           onClose={() => dispatch(setShowPayment(false))}
         />
       )}
+
+      {showPricing && <PricingScreen />}
     </>
   );
 }

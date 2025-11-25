@@ -264,37 +264,46 @@ function UploadScreen({
       </p>
 
       {/* Progress Steps */}
-      <div className="flex items-center justify-center mb-6">
+      <div className="flex items-center justify-center mb-6 gap-4">
         <div className="flex flex-col items-center">
           <div className="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center font-semibold">
             1
           </div>
-          <div className="text-sm font-medium text-gray-900 mt-2">
-            Current Resume
+          <div className="text-sm font-medium text-gray-900 mt-2 whitespace-nowrap">
+            Resume
           </div>
         </div>
-        <div className="w-24 h-[1px] bg-gray-300 mx-2"></div>
-        <div className="flex flex-col items-center">
-          <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center font-semibold">
+        <div className="w-20 h-[1px] bg-gray-300"></div>
+        <div className="flex flex-col items-center opacity-50">
+          <div className="w-8 h-8 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center font-semibold">
             2
           </div>
-          <div className="text-sm font-medium text-gray-500 mt-2">
-            Your Profile
+          <div className="text-sm font-medium text-gray-900 mt-2 whitespace-nowrap">
+            Profile
           </div>
         </div>
-        <div className="w-24 h-[1px] bg-gray-300 mx-2"></div>
-        <div className="flex flex-col items-center">
-          <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center font-semibold">
+        <div className="w-20 h-[1px] bg-gray-300"></div>
+        <div className="flex flex-col items-center opacity-50">
+          <div className="w-8 h-8 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center font-semibold">
             3
           </div>
-          <div className="text-sm font-medium text-gray-500 mt-2">
-            Your Tailored Application
+          <div className="text-sm font-medium text-gray-900 mt-2 whitespace-nowrap">
+            Details
+          </div>
+        </div>
+        <div className="w-20 h-[1px] bg-gray-300"></div>
+        <div className="flex flex-col items-center opacity-50">
+          <div className="w-8 h-8 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center font-semibold">
+            4
+          </div>
+          <div className="text-sm font-medium text-gray-900 mt-2 whitespace-nowrap">
+            Style
           </div>
         </div>
       </div>
 
       {/* Upload Options */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-1 gap-4 mb-4">
         {/* Resume Upload Button */}
         <div
           className={`
@@ -345,7 +354,7 @@ function UploadScreen({
         </div>
 
         {/* LinkedIn Button */}
-        <div
+        {/* <div
           className={`
             border rounded-lg overflow-hidden cursor-pointer transition-all
             ${
@@ -371,7 +380,7 @@ function UploadScreen({
               ( Find your LinkedIn public profile URL )
             </p>
           </div>
-        </div>
+        </div> */}
       </div>
 
       {/* LinkedIn URL Input */}

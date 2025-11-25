@@ -20,7 +20,14 @@ import {
 } from "../store/slices/resumeSlice";
 import PhoneNumberInput from "./PhoneNumberInput";
 import { getAxios } from "../../api/axiosInstance";
-import { ArrowUpCircleIcon, SparklesIcon, TagIcon } from "lucide-react";
+import {
+  ArrowUpCircleIcon,
+  SparklesIcon,
+  TagIcon,
+  Cpu,
+  Briefcase,
+  FileText,
+} from "lucide-react";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import DatePicker from "react-datepicker";
@@ -145,6 +152,8 @@ function CVAnalyzeModal({ onClose }) {
   const [coverLetter, setCoverLetter] = useState(
     Array.isArray(data?.coverLetter) ? data?.coverLetter : []
   );
+  const [cvType, setCvType] = useState("standard");
+  const [showCVTypeModal, setShowCVTypeModal] = useState(false);
 
   console.log(analyzedData, "analyzed data");
   useEffect(() => {
@@ -424,7 +433,7 @@ function CVAnalyzeModal({ onClose }) {
   useEffect(() => {
     if (showAnalyzeScreenModal) {
       // Push a new state when modal opens
-      window.history.pushState({ modalOpen: true }, '');
+      window.history.pushState({ modalOpen: true }, "");
 
       const handlePopState = (event) => {
         // Close modal when back button is pressed
@@ -432,10 +441,10 @@ function CVAnalyzeModal({ onClose }) {
         if (onClose) onClose();
       };
 
-      window.addEventListener('popstate', handlePopState);
+      window.addEventListener("popstate", handlePopState);
 
       return () => {
-        window.removeEventListener('popstate', handlePopState);
+        window.removeEventListener("popstate", handlePopState);
       };
     }
   }, [showAnalyzeScreenModal, dispatch, onClose]);
@@ -874,7 +883,14 @@ function CVAnalyzeModal({ onClose }) {
     });
   };
   console.log(analyzedData, "analyzed data before generate function");
-  const handleGenerate = () => {
+  const handleGenerateClick = () => {
+    // Open the CV type selection modal
+    // setShowCVTypeModal(true);
+    handleGenerate("standard"); // Directly generate standard CV for now
+  };
+
+  const handleGenerate = (selectedType) => {
+    setShowCVTypeModal(false);
     dispatch(setSelectedApplicationKit(null));
     const postData = {
       app_kit_id: analyzedData?._id,
@@ -883,6 +899,7 @@ function CVAnalyzeModal({ onClose }) {
         (index) => formattedSuggestions[index]?.type
       ),
       tone: analyzedData?.tone || "Neutral",
+      tailor_for: analyzedData?.tailored_for || "generic",
     };
     setSubmitDisable(true);
     dispatch(setJobIsLoading(true));
@@ -1178,25 +1195,135 @@ function CVAnalyzeModal({ onClose }) {
 
             {/* Footer */}
             {/* Footer - Fixed at Bottom of Right Section Only */}
-            <div className="fixed bottom-0 right-0 w-[47%] p-4 flex justify-end pr-12 ">
+            <div className="fixed bottom-0 right-0 w-[47%] p-4 pr-12 ">
               {console.log(checkedList, "checked list")}
-              <button
-                type="button"
-                onClick={handleGenerate}
-                disabled={checkedList?.length === 0}
-                className={`px-6 py-2 text-sm font-medium rounded-md flex items-center
-    ${
-      checkedList?.length === 0
-        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-        : "bg-green-600 text-white hover:bg-green-700"
-    }
-  `}
-              >
-                Generate My Tailored CV
-                <span className="ml-2">↪</span>
-              </button>
+
+              {/* Generate Button */}
+              <div className="flex items-center justify-end gap-4">
+                <button
+                  type="button"
+                  onClick={handleGenerateClick}
+                  disabled={checkedList?.length === 0}
+                  className={`px-6 py-3 text-sm font-semibold rounded-lg flex items-center transition-all duration-200 shadow-lg ${
+                    checkedList?.length === 0
+                      ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                      : "bg-green-600 text-white hover:bg-green-700 hover:shadow-xl"
+                  }`}
+                >
+                  Generate My Tailored CV
+                  <span className="ml-2">↪</span>
+                </button>
+              </div>
             </div>
           </Dialog.Panel>
+        </Dialog>
+      </Transition.Root>
+
+      {/* CV Type Selection Modal */}
+      <Transition.Root show={showCVTypeModal} as={Fragment}>
+        <Dialog
+          as="div"
+          className="relative z-[9999]"
+          onClose={() => setShowCVTypeModal(false)}
+        >
+          <Transition.Child
+            as={Fragment}
+            enter="ease-out duration-300"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-200"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <div className="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" />
+          </Transition.Child>
+
+          <div className="fixed inset-0 z-10 overflow-y-auto">
+            <div className="flex min-h-full items-center justify-center p-4">
+              <Transition.Child
+                as={Fragment}
+                enter="ease-out duration-300"
+                enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                enterTo="opacity-100 translate-y-0 sm:scale-100"
+                leave="ease-in duration-200"
+                leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+                leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+              >
+                <Dialog.Panel className="relative transform overflow-hidden rounded-2xl bg-white px-6 pb-6 pt-5 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg">
+                  {/* Header */}
+                  <div className="flex items-start gap-3 mb-4">
+                    <div className="flex-shrink-0">
+                      <FileText className="h-6 w-6 text-blue-600" />
+                    </div>
+                    <div>
+                      <Dialog.Title className="text-xl font-bold text-gray-900">
+                        Select CV Types to Generate
+                      </Dialog.Title>
+                      <p className="mt-1 text-sm text-gray-600">
+                        Choose tailored version based on your target roles
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Options */}
+                  <div className="space-y-3 my-6">
+                    {/* Developer for AI/ML roles */}
+                    <div
+                      onClick={() => handleGenerate("dev")}
+                      className="border-2 border-gray-200 rounded-xl p-4 cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-all group"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="flex-shrink-0 mt-0.5">
+                          <div className="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-blue-600 transition-colors" />
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="text-base font-semibold text-gray-900 group-hover:text-blue-700">
+                            Developer applying for AI/ML roles
+                          </h3>
+                          <p className="mt-1 text-sm text-gray-600">
+                            Optimized for software engineers targeting AI,
+                            machine learning, and data science positions
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Generic Tailored CV */}
+                    <div
+                      onClick={() => handleGenerate("standard")}
+                      className="border-2 border-gray-200 rounded-xl p-4 cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-all group"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="flex-shrink-0 mt-0.5">
+                          <div className="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-blue-600 transition-colors" />
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="text-base font-semibold text-gray-900 group-hover:text-blue-700">
+                            Generic tailored CV
+                          </h3>
+                          <p className="mt-1 text-sm text-gray-600">
+                            General-purpose CV optimized for broad appeal across
+                            industries
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Cancel Button */}
+                  <div className="mt-5 flex justify-end">
+                    <button
+                      type="button"
+                      className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                      onClick={() => setShowCVTypeModal(false)}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </Dialog.Panel>
+              </Transition.Child>
+            </div>
+          </div>
         </Dialog>
       </Transition.Root>
     </>

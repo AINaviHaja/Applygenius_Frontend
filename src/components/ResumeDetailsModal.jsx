@@ -162,7 +162,7 @@ function ResumeDetailsModal({ onClose }) {
     skills: false,
     customSections: false,
   });
-
+  console.log(data, "data in resume details modal");
   useEffect(() => {
     setTimeout(() => {
       fetch(`/templates/${resumeData?.templatename || "htmltemplate"}.html`)
@@ -1362,7 +1362,10 @@ function ResumeDetailsModal({ onClose }) {
       const response = await getAxios(
         "summary",
         "post",
-        { summary: resumeData.summary },
+        {
+          summary: resumeData.summary,
+          type: data?.templates?.tailored_for || "standard",
+        },
         false
       );
       message.success("Summary regenerated successfully");
@@ -1409,7 +1412,10 @@ function ResumeDetailsModal({ onClose }) {
       const response = await await getAxios(
         "expe",
         "post",
-        { experience: achievements },
+        {
+          experience: achievements,
+          type: data?.templates?.tailored_for || "standard",
+        },
         false
       );
       message.success("Achievements regenerated successfully");
@@ -1574,7 +1580,7 @@ function ResumeDetailsModal({ onClose }) {
       });
   };
 
-  // console.log(data, "resume missing keyword");
+  console.log(data, "resume missing keyword");
   return (
     <>
       {/* <Transition.Root show={showFullScreenModal} as={Fragment} unmount={false}>
@@ -3220,6 +3226,7 @@ function ResumeDetailsModal({ onClose }) {
                     setRegenerateDisable={setRegenerateDisable}
                     coverLetter={coverLetter}
                     setCoverLetter={setCoverLetter}
+                    tailored_for={data?.templates?.tailored_for || "standard"}
                   />
                 </div>
               )}

@@ -53,6 +53,7 @@ import { isTokenValid } from "./validateToken";
 import { MarketingHomePage } from "./components/landingpage/MarketingHomePage";
 import posthog from "posthog-js";
 import ErrorBoundary from "./components/ErrorBoundary";
+import FeedbackButton from "./components/FeedbackButton";
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -181,6 +182,7 @@ function App() {
   return (
     <>
       {/* <GlobalInitializer /> */}
+      <FeedbackButton />
       <ErrorBoundary>
         <Routes>
           <Route

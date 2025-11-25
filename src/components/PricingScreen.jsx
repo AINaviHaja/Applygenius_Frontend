@@ -3,7 +3,10 @@ import { Dialog, Transition } from "@headlessui/react";
 import { XMarkIcon, CheckIcon } from "@heroicons/react/24/outline";
 import { Star } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-import { setShowPricing } from "../store/slices/subscriptionSlice";
+import {
+  setShowPricing,
+  setRenewalMode,
+} from "../store/slices/subscriptionSlice";
 import { getAxios } from "../../api/axiosInstance";
 import { setPlanDetails } from "../store/slices/landingSlice";
 import Cookies from "js-cookie";
@@ -19,9 +22,19 @@ function PricingScreen() {
 
   const onClose = () => {
     dispatch(setShowPricing(false));
+    dispatch(setRenewalMode(false));
   };
 
   const isVisible = { testimonials: true, pricing: true };
+
+  useEffect(() => {
+    getAxios("getsubscription-v2", "get", false)
+      .then((res) => {
+        dispatch(setPlanDetails(res));
+      })
+      .catch(console.log);
+  }, []);
+
   return (
     // <Transition.Root show={showPricing} as={Fragment}>
     //   <Dialog
@@ -100,22 +113,22 @@ function PricingScreen() {
       onCancel={onClose}
       footer={null}
       closable={false}
-      width="100vw"
+      width="100%"
       style={{
         top: 0,
         height: "100vh",
         padding: 0,
-        maxWidth: "100vw",
+        maxWidth: "100%",
         margin: 0,
       }}
       bodyStyle={{
         height: "100%",
-        padding: "2rem",
-        backgroundColor: "#fff", // same as bg-gray-100
+        padding: 0,
         overflowY: "auto",
+        overflowX: "hidden",
       }}
       maskStyle={{
-        backgroundColor: "rgba(107, 114, 128, 0.75)", // Tailwind's bg-gray-500 bg-opacity-75
+        backgroundColor: "rgba(107, 114, 128, 0.75)",
         transition: "opacity 0.3s ease-in-out",
       }}
       className="transition-all duration-300 ease-in-out"
@@ -125,7 +138,7 @@ function PricingScreen() {
       <div className="absolute right-4 top-4 z-10">
         <button
           type="button"
-          className="rounded-full p-2 text-gray-400 hover:text-gray-500 focus:outline-none transition-transform duration-300 hover:rotate-180"
+          className="rounded-full p-2 text-gray-400 hover:text-gray-500 focus:outline-none transition-transform duration-300 hover:rotate-180 bg-white shadow-md"
           onClick={onClose}
         >
           <span className="sr-only">Close</span>
@@ -134,15 +147,17 @@ function PricingScreen() {
       </div>
 
       {/* Main Content */}
-      <div className="w-full px-4 pt-5 sm:p-6">
-        <div className="text-center mb-8">
+      <div className="w-full overflow-x-hidden">
+        {/* <div className="text-center mb-8">
           <h2 className="text-3xl font-bold text-gray-900">
-            Simple, Transparent Pricing
+            Pick a Plan,
+            <br />
+            Start for free.
           </h2>
           <p className="mt-4 text-xl text-gray-600">
-            Choose the plan that best fits your needs
+            Choose your ideal plan. No obligation, cancel anytime.
           </p>
-        </div>
+        </div> */}
 
         <SubscriptionPlan
           isVisible={isVisible}
@@ -151,7 +166,7 @@ function PricingScreen() {
           landingPage={false}
         />
 
-        <SuccessStories isVisible={isVisible} landingPage={false} />
+        {/* <SuccessStories isVisible={isVisible} landingPage={false} /> */}
       </div>
     </Modal>
   );
