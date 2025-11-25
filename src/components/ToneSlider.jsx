@@ -129,24 +129,27 @@ import React, { useRef } from "react";
 const TONE_OPTIONS = [
   {
     label: "Casual",
-    description: "Relaxed and conversational, feels natural and easy-going",
+    description:
+      "Relaxed and conversational, great for startups and creative teams",
   },
   {
     label: "Friendly",
-    description: "Warm and approachable, professional but personable",
+    description:
+      "Warm and approachable, perfect for modern companies with open cultures",
   },
   {
     label: "Professional",
-    description: "Warm yet professional, works for most companies",
+    description: "Balanced and business-like, works for most companies",
   },
   {
     label: "Formal",
     description:
-      "Structured and respectful, suitable for traditional workplaces",
+      "Polished and structured, suitable for established corporations",
   },
   {
     label: "Executive",
-    description: "High-level and polished, suited for leadership communication",
+    description:
+      "Highly formal, ideal for traditional corporate environments and C-suite roles",
   },
 ];
 
