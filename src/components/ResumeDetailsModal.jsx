@@ -1646,10 +1646,11 @@ function ResumeDetailsModal({ onClose }) {
           margin: 0,
         }}
         bodyStyle={{
-          height: "100%",
+          height: "100vh",
           padding: 0,
           margin: 0,
           backgroundColor: "#f3f4f6", // same as bg-gray-100
+          overflow: "hidden",
         }}
       >
         {/* Close button in top right corner */}
@@ -1663,9 +1664,9 @@ function ResumeDetailsModal({ onClose }) {
         </button>
 
         {/* Main Section: Left (Form) & Right (Preview) */}
-        <div className="flex flex-col sm:flex-row flex-1">
+        <div className="flex flex-col sm:flex-row h-full overflow-hidden">
           {/* Left Side: Editable Form */}
-          <div className="w-full sm:w-[50%] p-6 shadow-sm overflow-y-auto ">
+          <div className="w-full sm:w-[50%] p-6 shadow-sm overflow-y-auto overflow-x-hidden h-full scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
             {/* Header Section */}
             <div className="px-6 py-4 bg-gray-100">
               <div className="flex items-center space-x-4">
@@ -3141,12 +3142,12 @@ function ResumeDetailsModal({ onClose }) {
           </div>
 
           {/* Right Side: Resume Preview */}
-          <div className="w-full sm:w-[50%] bg-gray-100 sticky top-0 h-screen flex flex-col pt-10 pb-20">
+          <div className="w-full sm:w-[50%] bg-gray-100 flex flex-col h-full overflow-hidden">
             {/* Top: Header & Tabs */}
             {/* Template Select (unchanged) */}
 
             {/* Resume / Cover Letter Tabs */}
-            <div className="bg-gray-200 rounded-full p-1 flex w-fit mx-auto mb-4">
+            <div className="bg-gray-200 rounded-full p-1 flex w-fit mx-auto mb-4 mt-10">
               {["Resume", "Cover Letter"].map((tab) => (
                 <button
                   key={tab}
@@ -3166,7 +3167,7 @@ function ResumeDetailsModal({ onClose }) {
             </div>
 
             {/* Main Preview Content (Resume or Cover Letter) */}
-            <div className="flex-1 overflow-y-auto px-6 py-2 bg-white">
+            <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-2 pb-32 bg-white scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
               {activeTab === "resume" ? (
                 <>
                   <div className="flex justify-end">
@@ -3231,13 +3232,10 @@ function ResumeDetailsModal({ onClose }) {
                 </div>
               )}
             </div>
-          </div>
-        </div>
 
-        {/* Footer */}
-        {/* Footer - Fixed at Bottom of Right Section Only */}
-        {activeTab === "resume" ? (
-          <div className="fixed bottom-0 right-0 w-[47%] p-4 flex justify-end items-center pr-12 gap-4">
+            {/* Footer - Sticky at Bottom of Right Section Only */}
+            {activeTab === "resume" ? (
+          <div className="sticky bottom-0 bg-gray-100 border-t border-gray-300 p-4 flex justify-end items-center pr-12 gap-4 z-10">
             {/* Page Selection */}
             <div className="flex items-center gap-2">
               <Tooltip
@@ -3494,7 +3492,7 @@ function ResumeDetailsModal({ onClose }) {
             </button>
           </div>
         ) : (
-          <div className="fixed bottom-0 right-0 w-[47%] p-4 flex justify-end pr-12 ">
+          <div className="sticky bottom-0 bg-gray-100 border-t border-gray-300 p-4 flex justify-end pr-12 z-10">
             <div className="flex space-x-3">
               <button
                 onClick={handleDownloadPDFCoverLetter}
@@ -3594,6 +3592,8 @@ function ResumeDetailsModal({ onClose }) {
             </div>
           </div>
         )}
+          </div>
+        </div>
       </Modal>
       {/* </Dialog.Panel>
         </Dialog>
