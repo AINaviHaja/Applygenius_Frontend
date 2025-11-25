@@ -33,16 +33,17 @@ function Settings() {
   // console.log(subscriptionDetails, "check subscription details");
   const confirmCancel = () => {
     const postData = {
-      subscriptionId: subscriptionDetails?.stripe_subscription_id,
-      customerId: subscriptionDetails?.stripe_customer_id,
+      subscription_Id: subscriptionDetails?.stripe_subscription_id,
+      // customerId: subscriptionDetails?.stripe_customer_id,
       email: userProfileInfo?.email,
-      name:
-        (userProfileInfo?.profile?.firstName || "") +
-        " " +
-        (userProfileInfo?.profile?.lastName || ""),
+      action: "cancel",
+      // name:
+      //   (userProfileInfo?.profile?.firstName || "") +
+      //   " " +
+      //   (userProfileInfo?.profile?.lastName || ""),
       userid: userid,
     };
-    getAxios("Cancle-sub", "post", postData, false)
+    getAxios("cancel-sub", "post", postData, false)
       .then((res) => {
         getAxios("sub_user_details", "post", { userId: userid }, false)
           .then((res) => {
