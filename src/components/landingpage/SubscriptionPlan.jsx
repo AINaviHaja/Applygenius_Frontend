@@ -144,7 +144,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
             : false,
         coupon_id:
           plan?.billing_cycle == "monthly" && subscriptionDetails?.is_free
-            ? "FIRSTTHREE"
+            ? plan?.coupon_code | ""
             : "",
       };
 
