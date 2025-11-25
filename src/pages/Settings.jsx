@@ -497,12 +497,13 @@ function Settings() {
                   <div className="flex justify-end mt-4">
                     {subscriptionDetails?.is_active === "cancelled" ||
                     subscriptionDetails?.is_active === "canceled" ? (
-                      <button
-                        onClick={handleRenewSubscription}
-                        className="bg-green-100 text-green-600 hover:bg-green-200 px-4 py-2 rounded-md text-sm font-medium transition duration-200"
-                      >
-                        Renew My Plan
-                      </button>
+                      // <button
+                      //   onClick={handleRenewSubscription}
+                      //   className="bg-green-100 text-green-600 hover:bg-green-200 px-4 py-2 rounded-md text-sm font-medium transition duration-200"
+                      // >
+                      //   Renew My Plan
+                      // </button>
+                      <></>
                     ) : (
                       <button
                         onClick={handleCancelSubscription}
