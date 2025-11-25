@@ -3,7 +3,10 @@ import { Dialog, Transition } from "@headlessui/react";
 import { XMarkIcon, CheckIcon } from "@heroicons/react/24/outline";
 import { Star } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-import { setShowPricing } from "../store/slices/subscriptionSlice";
+import {
+  setShowPricing,
+  setRenewalMode,
+} from "../store/slices/subscriptionSlice";
 import { getAxios } from "../../api/axiosInstance";
 import { setPlanDetails } from "../store/slices/landingSlice";
 import Cookies from "js-cookie";
@@ -19,9 +22,18 @@ function PricingScreen() {
 
   const onClose = () => {
     dispatch(setShowPricing(false));
+    dispatch(setRenewalMode(false));
   };
 
   const isVisible = { testimonials: true, pricing: true };
+
+  useEffect(() => {
+    getAxios("getsubscription-v2", "get", false)
+      .then((res) => {
+        dispatch(setPlanDetails(res));
+      })
+      .catch(console.log);
+  }, []);
 
   return (
     // <Transition.Root show={showPricing} as={Fragment}>

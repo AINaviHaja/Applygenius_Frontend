@@ -2,6 +2,12 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setPlanDetails } from "../../store/slices/landingSlice";
 import { getAxios } from "../../../api/axiosInstance";
+import {
+  setRenewalMode,
+  setShowPricing,
+  setSubscriptionDetails,
+} from "../../store/slices/subscriptionSlice";
+import { message } from "antd";
 import Cookies from "js-cookie";
 import { Check } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -16,7 +22,9 @@ function SubscriptionPlan({ isVisible, landingPage }) {
   );
   const dispatch = useDispatch();
   const token = Cookies.get("token");
-  const { subscriptionDetails } = useSelector((state) => state.subscription);
+  const { subscriptionDetails, renewalMode } = useSelector(
+    (state) => state.subscription
+  );
   const navigate = useNavigate();
   const [loadingPlanId, setLoadingPlanId] = useState(null);
   const [billingCycle, setBillingCycle] = useState("monthly");
@@ -65,7 +73,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
     }
   }, []);
 
-  console.log(planDetails, "plan details");
+  // console.log(planDetails, "plan details");
   const handleClick = async (plan) => {
     handlePostHog("Subscription", plan?.pricingName);
     console.log(plan, "selected plan");
@@ -77,6 +85,54 @@ function SubscriptionPlan({ isVisible, landingPage }) {
 
     if (token != undefined) {
       setLoadingPlanId(plan?.pricingId);
+
+      // Check if this is a renewal and if it's before next billing date
+      if (renewalMode) {
+        const nextBillingDate = new Date(
+          subscriptionDetails?.next_billing_date
+        );
+        const today = new Date();
+
+        // If renewing before next billing date, call cancel subscription API with renewal action
+        if (today < nextBillingDate) {
+          const postData = {
+            subscription_Id: subscriptionDetails?.stripe_subscription_id,
+            email: userProfileInfo?.email,
+            action: "renew",
+            name:
+              (userProfileInfo?.profile?.firstName || "") +
+              " " +
+              (userProfileInfo?.profile?.lastName || ""),
+            userid: userid,
+          };
+
+          try {
+            await getAxios("cancel-sub", "post", postData, false);
+
+            // Refresh subscription details
+            const res = await getAxios(
+              "sub_user_details",
+              "post",
+              { userId: userid },
+              false
+            );
+            dispatch(setSubscriptionDetails(res?.[0]));
+
+            message.success("Subscription renewed successfully");
+            dispatch(setRenewalMode(false));
+            dispatch(setShowPricing(false));
+            setLoadingPlanId(null);
+            return;
+          } catch (error) {
+            console.error("Renewal error:", error);
+            message.error("Failed to renew subscription");
+            setLoadingPlanId(null);
+            return;
+          }
+        }
+        // If after next billing date, treat as new purchase (continue with normal flow)
+        dispatch(setRenewalMode(false));
+      }
 
       const postdata = {
         userid: userid,
@@ -335,7 +391,8 @@ function SubscriptionPlan({ isVisible, landingPage }) {
             disabled={
               !isEnterprise &&
               (loadingPlanId === plan.pricingId ||
-                plan.pricingId === subscriptionDetails?.plan_id ||
+                (plan.pricingId === subscriptionDetails?.plan_id &&
+                  !renewalMode) ||
                 (isFree && parseInt(currentPlanAmount) > 0))
             }
             className={`w-full px-6 py-3.5 rounded-xl font-semibold transition-all duration-200 flex items-center justify-center gap-2 ${
@@ -364,7 +421,13 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                 </svg>
                 Processing...
               </>
-            ) : plan.pricingId === subscriptionDetails?.plan_id ? (
+            ) : renewalMode &&
+              plan.pricingId === subscriptionDetails?.plan_id ? (
+              <>
+                Renew Plan <span className="text-lg">→</span>
+              </>
+            ) : plan.pricingId === subscriptionDetails?.plan_id &&
+              !renewalMode ? (
               "Current Plan"
             ) : isEnterprise ? (
               <>
