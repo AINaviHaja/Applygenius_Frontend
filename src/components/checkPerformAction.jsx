@@ -90,8 +90,12 @@ const checkPerformAction = (
 
   if (!currentPlan) return false;
   console.log(subscriptionDetails, "check subscription details");
-  const isEnterprise = currentPlan.pricingName?.includes("Team");
-  const isPro = currentPlan.pricingName?.includes("Pro");
+  const isEnterprise =
+    currentPlan.pricingName?.includes("Team") ||
+    currentPlan.pricingName?.includes("ApplyGenius Enterprise");
+  const isPro =
+    currentPlan.pricingName?.includes("Pro") ||
+    currentPlan.pricingName?.includes("ApplyGenius Pro");
   const isFree = currentPlan.is_free;
 
   const now = new Date();
