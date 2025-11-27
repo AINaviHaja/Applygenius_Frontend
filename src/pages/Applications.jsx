@@ -13,6 +13,7 @@ import {
   BuildingOfficeIcon,
   BuildingStorefrontIcon,
   BriefcaseIcon,
+  ClipboardDocumentIcon,
 } from "@heroicons/react/24/outline";
 import ResumeUploadModal from "../components/ResumeUploadModal";
 import ApplicationKitModal from "../components/ApplicationKitModal";
@@ -418,7 +419,7 @@ function Applications() {
           CV Analysis
         </Menu.Item>
         {/* )} */}
-        <Menu.Item
+        {/* <Menu.Item
           key="compare"
           icon={<SwapOutlined style={{ color: "#13c2c2" }} />}
           onClick={() => handleBeforeAfterPreview(application)}
@@ -428,7 +429,7 @@ function Applications() {
           className="highlight-on-hover"
         >
           CV Comparison
-        </Menu.Item>
+        </Menu.Item> */}
       </Menu.ItemGroup>
 
       <Menu.Divider />
@@ -1450,66 +1451,7 @@ function Applications() {
       const data = {
         application_kit_id: application._id,
       };
-      // setOpenView(true);
-      // getAxios("cvdata", "post", data, false)
-      //   .then((res) => {
-      //     let parsedData =
-      //       typeof res?.[0] == "string" ? JSON.parse(res?.[0]) : res?.[0];
-      //     // Clone parsedData before modifying
-      //     const skillsFormat = (data) => {
-      //       return (
-      //         Array.isArray(data) &&
-      //         data.every((item) => typeof item === "string")
-      //       );
-      //     };
-      //     console.log(parsedData, "parsed data");
-      //     let modifiedData = {
-      //       ...parsedData,
-      //       skills:
-      //         typeof res?.[0] == "string"
-      //           ? parsedData.skills.map((skill1) => ({ skill: skill1 }))
-      //           : skillsFormat(parsedData?.skills)
-      //           ? parsedData?.skills?.map((s) => ({
-      //               name: s,
-      //               proficiency: "1",
-      //             }))
-      //           : res?.[0]?.skills,
-      //       awardsandAcknowledgements: parsedData.awardsandAcknowledgements.map(
-      //         (x) => ({ achievements: x })
-      //       ),
-      //       address: parsedData?.location?.address,
-      //       experience: parsedData.experience?.map((x) => ({
-      //         from: x.from,
-      //         companyName: x.companyName,
-      //         to: x.to,
-      //         position: x.position,
-      //         keyAchievements: x.keyAchievements,
-      //       })),
-      //       appliedJobTitle:
-      //         parsedData?.appliedJobTitle ||
-      //         selectedApplicationKit?.appliedjobtitle,
-      //     };
-      //     dispatch(updateExtractedDetails(modifiedData));
-      //     dispatch(
-      //       setData({
-      //         coverLetter: application?.coverLetter,
-      //         templates: res?.[0],
-      //         followUp: application?.followUp,
-      //         application_kit_id: application._id,
-      //         appliedjobtitle: application.appliedjobtitle,
-      //       })
-      //     );
-      //     setShowBeforeAfterModal(true);
-      //   })
-      //   .catch((e) => {
-      //     dispatch(setError(e?.message || "Something went wrong"));
-      //     dispatch(setData(null));
-      //     message.error("Error on getting application kit data");
-      //     setShowBeforeAfterModal(false);
-      //     // let existingData = {
-      //     //   application?.
-      //     // }
-      //   });
+
       const location = userProfileInfo?.profile?.location;
       const skillsFormat = (data) => {
         return (
@@ -2135,7 +2077,7 @@ function Applications() {
                       />
                     </div>
                   </div>
-                  {console.log(reportData, "check report data")}
+                  {/* {console.log(reportData, "check report data")} */}
                   {reportData?.jobDescription != null &&
                     reportData?.jobDescription != undefined &&
                     reportData?.jobDescription && (
@@ -2158,32 +2100,45 @@ function Applications() {
 
                             {/* Content */}
                             <div className="flex-1">
-                              <div className="flex justify-between">
+                              <div className="flex justify-between items-start">
                                 <h3 className="text-lg font-semibold text-gray-800">
                                   {reportData?.appliedjobtitle || ""}
                                 </h3>
-                                {reportData.jobDescription.split(" ").length >
-                                  40 && (
+                                <div className="flex items-center gap-3">
                                   <button
-                                    onClick={() =>
-                                      setIsExpanded((prev) => !prev)
-                                    }
-                                    className="text-sm text-primarybtn mt-2 hover:underline"
+                                    onClick={() => {
+                                      navigator.clipboard.writeText(reportData.jobDescription);
+                                      message.success("Job description copied to clipboard");
+                                    }}
+                                    className="flex items-center gap-1.5 text-sm text-primarybtn hover:text-blue-700 transition-colors duration-200 font-medium"
+                                    title="Copy job description"
                                   >
-                                    {isExpanded ? (
-                                      <span className="flex items-center">
-                                        Show less{" "}
-                                        <ChevronUpIcon className="w-4 h-4 mr-1" />
-                                      </span>
-                                    ) : (
-                                      <span className="flex items-center">
-                                        {" "}
-                                        Show more{" "}
-                                        <ChevronDownIcon className="w-4 h-4 ml-1" />
-                                      </span>
-                                    )}
+                                    <ClipboardDocumentIcon className="w-4 h-4" />
+                                    <span>Copy</span>
                                   </button>
-                                )}
+                                  {reportData.jobDescription.split(" ").length >
+                                    40 && (
+                                    <button
+                                      onClick={() =>
+                                        setIsExpanded((prev) => !prev)
+                                      }
+                                      className="text-sm text-primarybtn hover:text-blue-700 transition-colors duration-200 font-medium"
+                                    >
+                                      {isExpanded ? (
+                                        <span className="flex items-center">
+                                          Show less{" "}
+                                          <ChevronUpIcon className="w-4 h-4 mr-1" />
+                                        </span>
+                                      ) : (
+                                        <span className="flex items-center">
+                                          {" "}
+                                          Show more{" "}
+                                          <ChevronDownIcon className="w-4 h-4 ml-1" />
+                                        </span>
+                                      )}
+                                    </button>
+                                  )}
+                                </div>
                               </div>
                               <p
                                 className={`text-gray-700 text-sm leading-relaxed mt-1.5 p-1 transition-all duration-300 ${

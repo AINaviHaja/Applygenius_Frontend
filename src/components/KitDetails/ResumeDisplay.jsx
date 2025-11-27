@@ -19,8 +19,12 @@ import { diff_match_patch, DIFF_INSERT, DIFF_EQUAL } from "diff-match-patch";
 import moment from "moment";
 
 const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
+  console.log(resumeData, "resume data in resume display");
+  console.log(previewApplication, "preview application data");
   function highlightTextDiff(originalText = "", tailoredText = "") {
     const dmp = new diff_match_patch();
+    console.log(originalText, "original text");
+    console.log(tailoredText, "tailored text");
     const diffs = dmp.diff_main(originalText, tailoredText);
     dmp.diff_cleanupSemantic(diffs);
 
@@ -72,6 +76,10 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
     ? previewApplication?.alldata?.Tskills
     : resumeData?.skills;
 
+  const customSectionsData = istailored
+    ? previewApplication?.alldata?.TcustomSections
+    : resumeData?.customSections;
+  console.log(customSectionsData, "custom sections data");
   const formatDateExp = (dateString, todateString, type, index) => {
     console.log(dateString, "date string");
     console.log(todateString, "to date string");
@@ -109,6 +117,12 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
         : parsed.format("YYYY")
       : "";
   };
+  const name = "";
+  const phoneNumber = "";
+  const email = "";
+  const appliedJobTitle = "";
+  const location = "";
+  const linkedinProfile = "";
 
   return (
     <motion.div
@@ -199,7 +213,9 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
           )}
         </div>
       </motion.section>
+
       {console.log(resumeData, "previewed data")}
+      {console.log(previewApplication?.alldata, "preview application data")}
       {/* Summary */}
       {resumeData?.summary && (
         <motion.section
@@ -460,7 +476,7 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
       )}
 
       {/* Projects */}
-      {resumeData?.projects?.length > 0 && (
+      {!istailored && resumeData?.projects?.length > 0 && (
         <motion.section
           className="bg-white rounded-xl p-5 border border-gray-200"
           variants={itemVariants}
@@ -506,7 +522,7 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
       )}
 
       {/* Certifications */}
-      {resumeData?.certifications?.length > 0 && (
+      {!istailored && resumeData?.certifications?.length > 0 && (
         <motion.section
           className="bg-white rounded-xl p-5 border border-gray-200"
           variants={itemVariants}
@@ -557,7 +573,7 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
       )}
 
       {/* Achievements */}
-      {resumeData?.achievements?.length > 0 && (
+      {!istailored && resumeData?.achievements?.length > 0 && (
         <motion.section
           className="bg-white rounded-xl p-5 border border-gray-200"
           variants={itemVariants}
@@ -578,8 +594,8 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
       )}
 
       {/* Custom Sections */}
-      {resumeData?.customSections?.length > 0 &&
-        resumeData.customSections.some((section) => section.title) && (
+      {customSectionsData?.length > 0 &&
+        customSectionsData?.some((section) => section.title) && (
           <motion.section
             className="bg-white rounded-xl p-5 border border-gray-200"
             variants={itemVariants}
@@ -588,11 +604,11 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
               <div className="bg-gray-100 p-2 rounded-lg mr-3">
                 <DocumentTextIcon className="w-5 h-5 text-gray-700" />
               </div>
-              Additional Information
+              Custom Sections
             </h2>
 
             <div className="space-y-5">
-              {resumeData.customSections.map(
+              {customSectionsData.map(
                 (section, i) =>
                   section.title && (
                     <div
@@ -654,7 +670,7 @@ const ResumeDisplay = ({ resumeData, previewApplication, istailored }) => {
           </motion.section>
         )}
       {/* Others Section */}
-      {resumeData?.others?.length > 0 && (
+      {!istailored && resumeData?.others?.length > 0 && (
         <motion.section
           className="bg-white rounded-xl p-5 border border-gray-200"
           variants={itemVariants}
