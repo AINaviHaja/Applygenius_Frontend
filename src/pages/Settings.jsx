@@ -28,6 +28,8 @@ function Settings() {
   const { showPricing, subscriptionDetails, showPayment, paymentHistory } =
     useSelector((state) => state.subscription);
   const [showCancelModal, setShowCancelModal] = useState(false);
+  const [cancelLoading, setCancelLoading] = useState(false);
+  const [loadingSwitch, setLoadingSwitch] = useState(false);
 
   const handleCancelSubscription = () => {
     setShowCancelModal(true);
@@ -37,9 +39,81 @@ function Settings() {
     dispatch(setRenewalMode(true));
     dispatch(setShowPricing(true));
   };
+
+  const handleUpgradeDowngrade = () => {
+    dispatch(setRenewalMode(false));
+    dispatch(setShowPricing(true));
+  };
+
+  const handleSwitchPlan = async () => {
+    // Determine current and next billing cycles
+    const nextPlanBillingCycle = nextBillingInfo?.current_plan?.price_id
+      ? planDetails?.find(
+          (x) => x.pricingId === nextBillingInfo.current_plan.price_id
+        )?.billing_cycle
+      : currentBillingCycle;
+
+    const originalPlanBillingCycle = currentBillingCycle;
+
+    // Check if user wants to revert to original plan (same as current active)
+    if (nextPlanBillingCycle !== originalPlanBillingCycle) {
+      // User has a scheduled switch and wants to cancel it (revert to original)
+      setLoadingSwitch(true);
+      const postData = {
+        subscription_Id: subscriptionDetails?.stripe_subscription_id,
+        email: userProfileInfo?.email,
+        action: "renew",
+        name:
+          (userProfileInfo?.profile?.firstName || "") +
+          " " +
+          (userProfileInfo?.profile?.lastName || ""),
+        userid: userid,
+      };
+
+      try {
+        await getAxios("cancel-sub", "post", postData, false);
+
+        // Refresh subscription details and payment history
+        const [subRes, historyRes] = await Promise.all([
+          getAxios("sub_user_details", "post", { userId: userid }, false),
+          getAxios("Gethistory", "post", { userId: userid }, false),
+        ]);
+
+        dispatch(setSubscriptionDetails(subRes?.[0]));
+        dispatch(setPaymentHistory(historyRes));
+
+        message.success(
+          `Successfully reverted to ${originalPlanBillingCycle} plan`
+        );
+        setLoadingSwitch(false);
+
+        // Refresh next billing info
+        getAxios(
+          `next-billing?sub_id=${subscriptionDetails.stripe_subscription_id}`,
+          "get",
+          false
+        )
+          .then((res) => {
+            if (res?.success && res?.data) {
+              setNextBillingInfo(res.data);
+            }
+          })
+          .catch(console.log);
+      } catch (error) {
+        console.error("Cancel switch error:", error);
+        message.error("Failed to revert plan change");
+        setLoadingSwitch(false);
+      }
+    } else {
+      // User wants to switch to a different plan
+      dispatch(setRenewalMode(false));
+      dispatch(setShowPricing(true));
+    }
+  };
   // console.log(userProfileInfo, "user profile info");
   // console.log(subscriptionDetails, "check subscription details");
   const confirmCancel = () => {
+    setCancelLoading(true);
     const postData = {
       subscription_Id: subscriptionDetails?.stripe_subscription_id,
       // customerId: subscriptionDetails?.stripe_customer_id,
@@ -68,9 +142,11 @@ function Settings() {
             console.log(e);
           });
         message.success("Subscription cancelled successfully");
+        setCancelLoading(false);
         setShowCancelModal(false);
       })
       .catch((e) => {
+        setCancelLoading(false);
         setShowCancelModal(false);
       });
 
@@ -88,6 +164,8 @@ function Settings() {
   const [submitDisable, setSubmitDisable] = useState(false);
   const dispatch = useDispatch();
   const { planDetails } = useSelector((state) => state.landing);
+  const [nextBillingInfo, setNextBillingInfo] = useState(null);
+  const [loadingNextBilling, setLoadingNextBilling] = useState(false);
   const subAmount =
     (planDetails?.length > 0 &&
       planDetails?.filter(
@@ -99,6 +177,11 @@ function Settings() {
       planDetails?.find((x) => x.pricingId == subscriptionDetails?.plan_id)
         ?.pricingName) ||
     "";
+
+  const currentPlan = planDetails?.find(
+    (x) => x.pricingId == subscriptionDetails?.plan_id
+  );
+  const currentBillingCycle = currentPlan?.billing_cycle;
   console.log(
     planDetails,
     planDetails?.length > 0 &&
@@ -119,6 +202,34 @@ function Settings() {
         });
     }
   }, []);
+
+  // Fetch next billing information
+  useEffect(() => {
+    if (
+      subscriptionDetails?.stripe_subscription_id &&
+      subscriptionDetails?.is_active !== "cancelled" &&
+      subscriptionDetails?.is_active !== "canceled"
+    ) {
+      setLoadingNextBilling(true);
+      getAxios(
+        `next-billing?sub_id=${subscriptionDetails.stripe_subscription_id}`,
+        "get",
+        false
+      )
+        .then((res) => {
+          if (res?.success && res?.data) {
+            setNextBillingInfo(res.data);
+          }
+          setLoadingNextBilling(false);
+        })
+        .catch((e) => {
+          console.log(e);
+          setLoadingNextBilling(false);
+        });
+    } else {
+      setNextBillingInfo(null);
+    }
+  }, [subscriptionDetails]);
   useEffect(() => {
     if (!userProfileInfo || Object.keys(userProfileInfo)?.length === 0) {
       getAxios("getprfile-v2", "post", { userid }, false)
@@ -177,8 +288,21 @@ function Settings() {
     location: normalizeLocation(userProfileInfo?.profile?.location || ""),
   });
 
-  console.log(userProfileInfo?.profile, "user profile info");
+  console.log(
+    planDetails,
 
+    "price_1SWyBABwLuFquGRf1UXFMe2z",
+    "user profile info"
+  );
+
+  console.log(subscriptionDetails, "subscription details");
+
+  const billingCycle =
+    planDetails?.length > 0
+      ? planDetails?.find((x) => x.pricingId == subscriptionDetails?.plan_id)
+          ?.billing_cycle
+      : "";
+  // console.log(billingCycle, "billing cycle");
   useEffect(() => {
     setFormData({
       // fullName: `${userProfileInfo?.profile?.firstName || ""} ${
@@ -420,8 +544,9 @@ function Settings() {
                       <p className="text-gray-600 text-lg">
                         Your Plan: {planName?.replace(/\s*\(.*?\)/g, "")}
                       </p>
+                      {/* {console.log(subscriptionDetails, "subscription details")} */}
                       <p className="text-gray-800 text-xl font-semibold">
-                        $ {subAmount}/ Month
+                        $ {subAmount}/ {billingCycle}
                       </p>
                     </div>
 
@@ -512,24 +637,255 @@ function Settings() {
                     )}
                   </div>
 
-                  {/* Cancel/Renew Subscription Buttons - bottom right */}
-                  <div className="flex justify-end mt-4">
+                  {/* Next Billing Information */}
+                  {nextBillingInfo &&
+                    nextBillingInfo.next_billing &&
+                    subscriptionDetails?.is_active !== "cancelled" &&
+                    subscriptionDetails?.is_active !== "canceled" && (
+                      <div className="mt-6 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-6">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-3">
+                              <svg
+                                className="w-5 h-5 text-blue-600"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                />
+                              </svg>
+                              <h3 className="text-md font-semibold text-blue-900">
+                                Upcoming Renewal
+                              </h3>
+                            </div>
+                            <div className="space-y-2">
+                              <div className="flex items-center gap-2">
+                                <span className="text-gray-700 font-medium">
+                                  Next Plan:
+                                </span>
+                                <span className="text-gray-900 font-semibold">
+                                  {(() => {
+                                    const nextPlan = planDetails?.find(
+                                      (x) =>
+                                        x.pricingId ===
+                                        nextBillingInfo?.current_plan?.price_id
+                                    );
+                                    return nextPlan
+                                      ? `${nextPlan.pricingName?.replace(/\s*\(.*?\)/g, "")} (${
+                                          nextPlan.billing_cycle === "yearly"
+                                            ? "Annual"
+                                            : "Monthly"
+                                        })`
+                                      : "N/A";
+                                  })()}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <span className="text-gray-700 font-medium">
+                                  Renewal Date:
+                                </span>
+                                <span className="text-gray-900 font-semibold">
+                                  {nextBillingInfo?.next_billing
+                                    ?.start_formatted || "N/A"}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <span className="text-gray-700 font-medium">
+                                  Amount:
+                                </span>
+                                <span className="text-gray-900 font-semibold text-lg">
+                                  ${nextBillingInfo?.next_billing?.amount || 0}{" "}
+                                  {nextBillingInfo?.next_billing?.currency?.toUpperCase() ||
+                                    "USD"}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                  {/* Cancel/Renew/Upgrade/Downgrade Subscription Buttons - bottom right */}
+                  <div className="flex justify-end gap-3 mt-4">
                     {subscriptionDetails?.is_active === "cancelled" ||
                     subscriptionDetails?.is_active === "canceled" ? (
-                      // <button
-                      //   onClick={handleRenewSubscription}
-                      //   className="bg-green-100 text-green-600 hover:bg-green-200 px-4 py-2 rounded-md text-sm font-medium transition duration-200"
-                      // >
-                      //   Renew My Plan
-                      // </button>
-                      <></>
-                    ) : (
                       <button
-                        onClick={handleCancelSubscription}
-                        className="bg-red-100 text-red-600 hover:bg-red-200 px-4 py-2 rounded-md text-sm font-medium transition duration-200"
+                        onClick={handleRenewSubscription}
+                        className="bg-green-100 text-green-600 hover:bg-green-200 px-4 py-2 rounded-md text-sm font-medium transition duration-200"
                       >
-                        Cancel My Plan
+                        Renew My Plan
                       </button>
+                    ) : (
+                      <>
+                        {/* Dynamic Switch button based on next billing plan */}
+                        {(() => {
+                          // Determine the next billing cycle from API response
+                          const nextPlanBillingCycle = nextBillingInfo?.current_plan?.price_id
+                            ? planDetails?.find(
+                                (x) => x.pricingId === nextBillingInfo.current_plan.price_id
+                              )?.billing_cycle
+                            : currentBillingCycle;
+
+                          const originalPlanBillingCycle = currentBillingCycle;
+
+                          // Check if there's a scheduled switch (next plan differs from current)
+                          const hasScheduledSwitch = nextPlanBillingCycle !== originalPlanBillingCycle;
+
+                          // If next plan is monthly
+                          if (nextPlanBillingCycle === "monthly") {
+                            return (
+                              <button
+                                onClick={handleSwitchPlan}
+                                disabled={loadingSwitch}
+                                className="bg-blue-100 text-blue-600 hover:bg-blue-200 px-4 py-2 rounded-md text-sm font-medium transition duration-200 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                {loadingSwitch ? (
+                                  <>
+                                    <svg
+                                      className="animate-spin h-4 w-4"
+                                      fill="none"
+                                      viewBox="0 0 24 24"
+                                    >
+                                      <circle
+                                        className="opacity-25"
+                                        cx="12"
+                                        cy="12"
+                                        r="10"
+                                        stroke="currentColor"
+                                        strokeWidth="4"
+                                      ></circle>
+                                      <path
+                                        className="opacity-75"
+                                        fill="currentColor"
+                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                                      ></path>
+                                    </svg>
+                                    Processing...
+                                  </>
+                                ) : hasScheduledSwitch ? (
+                                  <>
+                                    <svg
+                                      className="w-4 h-4"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      viewBox="0 0 24 24"
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                                      />
+                                    </svg>
+                                    Keep Annual Plan
+                                  </>
+                                ) : (
+                                  <>
+                                    <svg
+                                      className="w-4 h-4"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      viewBox="0 0 24 24"
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+                                      />
+                                    </svg>
+                                    Switch to Annual
+                                  </>
+                                )}
+                              </button>
+                            );
+                          }
+
+                          // If next plan is yearly
+                          if (nextPlanBillingCycle === "yearly") {
+                            return (
+                              <button
+                                onClick={handleSwitchPlan}
+                                disabled={loadingSwitch}
+                                className="bg-blue-100 text-blue-600 hover:bg-blue-200 px-4 py-2 rounded-md text-sm font-medium transition duration-200 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                {loadingSwitch ? (
+                                  <>
+                                    <svg
+                                      className="animate-spin h-4 w-4"
+                                      fill="none"
+                                      viewBox="0 0 24 24"
+                                    >
+                                      <circle
+                                        className="opacity-25"
+                                        cx="12"
+                                        cy="12"
+                                        r="10"
+                                        stroke="currentColor"
+                                        strokeWidth="4"
+                                      ></circle>
+                                      <path
+                                        className="opacity-75"
+                                        fill="currentColor"
+                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                                      ></path>
+                                    </svg>
+                                    Processing...
+                                  </>
+                                ) : hasScheduledSwitch ? (
+                                  <>
+                                    <svg
+                                      className="w-4 h-4"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      viewBox="0 0 24 24"
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                                      />
+                                    </svg>
+                                    Keep Monthly Plan
+                                  </>
+                                ) : (
+                                  <>
+                                    <svg
+                                      className="w-4 h-4"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      viewBox="0 0 24 24"
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
+                                      />
+                                    </svg>
+                                    Switch to Monthly
+                                  </>
+                                )}
+                              </button>
+                            );
+                          }
+
+                          return null;
+                        })()}
+
+                        <button
+                          onClick={handleCancelSubscription}
+                          className="bg-red-100 text-red-600 hover:bg-red-200 px-4 py-2 rounded-md text-sm font-medium transition duration-200"
+                        >
+                          Cancel My Plan
+                        </button>
+                      </>
                     )}
                   </div>
                 </div>
@@ -573,15 +929,39 @@ function Settings() {
             <div className="flex justify-end gap-4 mt-6">
               <button
                 onClick={closeCancelModal}
-                className="px-4 py-2 text-sm rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 transition"
+                disabled={cancelLoading}
+                className="px-4 py-2 text-sm rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 No, Keep Subscription
               </button>
               <button
                 onClick={confirmCancel}
-                className="px-4 py-2 text-sm rounded-lg bg-red-600 text-white hover:bg-red-700 transition"
+                disabled={cancelLoading}
+                className="px-4 py-2 text-sm rounded-lg bg-red-600 text-white hover:bg-red-700 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
               >
-                Yes, Cancel It
+                {cancelLoading && (
+                  <svg
+                    className="animate-spin h-4 w-4"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
+                  </svg>
+                )}
+                {cancelLoading ? "Cancelling..." : "Yes, Cancel It"}
               </button>
             </div>
           </div>
