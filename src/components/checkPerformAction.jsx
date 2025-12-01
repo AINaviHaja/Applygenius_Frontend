@@ -99,12 +99,19 @@ const checkPerformAction = (
   const isFree = currentPlan.is_free;
 
   const now = new Date();
-  const nextBillingDate = new Date(currentPlan.next_billing_date);
+  const nextBillingDate = new Date(subscriptionDetails.next_billing_date);
   const isExpired = nextBillingDate < now;
 
   // ⚠️ Treat expired Pro/Enterprise as Free Plan
   const treatAsFree = (isPro || isEnterprise) && isExpired;
-  console.log(isExpired, "check expired");
+  // console.log(
+  //   currentPlan,
+  //   now,
+  //   currentPlan.next_billing_date,
+  //   nextBillingDate,
+  //   isExpired,
+  //   "check expired"
+  // );
 
   if (isFree || treatAsFree) {
     switch (actionType) {

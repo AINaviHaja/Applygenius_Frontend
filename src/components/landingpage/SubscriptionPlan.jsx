@@ -6,6 +6,7 @@ import {
   setRenewalMode,
   setShowPricing,
   setSubscriptionDetails,
+  setPaymentHistory,
 } from "../../store/slices/subscriptionSlice";
 import { message } from "antd";
 import Cookies from "js-cookie";
@@ -28,8 +29,62 @@ function SubscriptionPlan({ isVisible, landingPage }) {
   const navigate = useNavigate();
   const [loadingPlanId, setLoadingPlanId] = useState(null);
   const [billingCycle, setBillingCycle] = useState("monthly");
+  const [nextBillingInfo, setNextBillingInfo] = useState(null);
 
   const userid = Cookies.get("userid");
+
+  const currentPlan =
+    planDetails?.length > 0
+      ? planDetails?.find((p) => p.pricingId === subscriptionDetails?.plan_id)
+      : "";
+  const currentBillingCycle = currentPlan?.billing_cycle;
+
+  const getInfoMessage = () => {
+    if (!subscriptionDetails || subscriptionDetails?.is_free) return null;
+
+    const isActive = subscriptionDetails?.is_active === "active";
+    const isCancelled =
+      subscriptionDetails?.is_active === "cancelled" ||
+      subscriptionDetails?.is_active === "canceled";
+
+    if (isCancelled && renewalMode) {
+      const nextBillingDate = new Date(subscriptionDetails?.next_billing_date);
+      const today = new Date();
+
+      if (today < nextBillingDate) {
+        return {
+          type: "info",
+          message: `Your current ${currentBillingCycle} plan expires on ${nextBillingDate.toLocaleDateString(
+            undefined,
+            {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            }
+          )}. Your renewed plan will activate immediately after expiration.`,
+        };
+      }
+    }
+
+    if (isActive && !renewalMode) {
+      const nextBillingDate = new Date(subscriptionDetails?.next_billing_date);
+      return {
+        type: "warning",
+        message: `Your current ${currentBillingCycle} plan renews on ${nextBillingDate.toLocaleDateString(
+          undefined,
+          {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+          }
+        )}. Any plan changes will take effect after this date.`,
+      };
+    }
+
+    return null;
+  };
+
+  const infoMessage = getInfoMessage();
 
   const handlePostHog = (category, label) => {
     if ((isAuthenticated || token) && userProfileInfo?._id) {
@@ -73,6 +128,30 @@ function SubscriptionPlan({ isVisible, landingPage }) {
     }
   }, []);
 
+  // Fetch next billing information
+  useEffect(() => {
+    if (
+      subscriptionDetails?.stripe_subscription_id &&
+      subscriptionDetails?.is_active === "active"
+    ) {
+      getAxios(
+        `next-billing?sub_id=${subscriptionDetails.stripe_subscription_id}`,
+        "get",
+        false
+      )
+        .then((res) => {
+          if (res) {
+            setNextBillingInfo(res);
+          }
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+    } else {
+      setNextBillingInfo(null);
+    }
+  }, [subscriptionDetails]);
+
   console.log(planDetails, "plan details");
   const handleClick = async (plan) => {
     handlePostHog("Subscription", plan?.pricingName);
@@ -92,15 +171,33 @@ function SubscriptionPlan({ isVisible, landingPage }) {
     if (token != undefined) {
       setLoadingPlanId(plan?.pricingId);
 
-      // Check if this is a renewal and if it's before next billing date
-      if (renewalMode) {
-        const nextBillingDate = new Date(
-          subscriptionDetails?.next_billing_date
+      // Check if user has an active subscription and wants to upgrade/downgrade
+      if (
+        !renewalMode &&
+        subscriptionDetails?.is_active === "active" &&
+        !subscriptionDetails?.is_free &&
+        subscriptionDetails?.stripe_subscription_id
+      ) {
+        const currentPlan = planDetails?.find(
+          (p) => p.pricingId === subscriptionDetails?.plan_id
         );
-        const today = new Date();
+        const currentBillingCycle = currentPlan?.billing_cycle;
+        const selectedBillingCycle = plan?.billing_cycle;
 
-        // If renewing before next billing date, call cancel subscription API with renewal action
-        if (today < nextBillingDate) {
+        // Determine if there's a scheduled switch to a different plan
+        const nextPlanBillingCycle = nextBillingInfo?.priceId
+          ? planDetails?.find((x) => x.pricingId === nextBillingInfo.priceId)
+              ?.billing_cycle
+          : currentBillingCycle;
+
+        const hasScheduledSwitch = nextPlanBillingCycle !== currentBillingCycle;
+
+        // Scenario 1: User clicks on their CURRENT ACTIVE plan AND there's a scheduled switch
+        // This means they want to REVERT the scheduled switch
+        if (
+          currentBillingCycle === selectedBillingCycle &&
+          hasScheduledSwitch
+        ) {
           const postData = {
             subscription_Id: subscriptionDetails?.stripe_subscription_id,
             email: userProfileInfo?.email,
@@ -115,25 +212,162 @@ function SubscriptionPlan({ isVisible, landingPage }) {
           try {
             await getAxios("cancel-sub", "post", postData, false);
 
-            // Refresh subscription details
-            const res = await getAxios(
-              "sub_user_details",
-              "post",
-              { userId: userid },
-              false
-            );
-            dispatch(setSubscriptionDetails(res?.[0]));
+            // Refresh subscription details and payment history
+            const [subRes, historyRes] = await Promise.all([
+              getAxios("sub_user_details", "post", { userId: userid }, false),
+              getAxios("Gethistory", "post", { userId: userid }, false),
+            ]);
 
-            message.success("Subscription renewed successfully");
-            dispatch(setRenewalMode(false));
+            dispatch(setSubscriptionDetails(subRes?.[0]));
+            dispatch(setPaymentHistory(historyRes));
+
+            message.success(
+              `Successfully reverted to ${currentBillingCycle} plan`
+            );
             dispatch(setShowPricing(false));
             setLoadingPlanId(null);
             return;
           } catch (error) {
-            console.error("Renewal error:", error);
-            message.error("Failed to renew subscription");
+            console.error("Revert plan error:", error);
+            message.error("Failed to revert plan change");
             setLoadingPlanId(null);
             return;
+          }
+        }
+
+        // Scenario 2: User wants to switch to a DIFFERENT plan (monthly <-> annual)
+        if (currentBillingCycle !== selectedBillingCycle) {
+          const postData = {
+            subscription_Id: subscriptionDetails?.stripe_subscription_id,
+            email: userProfileInfo?.email,
+            name:
+              (userProfileInfo?.profile?.firstName || "") +
+              " " +
+              (userProfileInfo?.profile?.lastName || ""),
+            newpriceid: plan?.pricingId,
+            userid: userid,
+          };
+
+          try {
+            await getAxios("plan-change", "post", postData, false);
+
+            // Refresh subscription details and payment history
+            const [subRes, historyRes] = await Promise.all([
+              getAxios("sub_user_details", "post", { userId: userid }, false),
+              getAxios("Gethistory", "post", { userId: userid }, false),
+            ]);
+            console.log(subRes, "sub res after plan change");
+            console.log(historyRes, "history res after plan change");
+            dispatch(setSubscriptionDetails(subRes?.[0]));
+            dispatch(setPaymentHistory(historyRes));
+
+            message.success(
+              currentBillingCycle === "monthly"
+                ? "Successfully upgraded to annual plan"
+                : "Successfully downgraded to monthly plan"
+            );
+            dispatch(setShowPricing(false));
+            setLoadingPlanId(null);
+            return;
+          } catch (error) {
+            console.error("Plan change error:", error);
+            message.error("Failed to change plan");
+            setLoadingPlanId(null);
+            return;
+          }
+        }
+      }
+
+      // Check if this is a renewal and if it's before next billing date
+      if (renewalMode) {
+        const nextBillingDate = new Date(
+          subscriptionDetails?.next_billing_date
+        );
+        const today = new Date();
+
+        // If renewing before next billing date
+        if (today < nextBillingDate) {
+          // Get current plan billing cycle
+          const currentPlan = planDetails?.find(
+            (p) => p.pricingId === subscriptionDetails?.plan_id
+          );
+          const currentBillingCycle = currentPlan?.billing_cycle;
+          const selectedBillingCycle = plan?.billing_cycle;
+
+          // Check if user is switching plan type (monthly <-> annual)
+          if (currentBillingCycle !== selectedBillingCycle) {
+            // Switching plan type - use plan-change API
+            const postData = {
+              subscription_Id: subscriptionDetails?.stripe_subscription_id,
+              email: userProfileInfo?.email,
+              name:
+                (userProfileInfo?.profile?.firstName || "") +
+                " " +
+                (userProfileInfo?.profile?.lastName || ""),
+              newpriceid: plan?.pricingId,
+              userid: userid,
+            };
+
+            try {
+              await getAxios("plan-change", "post", postData, false);
+
+              // Refresh subscription details and payment history
+              const [subRes, historyRes] = await Promise.all([
+                getAxios("sub_user_details", "post", { userId: userid }, false),
+                getAxios("Gethistory", "post", { userId: userid }, false),
+              ]);
+              console.log(subRes, "sub res after plan change");
+              console.log(historyRes, "history res after plan change");
+              dispatch(setSubscriptionDetails(subRes?.[0]));
+              dispatch(setPaymentHistory(historyRes));
+
+              message.success("Plan changed successfully");
+              dispatch(setRenewalMode(false));
+              dispatch(setShowPricing(false));
+              setLoadingPlanId(null);
+              return;
+            } catch (error) {
+              console.error("Plan change error:", error);
+              message.error("Failed to change plan");
+              setLoadingPlanId(null);
+              return;
+            }
+          } else {
+            // Same plan type - use cancel-sub API with renew action
+            const postData = {
+              subscription_Id: subscriptionDetails?.stripe_subscription_id,
+              email: userProfileInfo?.email,
+              action: "renew",
+              name:
+                (userProfileInfo?.profile?.firstName || "") +
+                " " +
+                (userProfileInfo?.profile?.lastName || ""),
+              userid: userid,
+            };
+
+            try {
+              await getAxios("cancel-sub", "post", postData, false);
+
+              // Refresh subscription details and payment history
+              const [subRes, historyRes] = await Promise.all([
+                getAxios("sub_user_details", "post", { userId: userid }, false),
+                getAxios("Gethistory", "post", { userId: userid }, false),
+              ]);
+
+              dispatch(setSubscriptionDetails(subRes?.[0]));
+              dispatch(setPaymentHistory(historyRes));
+
+              message.success("Subscription renewed successfully");
+              dispatch(setRenewalMode(false));
+              dispatch(setShowPricing(false));
+              setLoadingPlanId(null);
+              return;
+            } catch (error) {
+              console.error("Renewal error:", error);
+              message.error("Failed to renew subscription");
+              setLoadingPlanId(null);
+              return;
+            }
           }
         }
         // If after next billing date, treat as new purchase (continue with normal flow)
@@ -398,7 +632,12 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               !isEnterprise &&
               (loadingPlanId === plan.pricingId ||
                 (plan.pricingId === subscriptionDetails?.plan_id &&
-                  !renewalMode) ||
+                  !renewalMode &&
+                  // Allow clicking if there's a scheduled switch and user wants to revert
+                  !(
+                    nextBillingInfo?.priceId &&
+                    nextBillingInfo.priceId !== subscriptionDetails?.plan_id
+                  )) ||
                 (isFree && parseInt(currentPlanAmount) > 0))
             }
             className={`w-full px-6 py-3.5 rounded-xl font-semibold transition-all duration-200 flex items-center justify-center gap-2 ${
@@ -472,6 +711,57 @@ function SubscriptionPlan({ isVisible, landingPage }) {
             Choose your ideal plan. No obligation, cancel anytime.
           </p>
         </div>
+
+        {infoMessage && (
+          <div
+            className={`max-w-4xl mx-auto mb-8 p-4 rounded-lg border-l-4 ${
+              infoMessage.type === "info"
+                ? "bg-blue-50 border-blue-500"
+                : "bg-amber-50 border-amber-500"
+            }`}
+          >
+            <div className="flex items-start gap-3">
+              <div className="flex-shrink-0 mt-0.5">
+                {infoMessage.type === "info" ? (
+                  <svg
+                    className="w-5 h-5 text-blue-600"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                ) : (
+                  <svg
+                    className="w-5 h-5 text-amber-600"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                )}
+              </div>
+              <div className="flex-1">
+                <p
+                  className={`text-sm font-medium ${
+                    infoMessage.type === "info"
+                      ? "text-blue-800"
+                      : "text-amber-800"
+                  }`}
+                >
+                  {infoMessage.message}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="relative flex items-center justify-center gap-4 mb-12">
           <span

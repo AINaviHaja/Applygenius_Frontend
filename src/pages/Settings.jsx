@@ -47,10 +47,9 @@ function Settings() {
 
   const handleSwitchPlan = async () => {
     // Determine current and next billing cycles
-    const nextPlanBillingCycle = nextBillingInfo?.current_plan?.price_id
-      ? planDetails?.find(
-          (x) => x.pricingId === nextBillingInfo.current_plan.price_id
-        )?.billing_cycle
+    const nextPlanBillingCycle = nextBillingInfo?.priceId
+      ? planDetails?.find((x) => x.pricingId === nextBillingInfo.priceId)
+          ?.billing_cycle
       : currentBillingCycle;
 
     const originalPlanBillingCycle = currentBillingCycle;
@@ -217,8 +216,10 @@ function Settings() {
         false
       )
         .then((res) => {
-          if (res?.success && res?.data) {
-            setNextBillingInfo(res.data);
+          console.log(res, "next billing response");
+          if (res) {
+            console.log(res.data, "next billing info");
+            setNextBillingInfo(res);
           }
           setLoadingNextBilling(false);
         })
@@ -230,6 +231,26 @@ function Settings() {
       setNextBillingInfo(null);
     }
   }, [subscriptionDetails]);
+
+  const refreshSubscriptionDetails = () => {
+    getAxios(
+      `next-billing?sub_id=${subscriptionDetails.stripe_subscription_id}`,
+      "get",
+      false
+    )
+      .then((res) => {
+        console.log(res, "next billing response");
+        if (res) {
+          console.log(res.data, "next billing info");
+          setNextBillingInfo(res);
+        }
+        setLoadingNextBilling(false);
+      })
+      .catch((e) => {
+        console.log(e);
+        setLoadingNextBilling(false);
+      });
+  };
   useEffect(() => {
     if (!userProfileInfo || Object.keys(userProfileInfo)?.length === 0) {
       getAxios("getprfile-v2", "post", { userid }, false)
@@ -288,14 +309,14 @@ function Settings() {
     location: normalizeLocation(userProfileInfo?.profile?.location || ""),
   });
 
-  console.log(
-    planDetails,
+  // console.log(
+  //   planDetails,
 
-    "price_1SWyBABwLuFquGRf1UXFMe2z",
-    "user profile info"
-  );
+  //   "price_1SWyBABwLuFquGRf1UXFMe2z",
+  //   "user profile info"
+  // );
 
-  console.log(subscriptionDetails, "subscription details");
+  // console.log(subscriptionDetails, "subscription details");
 
   const billingCycle =
     planDetails?.length > 0
@@ -359,7 +380,7 @@ function Settings() {
 
   const MemoizedResumeList = React.memo(ResumeList);
 
-  console.log(formData, "user profile info");
+  // console.log(formData, "user profile info");
   return (
     <>
       {/* <Navbar /> Add Navbar component */}
@@ -636,10 +657,10 @@ function Settings() {
                       </div>
                     )}
                   </div>
-
+                  {console.log(nextBillingInfo, "next billing info")}
                   {/* Next Billing Information */}
                   {nextBillingInfo &&
-                    nextBillingInfo.next_billing &&
+                    nextBillingInfo &&
                     subscriptionDetails?.is_active !== "cancelled" &&
                     subscriptionDetails?.is_active !== "canceled" && (
                       <div className="mt-6 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-6">
@@ -660,7 +681,7 @@ function Settings() {
                                 />
                               </svg>
                               <h3 className="text-md font-semibold text-blue-900">
-                                Upcoming Renewal
+                                Upcoming Plan
                               </h3>
                             </div>
                             <div className="space-y-2">
@@ -672,11 +693,13 @@ function Settings() {
                                   {(() => {
                                     const nextPlan = planDetails?.find(
                                       (x) =>
-                                        x.pricingId ===
-                                        nextBillingInfo?.current_plan?.price_id
+                                        x.pricingId === nextBillingInfo?.priceId
                                     );
                                     return nextPlan
-                                      ? `${nextPlan.pricingName?.replace(/\s*\(.*?\)/g, "")} (${
+                                      ? `${nextPlan.pricingName?.replace(
+                                          /\s*\(.*?\)/g,
+                                          ""
+                                        )} (${
                                           nextPlan.billing_cycle === "yearly"
                                             ? "Annual"
                                             : "Monthly"
@@ -690,8 +713,7 @@ function Settings() {
                                   Renewal Date:
                                 </span>
                                 <span className="text-gray-900 font-semibold">
-                                  {nextBillingInfo?.next_billing
-                                    ?.start_formatted || "N/A"}
+                                  {nextBillingInfo?.nextBillingStart || "N/A"}
                                 </span>
                               </div>
                               <div className="flex items-center gap-2">
@@ -699,8 +721,8 @@ function Settings() {
                                   Amount:
                                 </span>
                                 <span className="text-gray-900 font-semibold text-lg">
-                                  ${nextBillingInfo?.next_billing?.amount || 0}{" "}
-                                  {nextBillingInfo?.next_billing?.currency?.toUpperCase() ||
+                                  ${nextBillingInfo?.amount || 0}{" "}
+                                  {nextBillingInfo?.currency?.toUpperCase() ||
                                     "USD"}
                                 </span>
                               </div>
@@ -725,16 +747,17 @@ function Settings() {
                         {/* Dynamic Switch button based on next billing plan */}
                         {(() => {
                           // Determine the next billing cycle from API response
-                          const nextPlanBillingCycle = nextBillingInfo?.current_plan?.price_id
+                          const nextPlanBillingCycle = nextBillingInfo?.priceId
                             ? planDetails?.find(
-                                (x) => x.pricingId === nextBillingInfo.current_plan.price_id
+                                (x) => x.pricingId === nextBillingInfo.priceId
                               )?.billing_cycle
                             : currentBillingCycle;
 
                           const originalPlanBillingCycle = currentBillingCycle;
 
                           // Check if there's a scheduled switch (next plan differs from current)
-                          const hasScheduledSwitch = nextPlanBillingCycle !== originalPlanBillingCycle;
+                          const hasScheduledSwitch =
+                            nextPlanBillingCycle !== originalPlanBillingCycle;
 
                           // If next plan is monthly
                           if (nextPlanBillingCycle === "monthly") {
