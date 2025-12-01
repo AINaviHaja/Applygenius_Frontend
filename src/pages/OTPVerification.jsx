@@ -221,6 +221,13 @@ function OTPVerification() {
           Cookies.set("userid", userid, { expires: 7 });
           dispatch(setUser({ email }));
           dispatch(setIsNewUser(!existinguser));
+          getAxios("Gethistory", "post", { userId: userid }, false)
+            .then((res) => {
+              dispatch(setPaymentHistory(res));
+            })
+            .catch((e) => {
+              console.log(e);
+            });
           navigate("/applications");
         }
       })
