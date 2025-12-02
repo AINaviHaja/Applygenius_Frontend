@@ -567,7 +567,7 @@ function Settings() {
                       </p>
                       {/* {console.log(subscriptionDetails, "subscription details")} */}
                       <p className="text-gray-800 text-xl font-semibold">
-                        $ {subAmount}/ {billingCycle}
+                        $ {subAmount}/ {billingCycle || "monthly"}
                       </p>
                     </div>
 
@@ -701,7 +701,7 @@ function Settings() {
                                           ""
                                         )} (${
                                           nextPlan.billing_cycle === "yearly"
-                                            ? "Annual"
+                                            ? "Yearly"
                                             : "Monthly"
                                         })`
                                       : "N/A";
@@ -710,10 +710,16 @@ function Settings() {
                               </div>
                               <div className="flex items-center gap-2">
                                 <span className="text-gray-700 font-medium">
-                                  Renewal Date:
+                                  Start Date:
                                 </span>
                                 <span className="text-gray-900 font-semibold">
-                                  {nextBillingInfo?.nextBillingStart || "N/A"}
+                                  {new Date(
+                                    nextBillingInfo?.nextBillingStart
+                                  ).toLocaleDateString(undefined, {
+                                    year: "numeric",
+                                    month: "short",
+                                    day: "numeric",
+                                  }) || "N/A"}
                                 </span>
                               </div>
                               <div className="flex items-center gap-2">
@@ -805,7 +811,10 @@ function Settings() {
                                         d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
                                       />
                                     </svg>
-                                    Keep Annual Plan
+                                    {originalPlanBillingCycle != "monthly" &&
+                                    originalPlanBillingCycle != "yearly"
+                                      ? "Keep Current Plan"
+                                      : "Keep Yearly Plan"}
                                   </>
                                 ) : (
                                   <>
@@ -822,7 +831,7 @@ function Settings() {
                                         d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
                                       />
                                     </svg>
-                                    Switch to Annual
+                                    Switch to Yearly
                                   </>
                                 )}
                               </button>
