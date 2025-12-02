@@ -264,7 +264,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
             message.success(
               currentBillingCycle === "monthly"
                 ? "Successfully upgraded to annual plan"
-                : "Successfully downgraded to monthly plan"
+                : "Successfully switched to monthly plan"
             );
             dispatch(setShowPricing(false));
             setLoadingPlanId(null);
