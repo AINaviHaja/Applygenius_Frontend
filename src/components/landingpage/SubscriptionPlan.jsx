@@ -224,7 +224,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
             message.success(
               `Successfully reverted to ${currentBillingCycle} plan`
             );
-            dispatch(setShowPricing(false));
+            navigate(-1);
             setLoadingPlanId(null);
             return;
           } catch (error) {
@@ -266,7 +266,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                 ? "Successfully upgraded to annual plan"
                 : "Successfully switched to monthly plan"
             );
-            dispatch(setShowPricing(false));
+            navigate(-1);
             setLoadingPlanId(null);
             return;
           } catch (error) {
@@ -323,7 +323,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
 
               message.success("Plan changed successfully");
               dispatch(setRenewalMode(false));
-              dispatch(setShowPricing(false));
+              navigate(-1);
               setLoadingPlanId(null);
               return;
             } catch (error) {
@@ -359,7 +359,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
 
               message.success("Subscription renewed successfully");
               dispatch(setRenewalMode(false));
-              dispatch(setShowPricing(false));
+              navigate(-1);
               setLoadingPlanId(null);
               return;
             } catch (error) {
@@ -703,12 +703,14 @@ function SubscriptionPlan({ isVisible, landingPage }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="text-5xl font-bold text-gray-900 mb-3">
-            Pick a plan,
+            Your Next Interview Starts Here.
             <br />
-            start for free.
+            Get the Job.
           </h2>
           <p className="text-lg text-gray-600">
-            Choose your ideal plan. No obligation, cancel anytime.
+            while everyone is scrambling with rejected applications, you'll walk
+            in prepared - backend by AI that knows exactly what hiring manager
+            wants.
           </p>
         </div>
 

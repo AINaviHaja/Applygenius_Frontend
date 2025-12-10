@@ -57,13 +57,13 @@ const Testimonials = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <h2 className="text-base text-blue-600 font-semibold tracking-wide uppercase mb-2">
-            TESTIMONIALS
+            LANDING INTERVIEW ISN'T LUCK. IT'S A SYSTEM.
           </h2>
           <h3 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
-            Developers who successfully made the pivot
+            Don't just take our word for it...
           </h3>
           <p className="text-lg text-slate-600">
-            Real users. Real interviews. Real results.
+            Read what our users are saying about ApplyGenius
           </p>
         </div>
 
