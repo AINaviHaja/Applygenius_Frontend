@@ -13,15 +13,17 @@ import Cookies from "js-cookie";
 import SuccessStories from "./landingpage/SuccessStories";
 import SubscriptionPlan from "./landingpage/SubscriptionPlan";
 import { Modal } from "antd";
+import { useNavigate } from "react-router-dom";
 
 function PricingScreen() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { showPricing, subscriptionDetails } = useSelector(
     (state) => state.subscription
   );
 
   const onClose = () => {
-    dispatch(setShowPricing(false));
+    navigate(-1);
     dispatch(setRenewalMode(false));
   };
 

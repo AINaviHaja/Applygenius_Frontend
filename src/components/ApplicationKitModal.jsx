@@ -37,6 +37,7 @@ import {
 import { Tooltip } from "antd";
 import axios from "axios";
 import CVAnalyzeModal from "./CVAnalyzeModal";
+import { useNavigate } from "react-router-dom";
 
 function ApplicationKitModal({ isOpen, onClose, loadingType }) {
   const {
@@ -68,6 +69,7 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
   const dispatch = useDispatch();
   const { planDetails } = useSelector((state) => state.landing);
   const { subscriptionDetails } = useSelector((state) => state.subscription);
+  const navigate = useNavigate();
   // Sample data
   const sampleData = {
     coverLetter: `
@@ -1340,7 +1342,8 @@ function ApplicationKitModal({ isOpen, onClose, loadingType }) {
                                   <button
                                     className="w-full flex items-center justify-center px-4 py-2 rounded-full  text-sm font-medium bg-[#28A745] hover:bg-[#28A745] text-white"
                                     onClick={() => {
-                                      dispatch(setShowPricing(true));
+                                      // dispatch(setShowPricing(true));
+                                      navigate("/pricing");
                                     }}
                                   >
                                     <>

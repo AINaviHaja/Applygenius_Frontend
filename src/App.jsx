@@ -54,6 +54,7 @@ import { MarketingHomePage } from "./components/landingpage/MarketingHomePage";
 import posthog from "posthog-js";
 import ErrorBoundary from "./components/ErrorBoundary";
 import FeedbackButton from "./components/FeedbackButton";
+import PricingPage from "./pages/PricingPage";
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -192,6 +193,16 @@ function App() {
           />
           {/* <Route path="/sales-resume" element={<SalesHomepage />} />
           <Route path="/marketing-resume" element={<MarketingHomePage />} /> */}
+          <Route
+            path="/pricing"
+            element={
+              <PrivateRoute>
+                {/* <Layout> */}
+                <PricingPage />
+                {/* </Layout> */}
+              </PrivateRoute>
+            }
+          />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfService />} />
           <Route path="/blog" element={<Blog />} />

@@ -279,7 +279,7 @@ function Sidebar({ open, setOpen }) {
                 placement="top"
               >
                 <button
-                  onClick={() => dispatch(setShowPricing(true))}
+                  onClick={() => navigate("/pricing")}
                   className="flex items-center w-full px-4 py-2 mb-4  rounded-full bg-[#28A745] text-white text-sm font-medium hover:bg-[#218838] transition-colors duration-200 shadow-sm"
                 >
                   {/* <ArrowUpCircleIcon className="h-5 w-5 mr-2 text-white" /> */}
@@ -291,9 +291,6 @@ function Sidebar({ open, setOpen }) {
           </div>
         </div>
       </div>
-      {showPricing && <PricingScreen />}
-
-      {/* Pricing Screen Modal */}
     </>
   );
 }

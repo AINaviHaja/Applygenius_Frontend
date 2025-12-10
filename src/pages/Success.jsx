@@ -130,7 +130,6 @@ export const Success = () => {
   const handleBack = () => {
     sendSessionToWebhook();
     navigate("/applications");
-    dispatch(setShowPricing(false));
   };
 
   const handleDownload = () => {

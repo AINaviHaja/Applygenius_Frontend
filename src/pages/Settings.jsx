@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { getAxios } from "../../api/axiosInstance";
 import Cookies from "js-cookie";
 import { setUserProfileInfo } from "../store/slices/authSlice";
@@ -24,6 +25,7 @@ import PricingScreen from "../components/PricingScreen";
 </h2>;
 
 function Settings() {
+  const navigate = useNavigate();
   const { userProfileInfo } = useSelector((state) => state.auth);
   const { showPricing, subscriptionDetails, showPayment, paymentHistory } =
     useSelector((state) => state.subscription);
@@ -37,12 +39,12 @@ function Settings() {
 
   const handleRenewSubscription = () => {
     dispatch(setRenewalMode(true));
-    dispatch(setShowPricing(true));
+    navigate("/pricing");
   };
 
   const handleUpgradeDowngrade = () => {
     dispatch(setRenewalMode(false));
-    dispatch(setShowPricing(true));
+    navigate("/pricing");
   };
 
   const handleSwitchPlan = async () => {
@@ -106,7 +108,7 @@ function Settings() {
     } else {
       // User wants to switch to a different plan
       dispatch(setRenewalMode(false));
-      dispatch(setShowPricing(true));
+      navigate("/pricing");
     }
   };
   // console.log(userProfileInfo, "user profile info");

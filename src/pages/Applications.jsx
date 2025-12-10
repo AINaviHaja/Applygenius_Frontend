@@ -1,4 +1,5 @@
 import { useState, Fragment, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Dialog, Transition } from "@headlessui/react";
 import {
@@ -97,6 +98,7 @@ function Applications() {
   const [OriginalJDFile, setOriginalJDFile] = useState("");
   const [userInfo, setUserInfo] = useState("");
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const [loadingType, setLoadingType] = useState("");
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [linkedinUrl, setLinkedinUrl] = useState("");
@@ -2001,7 +2003,7 @@ function Applications() {
                 <button
                   onClick={() => {
                     setUpgradeModalOpen(false);
-                    dispatch(setShowPricing(true));
+                    navigate("/pricing");
                   }}
                   className="flex px-4 py-2 bg-[#28A745] text-white rounded-lg hover:bg-[#28A745] transition"
                 >
@@ -2107,8 +2109,12 @@ function Applications() {
                                 <div className="flex items-center gap-3">
                                   <button
                                     onClick={() => {
-                                      navigator.clipboard.writeText(reportData.jobDescription);
-                                      message.success("Job description copied to clipboard");
+                                      navigator.clipboard.writeText(
+                                        reportData.jobDescription
+                                      );
+                                      message.success(
+                                        "Job description copied to clipboard"
+                                      );
                                     }}
                                     className="flex items-center gap-1.5 text-sm text-primarybtn hover:text-blue-700 transition-colors duration-200 font-medium"
                                     title="Copy job description"

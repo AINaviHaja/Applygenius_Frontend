@@ -51,6 +51,7 @@ import Cookies from "js-cookie";
 import AtsScorePanel from "./KitDetails/AtsScorePanel";
 import ResumeDisplay from "./KitDetails/ResumeDisplay";
 import TailoredResume from "./KitDetails/TailoredResume";
+import { useNavigate } from "react-router-dom";
 
 function ResumeDetailsModal({ onClose }) {
   const dispatch = useDispatch();
@@ -172,6 +173,8 @@ function ResumeDetailsModal({ onClose }) {
     customSections: false,
   });
   const [viewMode, setViewMode] = useState("edit");
+  const navigate = useNavigate();
+
   console.log(data, "data in resume details modal");
   useEffect(() => {
     setTimeout(() => {
@@ -3526,8 +3529,12 @@ function ResumeDetailsModal({ onClose }) {
                         <button
                           type="button"
                           onClick={() => {
-                            if (canSelectTemplate) openSelectTemplate();
-                            else dispatch(setShowPricing(true));
+                            if (canSelectTemplate) {
+                              openSelectTemplate();
+                            } else {
+                              navigate("/pricing");
+                              // dispatch(setShowPricing(true));
+                            }
                           }}
                           className={`flex items-center px-4 py-1 rounded-full ${
                             canSelectTemplate

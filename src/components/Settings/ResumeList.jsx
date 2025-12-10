@@ -1,4 +1,5 @@
 import { useState, Fragment, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { FileIcon, LinkedinIcon, SparklesIcon, Trash2Icon } from "lucide-react";
 import { FileOutlined, LoadingOutlined } from "@ant-design/icons";
 import { Dialog, Transition } from "@headlessui/react";
@@ -12,6 +13,7 @@ import { setShowPricing } from "../../store/slices/subscriptionSlice";
 import { LockClosedIcon } from "@heroicons/react/24/outline";
 
 function ResumeList() {
+  const navigate = useNavigate();
   const [resumes, setResumes] = useState([]);
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -396,7 +398,7 @@ function ResumeList() {
             <button
               className="flex items-center justify-center px-4 py-2 rounded-full  text-sm font-medium bg-[#28A745] hover:bg-[#28A745] text-white"
               onClick={() => {
-                dispatch(setShowPricing(true));
+                navigate("/pricing");
               }}
             >
               <>
