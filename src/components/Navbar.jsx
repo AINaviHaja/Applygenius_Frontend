@@ -387,7 +387,7 @@ function Navbar() {
                   placement="top"
                 >
                   <button
-                    onClick={() => dispatch(setShowPricing(true))}
+                    onClick={() => navigate("/pricing")}
                     className="flex items-center w-full px-4 py-2 mb-4  rounded-full bg-[#28A745] text-white text-sm font-medium hover:bg-[#218838] transition-colors duration-200 shadow-sm"
                   >
                     <LockClosedIcon className="h-5 w-5 mr-2 text-white" />
