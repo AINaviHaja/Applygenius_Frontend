@@ -6,7 +6,7 @@ trigger:
     exclude:
       - '*'
 variables:
-  Devozy_DUMMY_VARIABLE: ID_dCLBnLAp
+  Devozy_DUMMY_VARIABLE: ID_5L86Z7Yy
   IMAGE_NAME: PLN1000001_MERN_Development
   group: frontend-secrets
   name: IMAGE_NAME
