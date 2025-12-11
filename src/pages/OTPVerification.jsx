@@ -11,6 +11,8 @@ import Cookies from "js-cookie";
 import { message } from "antd";
 import ReCAPTCHA from "react-google-recaptcha";
 import { ArrowLeftIcon } from "lucide-react";
+import { trackConversion } from "../utils/conversionTracking";
+import { trackRedditConversion } from "../utils/redditConversionTracking";
 
 function OTPVerification() {
   const [otp, setOtp] = useState("");
@@ -221,6 +223,13 @@ function OTPVerification() {
           Cookies.set("userid", userid, { expires: 7 });
           dispatch(setUser({ email }));
           dispatch(setIsNewUser(!existinguser));
+          if (!existinguser) {
+            trackConversion();
+            trackRedditConversion("Signup", {
+              email: email,
+              userId: userid,
+            });
+          }
           getAxios("Gethistory", "post", { userId: userid }, false)
             .then((res) => {
               dispatch(setPaymentHistory(res));
