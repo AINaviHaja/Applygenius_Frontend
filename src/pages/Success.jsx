@@ -21,6 +21,8 @@ import {
   RocketOutlined,
 } from "@ant-design/icons";
 import posthog from "posthog-js";
+import { trackConversion } from "../utils/conversionTracking";
+import { trackRedditConversion } from "../utils/redditConversionTracking";
 
 const { Title, Text } = Typography;
 
@@ -113,6 +115,13 @@ export const Success = () => {
           .then((res) => dispatch(setSubscriptionDetails(res?.[0])))
           .catch((e) => console.log(e)),
       ]);
+
+      // Track conversion for successful payment
+      trackConversion();
+      trackRedditConversion("Upgrade", {
+        email: userProfileInfo?.email,
+        userId: userid,
+      });
     } catch (error) {
       console.error("API call failed:", error);
       message.error("Failed to verify payment.");
