@@ -667,9 +667,10 @@ function SubscriptionPlan({ isVisible, landingPage }) {
             }
             className={`w-full px-6 py-3.5 rounded-xl font-semibold transition-all duration-200 flex items-center justify-center gap-2 ${
               isPro
-                ? "bg-white text-pink-600 hover:bg-gray-50 shadow-lg"
+                ? "text-white hover:opacity-90 shadow-lg"
                 : "border-2 border-pink-500 text-pink-600 hover:bg-pink-50"
             } disabled:opacity-50 disabled:cursor-not-allowed`}
+            style={isPro ? { backgroundColor: "rgb(74, 222, 128)" } : {}}
           >
             {loadingPlanId === plan.pricingId ? (
               <>
