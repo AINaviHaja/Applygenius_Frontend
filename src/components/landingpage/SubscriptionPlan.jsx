@@ -14,6 +14,8 @@ import { Check } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { setUserProfileInfo } from "../../store/slices/authSlice";
 import posthog from "posthog-js";
+import { trackConversion } from "../../utils/conversionTracking";
+import { trackRedditConversion } from "../../utils/redditConversionTracking";
 
 function SubscriptionPlan({ isVisible, landingPage }) {
   const { planDetails } = useSelector((state) => state.landing);
@@ -266,6 +268,16 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                 ? "Successfully upgraded to annual plan"
                 : "Successfully switched to monthly plan"
             );
+
+            // Track conversion for plan upgrade
+            if (currentBillingCycle === "monthly") {
+              trackConversion();
+              trackRedditConversion("Upgrade", {
+                email: userProfileInfo?.email,
+                userId: userid,
+              });
+            }
+
             navigate(-1);
             setLoadingPlanId(null);
             return;
@@ -323,6 +335,19 @@ function SubscriptionPlan({ isVisible, landingPage }) {
 
               message.success("Plan changed successfully");
               dispatch(setRenewalMode(false));
+
+              // Track conversion for plan upgrade during renewal
+              if (
+                currentBillingCycle === "monthly" &&
+                selectedBillingCycle === "yearly"
+              ) {
+                trackConversion();
+                trackRedditConversion("Upgrade", {
+                  email: userProfileInfo?.email,
+                  userId: userid,
+                });
+              }
+
               navigate(-1);
               setLoadingPlanId(null);
               return;
@@ -642,9 +667,10 @@ function SubscriptionPlan({ isVisible, landingPage }) {
             }
             className={`w-full px-6 py-3.5 rounded-xl font-semibold transition-all duration-200 flex items-center justify-center gap-2 ${
               isPro
-                ? "bg-white text-pink-600 hover:bg-gray-50 shadow-lg"
+                ? "text-white hover:opacity-90 shadow-lg"
                 : "border-2 border-pink-500 text-pink-600 hover:bg-pink-50"
             } disabled:opacity-50 disabled:cursor-not-allowed`}
+            style={isPro ? { backgroundColor: "rgb(74, 222, 128)" } : {}}
           >
             {loadingPlanId === plan.pricingId ? (
               <>

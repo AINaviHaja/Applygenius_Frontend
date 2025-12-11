@@ -43,6 +43,8 @@ import * as Mammoth from "mammoth";
 import ToneSlider from "../components/ToneSlider";
 import ApplicationStyleStep from "../components/ApplicationStyleStep";
 import { extractFileMeta } from "../utils/extractFileMeta";
+import { trackConversion } from "../utils/conversionTracking";
+import { trackRedditConversion } from "../utils/redditConversionTracking";
 
 function CreateApplicationKit({
   isModal = false,
@@ -364,6 +366,14 @@ function CreateApplicationKit({
           setLoading(false);
           dispatch(setShowAnalyzeScreenModal(true));
           dispatch(setIsAnalyze(false));
+
+          // Track conversion for application kit creation
+          trackConversion();
+          trackRedditConversion("ApplicationKitCreation", {
+            email: userProfileInfo?.email,
+            userId: userid,
+          });
+
           getAxios("getprfile-v2", "post", { userid: userid }, false)
             .then((res) => {
               dispatch(setUserProfileInfo(res?.[0]?.Personal_info));
