@@ -708,7 +708,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               "Already Claimed"
             ) : (
               <>
-                Get Started <span className="text-lg">→</span>
+                Upgrade now <span className="text-lg">→</span>
               </>
             )}
           </button>
