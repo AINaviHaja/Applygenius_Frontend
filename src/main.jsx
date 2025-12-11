@@ -12,6 +12,7 @@ import { PostHogProvider } from "posthog-js/react";
 
 posthog.init("phc_wxOMfjlbR8sY6DNHPhE2lH9PuMvcBMh42DufwMR8dPS", {
   api_host: "https://eu.i.posthog.com",
+  cross_subdomain_cookie: true,
   // api_host: "https://app.posthog.com",
 
   // capture_pageview: true, // optional
