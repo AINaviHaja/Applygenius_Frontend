@@ -36,6 +36,8 @@ import {
 } from "../store/slices/resumeSlice";
 import CVAnalyzeModal from "./CVAnalyzeModal";
 import posthog from "posthog-js";
+import { trackConversion } from "../utils/conversionTracking";
+import { trackRedditConversion } from "../utils/redditConversionTracking";
 
 // import SignUp_Kit from './SignUp_Kit';
 
@@ -507,6 +509,11 @@ function ResumeUploadModal({ isOpen, onClose }) {
           dispatch(setShowAnalyzeScreenModal(true));
           dispatch(setIsAnalyze(false));
           handlePostHog("cv_analyze", "analyze_button_clicked");
+          trackConversion();
+          trackRedditConversion("ApplicationKitCreation", {
+            email: userProfileInfo?.email,
+            userId: userid,
+          });
           // let parsedData =
           //   typeof res?.[0] == "string" ? JSON.parse(res?.[0]) : res?.[0];
           // const skillsFormat = (data) => {
