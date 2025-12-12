@@ -29,6 +29,7 @@ import { HelpCenter } from "./components/landingpage/HelpCenter";
 import Signup from "./pages/SignUp";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import PricingPage from "./pages/PricingPage";
 import appInsights from "./appInsights";
 import Navbar from "./components/Navbar";
 import { useDispatch, useSelector } from "react-redux";
@@ -54,7 +55,6 @@ import { MarketingHomePage } from "./components/landingpage/MarketingHomePage";
 import posthog from "posthog-js";
 import ErrorBoundary from "./components/ErrorBoundary";
 import FeedbackButton from "./components/FeedbackButton";
-import PricingPage from "./pages/PricingPage";
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -72,14 +72,40 @@ function App() {
   const navigate = useNavigate();
   // console.log(subscriptionDetails, "subscriptionDetails");
   useEffect(() => {
+    // Track in Azure Application Insights
     appInsights.trackPageView({ name: location.pathname });
-  }, [location]);
 
-  useEffect(() => {
+    // Track in PostHog
     posthog.capture("$pageview", {
       current_url: window.location.href,
       pathname: location.pathname,
     });
+
+    // Track in Google Analytics 4
+    if (typeof window !== "undefined" && window.gtag) {
+      window.gtag("event", "page_view", {
+        page_path: location.pathname + location.search,
+        page_location: window.location.href,
+        page_title: document.title,
+      });
+    }
+
+    // Track in Google Tag Manager
+    if (typeof window !== "undefined" && window.dataLayer) {
+      window.dataLayer.push({
+        event: "pageview",
+        page: {
+          path: location.pathname,
+          url: window.location.href,
+          title: document.title,
+        },
+      });
+    }
+
+    // Track in Reddit Pixel
+    if (typeof window !== "undefined" && window.rdt) {
+      window.rdt("track", "PageVisit");
+    }
   }, [location]);
 
   useEffect(() => {
@@ -193,16 +219,6 @@ function App() {
           />
           {/* <Route path="/sales-resume" element={<SalesHomepage />} />
           <Route path="/marketing-resume" element={<MarketingHomePage />} /> */}
-          <Route
-            path="/pricing"
-            element={
-              <PrivateRoute>
-                {/* <Layout> */}
-                <PricingPage />
-                {/* </Layout> */}
-              </PrivateRoute>
-            }
-          />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfService />} />
           <Route path="/blog" element={<Blog />} />
@@ -295,6 +311,14 @@ function App() {
             element={
               <PrivateRoute>
                 <Success />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/pricing"
+            element={
+              <PrivateRoute>
+                <PricingPage />
               </PrivateRoute>
             }
           />
