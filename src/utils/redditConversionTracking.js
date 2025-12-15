@@ -8,22 +8,28 @@ function generateConversionId() {
 }
 
 /**
- * Track Reddit conversion event
+ * Track Reddit conversion event via GTM and CAPI
  * @param {string} eventName - The event name ('Signup', 'Upgrade', 'ApplicationKitCreation')
  * @param {Object} userData - User data object containing email, phone, userId
  */
 export const trackRedditConversion = (eventName, userData = {}) => {
-    if (typeof window === 'undefined' || !window.rdt) {
-        console.warn('Reddit Pixel not initialized');
+    if (typeof window === 'undefined') {
         return;
     }
 
     const conversionId = generateConversionId();
 
-    // Fire Reddit Pixel event
-    window.rdt('track', eventName, {
-        conversion_id: conversionId
-    });
+    // Push to GTM dataLayer - GTM will handle Reddit Pixel
+    if (window.dataLayer) {
+        window.dataLayer.push({
+            event: 'reddit_conversion',
+            reddit_event_name: eventName,
+            conversion_id: conversionId,
+            user_email: userData.email || null,
+            user_phone: userData.phone || null,
+            user_id: userData.userId || null
+        });
+    }
 
     // Send data to n8n webhook for CAPI
     const payload = {

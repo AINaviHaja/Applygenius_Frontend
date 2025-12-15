@@ -9,30 +9,15 @@ function usePageView() {
     // Track page view in PostHog
     posthog.capture("$pageview");
 
-    // Track page view in Google Analytics 4
-    if (typeof window !== "undefined" && window.gtag) {
-      window.gtag("event", "page_view", {
-        page_path: location.pathname + location.search,
-        page_location: window.location.href,
-        page_title: document.title,
-      });
-    }
-
-    // Track page view in Google Tag Manager
+    // Track page view in GTM dataLayer - GTM will forward to GA4 and Reddit
     if (typeof window !== "undefined" && window.dataLayer) {
       window.dataLayer.push({
         event: "pageview",
-        page: {
-          path: location.pathname,
-          url: window.location.href,
-          title: document.title,
-        },
+        page_path: location.pathname + location.search,
+        page_location: window.location.href,
+        page_title: document.title,
+        reddit_event_name: "PageVisit",
       });
-    }
-
-    // Track page view in Reddit Pixel
-    if (typeof window !== "undefined" && window.rdt) {
-      window.rdt("track", "PageVisit");
     }
   }, [location]);
 }
