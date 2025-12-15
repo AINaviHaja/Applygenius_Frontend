@@ -510,7 +510,7 @@ function ResumeUploadModal({ isOpen, onClose }) {
           dispatch(setIsAnalyze(false));
           handlePostHog("cv_analyze", "analyze_button_clicked");
           trackConversion();
-          trackRedditConversion("ApplicationKitCreation", {
+          trackRedditConversion("application_kit_created", {
             email: userProfileInfo?.email,
             userId: userid,
           });

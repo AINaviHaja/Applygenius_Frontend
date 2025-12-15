@@ -225,7 +225,7 @@ function OTPVerification() {
           dispatch(setIsNewUser(!existinguser));
           if (!existinguser) {
             trackConversion();
-            trackRedditConversion("Signup", {
+            trackRedditConversion("sign_up", {
               email: email,
               userId: userid,
             });

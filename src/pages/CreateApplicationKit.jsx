@@ -369,7 +369,7 @@ function CreateApplicationKit({
 
           // Track conversion for application kit creation
           trackConversion();
-          trackRedditConversion("ApplicationKitCreation", {
+          trackRedditConversion("application_kit_created", {
             email: userProfileInfo?.email,
             userId: userid,
           });
