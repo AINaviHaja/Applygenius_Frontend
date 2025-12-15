@@ -272,7 +272,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
             // Track conversion for plan upgrade
             if (currentBillingCycle === "monthly") {
               trackConversion();
-              trackRedditConversion("Upgrade", {
+              trackRedditConversion("purchase", {
                 email: userProfileInfo?.email,
                 userId: userid,
               });
@@ -342,7 +342,7 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                 selectedBillingCycle === "yearly"
               ) {
                 trackConversion();
-                trackRedditConversion("Upgrade", {
+                trackRedditConversion("purchase", {
                   email: userProfileInfo?.email,
                   userId: userid,
                 });

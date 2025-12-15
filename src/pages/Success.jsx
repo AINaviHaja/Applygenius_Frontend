@@ -118,7 +118,7 @@ export const Success = () => {
 
       // Track conversion for successful payment
       trackConversion();
-      trackRedditConversion("Upgrade", {
+      trackRedditConversion("purchase", {
         email: userProfileInfo?.email,
         userId: userid,
       });

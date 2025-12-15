@@ -226,7 +226,7 @@ function OTPVerification() {
           // Track conversion for new user signup
           if (!existinguser) {
             trackConversion();
-            trackRedditConversion("Signup", {
+            trackRedditConversion("sign_up", {
               email: email,
               userId: userid,
             });
