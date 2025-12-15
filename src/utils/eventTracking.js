@@ -4,31 +4,19 @@
  */
 
 /**
- * Track a custom event across all platforms
+ * Track a custom event across all platforms via GTM dataLayer
+ * GTM will forward events to GA4, Google Ads, and Reddit Pixel
  * @param {string} eventName - The name of the event
  * @param {Object} eventParams - Additional parameters for the event
  */
 export const trackEvent = (eventName, eventParams = {}) => {
-    // Track in Google Analytics 4 via gtag
-    if (typeof window !== 'undefined' && window.gtag) {
-        window.gtag('event', eventName, eventParams);
-    }
-
-    // Track in Google Tag Manager
+    // Push to GTM dataLayer - GTM handles forwarding to all platforms
     if (typeof window !== 'undefined' && window.dataLayer) {
-        window.dataLayer.push({
-            event: eventName,
-            ...eventParams
-        });
-    }
-
-    // Track in Reddit Pixel (for standard events)
-    if (typeof window !== 'undefined' && window.rdt) {
-        // Reddit supports specific event names
+        // Map event names to Reddit-compatible names for GTM
         const redditEventMap = {
             'sign_up': 'SignUp',
             'login': 'Lead',
-            'purchase': 'Purchase',
+            'upgrade': 'Purchase',
             'add_to_cart': 'AddToCart',
             'view_content': 'ViewContent',
             'search': 'Search',
@@ -36,8 +24,11 @@ export const trackEvent = (eventName, eventParams = {}) => {
             'form_submit': 'Lead'
         };
 
-        const redditEventName = redditEventMap[eventName] || 'Custom';
-        window.rdt('track', redditEventName, eventParams);
+        window.dataLayer.push({
+            event: eventName,
+            reddit_event_name: redditEventMap[eventName] || 'Custom',
+            ...eventParams
+        });
     }
 };
 
@@ -94,22 +85,22 @@ export const trackLogin = (method = 'email') => {
 };
 
 /**
- * Track purchases/subscriptions
- * @param {Object} purchaseData - Purchase data (value, currency, plan_id, etc.)
+ * Track upgrades/subscriptions
+ * @param {Object} upgradeData - Upgrade data (value, currency, plan_id, etc.)
  */
-export const trackPurchase = (purchaseData = {}) => {
-    const { value = 0, currency = 'USD', ...otherParams } = purchaseData;
+export const trackUpgrade = (upgradeData = {}) => {
+    const { value = 0, currency = 'USD', ...otherParams } = upgradeData;
 
-    trackEvent('purchase', {
+    trackEvent('upgrade', {
         value: value,
         currency: currency,
         ...otherParams
     });
 
     // Track Reddit conversion with CAPI
-    if (purchaseData.email || purchaseData.userId) {
+    if (upgradeData.email || upgradeData.userId) {
         const { trackRedditConversion } = require('./redditConversionTracking');
-        trackRedditConversion('Purchase', purchaseData);
+        trackRedditConversion('Purchase', upgradeData);
     }
 };
 

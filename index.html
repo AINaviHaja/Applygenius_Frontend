@@ -40,66 +40,7 @@
         f.parentNode.insertBefore(j, f);
       })(window, document, "script", "dataLayer", "GTM-PMX8CXKR");
     </script>
-
-    <!-- Google Analytics 4 with Cross-Domain Tracking -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-H4986YQJDV"
-    ></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-      gtag("config", "G-H4986YQJDV", {
-        linker: {
-          domains: ["applygenius.ai", "app.applygenius.ai"],
-        },
-      });
-    </script>
-
-    <!-- Google Ads Conversion Tracking with Cross-Domain -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=AW-17791535806"
-    ></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-      gtag("config", "AW-17791535806", {
-        linker: {
-          domains: ["applygenius.ai", "app.applygenius.ai"],
-        },
-      });
-    </script>
-
-    <!-- Reddit Pixel -->
-    <script>
-      !(function (w, d) {
-        if (!w.rdt) {
-          var p = (w.rdt = function () {
-            p.sendEvent
-              ? p.sendEvent.apply(p, arguments)
-              : p.callQueue.push(arguments);
-          });
-          p.callQueue = [];
-          var t = d.createElement("script");
-          t.src = "https://www.redditstatic.com/ads/pixel.js";
-          t.async = !0;
-          var s = d.getElementsByTagName("script")[0];
-          s.parentNode.insertBefore(t, s);
-        }
-      })(window, document);
-      rdt("init", "a2_i5dcba0z2zpd", {
-        optOut: false,
-        useDecimalCurrencyValues: true,
-      });
-      rdt("track", "PageVisit");
-    </script>
+    <!-- End Google Tag Manager -->
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->
