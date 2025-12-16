@@ -220,27 +220,23 @@ function OTPVerification() {
       .then((res) => {
         if (res && res.length > 0) {
           const { email, userid, token, existinguser } = res[0];
-
-          // Track authentication step completed - code entered
-          trackAuthenticationStepCompleted({
-            userId: userid,
-            email: email,
-            stepType: "code_entered",
-            authFlow: existinguser ? "login" : "signup",
-          });
-
           Cookies.set("token", token, { expires: 7 });
           Cookies.set("userid", userid, { expires: 7 });
           dispatch(setUser({ email }));
           dispatch(setIsNewUser(!existinguser));
-
-          // Track onboarding completion (SignUp conversion for new users)
-          trackOnboardingCompleted({
+          // Track conversion for new user signup
+          if (!existinguser) {
+            trackOnboardingCompleted({
+              userId: userid,
+              email: email,
+              method: "email",
+            });
+          }
+          trackLogin({
             userId: userid,
             email: email,
             method: "email",
           });
-
           getAxios("Gethistory", "post", { userId: userid }, false)
             .then((res) => {
               dispatch(setPaymentHistory(res));
@@ -268,7 +264,9 @@ function OTPVerification() {
       })
       .finally(() => {
         setIsLoading(false);
-        if (callback) callback();
+        setRecaptchaToken(null);
+        setIsRecaptchaExecuted(false);
+        if (callback) callback(); // 👈 Call callback when finished
       });
   };
 
