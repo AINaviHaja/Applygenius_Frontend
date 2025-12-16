@@ -11,8 +11,6 @@ import Cookies from "js-cookie";
 import { message } from "antd";
 import ReCAPTCHA from "react-google-recaptcha";
 import { ArrowLeftIcon } from "lucide-react";
-import { trackConversion } from "../utils/conversionTracking";
-import { trackRedditConversion } from "../utils/redditConversionTracking";
 import { trackLogin } from "../utils/eventTracking";
 
 function OTPVerification() {
