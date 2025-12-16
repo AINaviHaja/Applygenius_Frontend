@@ -71,6 +71,7 @@ import { Building2, ChevronDownIcon, ChevronUpIcon, X } from "lucide-react";
 import ResumeDisplay from "../components/KitDetails/ResumeDisplay";
 import ComparisonModal from "../components/KitDetails/ComparisonModal";
 import { EllipsisVerticalIcon } from "@heroicons/react/24/outline";
+import { trackDashboardUsed } from "../utils/eventTracking";
 import jsPDF from "jspdf";
 import PizZip from "pizzip";
 import Docxtemplater from "docxtemplater";
@@ -166,6 +167,15 @@ function Applications() {
       setOnboardingStep(1);
     }
   }, [isNewUser, onboardingComplete]);
+
+  useEffect(() => {
+    if (userid) {
+      trackDashboardUsed({
+        userId: userid,
+        email: userProfileInfo?.email,
+      });
+    }
+  }, []);
 
   const getJobApplicationData = () => {
     // dispatch(setJobData([]));

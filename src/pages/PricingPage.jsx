@@ -8,6 +8,8 @@ import SubscriptionPlan from "../components/landingpage/SubscriptionPlan";
 import { setRenewalMode } from "../store/slices/subscriptionSlice";
 import Testimonials from "../components/Testimonials";
 import FAQ from "../components/FAQ";
+import { trackPricingViewed } from "../utils/eventTracking";
+import Cookies from "js-cookie";
 
 function PricingPage() {
   const navigate = useNavigate();
@@ -17,6 +19,14 @@ function PricingPage() {
   const isVisible = { testimonials: true, pricing: true };
 
   useEffect(() => {
+    const userid = Cookies.get("userid");
+
+    // Track pricing page viewed
+    trackPricingViewed({
+      userId: userid,
+      plansShown: ["Pro", "Plus", "Career+"],
+    });
+
     getAxios("getsubscription-v2", "get", false)
       .then((res) => {
         dispatch(setPlanDetails(res));

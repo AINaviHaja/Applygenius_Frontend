@@ -13,6 +13,7 @@ import ReCAPTCHA from "react-google-recaptcha";
 import { ArrowLeftIcon } from "lucide-react";
 import { trackConversion } from "../utils/conversionTracking";
 import { trackRedditConversion } from "../utils/redditConversionTracking";
+import { trackLogin } from "../utils/eventTracking";
 
 function OTPVerification() {
   const [otp, setOtp] = useState("");
@@ -224,12 +225,17 @@ function OTPVerification() {
           dispatch(setUser({ email }));
           dispatch(setIsNewUser(!existinguser));
           if (!existinguser) {
-            trackConversion();
-            trackRedditConversion("sign_up", {
-              email: email,
+            trackOnboardingCompleted({
               userId: userid,
+              email: email,
+              method: "email",
             });
           }
+          trackLogin({
+            userId: userid,
+            email: email,
+            method: "email",
+          });
           getAxios("Gethistory", "post", { userId: userid }, false)
             .then((res) => {
               dispatch(setPaymentHistory(res));

@@ -14,8 +14,10 @@ import { Check } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { setUserProfileInfo } from "../../store/slices/authSlice";
 import posthog from "posthog-js";
-import { trackConversion } from "../../utils/conversionTracking";
-import { trackRedditConversion } from "../../utils/redditConversionTracking";
+import {
+  trackUpgradeCTAClicked,
+  trackCheckoutStarted,
+} from "../../utils/eventTracking";
 
 function SubscriptionPlan({ isVisible, landingPage }) {
   const { planDetails } = useSelector((state) => state.landing);
@@ -269,12 +271,13 @@ function SubscriptionPlan({ isVisible, landingPage }) {
                 : "Successfully switched to monthly plan"
             );
 
-            // Track conversion for plan upgrade
+            // Track upgrade CTA clicked (ViewContent conversion)
             if (currentBillingCycle === "monthly") {
-              trackConversion();
-              trackRedditConversion("purchase", {
-                email: userProfileInfo?.email,
+              trackUpgradeCTAClicked({
                 userId: userid,
+                email: userProfileInfo?.email,
+                ctaLocation: "subscription_change",
+                planSelected: plan?.pricingName,
               });
             }
 
@@ -336,15 +339,16 @@ function SubscriptionPlan({ isVisible, landingPage }) {
               message.success("Plan changed successfully");
               dispatch(setRenewalMode(false));
 
-              // Track conversion for plan upgrade during renewal
+              // Track upgrade CTA clicked during renewal (ViewContent conversion)
               if (
                 currentBillingCycle === "monthly" &&
                 selectedBillingCycle === "yearly"
               ) {
-                trackConversion();
-                trackRedditConversion("purchase", {
-                  email: userProfileInfo?.email,
+                trackUpgradeCTAClicked({
                   userId: userid,
+                  email: userProfileInfo?.email,
+                  ctaLocation: "renewal_upgrade",
+                  planSelected: plan?.pricingName,
                 });
               }
 
@@ -413,9 +417,27 @@ function SubscriptionPlan({ isVisible, landingPage }) {
             : "",
       };
 
+      // Track upgrade CTA clicked (ViewContent conversion)
+      trackUpgradeCTAClicked({
+        userId: userid,
+        email: userProfileInfo?.email,
+        ctaLocation: "pricing_page",
+        planSelected: plan?.pricingName,
+      });
+
       try {
         const response = await getAxios("checkout", "post", postdata, false);
         if (response && response[0].checkoutUrl) {
+          // Track checkout started
+          trackCheckoutStarted({
+            userId: userid,
+            email: userProfileInfo?.email,
+            checkoutId: response[0].sessionId || Date.now().toString(),
+            planId: plan?.pricingId,
+            value: parseFloat(plan?.unitAmount) || 0,
+            currency: "GBP",
+          });
+
           window.location.href = response[0].checkoutUrl;
         } else {
           alert("Failed to get checkout URL");

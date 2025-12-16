@@ -21,8 +21,7 @@ import {
   RocketOutlined,
 } from "@ant-design/icons";
 import posthog from "posthog-js";
-import { trackConversion } from "../utils/conversionTracking";
-import { trackRedditConversion } from "../utils/redditConversionTracking";
+import { trackPaymentSuccessful } from "../utils/eventTracking";
 
 const { Title, Text } = Typography;
 
@@ -116,11 +115,18 @@ export const Success = () => {
           .catch((e) => console.log(e)),
       ]);
 
-      // Track conversion for successful payment
-      trackConversion();
-      trackRedditConversion("purchase", {
-        email: userProfileInfo?.email,
+      // Track payment successful (Purchase conversion - Revenue Event)
+      trackPaymentSuccessful({
         userId: userid,
+        email: userProfileInfo?.email,
+        transactionId: Date.now().toString(),
+        orderId: Date.now().toString(),
+        value: parseFloat(subAmount) || 0,
+        currency: "GBP",
+        planId: subscriptionDetails?.plan_id,
+        planName: planName,
+        subscriptionId: subscriptionDetails?.subscription_id,
+        paymentMethod: "stripe",
       });
     } catch (error) {
       console.error("API call failed:", error);

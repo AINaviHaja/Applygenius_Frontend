@@ -36,8 +36,10 @@ import {
 } from "../store/slices/resumeSlice";
 import CVAnalyzeModal from "./CVAnalyzeModal";
 import posthog from "posthog-js";
-import { trackConversion } from "../utils/conversionTracking";
-import { trackRedditConversion } from "../utils/redditConversionTracking";
+import {
+  trackApplicationCompleted,
+  trackApplicationAnalyzed,
+} from "../utils/eventTracking";
 
 // import SignUp_Kit from './SignUp_Kit';
 
@@ -509,10 +511,21 @@ function ResumeUploadModal({ isOpen, onClose }) {
           dispatch(setShowAnalyzeScreenModal(true));
           dispatch(setIsAnalyze(false));
           handlePostHog("cv_analyze", "analyze_button_clicked");
-          trackConversion();
-          trackRedditConversion("application_kit_created", {
-            email: userProfileInfo?.email,
+
+          // Track application analyzed
+          trackApplicationAnalyzed({
             userId: userid,
+            email: userProfileInfo?.email,
+            applicationId: res?.application_id || Date.now().toString(),
+            atsScore: res?.[0]?.atsScore || res?.[0]?.score,
+            analysisType: "cv_analysis",
+          });
+
+          // Track application completed (AddToCart conversion)
+          trackApplicationCompleted({
+            userId: userid,
+            email: userProfileInfo?.email,
+            applicationId: res?.application_id || Date.now().toString(),
           });
           // let parsedData =
           //   typeof res?.[0] == "string" ? JSON.parse(res?.[0]) : res?.[0];
