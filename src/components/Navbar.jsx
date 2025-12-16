@@ -38,6 +38,7 @@ import {
 } from "../store/slices/resumeSlice";
 import { persistor } from "../store/store";
 import { logoutAndReset } from "../logoutAndReset";
+import { trackUpgradeCTAClicked } from "../utils/eventTracking";
 
 function Navbar() {
   const dispatch = useDispatch();
@@ -387,7 +388,14 @@ function Navbar() {
                   placement="top"
                 >
                   <button
-                    onClick={() => navigate("/pricing")}
+                    onClick={() => {
+                      trackUpgradeCTAClicked({
+                        userId: userid,
+                        email: userProfileInfo?.email,
+                        ctaLocation: "navbar",
+                      });
+                      navigate("/pricing");
+                    }}
                     className="flex items-center w-full px-4 py-2 mb-4  rounded-full bg-[#28A745] text-white text-sm font-medium hover:bg-[#218838] transition-colors duration-200 shadow-sm"
                   >
                     <LockClosedIcon className="h-5 w-5 mr-2 text-white" />

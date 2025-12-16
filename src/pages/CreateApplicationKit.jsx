@@ -43,8 +43,13 @@ import * as Mammoth from "mammoth";
 import ToneSlider from "../components/ToneSlider";
 import ApplicationStyleStep from "../components/ApplicationStyleStep";
 import { extractFileMeta } from "../utils/extractFileMeta";
-import { trackConversion } from "../utils/conversionTracking";
-import { trackRedditConversion } from "../utils/redditConversionTracking";
+import {
+  trackApplicationStarted,
+  trackNewApplication,
+  trackApplicationViewed,
+  trackApplicationCompleted,
+  trackApplicationAnalyzed,
+} from "../utils/eventTracking";
 
 function CreateApplicationKit({
   isModal = false,
@@ -369,9 +374,18 @@ function CreateApplicationKit({
 
           // Track conversion for application kit creation
           trackConversion();
-          trackRedditConversion("application_kit_created", {
+          trackRedditConversion("ApplicationKitCreation", {
             email: userProfileInfo?.email,
             userId: userid,
+          });
+
+          // Track application analyzed (CV analysis completed)
+          trackApplicationAnalyzed({
+            userId: userid,
+            email: userProfileInfo?.email,
+            applicationId: res?.[0]?.application_id || Date.now().toString(),
+            analysisType: "cv_analysis",
+            atsScore: res?.[0]?.ats_score || res?.[0]?.score,
           });
 
           getAxios("getprfile-v2", "post", { userid: userid }, false)

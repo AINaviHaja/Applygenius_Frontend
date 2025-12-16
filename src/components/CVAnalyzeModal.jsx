@@ -59,6 +59,7 @@ import SuggestionsPanel from "./KitDetails/SuggestionPanel";
 import TestCheckbox from "./KitDetails/TestCheckbox";
 import ResumeDisplay from "./KitDetails/ResumeDisplay";
 import posthog from "posthog-js";
+import { trackTailoredResumeGenerated } from "../utils/eventTracking";
 
 function CVAnalyzeModal({ onClose }) {
   const dispatch = useDispatch();
@@ -929,6 +930,19 @@ function CVAnalyzeModal({ onClose }) {
           "Tailored CV",
           `Completed generating ${jobData?.length + 1} Tailored CVs`
         );
+
+        // Track tailored resume generated
+        trackTailoredResumeGenerated({
+          userId: userid,
+          email: userProfileInfo?.email,
+          applicationId:
+            res?.application_id ||
+            analyzedData?.application_id ||
+            Date.now().toString(),
+          jobTitle: analyzedData?.job_title || analyzedData?.tailored_for,
+          companyName: analyzedData?.company_name || "",
+          resumeTemplate: analyzedData?.template || templateName || "default",
+        });
         console.log(res, "check response from an api");
         dispatch(setShowFullScreenModal(true));
         let parsedData =
