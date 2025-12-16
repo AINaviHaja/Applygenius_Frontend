@@ -31,33 +31,33 @@ function Login() {
     }
   }, [token, navigate]);
 
-  useEffect(() => {
-    // Google Analytics
-    const gtagScript = document.createElement("script");
-    gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-H4986YQJDV";
-    gtagScript.async = true;
-    document.head.appendChild(gtagScript);
+  // useEffect(() => {
+  //   // Google Analytics
+  //   const gtagScript = document.createElement("script");
+  //   gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-H4986YQJDV";
+  //   gtagScript.async = true;
+  //   document.head.appendChild(gtagScript);
 
-    const gtagInlineScript = document.createElement("script");
-    gtagInlineScript.innerHTML = `
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-H4986YQJDV');
-    `;
-    document.head.appendChild(gtagInlineScript);
+  //   const gtagInlineScript = document.createElement("script");
+  //   gtagInlineScript.innerHTML = `
+  //     window.dataLayer = window.dataLayer || [];
+  //     function gtag(){dataLayer.push(arguments);}
+  //     gtag('js', new Date());
+  //     gtag('config', 'G-H4986YQJDV');
+  //   `;
+  //   document.head.appendChild(gtagInlineScript);
 
-    // Microsoft Clarity
-    const clarityScript = document.createElement("script");
-    clarityScript.innerHTML = `
-      (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)}
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-      })(window, document, "clarity", "script", "qmjwwxg4td");
-    `;
-    document.head.appendChild(clarityScript);
-  }, []);
+  //   // Microsoft Clarity
+  //   const clarityScript = document.createElement("script");
+  //   clarityScript.innerHTML = `
+  //     (function(c,l,a,r,i,t,y){
+  //       c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)}
+  //       t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+  //       y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  //     })(window, document, "clarity", "script", "qmjwwxg4td");
+  //   `;
+  //   document.head.appendChild(clarityScript);
+  // }, []);
 
   const handleRecaptchaChange = (token1) => {
     setRecaptchaToken(token1);
