@@ -50,6 +50,7 @@ import {
   trackApplicationCompleted,
   trackApplicationAnalyzed,
 } from "../utils/eventTracking";
+import { trackRedditConversion } from "../utils/redditConversionTracking";
 
 function CreateApplicationKit({
   isModal = false,
@@ -373,7 +374,7 @@ function CreateApplicationKit({
           dispatch(setIsAnalyze(false));
 
           // Track conversion for application kit creation
-          trackConversion();
+          // trackConversion();
           trackRedditConversion("ApplicationKitCreation", {
             email: userProfileInfo?.email,
             userId: userid,
