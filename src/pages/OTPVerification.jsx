@@ -231,6 +231,7 @@ function OTPVerification() {
             email: email,
             method: "email",
           });
+
           getAxios("Gethistory", "post", { userId: userid }, false)
             .then((res) => {
               dispatch(setPaymentHistory(res));
