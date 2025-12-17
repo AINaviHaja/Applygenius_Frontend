@@ -129,11 +129,11 @@ export const trackOnboardingCompleted = (userData = {}) => {
 /**
  * Track user login
  * Trigger: Successful login
- * GTM Event: login_complete
+ * GTM Event: sign_in_completed
  * Reddit Event: Lead
  */
 export const trackLogin = (userData = {}) => {
-    trackToAllPlatforms('login_complete', {
+    trackToAllPlatforms('sign_in_completed', {
         user_id: userData.userId,
         email: userData.email,
         login_method: userData.method || 'email'
