@@ -373,9 +373,8 @@ function CreateApplicationKit({
           dispatch(setShowAnalyzeScreenModal(true));
           dispatch(setIsAnalyze(false));
 
-          // Track conversion for application kit creation
-          // trackConversion();
-          trackRedditConversion("ApplicationKitCreation", {
+          // Track Reddit conversion for application kit creation
+          trackRedditConversion("Lead", {
             email: userProfileInfo?.email,
             userId: userid,
           });

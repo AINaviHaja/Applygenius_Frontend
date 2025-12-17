@@ -11,7 +11,7 @@ import Cookies from "js-cookie";
 import { message } from "antd";
 import ReCAPTCHA from "react-google-recaptcha";
 import { ArrowLeftIcon } from "lucide-react";
-import { trackLogin } from "../utils/eventTracking";
+import { trackApplicationImpression, trackLogin } from "../utils/eventTracking";
 
 function OTPVerification() {
   const [otp, setOtp] = useState("");
@@ -224,11 +224,7 @@ function OTPVerification() {
           dispatch(setIsNewUser(!existinguser));
           // Track conversion for new user signup
           if (!existinguser) {
-            trackOnboardingCompleted({
-              userId: userid,
-              email: email,
-              method: "email",
-            });
+            trackApplicationImpression(userid);
           }
           trackLogin({
             userId: userid,
