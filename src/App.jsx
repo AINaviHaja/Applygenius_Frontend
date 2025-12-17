@@ -126,7 +126,20 @@ function App() {
       logoutAndReset(); // Clears cookies + Redux
       // navigate("/signin"); // Redirect to sign-in
     }
-  }, []);
+
+    // If token is valid and user is on auth pages, redirect to applications
+    if (token && valid) {
+      const authPages = [
+        "/signin",
+        "/signup",
+        "/verify-code",
+        "/forgot-password",
+      ];
+      if (authPages.includes(location.pathname)) {
+        navigate("/applications");
+      }
+    }
+  }, [location.pathname, navigate]);
 
   // useEffect(() => {
   //   // if (Object.keys(subscriptionDetails)?.length == 0) {
