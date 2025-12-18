@@ -27,8 +27,8 @@ if (distinct_id || session_id) {
 }
 
 posthog.init("phc_wxOMfjlbR8sY6DNHPhE2lH9PuMvcBMh42DufwMR8dPS", {
-  // api_host: "https://eu.i.posthog.com",
-  api_host: "https://app.i.posthog.com",
+  api_host: "https://eu.i.posthog.com",
+  // api_host: "https://app.i.posthog.com",
 
   cross_subdomain_cookie: true,
   persistence: "localStorage+cookie",
