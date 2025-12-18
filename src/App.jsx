@@ -75,10 +75,11 @@ function App() {
     // Track in Azure Application Insights
     appInsights.trackPageView({ name: location.pathname });
 
-    // Track in PostHog
+    // Track in PostHog with standardized properties
     posthog.capture("$pageview", {
-      current_url: window.location.href,
-      pathname: location.pathname,
+      page_path: location.pathname + location.search,
+      page_location: window.location.href,
+      page_title: document.title,
     });
 
     // Track in GTM dataLayer - GTM will forward to GA4 and Reddit

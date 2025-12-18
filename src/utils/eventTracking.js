@@ -48,7 +48,10 @@ const trackToAllPlatforms = (eventName, properties = {}, pageStage = 'activation
 
     // PostHog
     if (posthog) {
-        posthog.capture(eventName, properties);
+        posthog.capture(eventName, {
+            page_stage: pageStage,
+            ...properties
+        });
     }
 
     // Clarity - set custom tags
@@ -419,7 +422,10 @@ export const trackPaymentSuccessful = (revenueData = {}) => {
 
     // PostHog with revenue tracking
     if (posthog) {
-        posthog.capture('purchase_complete', eventProperties);
+        posthog.capture('purchase_complete', {
+            page_stage: 'revenue',
+            ...eventProperties
+        });
 
         // Set user properties for revenue
         posthog.people.set({
