@@ -44,14 +44,18 @@ const trackToAllPlatforms = (eventName, properties = {}, pageStage = 'activation
             page_stage: pageStage,
             ...properties
         });
+        console.log('[GTM] Event tracked:', eventName, properties);
     }
 
     // PostHog
-    if (posthog) {
+    if (posthog && typeof posthog.capture === 'function') {
         posthog.capture(eventName, {
             page_stage: pageStage,
             ...properties
         });
+        console.log('[PostHog] Event tracked:', eventName, properties);
+    } else {
+        console.warn('[PostHog] Not available for event:', eventName, 'window.posthog:', window.posthog);
     }
 
     // Clarity - set custom tags
@@ -418,21 +422,27 @@ export const trackPaymentSuccessful = (revenueData = {}) => {
             page_stage: 'revenue',
             ...eventProperties
         });
+        console.log('[GTM] purchase_complete tracked:', eventProperties);
     }
 
     // PostHog with revenue tracking
-    if (posthog) {
+    if (posthog && typeof posthog.capture === 'function') {
         posthog.capture('purchase_complete', {
             page_stage: 'revenue',
             ...eventProperties
         });
+        console.log('[PostHog] purchase_complete tracked:', eventProperties);
 
         // Set user properties for revenue
-        posthog.people.set({
-            plan: revenueData.planName,
-            subscription_status: 'active',
-            last_payment: new Date().toISOString()
-        });
+        if (posthog.people && typeof posthog.people.set === 'function') {
+            posthog.people.set({
+                plan: revenueData.planName,
+                subscription_status: 'active',
+                last_payment: new Date().toISOString()
+            });
+        }
+    } else {
+        console.warn('[PostHog] Not available for purchase_complete');
     }
 
     // Clarity - mark as paying customer
@@ -494,13 +504,16 @@ export const trackError = (errorData = {}) => {
 export const identifyUser = (userData = {}) => {
     const { posthog, clarity } = initializeTracking();
 
-    if (posthog && userData.userId) {
+    if (posthog && typeof posthog.identify === 'function' && userData.userId) {
         posthog.identify(userData.userId, {
             email: userData.email,
             name: userData.name,
             created_at: userData.createdAt,
             plan: userData.plan || 'free'
         });
+        console.log('[PostHog] User identified:', userData.userId);
+    } else if (!posthog) {
+        console.warn('[PostHog] Not available for identify');
     }
 
     if (clarity && userData.userId) {
