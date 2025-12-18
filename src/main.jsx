@@ -28,6 +28,8 @@ if (distinct_id || session_id) {
 
 posthog.init("phc_wxOMfjlbR8sY6DNHPhE2lH9PuMvcBMh42DufwMR8dPS", {
   api_host: "https://eu.i.posthog.com",
+  // api_host: "https://app.i.posthog.com",
+
   cross_subdomain_cookie: true,
   persistence: "localStorage+cookie",
   capture_pageview: true,
@@ -38,6 +40,9 @@ posthog.init("phc_wxOMfjlbR8sY6DNHPhE2lH9PuMvcBMh42DufwMR8dPS", {
       }
     : undefined,
 });
+
+// Attach PostHog to window for global access (required for eventTracking.js)
+window.posthog = posthog;
 
 createRoot(document.getElementById("root")).render(
   <Provider store={store}>
