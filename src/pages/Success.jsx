@@ -119,10 +119,10 @@ export const Success = () => {
       trackPaymentSuccessful({
         userId: userid,
         email: userProfileInfo?.email,
-        transactionId: Date.now().toString(),
+        transactionId: subscriptionDetails?.session_id || Date.now().toString(),
         orderId: Date.now().toString(),
         value: parseFloat(subAmount) || 0,
-        currency: "GBP",
+        currency: subscriptionDetails?.currency || "GBP",
         planId: subscriptionDetails?.plan_id,
         planName: planName,
         subscriptionId: subscriptionDetails?.subscription_id,

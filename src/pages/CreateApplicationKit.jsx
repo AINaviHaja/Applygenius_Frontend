@@ -49,6 +49,7 @@ import {
   trackApplicationViewed,
   trackApplicationCompleted,
   trackApplicationAnalyzed,
+  trackFirstApplicationCompleted,
 } from "../utils/eventTracking";
 import { trackRedditConversion } from "../utils/redditConversionTracking";
 
@@ -385,6 +386,14 @@ function CreateApplicationKit({
             email: userProfileInfo?.email,
             applicationId: res?.[0]?.application_id || Date.now().toString(),
             analysisType: "cv_analysis",
+            atsScore: res?.[0]?.ats_score || res?.[0]?.score,
+          });
+
+          // Track onboarding completed (first application analyzed)
+          trackFirstApplicationCompleted({
+            userId: userid,
+            email: userProfileInfo?.email,
+            applicationId: res?.[0]?.application_id || Date.now().toString(),
             atsScore: res?.[0]?.ats_score || res?.[0]?.score,
           });
 
