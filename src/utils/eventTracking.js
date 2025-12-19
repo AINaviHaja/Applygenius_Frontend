@@ -272,6 +272,23 @@ export const trackApplicationAnalyzed = (appData = {}) => {
 };
 
 /**
+ * Track first application onboarding completed
+ * Trigger: User completes their first application analysis (true onboarding completion)
+ * GTM Event: onboarding_completed
+ * Reddit Event: Lead
+ */
+export const trackFirstApplicationCompleted = (appData = {}) => {
+    trackToAllPlatforms('onboarding_completed', {
+        user_id: appData.userId,
+        email: appData.email,
+        application_id: appData.applicationId,
+        ats_score: appData.atsScore,
+        milestone: 'first_application_analyzed',
+        timestamp: new Date().toISOString()
+    }, 'activation', true);
+};
+
+/**
  * Track tailored resume generated
  * Trigger: Tailored resume/CV is generated for the user
  * GTM Event: tailored_resume_generated
